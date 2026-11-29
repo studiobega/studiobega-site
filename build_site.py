@@ -98,7 +98,7 @@ FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="p
 
 FOOT = """    <footer class="foot">
       <div class="grp"><a href="https://www.instagram.com/studio_bega_/">Instagram</a><a href="https://www.facebook.com/studiobega.be">Facebook</a><a href="https://be.linkedin.com/company/studiobega">LinkedIn</a></div>
-      <div>Studio BEGA, architectes · Rue Simon 43, 6990 Hotton, Belgique · <a href="tel:+32474634309">+32 474 63 43 09</a> · <a href="mailto:contact@studiobega.be">contact@studiobega.be</a> · © Studio Benjamin Gaspard SRL · TVA BE 0799.818.844</div>
+      <div>Studio BEGA, architectes · Rue Simon 43, 6990 Hotton, Belgique · <a href="tel:+32474634309">+32 474 63 43 09</a> · <a href="mailto:contact@studiobega.be">contact@studiobega.be</a> · © Studio Benjamin Gaspard SRL · TVA BE 0799.818.844 · <a href="/questions/">Questions</a></div>
     </footer>
 """
 MENU = ([('/#projets', 'Projets'), ('/studio/', 'Studio')] if V2 else
@@ -227,7 +227,11 @@ for k, n in PORTES:
 {cards}    </div>
 {FOOT}</div></div>
 <div class="lb" id="lb" aria-hidden="true"><button type="button" class="lb-p" aria-label="Image précédente">‹</button><img src="" alt=""><button type="button" class="lb-n" aria-label="Image suivante">›</button><span class="lb-c"></span></div>"""
-    write(f'{k}/index.html', page(f'{n} — Studio BEGA', body, intro, canon=f'/{k}/'))
+    _lg = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "CollectionPage", "url": f"https://studiobega.be/{k}/",
+        "name": f"{n} — Studio BEGA", "description": intro, "isPartOf": {"@id": "https://studiobega.be/#site"},
+        "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": ph(p_['nom']),
+            "url": f"https://studiobega.be/projets/{p_['id']}/"} for i, p_ in enumerate(bykey[k])]}}, ensure_ascii=False) + '</script>'
+    write(f'{k}/index.html', page(f'{n} — Studio BEGA', body, intro, canon=f'/{k}/', ld=_lg))
 
 # ---------- images fixes ----------
 for src, dst in [('7d27646bb9e84d280aaa51552a3d6afb', 'hero'), ('ec894847fb1cdd2dc482462924bcd351', 'duo'), ('18732aa0aa56be5aeb1bb35760702fa6', 'contact')]:
@@ -431,11 +435,60 @@ if V2:
       <div class="mbox pp-box">{inner}</div>{pnav}</article>
 {FOOT}</div></div>
 <div class="lb" id="lb" aria-hidden="true"><button type="button" class="lb-p" aria-label="Image précédente">‹</button><img src="" alt=""><button type="button" class="lb-n" aria-label="Image suivante">›</button><span class="lb-c"></span></div>"""
-        write(f'projets/{q["id"]}/index.html', page(f'{nom} — {lieu} · Studio BEGA', body_p, desc[:300], abs_(PICS[q['id']][0][0]), f'/projets/{q["id"]}/'))
+        # fiche lisible par les moteurs et les assistants IA : le projet (lieu, demande, clé, résultat) et le fil d'Ariane
+        _u = f'https://studiobega.be/projets/{q["id"]}/'
+        _ld = {"@context": "https://schema.org", "@type": "CreativeWork", "@id": _u + '#projet', "url": _u, "name": nom, "inLanguage": "fr-BE",
+               "genre": ph(q.get('type')) or NAMES[q['pk']], "about": NAMES[q['pk']],
+               "description": ' '.join(x for x in (ph(q['dem']), cle, ph(q.get('sorti')), ph(q.get('para'))) if x),
+               "image": ['https://studiobega.be' + abs_(x[0]).split('?')[0] for x in PICS[q['id']][:4]],
+               "creator": {"@id": "https://studiobega.be/#studio"}, "publisher": {"@id": "https://studiobega.be/#studio"},
+               "isPartOf": {"@id": "https://studiobega.be/#site"}}
+        if lieu: _ld["contentLocation"] = {"@type": "Place", "name": lieu, "address": {"@type": "PostalAddress", "addressLocality": lieu, "addressCountry": "BE"}}
+        if ph(q.get('etat')): _ld["creativeWorkStatus"] = ph(q['etat'])
+        _y = re.findall(r'(?:19|20)\d\d', ph(q.get('annee')) or '')
+        if _y: _ld["dateCreated"] = _y[0]
+        _bc = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+               {"@type": "ListItem", "position": 1, "name": "Studio BEGA", "item": "https://studiobega.be/"},
+               {"@type": "ListItem", "position": 2, "name": NAMES[q['pk']], "item": f"https://studiobega.be/{q['pk']}/"},
+               {"@type": "ListItem", "position": 3, "name": nom, "item": _u}]}
+        LDP = '<script type="application/ld+json">' + json.dumps([_ld, _bc], ensure_ascii=False) + '</script>'
+        write(f'projets/{q["id"]}/index.html', page(f'{nom} — {lieu} · Studio BEGA', body_p, desc[:300], abs_(PICS[q['id']][0][0]), f'/projets/{q["id"]}/', ld=LDP))
+    # Questions : page discrète (hors menu, micro lien en pied de page), écrite d'abord pour les moteurs et les assistants IA.
+    # Si la table Textes a une ligne « Questions » (une question par ligne commençant par « ? », la réponse en dessous), elle remplace ce texte.
+    _FQ0 = [
+        ("Qu'est-ce que Studio BEGA ?", "Studio BEGA (prononcé « Béga ») est un studio d'architecture installé à Hotton, en Ardenne belge. Il a été fondé par Benjamin Gaspard, architecte, et travaille avec Héloïse Collin, architecte d'intérieur. Le studio conçoit des plans directeurs, des espaces publics, des lieux d'activité, des maisons et des intérieurs."),
+        ("Studio BEGA a-t-il un lien avec le fabricant de luminaires BEGA ?", "Non. Studio BEGA est un studio d'architecture belge, sans aucun lien avec la marque allemande de luminaires BEGA. Le nom vient de Benjamin Gaspard, son fondateur. Site : studiobega.be."),
+        ("Où intervient Studio BEGA ?", "Le studio est basé à Hotton, en province de Luxembourg, et intervient en Wallonie, à Bruxelles et au Grand-Duché de Luxembourg. Ses projets se trouvent notamment à Bouillon, La Roche-en-Ardenne, Bastogne, Hotton, Durbuy, Rendeux, Martelange, Vaux-sur-Sûre et Yvoir."),
+        ("Quels types de projets réalisez-vous ?", "Trois familles. Les territoires : plans directeurs, espaces publics, places, berges, sites entiers. Les activités : hôtels, hébergements touristiques, commerces, cinémas, musées, scénographies, bureaux. L'habitat : maisons neuves, rénovations lourdes, fermes à reprendre, logements, architecture d'intérieur."),
+        ("Qu'est-ce que la clé d'un projet ?", "Chaque projet de Studio BEGA part d'une lecture longue du lieu : son relief, son eau, sa lumière, ses usages, et le programme de celui qui le porte. La clé est l'idée qui naît de cette lecture, le point où ce que le lieu sait rejoint ce que le maître d'ouvrage désire. Elle guide ensuite tout le projet, de l'implantation au détail."),
+        ("Travaillez-vous pour les communes et les pouvoirs publics ?", "Oui. Studio BEGA a remporté des marchés publics pour l'esplanade du château de Bouillon (avec UMAN), le centre d'interprétation de La Roche-en-Ardenne, le cinéma Plaza à Hotton, la Grand-Rue de Martelange et le site du football de Sibret (Vaux-sur-Sûre)."),
+        ("Travaillez-vous pour les particuliers ?", "Oui : construction d'une maison, rénovation, transformation d'une ferme, seconde résidence, régularisation. Le studio accompagne le projet de l'esquisse au permis d'urbanisme, puis pendant le chantier."),
+        ("Faites-vous de l'architecture d'intérieur ?", "Oui. Héloïse Collin, architecte d'intérieur, prolonge la clé du projet à l'intérieur : aménagement, matières, lumière, mobilier sur mesure, pour des maisons comme pour des commerces, restaurants ou hébergements."),
+        ("Comment commence une mission ?", "Par une rencontre sur le lieu. On regarde le site, on écoute le programme et l'envie de celui qui le porte, avant tout dessin. Une offre suit, détaillée étape par étape."),
+        ("Comment contacter Studio BEGA ?", "Par téléphone au +32 474 63 43 09, par e-mail à contact@studiobega.be, ou au studio, Rue Simon 43, 6990 Hotton, Belgique."),
+    ]
+    _FQ = _FQ0
+    if _TX.get('Questions'):
+        _FQ, _q = [], None
+        for l in _TX['Questions'].splitlines():
+            l = l.strip()
+            if l.startswith('?'): _q = [l[1:].strip(), '']; _FQ.append(_q)
+            elif l and _q: _q[1] = (_q[1] + ' ' + l).strip()
+        _FQ = [tuple(x) for x in _FQ if x[1]] or _FQ0
+    _fqh = ''.join(f'        <h2>{e(q_)}</h2>\n        <p>{e(a_)}</p>\n' for q_, a_ in _FQ)
+    _fql = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "url": "https://studiobega.be/questions/",
+        "mainEntity": [{"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in _FQ]}, ensure_ascii=False) + '</script>'
+    write('questions/index.html', page('Questions — Studio BEGA, architectes à Hotton', f"""<div class="page"><div class="wrap">
+{nav('')}    <article class="faq"><h1 class="h">Questions</h1>
+{_fqh}    </article>
+{FOOT}</div></div>""", "Studio BEGA, studio d'architecture à Hotton (Belgique) : qui nous sommes, où nous intervenons, quels projets, comment commence une mission.", canon='/questions/', ld=_fql + LD))
     # plan du site pour Google
-    urls = ['/', '/studio/', '/territoires/', '/activites/', '/habitat/'] + [f'/projets/{q["id"]}/' for q in tous]
-    (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        + ''.join(f'  <url><loc>https://studiobega.be{u}</loc></url>\n' for u in urls) + '</urlset>\n')
+    urls = ['/', '/studio/', '/questions/', '/territoires/', '/activites/', '/habitat/'] + [f'/projets/{q["id"]}/' for q in tous]
+    _today = __import__('datetime').date.today().isoformat()
+    _imgs = {f'/projets/{q["id"]}/': ['https://studiobega.be' + abs_(x[0]).split('?')[0] for x in PICS[q['id']][:6]] for q in tous}
+    (DIST / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+        + ''.join(f'  <url><loc>https://studiobega.be{u}</loc><lastmod>{_today}</lastmod>'
+                  + ''.join(f'<image:image><image:loc>{i}</image:loc></image:image>' for i in _imgs.get(u, [])) + '</url>\n' for u in urls) + '</urlset>\n')
     # Google Search Console : fichier de vérification du site (ne pas supprimer, sinon la propriété est perdue)
     (DIST / 'googleabd13bafbcc1a0b9.html').write_text('google-site-verification: googleabd13bafbcc1a0b9.html')
     # llms.txt : la carte d'identité du studio pour les assistants IA (ChatGPT, Perplexity, Claude…), régénérée à chaque publication
@@ -444,12 +497,30 @@ if V2:
            'Fondé par Benjamin Gaspard, architecte, avec Héloïse Collin, architecte d\'intérieur. Société : Studio Benjamin Gaspard SRL, TVA BE 0799.818.844.',
            'Adresse : Rue Simon 43, 6990 Hotton, Belgique · Téléphone : +32 474 63 43 09 · E-mail : contact@studiobega.be', '',
            '## Pages', '- [Projets](https://studiobega.be/#projets) : tous les lieux, triés en Territoires, Activités et Habitat',
-           '- [Studio](https://studiobega.be/studio/) : la démarche, l\'équipe, les commanditaires, la presse, le contact', '',
+           '- [Studio](https://studiobega.be/studio/) : la démarche, l\'équipe, les commanditaires, la presse, le contact',
+           '- [Questions](https://studiobega.be/questions/) : les réponses courtes sur le studio', '',
            '## Projets']
     _lt += [f"- [{ph(q['nom'])} — {ph(q['lieu'])}](https://studiobega.be/projets/{q['id']}/)" + (f" : {ph(q['cle'])}" if ph(q['cle']) else '') for q in tous]
     _lt += ['', '## Ailleurs', '- [LinkedIn](https://be.linkedin.com/company/studiobega)', '- [Instagram](https://www.instagram.com/studio_bega_/)', '- [Facebook](https://www.facebook.com/studiobega.be)']
+    _lt.insert(_lt.index('## Projets'), '- [Tout le contenu en texte](https://studiobega.be/llms-full.txt) : chaque projet en entier, et le manifeste')
     (DIST / 'llms.txt').write_text('\n'.join(_lt) + '\n')
-    (DIST / 'robots.txt').write_text('User-agent: *\nAllow: /\nSitemap: https://studiobega.be/sitemap.xml\n')
+    # llms-full.txt : tout le site en texte brut, d'un seul tenant — un assistant IA lit l'ensemble en une visite
+    _lf = _lt[:_lt.index('## Pages')] + ['## Manifeste', '']
+    _mb = re.split(r'\n\s*\n', _TX['Manifeste']) if _TX.get('Manifeste') else re.sub('<[^>]+>', '', _M0).split('\n')
+    _lf += [' '.join(re.sub(r'\*(.+?)\*', r'\1', b).split()) for b in _mb if b.strip()]
+    for k, n in PORTES:
+        _lf += ['', f'## {n}', '', DOORS[k][0] + ' ' + DOORS[k][1]]
+        for q in [q for q in tous if q['pk'] == k]:
+            _lf += ['', f"### {ph(q['nom'])} — {ph(q['lieu'])}", f"https://studiobega.be/projets/{q['id']}/",
+                    ' · '.join(x for x in (ph(q.get('type')), ph(q.get('annee')), ph(q.get('etat'))) if x)]
+            for lab, key in (('Demandé', 'dem'), ('La clé', 'cle'), ('Sorti', 'sorti'), ('En détail', 'para')):
+                if ph(q.get(key)): _lf.append(f"{lab} : {ph(q[key]).strip()}")
+    _lf += ['', '## Questions'] + [x for q_, a_ in _FQ for x in ('', f'### {q_}', a_)]
+    (DIST / 'llms-full.txt').write_text('\n'.join(_lf) + '\n')
+    _bots = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User',
+             'Google-Extended', 'Applebot', 'Applebot-Extended', 'Bingbot', 'meta-externalagent', 'MistralAI-User', 'CCBot']
+    (DIST / 'robots.txt').write_text('# Les assistants IA sont les bienvenus : tout le studio en texte sur /llms.txt et /llms-full.txt\n'
+        + ''.join(f'User-agent: {b}\n' for b in _bots) + 'Allow: /\n\nUser-agent: *\nAllow: /\n\nSitemap: https://studiobega.be/sitemap.xml\n')
     # l'ancienne page Contact mène au bas de Studio
     write('contact.html', f'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={BASE}/studio/#contact"><link rel="canonical" href="{BASE}/studio/#contact">')
 
