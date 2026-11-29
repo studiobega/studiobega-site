@@ -16,116 +16,178 @@
 <style>
 @font-face{font-family:Poppins;font-weight:400;src:url(poppins-400.ttf) format('truetype');font-display:swap}
 @font-face{font-family:Poppins;font-weight:500;src:url(poppins-500.ttf) format('truetype');font-display:swap}
-:root{--bg:#f6f6f4;--card:#ffffff;--ink:#1a1a1a;--muted:#6f6f6b;--line:#dcdcd7;--chip:#efefeb;--accent:#f5c800;
+:root{--bg:#f6f6f4;--card:#ffffff;--ink:#1a1a1a;--muted:#77776f;--line:#e2e2dc;--chip:#f0f0ec;--accent:#f5c800;
   --font:Poppins,ui-sans-serif,system-ui,-apple-system,sans-serif;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
 button,input{font:inherit;color:inherit}
-#carte{position:fixed;inset:0;width:100vw;height:100vh}
+#carte{position:fixed;inset:0}
 .maplibregl-ctrl-attrib{font-size:10px;font-family:var(--font)}
-.pt{cursor:pointer;display:flex;flex-direction:column;align-items:center;pointer-events:auto}
+[hidden]{display:none!important}
+
+/* ── fenêtres flottantes (Carte, Projets) : déplaçables, rangées à gauche, à droite ou en bas ── */
+.fen{position:fixed;z-index:5;width:288px;max-height:calc(100vh - 28px - var(--safe-t) - var(--safe-b));display:flex;flex-direction:column;
+  background:rgba(255,255,255,.97);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.fen.g{left:14px;top:calc(14px + var(--safe-t))}
+.fen.d{right:14px;top:calc(14px + var(--safe-t))}
+.fen.b{left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));width:min(560px,calc(100vw - 28px));max-height:42vh}
+.fen.libre{transform:none}
+#fenCarte.g~#fenProj.g,#fenCarte.d~#fenProj.d{top:auto;bottom:calc(14px + var(--safe-b))}
+#fenCarte.b~#fenProj.b{bottom:calc(24px + 42vh + var(--safe-b))}
+.fen .tete{display:flex;align-items:center;gap:4px;padding:9px 9px 9px 14px;cursor:grab;touch-action:none}
+.fen .tete b{font-weight:500;font-size:12px;letter-spacing:.08em;text-transform:uppercase;flex:1;white-space:nowrap}
+.fen .tete .n{color:var(--muted);font-weight:400;letter-spacing:0;text-transform:none;margin-left:6px}
+.fen .tete button{border:0;background:none;width:26px;height:26px;border-radius:7px;color:var(--muted);cursor:pointer;padding:0;display:grid;place-items:center}
+.fen .tete button:hover,.fen .tete button[aria-pressed=true]{background:var(--chip);color:var(--ink)}
+.fen .tete svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+.fen .corps{overflow:auto;padding:0 14px 14px}
+.fen.plie .corps{display:none}
+.fen.plie{width:auto}
+.fen.plie [data-plier] svg{transform:rotate(-90deg)}
+h4{margin:12px 0 7px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+h4:first-child{margin-top:2px}
+
+/* fonds : vignettes */
+.fonds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fonds button{border:1px solid var(--line);background:#fff;border-radius:11px;padding:5px 5px 6px;cursor:pointer;text-align:center;font-size:12px}
+.fonds button i{display:block;height:34px;border-radius:7px;margin-bottom:4px}
+.fonds button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:500}
+.seg{display:flex;background:var(--chip);border-radius:10px;padding:3px}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:7px 6px;cursor:pointer;font-size:13px}
+.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1);font-weight:500}
+.ligneR{display:flex;align-items:center;gap:10px;margin:8px 0}
+.ligneR span{min-width:58px;color:var(--muted);font-size:13px}
+input[type=range]{flex:1;accent-color:var(--ink)}
+.v{min-width:40px;text-align:right;font-variant-numeric:tabular-nums;font-size:13px;font-weight:400}
+.puces{display:flex;flex-wrap:wrap;gap:6px}
+.puce{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;cursor:pointer;font-size:12.5px}
+.puce{color:var(--muted)}
+.puce[aria-pressed=true]{background:#fffbe6;border-color:var(--accent);color:var(--ink)}
+.plus{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.plus summary{cursor:pointer;color:var(--muted);font-size:12.5px;list-style:none}
+.plus summary::-webkit-details-marker{display:none}
+.mini{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 11px;cursor:pointer;font-size:12.5px}
+.champ{width:100%;border:1px solid var(--line);border-radius:9px;padding:7px 10px;margin:2px 0 6px;-webkit-user-select:text;user-select:text}
+
+/* projets */
+.proj{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.proj:last-child{border-bottom:0}
+.proj .pt0{width:10px;height:10px;border-radius:50%;margin-top:5px;flex:none;border:2px solid #1a1a1a;background:#1a1a1a}
+.proj .pt0.pros{background:#fff;border-color:#9a9a94}
+.proj .pt0.autre{background:#d6d6d0;border-color:#d6d6d0}
+.proj .pt0.vue{box-shadow:0 0 0 3px var(--accent)}
+.proj .t{flex:1;min-width:0}
+.proj .t b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.proj .t small{color:var(--muted);font-size:11.5px}
+.proj .vueB{border:1px solid var(--accent);background:#fff;border-radius:999px;padding:3px 9px;font-size:11.5px;cursor:pointer;flex:none;margin-top:1px}
+.proj .vueB[aria-pressed=true]{background:var(--accent)}
+.proj.sansgeo .t b{color:var(--muted)}
+.veille{background:#fffbe6;border:1px solid #f3e4a0;border-radius:12px;padding:10px;margin:10px 0 6px}
+.veille .km{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px}
+.veille .km b{display:block;color:var(--ink);font-size:16px;font-weight:500}
+.outils{display:flex;flex-wrap:wrap;gap:6px}
+.outils button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:7px 10px;font-size:12.5px;cursor:pointer}
+.outils button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.outils button.jaune{background:var(--accent);border-color:var(--accent);font-weight:500}
+.outils button.jaune[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink)}
+.outils button:disabled{opacity:.4}
+.etatS{font-size:11.5px;color:var(--muted);margin-top:10px;display:flex;align-items:center;gap:7px}
+.pastille{width:8px;height:8px;border-radius:50%;background:#c9c9c4;flex:none}
+.pastille.ok{background:var(--accent)}.pastille.attente{background:#fff;box-shadow:inset 0 0 0 2px var(--accent)}
+
+/* marqueurs des points de veille */
+.pt{cursor:pointer;display:flex;flex-direction:column;align-items:center}
 .pt i{width:14px;height:14px;border-radius:50%;background:#fff;border:2px solid #1a1a1a;box-shadow:0 0 0 3px rgba(255,255,255,.55)}
 .pt.prop i{background:var(--accent)}.pt.sel i{width:18px;height:18px;box-shadow:0 0 0 4px var(--accent)}
 .pt.masque{opacity:.4}.pt.masque span{text-decoration:line-through}
-.pt span{margin-bottom:5px;font-size:13px;white-space:nowrap;background:rgba(255,255,255,.92);padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
+.pt span{margin-bottom:5px;font-size:12.5px;white-space:nowrap;background:rgba(255,255,255,.94);padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
 .pt.prop span{border-color:var(--accent);border-width:1.5px}.pt.sel span{font-weight:500}
-body.nuit .pt span{background:rgba(20,22,28,.8);color:#f1eee4;border-color:#3a3d48}body.nuit .pt.prop span{border-color:var(--accent)}
+body.nuit .pt span{background:rgba(20,22,28,.82);color:#f1eee4;border-color:#3a3d48}body.nuit .pt.prop span{border-color:var(--accent)}
 body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
-#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.lab{position:absolute;left:0;top:0;font-size:13px;white-space:nowrap;background:rgba(255,255,255,.9);padding:2px 8px;border-radius:6px;border:1px solid var(--line)}
-.lab.prop{border-color:var(--accent);border-width:1.5px}
-.lab.sel{font-weight:500;box-shadow:0 0 0 2px var(--accent)}
-.lab.masque{opacity:.45;text-decoration:line-through}
-.lab.place{background:none;border:0;font-style:italic;color:var(--muted);font-size:12.5px;text-shadow:0 0 3px #fff,0 0 3px #fff}
-body.nuit .lab.place{color:#c9c3b0;text-shadow:0 0 3px #000}
-body.nuit .lab:not(.place){background:rgba(20,22,28,.78);color:#f1eee4;border-color:#3a3d48}
-body.nuit .lab.prop{border-color:var(--accent)}
-.top{position:fixed;left:0;right:0;top:0;padding:calc(12px + var(--safe-t)) 16px 0;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
-.top>*{pointer-events:auto}
-.titre{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:999px;padding:9px 16px;font-weight:500;cursor:pointer}
-.titre::after{content:'';width:7px;height:7px;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:rotate(45deg) translateY(-2px);margin-left:2px}
-.entete{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.titre.proj{font-weight:400;background:rgba(255,255,255,.85)}
-.titre .etq{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.pastille{width:9px;height:9px;border-radius:50%;flex:none;background:#c9c9c4}
-.pastille.ok{background:var(--accent)}.pastille.attente{background:#fff;box-shadow:inset 0 0 0 2px var(--accent)}
-.sep{width:1px;align-self:stretch;margin:6px 2px;background:var(--line);flex:none}
-.bar .seg{background:var(--chip);padding:3px;border-radius:16px}
-.bar .seg button{min-width:0;padding:9px 13px;border-radius:13px}
-.bar .seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1);font-weight:500}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--accent);flex:none}
-.couv{background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;padding:8px 14px;font-size:13px;color:var(--muted);text-align:right;line-height:1.45}
-.couv b{color:var(--ink);font-weight:500;font-size:15px}
-.couv .sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.syncB{margin-top:6px;font-size:12px;color:var(--ink);background:#fff7cf;border-radius:8px;padding:3px 8px;display:inline-block}
-.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + var(--safe-b));display:flex;gap:4px;align-items:center;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:22px;padding:6px;box-shadow:0 6px 24px rgba(0,0,0,.08);max-width:calc(100vw - 20px);overflow-x:auto}
-.bar button{border:0;background:none;border-radius:16px;padding:12px 16px;min-width:64px;font-size:14.5px;white-space:nowrap;cursor:pointer}
-.bar button[aria-pressed=true]{background:var(--chip)}
-.bar button.plus{font-weight:500;background:var(--accent)}
-.bar button.plus[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
-.bar button:disabled{opacity:.4}
-.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + var(--safe-b));width:min(520px,calc(100vw - 20px));max-height:calc(100vh - 170px);overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px 20px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
-.sheet h3{margin:0 0 12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
-.sheet .row{display:flex;gap:10px;align-items:center;margin:10px 0}
-.sheet .x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:22px;padding:6px 10px;color:var(--muted);cursor:pointer}
-.nom{width:100%;border:0;border-bottom:1px solid var(--line);font-size:20px;font-weight:500;padding:4px 30px 8px 0;background:none;outline:none;-webkit-user-select:text;user-select:text}
-.seg{display:flex;background:var(--chip);border-radius:12px;padding:3px}
-.seg button{flex:1;border:0;background:none;border-radius:10px;padding:10px;cursor:pointer}
-.seg button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.1);font-weight:500}
-.stat{font-size:15px;margin:12px 0 2px}.stat b{font-weight:500}
-.geo{font-size:12.5px;color:var(--muted)}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;cursor:pointer}
+.maplibregl-popup-content{font-family:var(--font);border-radius:12px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.pop b{font-weight:500}.pop small{display:block;color:var(--muted);margin-top:2px}
+.pop button{margin-top:8px}
+
+/* fiche d'un point */
+.sheet{position:fixed;z-index:7;left:50%;transform:translateX(-50%);bottom:calc(16px + var(--safe-b));width:min(460px,calc(100vw - 20px));background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.12)}
+.sheet .x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;padding:6px 10px;color:var(--muted);cursor:pointer}
+.nom{width:100%;border:0;border-bottom:1px solid var(--line);font-size:19px;font-weight:500;padding:4px 30px 8px 0;background:none;outline:none;-webkit-user-select:text;user-select:text}
+.stat{font-size:14px;margin:12px 0 2px}.stat b{font-weight:500}
+.geo{font-size:12px;color:var(--muted)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 14px;cursor:pointer}
 .btn.go{background:var(--accent);border-color:var(--accent);font-weight:500}
 .etat{font-size:12px;color:var(--muted);margin-top:10px}
-.grp{border-top:1px solid var(--line);padding-top:12px;margin-top:14px}
-.grp:first-of-type{border:0;margin-top:0;padding-top:0}
-label.tg{display:flex;align-items:center;gap:10px;padding:7px 0}
-label.tg input{width:20px;height:20px;accent-color:var(--ink)}
-input[type=range]{flex:1;accent-color:var(--ink)}
-.v{min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
-.note{font-size:13px;color:var(--muted);margin:6px 0}
-.ligne{display:flex;justify-content:space-between;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:11px 2px;text-align:left;cursor:pointer}
-.ligne small{color:var(--muted)}
-.carte{display:block;width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:14px 16px;margin:8px 0;cursor:pointer}
-.carte[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--accent)}
-.carte span{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-#toast{position:fixed;left:50%;transform:translateX(-50%);top:calc(70px + var(--safe-t));background:rgba(26,26,26,.86);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;max-width:calc(100vw - 40px);text-align:center}
+#toast{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:calc(16px + var(--safe-t));background:rgba(26,26,26,.88);color:#fff;border-radius:12px;padding:10px 16px;font-size:13.5px;max-width:calc(100vw - 40px);text-align:center}
 #gate,#loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);z-index:10}
-.gbox{width:min(360px,calc(100vw - 40px));text-align:center}
+.gbox{width:min(340px,calc(100vw - 40px));text-align:center}
 .logo{font-weight:600;font-size:34px;letter-spacing:.02em}.logo i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--accent);margin-left:4px}
 .gbox p{color:var(--muted);margin:8px 0 26px}
 .gbox input{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:17px;text-align:center;background:#fff;-webkit-user-select:text;user-select:text}
 .gbox button{margin-top:12px;width:100%}
 #gateMsg{min-height:22px;color:var(--muted);font-size:14px}
-[hidden]{display:none!important}
-@media (max-width:560px){.bar button{padding:11px 10px;min-width:0;font-size:13.5px}.bar .seg button{padding:9px 9px}.titre .etq{display:none}.couv{font-size:12px}.titre{padding:8px 13px;font-size:14px}}
+@media (max-width:640px){.fen{width:calc(100vw - 20px)!important;left:10px!important;right:auto!important;transform:none!important;top:auto!important;bottom:calc(10px + var(--safe-b))!important;max-height:46vh}
+  .fen.plie{width:auto!important}#fenProj.plie{left:auto!important;right:10px!important}#fenCarte:not(.plie)~#fenProj:not(.plie){display:none}
+  .fen [data-dock]{display:none}}
 </style>
 </head>
 <body>
 <div id="carte"></div>
 
 <div id="app" hidden>
-  <header class="top">
-    <div class="entete">
-      <button id="terr" class="titre" aria-label="Aller vers une zone"><span class="etq">Zone</span><span id="terrT">Wallonie</span></button>
-      <button id="proj" class="titre proj" aria-label="Changer de projet"><span class="etq">Projet</span><span id="projT">Tour à Tour</span></button>
-      <span id="syncD" class="pastille" title="Airtable"></span>
+  <!-- CARTE : fonds, jour/nuit, réglages -->
+  <section id="fenCarte" class="fen g">
+    <div class="tete"><b>Carte</b>
+      <button data-dock="g" title="Ranger à gauche"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
+      <button data-dock="b" title="Ranger en bas"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 10h13"/></svg></button>
+      <button data-dock="d" title="Ranger à droite"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
+      <button data-plier title="Plier / déplier"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
     </div>
-    <div id="couv" class="couv">
-      <div><span class="sw" style="background:#f5c800"></span>Vu aujourd’hui <b id="couvE">–</b></div>
-      <div id="couvPw"><span class="sw" style="background:#f3dc78"></span>Avec les propositions <b id="couvP">–</b></div>
-      <div id="syncB" class="syncB" hidden></div>
+    <div class="corps">
+      <h4>Fond</h4>
+      <div id="fonds" class="fonds"></div>
+      <h4>Lumière</h4>
+      <div class="seg" id="jourNuit"><button data-n="0" aria-pressed="true">Jour</button><button data-n="1">Nuit</button></div>
+      <div class="ligneR"><span>Relief ×</span><input id="exag" type="range" min="1" max="3" step="0.1" value="1.5"><b id="exagV" class="v">1,5</b></div>
+      <h4>Afficher</h4>
+      <div class="puces" id="aff">
+        <button class="puce" data-k="projets" aria-pressed="true">Projets</button>
+        <button class="puce" data-k="noms" aria-pressed="true">Noms des points</button>
+        <button class="puce" data-k="liens" aria-pressed="true">Liens (nuit)</button>
+        <button class="puce" data-k="maisons" aria-pressed="true">Lumières (nuit)</button>
+      </div>
+      <details class="plus"><summary>Plus…</summary>
+        <div class="ligneR"><span>Heure</span><input id="heure" type="range" min="4" max="24" step="0.05" value="14"><b id="heureV" class="v">14:00</b></div>
+        <div class="btns"><button id="vDessus" class="mini">Vue de dessus</button><button id="vWal" class="mini">Toute la Wallonie</button></div>
+        <h4>Signé</h4><input id="par" class="champ" autocomplete="off">
+        <div class="btns"><button id="verrou" class="mini">Verrouiller la carte</button></div>
+      </details>
     </div>
-  </header>
+  </section>
 
-  <!-- barre construite par main.js depuis les registres : Fond | Nuit | outils du projet | ··· -->
-  <nav id="bar" class="bar" aria-label="Outils"></nav>
+  <!-- PROJETS : tous les projets BEGA, et les vues de veille -->
+  <section id="fenProj" class="fen d">
+    <div class="tete"><b>Projets<span class="n" id="projN"></span></b>
+      <button data-dock="g" title="Ranger à gauche"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
+      <button data-dock="b" title="Ranger en bas"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 10h13"/></svg></button>
+      <button data-dock="d" title="Ranger à droite"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
+      <button data-plier title="Plier / déplier"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
+    </div>
+    <div class="corps">
+      <div class="seg" id="filtre"><button data-f="cours" aria-pressed="true">En cours</button><button data-f="pros">Prospects</button><button data-f="tous">Tous</button></div>
+      <div id="veille" class="veille" hidden>
+        <div class="km"><div>Vu aujourd’hui<b id="couvE">–</b></div><div id="couvPw">Avec propositions<b id="couvP">–</b></div></div>
+        <div class="outils" id="outils"></div>
+      </div>
+      <div id="liste"></div>
+      <div class="etatS"><span id="syncD" class="pastille"></span><span id="syncT">Airtable…</span></div>
+    </div>
+  </section>
 
   <section id="fiche" class="sheet" hidden>
     <button id="fFermer" class="x" aria-label="Fermer">×</button>
     <input id="fNom" class="nom" placeholder="Nom du point" autocomplete="off">
-    <div class="row"><div id="fTypes" class="seg" style="flex:1"><button data-t="belvedere">Belvédère</button><button data-t="tour">Tour</button></div></div>
+    <div class="ligneR"><div id="fTypes" class="seg" style="flex:1"><button data-t="belvedere">Belvédère</button><button data-t="tour">Tour</button></div></div>
     <p id="fStat" class="stat"></p>
     <p id="fGeo" class="geo"></p>
     <div class="btns">
@@ -136,37 +198,9 @@ input[type=range]{flex:1;accent-color:var(--ink)}
     </div>
     <p id="fEtat" class="etat"></p>
   </section>
-
-  <section id="choix" class="sheet" hidden>
-    <button class="x" aria-label="Fermer">×</button>
-    <h3 id="choixT">Territoire</h3>
-    <div id="choixL"></div>
-  </section>
-
-  <section id="plus" class="sheet" hidden>
-    <button class="x" aria-label="Fermer">×</button>
-    <div class="grp"><h3>Heure de la vue</h3>
-      <div class="row"><input id="heure" type="range" min="4" max="24" step="0.05" value="14"><span id="heureV" class="v">14:00</span></div></div>
-    <div class="grp"><h3>Afficher</h3>
-      <label class="tg"><input id="c_maisons" type="checkbox" checked>Maisons (lumières la nuit)</label>
-      <label class="tg"><input id="c_liens" type="checkbox" checked>Liens entre les points qui se voient</label>
-      <label class="tg"><input id="c_rivieres" type="checkbox" checked>Rivières</label>
-      <label class="tg"><input id="c_noms" type="checkbox" checked>Noms des points</label>
-      <div class="row"><span>Relief ×</span><input id="exag" type="range" min="1" max="3" step="0.1" value="1.5"><span id="exagV" class="v">1,5</span></div></div>
-    <div class="grp"><h3>Vue</h3>
-      <div class="btns" style="margin-top:0"><button id="vSud" class="btn">Vue d’ensemble</button><button id="vDessus" class="btn">De dessus</button></div></div>
-    <div id="gPoints" class="grp"><h3>Points proposés</h3><div id="liste"></div>
-      </div>
-    <div class="grp"><h3>Airtable</h3><p id="syncT" class="note"></p>
-      <div class="btns" style="margin-top:4px"><button id="sync" class="btn">Synchroniser</button></div></div>
-    <div class="grp"><h3>Signé</h3>
-      <div class="row"><input id="par" class="btn" style="flex:1;text-align:left" autocomplete="off"></div>
-      <div class="btns" style="margin-top:4px"><button id="verrou" class="btn">Verrouiller la carte</button></div></div>
-  </section>
 </div>
 
 <div id="toast" hidden></div>
-
 <div id="gate" hidden>
   <form id="gateForm" class="gbox">
     <div class="logo">BEGA<i></i></div>
@@ -177,7 +211,6 @@ input[type=range]{flex:1;accent-color:var(--ink)}
   </form>
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
-
 <script src="app.js" type="module"></script>
 </body>
 </html>
