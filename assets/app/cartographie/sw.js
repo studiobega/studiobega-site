@@ -2,7 +2,7 @@
 // L'app : réseau d'abord (les mises à jour arrivent seules), sinon ce qui est gardé.
 // Les tuiles de carte (WalOnMap, OpenStreetMap, altitudes) : gardées dès qu'on les a vues → les zones déjà
 // regardées restent disponibles sans réseau (les plus anciennes s'effacent au-delà de ~6000 tuiles).
-const V = 'bega-carto-v3', T = 'bega-carto-tuiles-v1', MAX = 6000;
+const V = 'bega-carto-e8a50adcab', T = 'bega-carto-tuiles-v1', MAX = 6000;
 const SHELL = ['./', 'index.html', 'app.js', 'calcul.js', 'maplibre-gl.css', 'manifest.webmanifest', 'poppins-400.ttf', 'poppins-500.ttf', 'icon-180.png', 'icon-512.png'];
 const TUILES = /^(geoservices\.wallonie\.be|tiles\.openfreemap\.org|s3\.amazonaws\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
@@ -19,6 +19,6 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   if (TUILES.test(u.hostname)) { e.respondWith(tuile(e.request).catch(() => caches.match(e.request))); return; }
   if (u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(res => { const c = res.clone(); if (res.ok) caches.open(V).then(x => x.put(e.request, c)); return res; })
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then(res => { const c = res.clone(); if (res.ok) caches.open(V).then(x => x.put(e.request, c)); return res; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
 });
