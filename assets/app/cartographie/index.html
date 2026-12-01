@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Carto BEGA">
 <meta name="theme-color" content="#f6f6f4">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="maplibre-gl.css?v=e8a50adcab">
+<link rel="stylesheet" href="maplibre-gl.css?v=5b33508d78">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Cartographie · Studio BEGA</title>
 <style>
@@ -110,6 +110,18 @@ input[type=range]{flex:1;accent-color:var(--ink)}
 .oinfo{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);margin:8px 0 2px}
 .oinfo span{flex:1}
 .oinfo.eteint{font-style:italic}
+.eauR{gap:10px}.pastilles{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.pastilles button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);cursor:pointer;padding:0}
+.pastilles button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
+.pastilles input{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+#orbite{position:fixed;z-index:4;left:10px;bottom:calc(128px + var(--safe-b));width:58px;height:58px;border-radius:50%;border:0;cursor:grab;touch-action:none;
+  background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+  box-shadow:0 8px 24px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.08);display:grid;place-items:center;padding:0;color:var(--ink)}
+#orbite svg{position:absolute;inset:8px;width:42px;height:42px;fill:none;stroke:currentColor;stroke-width:1.4;opacity:.55}
+#orbite b{font-size:11px;font-weight:600;letter-spacing:.04em;position:relative}
+#orbite[aria-pressed=true]{box-shadow:0 8px 24px rgba(0,0,0,.14),0 0 0 2.5px var(--accent)}
+#orbite:active{cursor:grabbing}
+.astuce{font-size:11.5px;color:var(--muted);line-height:1.45;margin:8px 0 2px}
 .ohp{display:flex;align-items:center;justify-content:space-between}
 .interr{position:relative;width:44px;height:26px;border-radius:13px;border:0;background:rgba(118,118,128,.22);cursor:pointer;transition:background .2s;flex:none;padding:0}
 .interr::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2);transition:transform .2s}
@@ -168,6 +180,8 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
 <div id="carte"></div>
 
 <div id="app" hidden>
+  <!-- 3D : glisser dans le rond = tourner (gauche-droite) et incliner (haut-bas) ; toucher = 3D / vue de dessus -->
+  <button id="orbite" title="Glisse pour tourner et incliner · touche pour passer en 3D ou à plat" aria-pressed="false"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="12" ry="5.5"/><path d="M24.5 11.5l3.5 2.2-3.9 1.3"/><path d="M16 4v24" stroke-dasharray="2 2.5"/></svg><b>3D</b></button>
   <!-- CARTE : fonds, jour/nuit, réglages -->
   <section id="fenCarte" class="fen g">
     <div class="tete"><b>Carte</b>
@@ -179,6 +193,7 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
     <div class="corps">
       <h4>Fond</h4>
       <div id="fonds" class="fonds"></div>
+      <div id="eauR" class="ligneR eauR" hidden><span>Eau</span><div id="eauC" class="pastilles"></div></div>
       <h4>Lumière</h4>
       <div class="seg" id="jourNuit"><button data-n="0" aria-pressed="true">Jour</button><button data-n="1">Nuit</button></div>
       <div class="ligneR"><span>Relief ×</span><input id="exag" type="range" min="1" max="3" step="0.1" value="1.5"><b id="exagV" class="v">1,5</b></div>
@@ -192,6 +207,7 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
       </div>
       <details class="plus"><summary>Plus…</summary>
         <div class="ligneR"><span>Heure</span><input id="heure" type="range" min="4" max="24" step="0.05" value="14"><b id="heureV" class="v">14:00</b></div>
+        <p class="astuce">3D : glisse le rond « 3D » (en bas à gauche) · clavier ← → tourner, ↑ ↓ incliner, + − zoom · souris : ⌥ (alt) + glisser, ou clic droit + glisser</p>
         <div class="btns"><button id="vDessus" class="mini">Vue de dessus</button><button id="v3d" class="mini">Vue 3D</button><button id="vWal" class="mini">Toute la Wallonie</button></div>
         <h4>Signé</h4><input id="par" class="champ" autocomplete="off">
         <div class="btns"><button id="verrou" class="mini">Verrouiller la carte</button></div>
@@ -246,6 +262,6 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
   </form>
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
-<script src="app.js?v=e8a50adcab" type="module"></script>
+<script src="app.js?v=5b33508d78" type="module"></script>
 </body>
 </html>
