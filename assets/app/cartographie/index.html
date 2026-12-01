@@ -10,7 +10,7 @@
 <meta name="apple-mobile-web-app-title" content="Carto BEGA">
 <meta name="theme-color" content="#f6f6f4">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="maplibre-gl.css?v=7ff05ebbff">
+<link rel="stylesheet" href="maplibre-gl.css?v=b144db643b">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Cartographie · Studio BEGA</title>
 <style>
@@ -113,7 +113,11 @@ input[type=range]{flex:1;accent-color:var(--ink)}
 .eauR{gap:10px}.pastilles{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 .pastilles button{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.12);cursor:pointer;padding:0}
 .pastilles button[aria-pressed=true]{box-shadow:0 0 0 2px var(--accent)}
-.pastilles input{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+.pastilles input{-webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;border:0;padding:0;cursor:pointer;
+  background:conic-gradient(#e94b3c,#f5c800,#3dbb6b,#2f8fd8,#9b59b6,#e94b3c);box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.pastilles input::-webkit-color-swatch-wrapper{padding:0}.pastilles input::-webkit-color-swatch{border:0;border-radius:50%;opacity:0}
+.pastilles input::-moz-color-swatch{border:0;opacity:0}
+.eauR span{flex:none;width:auto!important}.eauR .pastilles{flex:1;flex-wrap:nowrap;gap:6px;justify-content:flex-end}
 #orbite{position:fixed;z-index:4;left:10px;bottom:calc(128px + var(--safe-b));width:58px;height:58px;border-radius:50%;border:0;cursor:grab;touch-action:none;
   background:rgba(255,255,255,.72);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
   box-shadow:0 8px 24px rgba(0,0,0,.14),0 0 0 .5px rgba(0,0,0,.08);display:grid;place-items:center;padding:0;color:var(--ink)}
@@ -262,6 +266,6 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
   </form>
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
-<script src="app.js?v=7ff05ebbff" type="module"></script>
+<script src="app.js?v=b144db643b" type="module"></script>
 </body>
 </html>
