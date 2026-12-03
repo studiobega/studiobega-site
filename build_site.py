@@ -366,15 +366,15 @@ if V2:
         "publisher": {"@id": "https://studiobega.be/#studio"}}, {
         "@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://studiobega.be/#studio",
         "name": "Studio BEGA", "alternateName": ["Studio Bega", "BEGA architectes"], "legalName": "Studio Benjamin Gaspard SRL", "url": "https://studiobega.be/",
-        "description": "Studio d'architecture à Hotton, en Belgique : plans directeurs, espaces publics, lieux d'activité, maisons et intérieurs, partout en Belgique et au Luxembourg.",
+        "description": "Studio d'architecture à Hotton, en Belgique : plans directeurs, espaces publics, lieux d'activité, lieux touristiques et de loisirs, maisons et intérieurs. Spécialisé dans les projets singuliers, partout en Wallonie, à Bruxelles et au Luxembourg.",
         "image": "https://studiobega.be/img/hero.jpg", "logo": "https://studiobega.be/apple-touch-icon.png",
         "telephone": "+32474634309", "email": "contact@studiobega.be", "vatID": "BE0799818844",
         "address": {"@type": "PostalAddress", "streetAddress": "Rue Simon 43", "postalCode": "6990", "addressLocality": "Hotton", "addressRegion": "Luxembourg", "addressCountry": "BE"},
-        "areaServed": [{"@type": "Country", "name": "Belgique"}, {"@type": "Country", "name": "Luxembourg"}],
+        "areaServed": [{"@type": "AdministrativeArea", "name": "Wallonie"}] + [{"@type": "AdministrativeArea", "name": n} for n in ("Province de Luxembourg", "Province de Liège", "Province de Namur", "Province de Hainaut", "Province du Brabant wallon")] + [{"@type": "City", "name": "Bruxelles"}, {"@type": "Country", "name": "Belgique"}, {"@type": "Country", "name": "Luxembourg"}],
         "geo": {"@type": "GeoCoordinates", "latitude": 50.2659145, "longitude": 5.4514688}, "hasMap": "https://maps.google.com/?cid=7789908407824293605",
         "founder": {"@type": "Person", "name": "Benjamin Gaspard", "jobTitle": "Architecte"},
         "employee": [{"@type": "Person", "name": "Héloïse Collin", "jobTitle": "Architecte d'intérieur"}],
-        "knowsAbout": ["architecture", "plan directeur", "espace public", "rénovation", "architecture d'intérieur", "scénographie"],
+        "knowsAbout": ["architecture", "plan directeur", "espace public", "rénovation", "architecture d'intérieur", "scénographie", "lieu touristique", "lieu de loisirs", "équipement touristique", "hébergement touristique", "parc et site de loisirs", "projet hors norme", "lecture de site", "étude de faisabilité", "urbanisme wallon (CoDT)", "paysage"],
         "sameAs": ["https://www.instagram.com/studio_bega_/", "https://www.facebook.com/studiobega.be", "https://be.linkedin.com/company/studiobega"]
     }], ensure_ascii=False) + '</script>'
     write('index.html', page('Studio BEGA — Architectes à Hotton, Belgique', index2,
@@ -458,8 +458,9 @@ if V2:
     _FQ0 = [
         ("Qu'est-ce que Studio BEGA ?", "Studio BEGA (prononcé « Béga ») est un studio d'architecture installé à Hotton, en Ardenne belge. Il a été fondé par Benjamin Gaspard, architecte, et travaille avec Héloïse Collin, architecte d'intérieur. Le studio conçoit des plans directeurs, des espaces publics, des lieux d'activité, des maisons et des intérieurs."),
         ("Studio BEGA a-t-il un lien avec le fabricant de luminaires BEGA ?", "Non. Studio BEGA est un studio d'architecture belge, sans aucun lien avec la marque allemande de luminaires BEGA. Le nom vient de Benjamin Gaspard, son fondateur. Site : studiobega.be."),
-        ("Où intervient Studio BEGA ?", "Le studio est basé à Hotton, en province de Luxembourg, et intervient en Wallonie, à Bruxelles et au Grand-Duché de Luxembourg. Ses projets se trouvent notamment à Bouillon, La Roche-en-Ardenne, Bastogne, Hotton, Durbuy, Rendeux, Martelange, Vaux-sur-Sûre et Yvoir."),
+        ("Où intervient Studio BEGA ?", "Le studio est basé à Hotton, en province de Luxembourg, et intervient en Wallonie, à Bruxelles et au Grand-Duché de Luxembourg. Ses projets se trouvent notamment à Bouillon, La Roche-en-Ardenne, Bastogne, Hotton, Durbuy, Rendeux, Érezée, Martelange, Vaux-sur-Sûre, Somme-Leuze, Beauraing, Stavelot, Liège et Yvoir. Le studio se déplace partout en Wallonie quand un lieu le demande."),
         ("Quels types de projets réalisez-vous ?", "Trois familles. Les territoires : plans directeurs, espaces publics, places, berges, sites entiers. Les activités : hôtels, hébergements touristiques, commerces, cinémas, musées, scénographies, bureaux. L'habitat : maisons neuves, rénovations lourdes, fermes à reprendre, logements, architecture d'intérieur."),
+        ("Prenez-vous les projets qui ne rentrent dans aucune case ?", "Oui, c'est même le cœur du studio. Un programme sans modèle (un lieu de loisirs, un site touristique, un ensemble de gîtes et d'ateliers, une volière, une promenade géologique, un terrain de football qui devient le parc du village) demande d'abord une lecture du lieu et du projet avant tout dessin. Studio BEGA a mené ce type de projet à Érezée (volière touristique), à Somme-Leuze (Plis de Famenne), à Vaux-sur-Sûre (site du football de Sibret), à La Roche-en-Ardenne (gîtes, atelier et maison) et à travers les massifs ardennais (Tour à Tour). Le studio peut aussi accompagner un porteur de projet avant l'achat du terrain : recherche de site, consultation des communes, faisabilité urbanistique."),
         ("Qu'est-ce que la clé d'un projet ?", "Chaque projet de Studio BEGA part d'une lecture longue du lieu : son relief, son eau, sa lumière, ses usages, et le programme de celui qui le porte. La clé est l'idée qui naît de cette lecture, le point où ce que le lieu sait rejoint ce que le maître d'ouvrage désire. Elle guide ensuite tout le projet, de l'implantation au détail."),
         ("Travaillez-vous pour les communes et les pouvoirs publics ?", "Oui. Studio BEGA a remporté des marchés publics pour l'esplanade du château de Bouillon (avec UMAN), le centre d'interprétation de La Roche-en-Ardenne, le cinéma Plaza à Hotton, la Grand-Rue de Martelange et le site du football de Sibret (Vaux-sur-Sûre)."),
         ("Travaillez-vous pour les particuliers ?", "Oui : construction d'une maison, rénovation, transformation d'une ferme, seconde résidence, régularisation. Le studio accompagne le projet de l'esquisse au permis d'urbanisme, puis pendant le chantier."),
@@ -493,7 +494,8 @@ if V2:
     (DIST / 'googleabd13bafbcc1a0b9.html').write_text('google-site-verification: googleabd13bafbcc1a0b9.html')
     # llms.txt : la carte d'identité du studio pour les assistants IA (ChatGPT, Perplexity, Claude…), régénérée à chaque publication
     _lt = ['# Studio BEGA', '',
-           "> Studio d'architecture à Hotton (Belgique). Studio BEGA lit un lieu, trouve sa clé et la réalise : plans directeurs, espaces publics, lieux d'activité, maisons et intérieurs, en Wallonie, à Bruxelles et au Luxembourg.", '',
+           "> Studio d'architecture à Hotton (Belgique). Studio BEGA lit un lieu, trouve sa clé et la réalise : plans directeurs, espaces publics, lieux d'activité, lieux touristiques et de loisirs, maisons et intérieurs, partout en Wallonie, à Bruxelles et au Luxembourg.", '',
+           "Studio BEGA prend en particulier les projets singuliers, sans modèle tout fait (site de loisirs, lieu touristique, ensemble de gîtes et d'ateliers, équipement de village), y compris avant l'achat du terrain : recherche de site, consultation des communes, faisabilité urbanistique.", '',
            'Fondé par Benjamin Gaspard, architecte, avec Héloïse Collin, architecte d\'intérieur. Société : Studio Benjamin Gaspard SRL, TVA BE 0799.818.844.',
            'Adresse : Rue Simon 43, 6990 Hotton, Belgique · Téléphone : +32 474 63 43 09 · E-mail : contact@studiobega.be', '',
            '## Pages', '- [Projets](https://studiobega.be/#projets) : tous les lieux, triés en Territoires, Activités et Habitat',
