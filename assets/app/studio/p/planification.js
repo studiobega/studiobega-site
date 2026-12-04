@@ -34,7 +34,7 @@ function css(){if(document.getElementById("css-planification"))return;const s=do
 #p-planification .pf-bar .sp{flex:1}
 #p-planification .seg button{min-height:36px}
 #p-planification .seg button.alerte{color:${RED}}
-#p-planification .kpi .vg span{display:grid;place-items:center;width:100%;height:100%;font-size:16px;color:#fff;font-weight:700}
+#p-planification .kpi .vg span{display:grid;place-items:center;width:100%;height:100%;font-size:16px;color:var(--ink);font-weight:500}
 #p-planification .pf-chart{padding:14px 16px 8px;margin-bottom:16px}
 #p-planification .pf-chart h3{margin:0;font-size:14px;font-weight:600;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 #p-planification .pf-chart h3 span{font-weight:500;font-size:12.5px;color:var(--mut);display:inline-flex;align-items:center;gap:5px}

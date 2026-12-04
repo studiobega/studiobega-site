@@ -12,7 +12,7 @@ const S={filtre:TOUS,q:""};
 const esc=B.esc;
 const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const str=v=>v==null?"":typeof v==="string"?v:typeof v==="number"?String(v):B.sel(v);
-const AV=[["#B9C7B2","#6F8577"],["#C9D6E6","#5E7F9A"],["#E4D8BC","#A8916A"],["#D9C8E3","#8E6FA6"],["#F2D45C","#C99A00"],["#A9BFA0","#4D6553"],["#BFD0D4","#5F8C99"],["#F0C3A5","#C9784A"]];
+const AV=[["#B9C7B2","#6F8577"],["#C9D6E6","#5E7F9A"],["#E4D8BC","#A8916A"],["#D9C8E3","#8E6FA6"],["#F2D45C","#C99A00"],["#A9BFA0","#4D6553"],["#BFD0D4","#5F8C99"]];
 const hash=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)};
 function initiales(n){const w=String(n||"").replace(/[^\p{L}\p{N} '-]/gu," ").split(/[\s'-]+/).filter(Boolean);
  if(!w.length)return"?";return(w.length>1?w[0][0]+w[w.length-1][0]:w[0].slice(0,2)).toUpperCase()}
