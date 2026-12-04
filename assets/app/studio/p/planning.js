@@ -40,7 +40,7 @@ let D=null,EL=null,TIP=null;
 
 function css(){if(document.getElementById("css-planning"))return;const s=document.createElement("style");s.id="css-planning";s.textContent=`
 #p-planning .card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(21,22,19,.09);border-radius:12px;box-shadow:none}
-#p-planning .pl-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+#p-planning .pl-kpis{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
 #p-planning .pl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
 #p-planning .pl-bar .sp{flex:1}
 #p-planning .seg button{min-height:36px}
@@ -180,13 +180,14 @@ function draw(){
  const avail=Math.max(0,(el.clientWidth||window.innerWidth)-LEFT-2);
  PX=Math.max((ZOOMS.find(z=>z[0]===S.zoom)||ZOOMS[0])[2],avail/Math.max(1,range.end-range.start));AVAIL=el.clientWidth;
  const width=(range.end-range.start)*PX;
- const tot=visible.reduce((t,g)=>t+g.total,0);
-  const retard=visible.filter(g=>g.et.w==="En retard").length;
+ // € prévus sur l'exercice en cours (1er oct. → 30 sept.) : étapes des dossiers affichés qui se terminent dans l'exercice
+ const now=new Date(),y0=now.getMonth()>=9?now.getFullYear():now.getFullYear()-1,ex0=toDay(y0+"-10-01"),ex1=toDay((y0+1)+"-09-30");
+ const tot=visible.reduce((t,g)=>t+g.list.filter(x=>x.e>=ex0&&x.e<=ex1).reduce((a,x)=>a+x.amount,0),0);
+ const exLab="exercice "+String(y0).slice(2)+"-"+String(y0+1).slice(2);
   const kpi=(v,l,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div></div>`;
  let h=`<div class="ph"><h1>Planning projet</h1></div>
  <div class="kpis pl-kpis">${kpi(visible.length,"dossiers "+(S.tab==="offres"?"en offre":S.tab==="tout"?"au planning":"engagés"))}
- ${kpi(B.eur(tot),"HTVA au planning")}
- ${kpi(retard,"en retard",retard?C.red:"")}</div>
+ ${kpi(B.eur(tot),"HTVA prévus · "+exLab)}</div>
  <div class="pl-bar"><div class="seg" role="tablist" aria-label="Étapes affichées">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div>
  <span class="sp"></span><div class="seg" role="group" aria-label="Échelle de temps">${ZOOMS.map(([k,l])=>`<button data-zoom="${k}" aria-pressed="${S.zoom===k}">${l}</button>`).join("")}</div>
  <button class="btn" data-today style="min-height:40px">Aujourd'hui</button></div>
@@ -357,7 +358,7 @@ let RO=null;
 
 B.page("planning",{charger:async(el)=>{
  EL=el;css();if(!RO&&window.ResizeObserver){RO=new ResizeObserver(surLargeur);RO.observe(el)}
- if(!D)el.innerHTML=`<div class="ph"><h1>Planning projet</h1></div><div class="kpis pl-kpis">${'<div class="kpi sk" style="height:62px"></div>'.repeat(3)}</div><div class="sk" style="height:420px"></div>`;
+ if(!D)el.innerHTML=`<div class="ph"><h1>Planning projet</h1></div><div class="kpis pl-kpis">${'<div class="kpi sk" style="height:62px"></div>'.repeat(2)}</div><div class="sk" style="height:420px"></div>`;
  await lireTout(true);S.pending={};S.drag=null;draw();
 }});
 })();
