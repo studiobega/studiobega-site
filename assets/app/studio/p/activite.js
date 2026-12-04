@@ -14,10 +14,11 @@ const NOM_CONTACT="fldU1i1GYRrQMYd0k";
 const GOAL={m0:5000,mult:2,start:2026*12+11},RATE=95,PAST=6;
 const DAY=864e5,MO=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 // couleurs : palette paysage BEGA, douces mais claires
-const C={ink:"#151613",mut:"#6B6D66",fait:"#4D6553",eng:"#E3B915",red:"#C2410C",redS:"#E39A7B",grid:"rgba(21,22,19,.08)"};
-const PAL=["#5E7F9A","#8E6FA6","#7D9270","#C9784A","#9FB0B4","#B79BCB","#6F8577","#A8916A","#9DB4C9","#C7A0A8","#8FA88C","#D2B48C","#7B8DA6","#B0A0C8","#A6B88F","#C9B79C","#6E88A8","#9C927C","#88A4A0","#C5A3B8"];
-const OTHER="#D3D5CE";
-const TAILLE=["#C9D6E6","#9FB0B4","#5E7F9A","#E3B915"];
+const K=Object.assign({fait:"#4D6553",eng:"#E3B915",pot:"#9FB0B4",alerte:"#C2410C",neutre:"#C8CBC2"},B.COUL||{});
+const C={ink:"#151613",mut:"#6B6D66",fait:K.fait,eng:K.eng,pot:K.pot,red:K.alerte,redS:K.alerte,grid:"rgba(21,22,19,.08)"};
+const PAL=["#9FB0B4","#5F7680","#C4D0D3","#7F959C","#B1C0C4","#4E636C","#D6DFE1","#8EA2A8","#6C838C","#BAC7CA","#A8B8BC","#56707A","#CBD5D8","#879CA2","#748A92","#DDE4E6","#98ABB0","#647C86","#B6C4C7","#8299A0"];
+const OTHER=K.neutre;
+const TAILLE=["#D6DFE1","#9FB0B4","#6C838C","#4D6553"];
 const SIGNED=["Terminé","Permis","Chantier","Démarrage (non facturé)","Conception","Litige","Avant-projet","Esquisse","Exécution"];
 
 /* ---------- outils (identiques au TSX) ---------- */
@@ -42,7 +43,7 @@ function css(){if(document.getElementById("css-"+ID))return;const s=document.cre
 .act .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 .act .kpi{align-items:flex-start}.act .kpi .vg{margin-top:2px}
 .act .kpi small{display:block;font-size:12px;color:var(--faint);line-height:1.3;margin-top:3px;font-variant-numeric:tabular-nums}
-.act .kpi.on{box-shadow:var(--sh),inset 0 0 0 2px var(--y)}
+.act .card,.act .kpi{border-radius:12px}.act .kpi.on{border-color:var(--y)!important}
 .act .kpi b.r{color:var(--red)}
 .act .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .act .hd h3{margin:0;font-size:17px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
@@ -61,7 +62,7 @@ function css(){if(document.getElementById("css-"+ID))return;const s=document.cre
 .act .pros{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr));gap:0 26px}
 .act .pros li{display:flex;align-items:center;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);transition:opacity .2s}
 .act .pros .nm{flex:1;display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;text-align:left;min-height:42px}
-.act .pros .nm .vg{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--pc),0 2px 6px rgba(20,22,18,.12)}
+.act .pros .nm .dot{width:10px;height:10px;border-radius:3px;background:var(--pc);flex:none}
 .act .pros .nm span.t{display:flex;flex-direction:column;line-height:1.25;overflow:hidden}
 .act .pros .nm b{font-size:14px;font-variant-numeric:tabular-nums}
 .act .pros .nm em{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -88,7 +89,7 @@ function css(){if(document.getElementById("css-"+ID))return;const s=document.cre
 .act .rw .av b{font-size:14.5px}.act .rw .av small{display:block;font-size:12px;color:var(--mut)}
 .act .rw .av b.r{color:var(--red)}
 .act .exo{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
-.act .exo>div{background:rgba(255,255,255,.6);border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line)}
+.act .exo>div{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:inset 0 0 0 1px var(--line)}
 .act .exo>div.cur{box-shadow:inset 0 0 0 2px var(--y)}
 .act .exo h4{margin:0;font-size:13px;color:var(--mut);font-weight:600;display:flex;justify-content:space-between}
 .act .exo .tt{font-size:22px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin:2px 0 8px}
@@ -97,7 +98,7 @@ function css(){if(document.getElementById("css-"+ID))return;const s=document.cre
 .act .exo dd.r{color:var(--red);font-weight:600}
 .act .xbar{position:relative;height:14px;border-radius:7px;background:rgba(21,22,19,.05);display:flex}
 .act .xbar i{display:block;height:100%}.act .xbar i:first-child{border-radius:7px 0 0 7px}
-.act .xbar i.pot{background:repeating-linear-gradient(135deg,rgba(94,127,154,.35) 0 3px,rgba(94,127,154,.12) 3px 6px)}
+.act .xbar i.pot{background:repeating-linear-gradient(135deg,rgba(159,176,180,.75) 0 3px,rgba(159,176,180,.3) 3px 6px)}
 .act .xbar .amk{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--red);border-radius:1px}
 .act .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .act .two>.card{margin-bottom:0}
@@ -122,7 +123,7 @@ function css(){if(document.getElementById("css-"+ID))return;const s=document.cre
 .act .nx .t b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act .nx .t em{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .act .nx .m{font-variant-numeric:tabular-nums;font-weight:600;font-size:14px;flex:none}
-.act-tip{position:fixed;z-index:50;pointer-events:none;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-radius:14px;box-shadow:0 10px 34px rgba(20,22,18,.16),inset 0 0 0 .5px rgba(0,0,0,.06);padding:9px 12px;font-size:12.5px;line-height:1.5;min-width:230px;max-width:320px;opacity:0;transition:opacity .12s;font-variant-numeric:tabular-nums}
+.act-tip{position:fixed;z-index:50;pointer-events:none;background:#fff;border-radius:12px;border:1px solid rgba(21,22,19,.12);padding:9px 12px;font-size:12.5px;line-height:1.5;min-width:230px;max-width:320px;opacity:0;transition:opacity .12s;font-variant-numeric:tabular-nums}
 .act-tip.on{opacity:1}
 .act-tip .h{font-weight:700;font-size:13px;margin-bottom:2px}
 .act-tip .r{display:flex;justify-content:space-between;gap:12px;white-space:nowrap}.act-tip .r span:last-child{flex:none}.act-tip .r span:first-child{display:flex;align-items:center;gap:6px;color:#4a4c45;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -163,7 +164,7 @@ function bindTips(el){if(el.dataset.tips)return;el.dataset.tips=1;
 
 /* ---------- photos des dossiers ---------- */
 function photo(pid){const p=D&&D.pById[pid];const a=p&&p.fields[FP.photos];if(!Array.isArray(a)||!a.length)return"";const x=a[0];return(x.thumbnails&&(x.thumbnails.large||x.thumbnails.small)||{}).url||x.url||""}
-function vigP(pid,taille,lab){const u=pid?photo(pid):"";return u?B.vig("projet",{img:u,taille}):B.vig("projet",{taille})}
+function vigP(){return""} // plus de photo : trop petite
 
 /* ---------- données et calculs ---------- */
 async function lireTout(frais){const o=frais?{frais:1}:undefined;
@@ -243,7 +244,7 @@ function kpis(){const {rows,cur,charges}=D;
  const pct=obj>0?Math.round(((fait+eng)/obj)*100):0;
  const unp=D.unpaid.reduce((a,x)=>a+x.ttc,0),late=D.unpaid.filter(x=>x.age!=null&&x.age>30).length;
  D.k={exo,fait,eng,marge,pct,obj,ahead,pot12W};
- const k=(g,o,big,lab,small,red,on)=>`<div class="kpi${on?" on":""}">${B.vig(g,Object.assign({taille:36},o||{}))}<div><b class="${red?"r":""}">${big}</b><span>${lab}</span><small>${small}</small></div></div>`;
+ const k=(g,o,big,lab,small,red,on)=>`<div class="kpi${on?" on":""}"><div><b class="${red?"r":""}">${big}</b><span>${lab}</span><small>${small}</small></div></div>`;
  return `<div class="kpis">
  ${k("euro",0,euro(fait+eng),"CA exercice "+exo,"facturé "+kilo(fait)+" · engagé "+kilo(eng),false,true)}
  ${k("courbe",0,pct+" %","Objectif exercice "+exo,"objectif "+kilo(obj)+" (point mort + marge cible)",pct<100)}
@@ -270,7 +271,7 @@ function caData(){const {cur,rows,charges}=D,hz=S.hz;
 function caFigs(X){const hz=S.hz,covered=X.charges>0?(X.sumBase+X.sumW)/X.charges:0;
  const f=(sw,lab,v,big)=>`<div class="${big?"big":""}"><span>${sw?`<i class="sw" style="${sw}"></i>`:""}${lab}</span><b>${v}</b></div>`;
  return f("background:"+C.fait,"facturé 6 derniers mois",kilo(X.sumPast))+f("background:"+C.eng,"engagé "+hz+" mois",kilo(X.sumBase))
-  +f("background:linear-gradient(90deg,"+PAL.slice(0,4).join(",")+")","+ prospects pondérés",kilo(X.sumW))+f("","= projeté",kilo(X.sumBase+X.sumW),1)
+  +f("background:"+C.pot,"+ prospects pondérés",kilo(X.sumW))+f("","= projeté",kilo(X.sumBase+X.sumW),1)
   +f("","couvre",dec(covered)+" / "+hz+" mois<span style='font-size:12px;color:var(--mut);font-weight:400'> de charges</span>")}
 function caSvg(X){const {cols,charges}=X,cur=D.cur,hz=S.hz,n=PAST+hz;
  const W=chartW(),H=W<560?240:270,padL=W<560?36:46,top=24,bot=24,fs=W<560?10:11;
@@ -279,7 +280,7 @@ function caSvg(X){const {cols,charges}=X,cur=D.cur,hz=S.hz,n=PAST+hz;
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="CA net par mois : facturé, engagé et prospects pondérés">`;
  [max,max/2,0].forEach(v=>{s+=`<line x1="${padL}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?"rgba(21,22,19,.35)":C.grid}" stroke-width="${v===0?1:.8}"/><text x="${padL-6}" y="${y(v)+4}" text-anchor="end" font-size="${fs}" fill="${C.mut}">${kilo(v)}</text>`});
  const xNow=padL+PAST*bw;
- s+=`<rect x="${xNow}" y="${top-16}" width="${bw*hz}" height="${H-top+8}" fill="rgba(227,185,21,.06)" rx="8"/><line x1="${xNow}" x2="${xNow}" y1="${top-16}" y2="${H-bot+4}" stroke="#A3A59E" stroke-width=".8" stroke-dasharray="2 2"/><text x="${xNow+5}" y="${top-5}" font-size="${fs-1}" fill="${C.mut}">aujourd’hui</text>`;
+ s+=`<rect x="${xNow}" y="${top-16}" width="${bw*hz}" height="${H-top+8}" fill="rgba(21,22,19,.025)" rx="8"/><line x1="${xNow}" x2="${xNow}" y1="${top-16}" y2="${H-bot+4}" stroke="#A3A59E" stroke-width=".8" stroke-dasharray="2 2"/><text x="${xNow+5}" y="${top-5}" font-size="${fs-1}" fill="${C.mut}">aujourd’hui</text>`;
  S.tips=S.tips||[];
  cols.forEach((c,i)=>{const x=padL+i*bw+bw*.16,w=Math.max(bw*.68,2);let acc=0,parts="";
   const rad=Math.min(3,w/4);
@@ -302,12 +303,12 @@ function caSvg(X){const {cols,charges}=X,cur=D.cur,hz=S.hz,n=PAST+hz;
  return s+`</svg>`}
 function prosRow(x){const p=x.p,on=!!S.sim[p.id],pct=S.draft[p.id]!==undefined?S.draft[p.id]:Math.round(p.chance*100);
  return `<li data-pid="${p.id}" style="--pc:${p.color}">
- <button class="nm" type="button" title="${on?"Simulation « signé » : touche pour revenir au %":"Et s’il signe ? Touche pour le compter à 100 %"}">${vigP(p.id,34)}<span class="t"><b>${esc(p.code)}${on?'<span class="sig">signé ?</span>':""}</b><em>${esc(p.name)}</em></span></button>
+ <button class="nm" type="button" title="${on?"Simulation « signé » : touche pour revenir au %":"Et s’il signe ? Touche pour le compter à 100 %"}"><span class="dot"></span><span class="t"><b>${esc(p.code)}${on?'<span class="sig">signé ?</span>':""}</b><em>${esc(p.name)}</em></span></button>
  <input type="range" min="0" max="100" step="5" value="${pct}" ${on?"disabled":""} aria-label="Chance de ${esc(p.code)}">
  <span class="pc">${on?100:pct} %</span><span class="w"><b>${kilo(x.w)}</b><small>/ ${kilo(x.brut)}</small></span></li>`}
 function drawCA(){const box=EL.querySelector("#act-ca");if(!box)return;S.tips=S.tips.filter((_,i)=>i<(S.tipBase||0));
  const X=caData();
- box.innerHTML=`<div class="hd"><h3>${B.vig("courbe",{taille:26})} CA net par mois</h3><div class="seg" role="group" aria-label="Horizon">${[6,12,24].map(o=>`<button type="button" data-hz="${o}" aria-pressed="${S.hz===o}">${o} mois</button>`).join("")}</div></div>
+ box.innerHTML=`<div class="hd"><h3>CA net par mois</h3><div class="seg" role="group" aria-label="Horizon">${[6,12,24].map(o=>`<button type="button" data-hz="${o}" aria-pressed="${S.hz===o}">${o} mois</button>`).join("")}</div></div>
  <div class="meta" style="margin:-4px 0 6px">6 mois passés · ${S.hz} mois à venir · prospects = montant × chance</div>
  <div class="figs">${caFigs(X)}</div><div class="chart">${caSvg(X)}</div>
  <div class="leg"><span><i class="sw" style="background:${C.fait}"></i>facturé</span><span><i class="sw" style="background:${C.eng}"></i>engagé</span><span><i class="sw ln"></i>charges ${euro(X.charges)}/mois</span><span>chiffre gris au-dessus = engagé + prospects · chiffre gras dans le jaune = engagé seul</span><span>${kilo(X.sumW)} pondéré · ${kilo(X.sumFull)} si tout signe</span></div>
@@ -340,12 +341,12 @@ function recalcPotW(){D.rows.forEach(r=>r.potW=0);const first=D.rows[0].mi,last=
 function exos(){const ch12=D.charges*12,{exos}=D;if(!exos.length)return `<div class="empty">Aucune étape datée dans l'Échéancier.</div>`;
  const maxEx=Math.max(1,ch12,...exos.map(e=>e.fait+e.engage+e.pot));const curK=D.k&&D.k.exo;
  return `<div class="exo">${exos.map(e=>{const tot=e.fait+e.engage,marge=tot-ch12,pc=v=>(v/maxEx*100)+"%";
-  const h=`<div class="h">Exercice ${esc(e.k)}</div>`+rowT(C.fait,"facturé",euro(e.fait))+rowT(C.eng,"engagé",euro(e.engage))+rowT("rgba(94,127,154,.45)","offres en attente",euro(e.pot))+`<div class="s"></div>`+rowT("","total",euro(tot),"t")+rowT(C.red,"point mort",euro(ch12),"g")+rowT("","marge",`<span class="${marge<0?"rr":""}">${euro(marge)}</span>`);
+  const h=`<div class="h">Exercice ${esc(e.k)}</div>`+rowT(C.fait,"facturé",euro(e.fait))+rowT(C.eng,"engagé",euro(e.engage))+rowT("#9FB0B4","offres en attente",euro(e.pot))+`<div class="s"></div>`+rowT("","total",euro(tot),"t")+rowT(C.red,"point mort",euro(ch12),"g")+rowT("","marge",`<span class="${marge<0?"rr":""}">${euro(marge)}</span>`);
   return `<div class="${e.k===curK?"cur":""}"${tip(h)}><h4><span>Exercice ${esc(e.k)}</span><span>${e.k===curK?"en cours":""}</span></h4><div class="tt">${euro(tot)}</div>
   <div class="xbar"><i style="width:${pc(e.fait)};background:${C.fait}"></i><i style="width:${pc(e.engage)};background:${C.eng}"></i><i class="pot" style="width:${pc(e.pot)}"></i><span class="amk" style="left:${pc(ch12)}"></span></div>
   <dl><dt><i class="sw" style="background:${C.fait}"></i>Facturé</dt><dd>${euro(e.fait)}</dd><dt><i class="sw" style="background:${C.eng}"></i>Engagé</dt><dd>${euro(e.engage)}</dd>
-  <dt>Marge</dt><dd class="${marge<0?"r":""}">${euro(marge)}</dd><dt><i class="sw" style="background:rgba(94,127,154,.45)"></i>Offres en attente</dt><dd style="color:var(--mut)">${euro(e.pot)}</dd></dl></div>`}).join("")}</div>
- <div class="leg"><span><i class="sw ln" style="border-top-style:solid"></i>point mort ${kilo(ch12)} par exercice</span><span><i class="sw" style="background:repeating-linear-gradient(135deg,rgba(94,127,154,.45) 0 3px,rgba(94,127,154,.12) 3px 6px)"></i>offres en attente</span></div>`}
+  <dt>Marge</dt><dd class="${marge<0?"r":""}">${euro(marge)}</dd><dt><i class="sw" style="background:#9FB0B4"></i>Offres en attente</dt><dd style="color:var(--mut)">${euro(e.pot)}</dd></dl></div>`}).join("")}</div>
+ <div class="leg"><span><i class="sw ln" style="border-top-style:solid"></i>point mort ${kilo(ch12)} par exercice</span><span><i class="sw" style="background:repeating-linear-gradient(135deg,#9FB0B4 0 3px,rgba(159,176,180,.3) 3px 6px)"></i>offres en attente</span></div>`}
 
 /* ---------- rentabilité par dossier ---------- */
 function rent(){const R=D.rent;if(!R.withH.length)return `<div class="empty">Aucune étape n’a encore d’heures prévues. Dès qu’elles sont saisies dans l’Échéancier, le € par heure de chaque dossier s’affiche ici.</div>`;
@@ -368,7 +369,7 @@ function tailles(){const rows=D.tailles;if(!rows.length)return `<div class="empt
 
 /* ---------- commercial ---------- */
 function commercial(){const d=D.com,rate=d.won+d.lost>0?d.won/(d.won+d.lost):0,rateV=d.wonV+d.lostV>0?d.wonV/(d.wonV+d.lostV):0;
- const box=(g,o,lab,big,small,note,red)=>`<div>${B.vig(g,Object.assign({taille:36},o||{}))}<div><strong>${lab}</strong><b class="${red?"r":""}">${big}</b><span>${small}</span><span style="color:var(--faint);font-size:12px">${note}</span></div></div>`;
+ const box=(g,o,lab,big,small,note,red)=>`<div><div><strong>${lab}</strong><b class="${red?"r":""}">${big}</b><span>${small}</span><span style="color:var(--faint);font-size:12px">${note}</span></div></div>`;
  return `<div class="meta" style="margin:-6px 0 6px">toutes années</div><div class="com">
  ${box("check",0,"Taux de transformation",Math.round(rate*100)+" %",Math.round(rateV*100)+" % en € (signé / tranché)",d.won+" dossiers signés, "+d.lost+" perdus · "+d.pendN+" offres en attente pour "+kilo(d.pendV))}
  ${box("contact",0,"Dépendance client",Math.round(d.share*100)+" %",esc(d.top3.map(c=>c.k.length>16?c.k.slice(0,15)+"…":c.k).join(" · ")),"part des honoraires signés chez les 3 plus gros clients · au-delà de 50 % : risque",d.share>.5)}
@@ -385,7 +386,7 @@ function types(){const rows=D.types;if(!rows.length)return `<div class="empty">R
 
 /* ---------- prochaines factures (échéancier) ---------- */
 function drawNext(){const box=EL.querySelector("#act-nx");if(!box)return;const lim=D.today+S.nx,L=D.open.filter(n=>n.day<=lim),sum=L.reduce((s,n)=>s+n.v,0);
- box.innerHTML=`<div class="hd"><h3>${B.vig("cal",{taille:26})} Prochaines factures</h3><div class="seg" role="group" aria-label="Horizon">${[30,90,180].map(o=>`<button type="button" data-nx="${o}" aria-pressed="${S.nx===o}">${o} j</button>`).join("")}</div></div>
+ box.innerHTML=`<div class="hd"><h3>Prochaines factures</h3><div class="seg" role="group" aria-label="Horizon">${[30,90,180].map(o=>`<button type="button" data-nx="${o}" aria-pressed="${S.nx===o}">${o} j</button>`).join("")}</div></div>
  <div class="meta" style="margin:-4px 0 8px">${L.length} étapes engagées · ${euro(sum)}${L.some(n=>n.late)?` · <span style="color:var(--red)">${L.filter(n=>n.late).length} en retard</span>`:""}</div>
  ${L.length?`<ul class="nx">${L.slice(0,16).map(n=>`<li><span class="d ${n.late?"r":""}">${fDate(n.day)}${n.late?" !":""}</span>${vigP(n.pid,34)}<span class="t"><b>${esc(n.dossier)}</b><em>${esc(n.step)}</em></span><span class="m">${euro(n.v)}</span></li>`).join("")}</ul>
  ${L.length>16?`<div class="meta" style="margin-top:8px">Et ${L.length-16} autres, visibles dans le Gantt.</div>`:""}`:`<div class="empty">Aucune étape engagée à facturer dans les ${S.nx} jours.</div>`}`;
@@ -400,23 +401,23 @@ function unpaid(){const L=D.unpaid;if(!L.length)return `<div class="empty">Tout 
 /* ---------- page ---------- */
 function draw(){S.tips=[];const el=EL;
  const k=kpis();
- el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1><div class="sub">Exercice ${D.k.exo} · 1er octobre → 30 septembre · point mort ${euro(D.charges)} par mois</div></div></div>
+ el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1></div></div>
  <div id="act-kpis">${k}</div>
  <section class="card" id="act-ca"></section>
- <section class="card"><div class="hd"><h3>${B.vig("euro",{taille:26})} Par exercice</h3><span class="meta">point mort ${kilo(D.charges*12)} par exercice</span></div>${exos()}</section>
- <section class="card"><div class="hd"><h3>${B.vig("star",{taille:26,couleur:"appel"})} Rentabilité par dossier</h3><span class="meta">${D.rent.withH.length?"moyenne "+euro(D.rent.avg)+" de l’heure sur "+Math.round(D.rent.h)+" h prévues":""}</span></div>${rent()}</section>
- <div class="two" style="margin-bottom:16px"><section class="card"><div class="hd"><h3>${B.vig("grille",{taille:26})} Taille des missions</h3></div>${tailles()}</section>
- <section class="card"><div class="hd"><h3>${B.vig("marche",{taille:26})} Commercial</h3></div>${commercial()}</section></div>
- <section class="card"><div class="hd"><h3>${B.vig("colonne",{taille:26})} Par type de mission</h3></div>${types()}</section>
+ <section class="card"><div class="hd"><h3>Par exercice</h3><span class="meta">point mort ${kilo(D.charges*12)} par exercice</span></div>${exos()}</section>
+ <section class="card"><div class="hd"><h3>Rentabilité par dossier</h3><span class="meta">${D.rent.withH.length?"moyenne "+euro(D.rent.avg)+" de l’heure sur "+Math.round(D.rent.h)+" h prévues":""}</span></div>${rent()}</section>
+ <div class="two" style="margin-bottom:16px"><section class="card"><div class="hd"><h3>Taille des missions</h3></div>${tailles()}</section>
+ <section class="card"><div class="hd"><h3>Commercial</h3></div>${commercial()}</section></div>
+ <section class="card"><div class="hd"><h3>Par type de mission</h3></div>${types()}</section>
  <section class="card" id="act-nx"></section>
- <section class="card"><div class="hd"><h3>${B.vig(D.unpaid.some(x=>x.age>30)?"alerte":"envoi",{taille:26})} Factures non payées</h3><span class="meta">${D.unpaid.length} · ${euro(D.unpaid.reduce((a,x)=>a+x.ttc,0))}</span></div>${unpaid()}</section>
+ <section class="card"><div class="hd"><h3>Factures non payées</h3><span class="meta">${D.unpaid.length} · ${euro(D.unpaid.reduce((a,x)=>a+x.ttc,0))}</span></div>${unpaid()}</section>
  </div>`;
  S.tipBase=S.tips.length;drawCA();drawNext();bindTips(el)}
 
 let RS=0;addEventListener("resize",()=>{clearTimeout(RS);RS=setTimeout(()=>{if(EL&&D&&EL.isConnected&&!EL.hidden)drawCA()},200)});
 
 B.page(ID,{charger:async(el)=>{css();EL=el;
- if(!D)el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1><div class="sub">Lecture des chiffres…</div></div></div><div class="kpis">${'<div class="kpi sk" style="height:84px"></div>'.repeat(6)}</div><div class="card sk" style="height:380px"></div></div>`;
+ if(!D)el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1></div></div><div class="kpis">${'<div class="kpi sk" style="height:84px"></div>'.repeat(6)}</div><div class="card sk" style="height:380px"></div></div>`;
  const R=await lireTout(!!D);D=calculer(R);D.R=R;S.draft={};draw();
  // première mesure réelle de la largeur une fois la page visible
  requestAnimationFrame(()=>setTimeout(()=>{if(EL.clientWidth)drawCA()},60))}});

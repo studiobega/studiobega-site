@@ -228,6 +228,57 @@ button.card:hover,a.card:hover,.card.hov:hover{box-shadow:none!important;border-
 .hero{box-shadow:none!important}.hero .glass{background:rgba(255,255,255,.92)!important}
 nav.tabs{background:rgba(255,255,255,.94)!important;box-shadow:0 0 0 1px rgba(21,22,19,.08),0 6px 20px rgba(0,0,0,.06)!important}
 .sheet>div{background:#fff!important}
+
+/* ===== v2 (4 déc. 2026, 21h30) : structure Airtable, pleine largeur, cartes rectangulaires à coins uniformes, pas de vignettes dans le contenu ===== */
+main{max-width:none!important}
+.card,.kpi,.task,.btn,.arrow{border-radius:12px!important}
+.vg.vt,.vg.vi{border-radius:10px!important}
+.ph{margin-bottom:22px}.ph h1{font-size:30px}
+h2.sec{margin:22px 0 10px}
+/* Aujourd'hui */
+.au{padding:4vh 0 0;max-width:900px}
+.au-d{color:var(--mut);font-size:15px}
+.au-h{font-size:clamp(34px,4.5vw,52px);margin:6px 0 34px;font-weight:600;letter-spacing:-.025em}
+.au-row{display:flex;gap:56px;flex-wrap:wrap}
+.au-f b{display:block;font-size:clamp(44px,6vw,72px);font-weight:300;letter-spacing:-.03em;line-height:1}
+.au-f span{display:block;color:var(--mut);margin-top:8px;font-size:15px}
+.au-nl{margin:48px 0 10px;font-size:13.5px;font-weight:600}
+.au-news{display:block;text-align:left;width:100%;max-width:640px;border:0;border-left:3px solid var(--y);background:none;padding:6px 0 6px 14px;margin-bottom:12px}
+.au-news b{display:block;font-size:17px;font-weight:600}.au-news span{color:var(--mut);font-size:14px}
+/* Opportunités */
+.opp{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:28px;align-items:start}
+@media (max-width:1050px){.opp{grid-template-columns:1fr}}
+.mk{display:block!important;margin-bottom:10px}.mk.fort{border-left:3px solid var(--y)!important}
+.mk-top{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.tab{padding:4px 0!important}
+.trow{display:grid;grid-template-columns:64px 1fr auto;gap:10px;padding:10px 16px;text-decoration:none;border-top:1px solid rgba(21,22,19,.06);font-size:14.5px}
+.trow:first-child{border-top:0}.trow:hover{background:rgba(21,22,19,.03)}
+.trow .code{color:var(--mut);font-variant-numeric:tabular-nums}.trow .eur{font-variant-numeric:tabular-nums;font-weight:500}
+.trow.tot{font-weight:600;border-top:1px solid rgba(21,22,19,.14)}
+/* Agenda */
+.ag-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ag{display:flex!important;gap:16px;align-items:flex-start;min-height:120px}
+.ag.fort{border-left:3px solid var(--y)!important}
+.ag-d{width:58px;flex:none;text-align:center;border-right:1px solid rgba(21,22,19,.08);padding-right:12px}
+.ag-d b{display:block;font-size:30px;font-weight:500;line-height:1}.ag-d span{display:block;font-size:12.5px;color:var(--mut);margin-top:4px}
+.ag-b h3{margin:0 0 4px;font-size:16px;font-weight:600;line-height:1.3}
+.ag-w{margin-top:8px;font-size:13px;font-weight:500;color:#7a6200;background:var(--ys);display:inline-block;padding:3px 9px;border-radius:6px}
+/* Le réacteur */
+.re{padding:0!important}
+.re-v{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,1.6fr);gap:24px;padding:16px 20px;border-top:1px solid rgba(21,22,19,.07)}
+.re-v:first-child{border-top:0}
+@media (max-width:820px){.re-v{grid-template-columns:1fr;gap:10px}}
+.re-h{display:flex;gap:12px}.re-i{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;width:16px;padding-top:2px}
+.re-h h3{margin:0;font-size:15.5px;font-weight:600}.re-h p{margin:4px 0 0;font-size:13.5px;color:var(--mut);line-height:1.45}
+.rt{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;border:0;background:none;padding:6px 0;border-bottom:1px solid rgba(21,22,19,.05);font-size:14.5px}
+.rt:hover .rt-n{text-decoration:underline}.rt-d{color:var(--mut);font-size:13px;white-space:nowrap}
+.rt.retard .rt-d{color:var(--red)}.rt.trancher .rt-d{color:#7a6200}
+.re-more{border:0;background:none;color:var(--mut);font-size:13px;padding:6px 0}
+.cp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.cp{display:flex!important;flex-direction:column;gap:4px;min-height:170px}
+.cp h3{margin:2px 0 0;font-size:16.5px;font-weight:600}.cp-o{font-size:13.5px;color:var(--ink)}
+.cp-a{margin:8px 0 0;font-size:14.5px;font-weight:500;border-left:3px solid var(--y);padding-left:10px}
+.cp-x{margin:6px 0 0;font-size:13.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -425,7 +476,7 @@ const PAGES=[
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:""},
  {id:"agenda",titre:"Agenda",g:"cal",groupe:""},
  {id:"daily",titre:"Au quotidien",g:"tache",groupe:"Le studio",ext:1},
- {id:"studio",titre:"La colonne",g:"colonne",groupe:"Le studio"},
+ {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"planning",titre:"Planning projet",g:"gantt",groupe:"Le studio",ext:1},
  {id:"planification",titre:"Planification",g:"grille",groupe:"Le studio",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"Les chiffres",ext:1},
@@ -455,7 +506,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04g";
+const VERSION="2026-12-04i";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -467,228 +518,146 @@ const VERSION="2026-12-04g";
    B.esc B.sel B.dd B.iso B.fDay B.fShort B.days B.eur B.cap B.M B.Ms B.J B.T (tables) B.claude(prompt) B.web(url) B.go(id) B.recharger()
    Classes CSS : .ph .sub .card .grid(--min) .kpis .kpi .seg .sec .meta .row .chip .pill(.y .r .g .m) .btn(.y) .empty .task .vg
    ====================================================================================== */
-const BEGA=window.BEGA={page:(id,def)=>{DEF[id]=def},lire,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,web,go,recharger,G,GR,BASE};
+const COUL={facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"}; // mêmes couleurs dans tous les graphiques
+const BEGA=window.BEGA={COUL,page:(id,def)=>{DEF[id]=def},lire,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,web,go,recharger,G,GR,BASE};
 
 /* ======================================================================================
-   AUJOURD'HUI — le café du matin : météo, Ourthe, l'urgence, une chose à faire, les opportunités, les news
+   PAGES DU CŒUR (v2, 4 déc. 2026) — règle : titre, au plus 3-4 chiffres, l'essentiel, un peu de secondaire. Rien d'autre.
    ====================================================================================== */
 const HOTTON={lat:50.2675,lon:5.4462};
-const WMO=c=>c===0?["Grand soleil","soleil"]:c<=2?["Éclaircies","eclair"]:c===3?["Couvert","nuage"]:c<=48?["Brouillard","nuage"]:c<=57?["Bruine","pluie"]:c<=67?["Pluie","pluie"]:c<=77?["Neige","neige"]:c<=82?["Averses","pluie"]:c<=86?["Averses de neige","neige"]:["Orage","pluie"];
-function wxIcon(k){const sun='<circle cx="17" cy="15" r="6" fill="#F7C948"/>',cl='<path d="M12 33h20a7 7 0 0 0 0-14 9 9 0 0 0-17-2 7.5 7.5 0 0 0-3 16z" fill="#fff" stroke="#C8D1D6" stroke-width="1"/>';
- const drops='<path d="M15 37l-2 4M22 37l-2 4M29 37l-2 4" stroke="#5F8C99" stroke-width="2" stroke-linecap="round"/>',snow='<g fill="#9FB0B4"><circle cx="15" cy="39" r="1.6"/><circle cx="22" cy="41" r="1.6"/><circle cx="29" cy="39" r="1.6"/></g>';
- return `<svg viewBox="0 0 44 44">${k==="soleil"?'<circle cx="22" cy="22" r="9" fill="#F7C948"/><g stroke="#F7C948" stroke-width="2.4" stroke-linecap="round"><path d="M22 5v4M22 35v4M5 22h4M35 22h4M10 10l3 3M31 31l3 3M10 34l3-3M31 13l3-3"/></g>':k==="eclair"?sun+cl:k==="pluie"?cl+drops:k==="neige"?cl+snow:cl}</svg>`}
+const WMO=c=>c===0?"grand soleil":c<=2?"éclaircies":c===3?"couvert":c<=48?"brouillard":c<=57?"bruine":c<=67?"pluie":c<=77?"neige":c<=82?"averses":c<=86?"averses de neige":"orage";
 async function meteo(){const k="bega_wx";try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.at<20*60e3)return c.v}catch(_){}
- const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${HOTTON.lat}&longitude=${HOTTON.lon}&current=temperature_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=Europe%2FBrussels&forecast_days=2`);
+ const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${HOTTON.lat}&longitude=${HOTTON.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=Europe%2FBrussels&forecast_days=1`);
  const v=await r.json();try{localStorage.setItem(k,JSON.stringify({at:Date.now(),v}))}catch(_){}return v}
 async function ourthe(){const k="bega_ourthe";try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.at<15*60e3)return c.v}catch(_){}
- const t=await web("https://hydrometrie.wallonie.be/services/KiWIS/KiWIS?service=kisters&type=queryServices&datasource=0&format=json&request=getTimeseriesValues&ts_id=241270010&period=P3D");
+ const t=await web("https://hydrometrie.wallonie.be/services/KiWIS/KiWIS?service=kisters&type=queryServices&datasource=0&format=json&request=getTimeseriesValues&ts_id=241270010&period=P2D");
  const d=JSON.parse(t)[0].data.filter(x=>x[1]!=null).map(x=>({t:new Date(x[0]).getTime(),h:+x[1]}));try{localStorage.setItem(k,JSON.stringify({at:Date.now(),v:d}))}catch(_){}return d}
-const FLUX=[["RTBF","https://rss.rtbf.be/article/rss/highlight_rtbf_info.xml"],["Trends","https://trends.levif.be/feed/"],["Le Grand Continent","https://legrandcontinent.eu/fr/feed/"],["The Conversation","https://theconversation.com/fr/articles.atom"],["Le Vif","https://www.levif.be/feed/"]];
-function parseFlux(src,xml){const d=new DOMParser().parseFromString(xml,"text/xml");const items=[...d.querySelectorAll("item,entry")].slice(0,6);
- return items.map(it=>{const g=s=>{const n=it.getElementsByTagName(s)[0];return n?n.textContent.trim():""};
-  let img="";const mc=it.getElementsByTagName("media:content")[0]||it.getElementsByTagName("media:thumbnail")[0]||it.getElementsByTagName("enclosure")[0];if(mc)img=mc.getAttribute("url")||"";
-  const html=g("content:encoded")||g("content")||g("description")||g("summary");if(!img){const m=html.match(/<img[^>]+src=["']([^"']+)/i);if(m)img=m[1]}
-  let link=g("link");if(!link){const l=it.getElementsByTagName("link")[0];link=l?l.getAttribute("href"):""}
-  const txt=html.replace(/<[^>]+>/g," ").replace(/&nbsp;|&#160;/g," ").replace(/&[a-z]+;/g," ").replace(/\s+/g," ").trim();
-  return {src,titre:g("title"),link,img,txt:txt.slice(0,220),date:new Date(g("pubDate")||g("published")||g("updated")||0)}}).filter(x=>x.titre)}
-async function news(){const k="bega_news";try{const c=JSON.parse(localStorage.getItem(k)||"null");if(c&&Date.now()-c.at<30*60e3)return c.v.map(x=>Object.assign(x,{date:new Date(x.date)}))}catch(_){}
- const all=await Promise.all(FLUX.map(([s,u])=>web(u).then(x=>parseFlux(s,x)).catch(()=>[])));
- const out=[];all.forEach(L=>{const a=L.find(x=>x.img)||L[0];if(a)out.push(a);const b=L.filter(x=>x!==a&&x.img)[0];if(b)out.push(b)});
- try{localStorage.setItem(k,JSON.stringify({at:Date.now(),v:out}))}catch(_){}return out}
-function spark(pts,w,h){if(!pts.length)return"";const lo=Math.min(...pts.map(p=>p.h)),hi=Math.max(...pts.map(p=>p.h)),t0=pts[0].t,t1=pts[pts.length-1].t,r=hi-lo||.05;
- const P=pts.map(p=>[((p.t-t0)/(t1-t0||1))*w,h-4-((p.h-lo)/r)*(h-10)]);const d=P.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("");
- return `<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><defs><linearGradient id="og" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5F8C99" stop-opacity=".28"/><stop offset="1" stop-color="#5F8C99" stop-opacity="0"/></linearGradient></defs><path d="${d}L${w} ${h}L0 ${h}Z" fill="url(#og)"/><path d="${d}" fill="none" stroke="#5F8C99" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`}
-const PHOTOS=["https://studiobega.be/img/contact.jpg","https://studiobega.be/img/hero.jpg","https://studiobega.be/img/lire-1.jpg"];
 function etat(f){const n=days(f[FSt.pour]);if(n!=null&&n<0)return"retard";if(f[FSt.val])return"trancher";if(n!=null&&n<=7)return"bientot";return""}
-BEGA.page("aujourdhui",{charger:async(el)=>{
- const now=new Date(),h=now.getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
- const photo=PHOTOS[(now.getDate())%PHOTOS.length];
- el.innerHTML=`<div class="hero"><img src="${photo}" alt="" onerror="this.remove()"><div class="glass"><div><h1><span class="serif">${salut}</span> Benjamin</h1><div class="d">${cap(fDay(iso()))} · Hotton</div></div><div class="wx" id="wx"><div class="sk" style="width:160px;height:40px"></div></div></div></div>
- <div class="tiles" id="tiles">${'<div class="card sk" style="min-height:150px"></div>'.repeat(4)}</div>
- <h2 class="sec">${vig("cafe",{taille:22})} Le café · les news du matin</h2><div class="news" id="news">${'<div class="card nw sk" style="height:250px"></div>'.repeat(3)}</div>`;
- // météo + Ourthe (indépendants des données BEGA)
- Promise.all([meteo().catch(()=>null),ourthe().catch(()=>null)]).then(([w,o])=>{let x="";
-  if(w&&w.current){const [lab,ic]=WMO(w.current.weather_code);x+=`<div class="wxi">${wxIcon(ic)}<div><b>${Math.round(w.current.temperature_2m)}°</b><small>${lab} · ${Math.round(w.daily.temperature_2m_min[0])}° / ${Math.round(w.daily.temperature_2m_max[0])}°</small></div></div>`}
-  if(o&&o.length){const L=o[o.length-1],a=o.find(p=>p.t>=L.t-864e5)||o[0],dc=Math.round((L.h-a.h)*100);
-   x+=`<div class="wxi" title="Ourthe à Hotton, station 5962 (SPW)">${vig("eau",{taille:38})}<div><b>${L.h.toFixed(2).replace(".",",")} m</b><small>Ourthe · ${dc===0?"stable":(dc>0?"+":"−")+Math.abs(dc)+" cm / 24 h"}</small></div></div>`;
-   el.dataset.ourthe=JSON.stringify(o.filter((p,i)=>i%6===0))}
-  $("wx").innerHTML=x||'<span class="meta">Météo indisponible</span>';const t=$("t-ourthe");if(t&&o)t.innerHTML=spark(o.filter((p,i)=>i%6===0),300,46)});
- news().then(L=>{$("news").innerHTML=L.length?L.slice(0,8).map(n=>`<a class="card nw" href="${esc(n.link)}" target="_blank" rel="noopener"><div class="img">${n.img?`<img src="${esc(n.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}<span class="src">${esc(n.src)}</span></div><div class="tx"><h3>${esc(n.titre)}</h3>${n.txt?`<p>${esc(n.txt)}</p>`:""}</div></a>`).join(""):'<div class="empty">Les news ne répondent pas ce matin.</div>'}).catch(()=>{$("news").innerHTML='<div class="empty">Les news ne répondent pas ce matin.</div>'});
- // données BEGA
- const tod=iso();
- const [ma,ev,st,af,pr]=await Promise.all([
-  lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-10,'days'))`}).catch(()=>[]),
-  lire(T.events,{"sort[0][field]":FEv.date,filterByFormula:`OR(IS_AFTER({${FEv.date}},DATEADD(TODAY(),-1,'days')),IS_AFTER({${FEv.avant}},DATEADD(TODAY(),-1,'days')))`}).catch(()=>[]),
-  lire(T.etapes,{filterByFormula:`AND(NOT({${FSt.arch}}),NOT({${FSt.fait}}))`}).catch(()=>[]),
-  lire(T.afaire,{filterByFormula:`AND(NOT({${FAf.fait}}),{${FAf.pour}}!='',IS_BEFORE({${FAf.pour}},DATEADD(TODAY(),1,'days')))`}).catch(()=>[]),
-  offres().catch(()=>[])]);
- // l'urgence : tâche en retard, sinon remise de marché ≤ 3 j, sinon inscription qui ferme
- const urg=[];
- af.forEach(r=>{const n=days(r.fields[FAf.pour]);if(n<0)urg.push({n,t:r.fields[FAf.nom],s:"en retard de "+(-n)+" j · au quotidien",go:"daily"})});
- st.filter(r=>sel(r.fields[FSt.type])!=="Jalon").forEach(r=>{const n=days(r.fields[FSt.pour]);if(n!=null&&n<0)urg.push({n,t:r.fields[FSt.nom],s:"en retard de "+(-n)+" j · la colonne",go:"studio"})});
- ma.filter(r=>sel(r.fields[FMa.suite])==="On répond").forEach(r=>{const n=days(r.fields[FMa.lim]);if(n!=null&&n>=0&&n<=3)urg.push({n:-100,t:"Remise : "+r.fields[FMa.nom],s:n?"dans "+n+" j":"aujourd'hui",go:"opportunites"})});
- ev.forEach(r=>{const n=days(r.fields[FEv.avant]);if(n!=null&&n>=0&&n<=5&&sel(r.fields[FEv.statut])!=="On passe"&&sel(r.fields[FEv.statut])!=="Inscrits")urg.push({n:-50+n,t:"Inscription : "+r.fields[FEv.nom],s:n?"ferme dans "+n+" j":"ferme aujourd'hui",go:"agenda"})});
- urg.sort((a,b)=>a.n-b.n);
- // une chose à faire : la plus courte, la plus proche
- const TP={"10 min":0,"1 h":1,"½ journée":2};
- const faire=st.filter(r=>sel(r.fields[FSt.type])!=="Jalon"&&!r.fields[FSt.val]).sort((a,b)=>(TP[sel(a.fields[FSt.temps])]??3)-(TP[sel(b.fields[FSt.temps])]??3)||String(a.fields[FSt.pour]||"9").localeCompare(String(b.fields[FSt.pour]||"9")))[0];
- const jour=[...new Set(ma.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)))].sort().reverse()[0];
- const mj=ma.filter(r=>String(r.fields[FMa.recu]||"").startsWith(jour||"x"));
- const prochain=ev.filter(r=>r.fields[FEv.date]&&days(r.fields[FEv.date])>=0&&sel(r.fields[FEv.statut])!=="On passe").sort((a,b)=>String(a.fields[FEv.date]).localeCompare(String(b.fields[FEv.date])))[0];
- const envo=pr.filter(r=>r.envoyee),aoff=pr.filter(r=>!r.envoyee);
- const tile=(cls,go,kind,lab,body)=>`<button class="card tile ${cls}" ${go?`data-go="${go}"`:""}><div class="top">${vig(kind,{taille:34,glyphe:srcGlyph[kind]||kind})}<span class="lab">${lab}</span></div>${body}</button>`;
- $("tiles").innerHTML=[
-  urg[0]?tile("urg",urg[0].go,"alerte","L'urgence",`<h3>${esc(urg[0].t)}</h3><div class="meta">${esc(urg[0].s)}${urg.length>1?` · et ${urg.length-1} autre${urg.length>2?"s":""}`:""}</div>`)
-        :tile("","", "check","L'urgence",`<h3>Rien ne brûle</h3><div class="meta">Aucune tâche en retard, aucune remise imminente.</div>`),
-  faire?`<div class="card tile do"><div class="top">${vig("check",{taille:34})}<span class="lab">Une chose à faire${faire.fields[FSt.temps]?" · "+esc(sel(faire.fields[FSt.temps])):""}</span></div><h3>${esc(faire.fields[FSt.nom])}</h3><div class="row" style="margin-top:auto"><button class="btn y" id="t-fait">✓ Fait</button>${faire.fields[FSt.claude]?'<button class="btn" id="t-cl">✦ Avec Claude</button>':""}</div></div>`:"",
-  tile("","opportunites","marche","Les marchés du jour",`<div class="big">${mj.length}</div><div class="meta">${jour?(jour===tod?"reçus ce matin":"dernier brief : "+fShort(jour)):"pas encore de brief"}${mj.filter(r=>sel(r.fields[FMa.int])==="Fort").length?" · "+mj.filter(r=>sel(r.fields[FMa.int])==="Fort").length+" intérêt fort":""}</div>${mj[0]?`<div class="meta" style="color:var(--ink)">${esc(mj[0].fields[FMa.nom])}</div>`:""}`),
-  tile("","opportunites","offre","Les offres",`<div class="big">${envo.length}</div><div class="meta">offre${envo.length>1?"s":""} en attente de réponse${envo.length?" · "+eur(envo.reduce((a,r)=>a+r.pot,0))+" HTVA":""}</div>`),
-  prochain?tile("","agenda",srcKind(sel(prochain.fields[FEv.src])),"Prochain rendez-vous",`<h3>${esc(prochain.fields[FEv.nom])}</h3><div class="meta">${cap(fDay(prochain.fields[FEv.date]))}${prochain.fields[FEv.lieu]?" · "+esc(prochain.fields[FEv.lieu]):""}</div>`):"",
-  `<a class="card tile" href="https://hydrometrie.wallonie.be/home/observations/hauteur.html" target="_blank" rel="noopener"><div class="top">${vig("eau",{taille:34})}<span class="lab">L'Ourthe · 3 jours</span></div><div id="t-ourthe" style="margin-top:auto">${el.dataset.ourthe?spark(JSON.parse(el.dataset.ourthe),300,46):'<div class="sk" style="height:46px"></div>'}</div></a>`
- ].join("");
- el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
- const tf=$("t-fait");if(tf)tf.onclick=async()=>{tf.disabled=true;try{await ecrire(T.etapes,faire.id,{[FSt.fait]:true},{prev:{[FSt.fait]:false},label:"« "+faire.fields[FSt.nom].slice(0,40)+" » fait"});recharger()}catch(_){tf.disabled=false;toast("Pas pu enregistrer")}};
- const tc=$("t-cl");if(tc)tc.onclick=()=>claude(promptTache(faire));
-}});
 function promptTache(r){const f=r.fields;return `Tâche BEGA à faire avec toi : « ${f[FSt.nom]} »\n\n${f[FSt.amene]?"Pourquoi : "+f[FSt.amene]+"\n\n":""}${f[FSt.avec]?"Notes : "+f[FSt.avec]+"\n\n":""}Charge d'abord le skill bega (Mode d'emploi). Quand c'est fait, coche « Fait » sur la ligne ${r.id} de Vision BEGA · étapes (base ${BASE}, table ${T.etapes}).`}
 
-/* ======================================================================================
-   OPPORTUNITÉS — les marchés qui sortent | ce à quoi BEGA répond, les offres à faire et envoyées
-   ====================================================================================== */
+/* ---------- AUJOURD'HUI : la météo, l'Ourthe, et une bonne nouvelle s'il y en a une ---------- */
+BEGA.page("aujourdhui",{charger:async(el)=>{
+ const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
+ el.innerHTML=`<div class="au"><div class="au-d">${cap(fDay(iso()))} · Hotton</div><h1 class="au-h">${salut} Benjamin</h1>
+ <div class="au-row"><div class="au-f"><b id="au-t">—</b><span id="au-tl">météo</span></div><div class="au-f"><b id="au-o">—</b><span id="au-ol">l'Ourthe à Hotton</span></div></div>
+ <div id="au-n"></div></div>`;
+ meteo().then(w=>{if(!w||!w.current)return;$("au-t").textContent=Math.round(w.current.temperature_2m)+"°";
+  $("au-tl").textContent=WMO(w.current.weather_code)+" · "+Math.round(w.daily.temperature_2m_min[0])+"° / "+Math.round(w.daily.temperature_2m_max[0])+"°"}).catch(()=>{});
+ ourthe().then(o=>{if(!o||!o.length)return;const L=o[o.length-1],a=o.find(p=>p.t>=L.t-864e5)||o[0],dc=Math.round((L.h-a.h)*100);
+  $("au-o").textContent=L.h.toFixed(2).replace(".",",")+" m";$("au-ol").textContent="l'Ourthe à Hotton · "+(dc===0?"stable":(dc>0?"+":"−")+Math.abs(dc)+" cm en 24 h")}).catch(()=>{});
+ // bonnes nouvelles : un marché du jour à fort intérêt pour BEGA (les réponses positives aux offres viendront ici aussi)
+ const ma=await lire(T.marches,{filterByFormula:`AND(IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-2,'days')),{${FMa.int}}='Fort')`}).catch(()=>[]);
+ const bn=ma.slice(0,2);
+ $("au-n").innerHTML=bn.length?`<div class="au-nl">Bonne nouvelle</div>`+bn.map(r=>`<button class="au-news" data-go="opportunites"><b>${esc(r.fields[FMa.nom])}</b><span>Marché public · ${esc([r.fields[FMa.lieu],r.fields[FMa.lim]?"remise le "+fShort(r.fields[FMa.lim]):""].filter(Boolean).join(" · "))}</span></button>`).join(""):"";
+ el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+}});
+
+/* ---------- OPPORTUNITÉS : les marchés e-Procurement | les prospects BEGA ---------- */
 let MA=[],DAYS=[],di=0,PR=[];
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
-const marcheKind=f=>/ted|europ/i.test(String(f[FMa.ref]||"")+String(f[FMa.lien]||""))?"europe":"marche";
+async function prospects(){const [pr,ec]=await Promise.all([
+  lire(T.projets,{filterByFormula:`AND(NOT({${FPr.arch}}),{${FPr.statut}}='Prospect')`}),
+  lire(T.echeancier,{filterByFormula:`{${FEc.statut}}='Potentiel'`,"fields[]":[FEc.projet,FEc.montant]})]);
+ const pot={};ec.forEach(r=>(r.fields[FEc.projet]||[]).forEach(id=>{pot[id]=(pot[id]||0)+(+r.fields[FEc.montant]||0)}));
+ pr.forEach(r=>r.pot=pot[r.id]||0);return pr.sort((a,b)=>b.pot-a.pot)}
 function mCard(r,gris){const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim),su=sel(f[FMa.suite]);
- const pc=it==="Fort"?"y":it==="Moyen"?"m":"";
- return `<article class="card mk${gris?" veille":""}">${vig(marcheKind(f),{taille:44})}<div style="flex:1">
- <div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between"><h3>${esc(f[FMa.nom])}</h3>${lim?`<span class="pill ${dl!=null&&dl<0?"":dl<=14?"r":""}" style="white-space:nowrap">${dl!=null&&dl<0?"clos":"remise "+fShort(lim)}</span>`:""}</div>
- <div class="meta">${esc([f[FMa.lieu],f[FMa.pa]].filter(Boolean).join(" · "))} · <span class="pill ${pc}">${esc(it)}</span></div>
+ return `<article class="card mk${gris?" veille":""}${it==="Fort"?" fort":""}">
+ <div class="mk-top"><h3>${esc(f[FMa.nom])}</h3>${lim?`<span class="pill${dl!=null&&dl>=0&&dl<=14?" r":""}">${dl!=null&&dl<0?"clos":"remise "+fShort(lim)}</span>`:""}</div>
+ <div class="meta">${esc([f[FMa.lieu],f[FMa.pa]].filter(Boolean).join(" · "))} · intérêt ${esc(it.toLowerCase())}</div>
  ${f[FMa.ten]?`<p>${esc(f[FMa.ten])}</p>`:""}${f[FMa.avis]?`<p class="avis">${esc(f[FMa.avis])}</p>`:""}
  <div class="row">${["On regarde","On répond","On passe"].map(s=>`<button class="chip" data-id="${r.id}" data-s="${s}" aria-pressed="${su===s}">${s}</button>`).join("")}
- ${f[FMa.lien]?`<a class="chip" href="${esc(f[FMa.lien])}" target="_blank" rel="noopener">Le marché ↗</a>`:""}</div></div></article>`}
-function dayList(d){return MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2))}
+ ${f[FMa.lien]?`<a class="chip" href="${esc(f[FMa.lien])}" target="_blank" rel="noopener">Le marché ↗</a>`:""}</div></article>`}
+const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
 BEGA.page("opportunites",{charger:async(el)=>{
- [MA,PR]=await Promise.all([lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),
-  offres().catch(()=>[])]);
- DAYS=[...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse();
- if(di>=DAYS.length)di=0;drawOpp(el);
-}});
+ [MA,PR]=await Promise.all([lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),prospects().catch(()=>[])]);
+ DAYS=[...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse();if(di>=DAYS.length)di=0;drawOpp(el)}});
 function drawOpp(el){
  const d=DAYS[di],prev=DAYS[di+1],L=d?dayList(d):[],LP=prev?dayList(prev):[];
- const rep=MA.filter(r=>sel(r.fields[FMa.suite])==="On répond"&&(days(r.fields[FMa.lim])??0)>=0).sort((a,b)=>String(a.fields[FMa.lim]||"9").localeCompare(String(b.fields[FMa.lim]||"9")));
- const reg=MA.filter(r=>sel(r.fields[FMa.suite])==="On regarde"&&(days(r.fields[FMa.lim])??0)>=0);
- const aoff=PR.filter(r=>!r.envoyee);
- const envo=PR.filter(r=>r.envoyee).sort((a,b)=>b.pot-a.pot);
- const photo=r=>{const p=r.fields[FPr.photos];return p&&p[0]?(p[0].thumbnails&&p[0].thumbnails.small?p[0].thumbnails.small.url:p[0].url):""};
- const pnom=r=>String(r.fields[FPr.nom]||r.fields[FPr.site]||"").split("\n")[0];
- const lstP=(r,sub)=>`<a class="card lst hov" href="https://airtable.com/${BASE}/${T.projets}/${r.id}" target="_blank" rel="noopener">${photo(r)?vig("projet",{taille:40,img:photo(r)}):vig("projet",{taille:40,texte:String(r.fields[FPr.code]||"").replace(/_.*/,"").slice(0,5)||"P"})}<div style="flex:1"><h4>${esc(pnom(r))}</h4><div class="meta">${esc(sub)}</div></div></a>`;
- const lstM=r=>{const f=r.fields,n=days(f[FMa.lim]);return `<div class="card lst">${vig(marcheKind(f),{taille:40})}<div style="flex:1"><h4>${esc(f[FMa.nom])}</h4><div class="meta">${esc(f[FMa.lieu]||"")}${f[FMa.lim]?` · remise ${fShort(f[FMa.lim])}${n!=null&&n<=14?` <span class="pill r">${n} j</span>`:""}`:""}</div></div></div>`};
- el.innerHTML=`<div class="ph"><div><h1>Opportunités</h1><div class="sub">Tout ce qui tourne avant qu'il y ait un projet : les marchés qui sortent, ce à quoi BEGA répond, les offres</div></div></div>
- <div class="kpis">
-  <div class="kpi">${vig("marche",{taille:38})}<div><b>${L.length}</b><span>marchés ${di?"ce jour-là":"du jour"}</span></div></div>
-  <div class="kpi">${vig("envoi",{taille:38})}<div><b>${rep.length}</b><span>marchés auxquels on répond</span></div></div>
-  <div class="kpi">${vig("offre",{taille:38})}<div><b>${aoff.length}</b><span>prospects sans offre</span></div></div>
-  <div class="kpi">${vig("envoi",{taille:38,couleur:"offre"})}<div><b>${envo.length}</b><span>offres envoyées, en attente</span></div></div></div>
- <div class="opp"><div>
-  <h2 class="sec">Les marchés qui sortent <span class="n">e-Procurement</span></h2>
-  ${!d?'<div class="card empty">Pas encore de brief. Il arrive chaque matin vers 6h.</div>':`
+ el.innerHTML=`<div class="ph"><h1>Opportunités</h1></div>
+ <div class="opp"><section class="col-m"><h2 class="sec">Marchés publics · e-Procurement</h2>
+  ${!d?'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>':`
   <div class="dayhead"><button class="arrow" id="older" ${di>=DAYS.length-1?"disabled":""} aria-label="Jour précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <button class="arrow" id="newer" ${di===0?"disabled":""} aria-label="Jour suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
-  <b>${cap(fDay(d))}</b><span class="n">${L.length} marché${L.length>1?"s":""}</span></div>
-  ${L.map(r=>mCard(r)).join("")||'<div class="card empty">Rien d\'auteur de projet ce jour-là.</div>'}
-  ${prev?`<h2 class="sec">La veille · ${fDay(prev)} <span class="n">${LP.length}</span></h2>${LP.map(r=>mCard(r,1)).join("")||'<div class="empty">Rien ce jour-là.</div>'}`:""}`}
- </div><div>
-  <h2 class="sec">On répond <span class="n">${rep.length}</span></h2>${rep.map(lstM).join("")||'<div class="meta">Aucun marché en cours. Un clic sur « On répond » l\'amène ici.</div>'}
-  ${reg.length?`<h2 class="sec">On regarde <span class="n">${reg.length}</span></h2>${reg.map(lstM).join("")}`:""}
-  <h2 class="sec">Prospects sans offre <span class="n">${aoff.length}</span></h2>${aoff.map(r=>lstP(r,[r.fields[FPr.code]?String(r.fields[FPr.code]).split("_")[0]:"",r.fields[FPr.loc]].filter(Boolean).join(" · "))).join("")||'<div class="meta">Rien en attente d\'offre.</div>'}
-  <h2 class="sec">Offres envoyées <span class="n">${envo.length}</span></h2>${envo.map(r=>{const n=days(r.fields[FPr.envoyee]);return lstP(r,[String(r.fields[FPr.code]||"").split("_")[0],r.pot?eur(r.pot)+" HTVA":"",r.fields[FPr.envoyee]?"envoyée il y a "+(-n)+" j":"",sel(r.fields[FPr.suivi])==="En attente"?"sans réponse":""].filter(Boolean).join(" · "))}).join("")||'<div class="meta">Aucune offre en attente.</div>'}
- </div></div>`;
+  <button class="arrow" id="newer" ${di===0?"disabled":""} aria-label="Jour suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><b>${cap(fDay(d))}</b></div>
+  ${L.map(r=>mCard(r)).join("")||'<div class="empty">Rien d\'auteur de projet ce jour-là.</div>'}
+  ${prev?`<h2 class="sec">La veille · ${fDay(prev)}</h2>${LP.map(r=>mCard(r,1)).join("")||'<div class="empty">Rien ce jour-là.</div>'}`:""}`}
+ </section><section class="col-p"><h2 class="sec">Prospects BEGA <span class="n">${PR.length}</span></h2>
+  <div class="card tab">${PR.map(r=>`<a class="trow" href="https://airtable.com/${BASE}/${T.projets}/${r.id}" target="_blank" rel="noopener"><span class="code">${esc(String(r.fields[FPr.code]||"").split("_")[0])}</span><span class="nm">${esc(String(r.fields[FPr.nom]||r.fields[FPr.site]||"").split("\n")[0])}</span><span class="eur">${r.pot?eur(r.pot):""}</span></a>`).join("")||'<div class="empty" style="padding:14px">Aucun prospect.</div>'}
+  ${PR.length?`<div class="trow tot"><span class="code"></span><span class="nm">Potentiel total</span><span class="eur">${eur(PR.reduce((a,r)=>a+r.pot,0))}</span></div>`:""}</div>
+ </section></div>`;
  const o=$("older"),n=$("newer");if(o)o.onclick=()=>{di++;drawOpp(el)};if(n)n.onclick=()=>{di--;drawOpp(el)};
  el.querySelectorAll(".chip[data-s]").forEach(b=>b.onclick=async()=>{const r=MA.find(x=>x.id===b.dataset.id),v=b.getAttribute("aria-pressed")==="true"?null:b.dataset.s,old=r.fields[FMa.suite];
   r.fields[FMa.suite]=v;drawOpp(el);
   try{await ecrire(T.marches,r.id,{[FMa.suite]:v},{prev:{[FMa.suite]:sel(old)||null},label:(v||"Décision retirée")+" · "+String(r.fields[FMa.nom]).slice(0,36)})}catch(_){r.fields[FMa.suite]=old;drawOpp(el);toast("Pas pu enregistrer")}});
 }
 
-/* ======================================================================================
-   AGENDA
-   ====================================================================================== */
+/* ---------- AGENDA : des tuiles, pleine largeur ; un trait jaune quand c'est intéressant ---------- */
 let EV=[],evF="tous";
 const srcKind=s=>/paperjam/i.test(s)?"paperjam":/ccilb/i.test(s)?"ccilb":/salon|conf/i.test(s)?"salon":/appel/i.test(s)?"appel":"autre";
-const srcGlyph={paperjam:"cafe",ccilb:"contact",salon:"micro",appel:"star",autre:"cal"};
 BEGA.page("agenda",{charger:async(el)=>{
  EV=await lire(T.events,{"sort[0][field]":FEv.date,filterByFormula:`OR({${FEv.date}}=BLANK(),IS_AFTER({${FEv.date}},DATEADD(TODAY(),-1,'days')),IS_AFTER({${FEv.avant}},DATEADD(TODAY(),-1,'days')))`});drawAgenda(el)}});
 function evPrompt(f){return [`Demande d'intervention BEGA pour « ${sel(f[FEv.nom])} » (${fDay(f[FEv.date])}${f[FEv.lieu]?", "+f[FEv.lieu]:""}).`,f[FEv.lien]?"Lien : "+f[FEv.lien]:"",
  "Charge les skills bega et bega-identity. Lis la page de l'événement, puis prépare en brouillon depuis contact@ le mail de demande d'intervention (sujets : Textes › « Prendre la parole · sujets et bio courte » dans Airtable). Pas de prix. Montre-le moi, puis « j'envoie ? »."].filter(Boolean).join("\n\n")}
 function drawAgenda(el){
  const L=EV.filter(r=>evF==="tous"||(evF==="interv"?r.fields[FEv.interv]:sel(r.fields[FEv.int])==="Fort"));
- const by={};L.forEach(r=>{const x=dd(r.fields[FEv.date]);const k=x?x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0"):"9999";(by[k]=by[k]||[]).push(r)});
- const soon=EV.filter(r=>{const n=days(r.fields[FEv.avant]);return n!=null&&n>=0&&n<=21});
- el.innerHTML=`<div class="ph"><div><h1>Agenda</h1><div class="sub">Paperjam, CCILB, salons et conférences, appels à candidatures</div></div>
- <div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"],["interv","Où intervenir"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div>
- <div class="kpis"><div class="kpi">${vig("cal",{taille:38})}<div><b>${EV.length}</b><span>à venir</span></div></div><div class="kpi">${vig("alerte",{taille:38})}<div><b>${soon.length}</b><span>inscriptions à clôturer (3 sem.)</span></div></div><div class="kpi">${vig("micro",{taille:38,couleur:"salon"})}<div><b>${EV.filter(r=>r.fields[FEv.interv]).length}</b><span>où BEGA peut parler</span></div></div></div>
- ${Object.keys(by).sort().map(k=>`<div class="month">${k==="9999"?"Date à préciser":cap(M[+k.slice(5)-1])+" "+k.slice(0,4)}</div><div class="grid" style="--min:290px">${by[k].map(r=>{const f=r.fields,it=sel(f[FEv.int])||"Moyen",av=days(f[FEv.avant]),sk=srcKind(sel(f[FEv.src]));
-  return `<button class="card ev i-${it}" data-id="${r.id}">${vig(sk,{taille:44,glyphe:srcGlyph[sk]})}<div style="flex:1"><div class="date">${f[FEv.date]?cap(fDay(f[FEv.date])):"date à préciser"}${f[FEv.h]?" · "+esc(f[FEv.h]):""}</div><h3>${esc(f[FEv.nom])}</h3>
-  <div class="meta">${esc([f[FEv.lieu],sel(f[FEv.src])].filter(Boolean).join(" · "))}</div>
-  ${av!=null&&av>=0?`<span class="tag" style="background:var(--ys)">inscription avant le ${fShort(f[FEv.avant])}</span>`:""}${f[FEv.interv]?'<span class="tag">intervention possible</span>':""}${sel(f[FEv.statut])&&sel(f[FEv.statut])!=="À voir"?`<span class="tag">${esc(sel(f[FEv.statut]))}</span>`:""}</div></button>`}).join("")}</div>`).join("")||'<div class="card empty">L\'agenda se remplit à partir des mails des clubs.</div>'}`;
+ const tile=r=>{const f=r.fields,x=dd(f[FEv.date]),av=days(f[FEv.avant]),fort=sel(f[FEv.int])==="Fort";
+  return `<button class="card ag${fort?" fort":""}" data-id="${r.id}"><div class="ag-d">${x?`<b>${x.getDate()}</b><span>${Ms[x.getMonth()]} ${x.getFullYear()}</span>`:`<b>—</b><span>à préciser</span>`}</div>
+  <div class="ag-b"><h3>${esc(f[FEv.nom])}</h3><div class="meta">${esc([f[FEv.lieu],sel(f[FEv.src])].filter(Boolean).join(" · "))}</div>
+  ${av!=null&&av>=0?`<div class="ag-w">Inscription avant le ${fShort(f[FEv.avant])}${f[FEv.interv]?" · BEGA peut y intervenir":""}</div>`:f[FEv.interv]?`<div class="ag-w">BEGA peut y intervenir</div>`:""}
+  ${sel(f[FEv.statut])&&sel(f[FEv.statut])!=="À voir"?`<div class="meta">${esc(sel(f[FEv.statut]))}</div>`:""}</div></button>`};
+ el.innerHTML=`<div class="ph"><h1>Agenda</h1><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"],["interv","Où intervenir"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div>
+ <div class="ag-g">${L.map(tile).join("")||'<div class="empty">L\'agenda se remplit à partir des mails des clubs.</div>'}</div>`;
  el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{evF=b.dataset.f;drawAgenda(el)});
- el.querySelectorAll(".ev").forEach(b=>b.onclick=()=>{const r=EV.find(x=>x.id===b.dataset.id),f=r.fields,sk=srcKind(sel(f[FEv.src]));
-  const s=sheet(`<div style="display:flex;gap:14px;align-items:center">${vig(sk,{taille:52,glyphe:srcGlyph[sk]})}<div><div class="meta">${esc(sel(f[FEv.src]))} · intérêt ${esc(sel(f[FEv.int])||"—")}</div><h2>${esc(f[FEv.nom])}</h2></div></div>
-  <div class="meta" style="margin-top:8px">${f[FEv.date]?cap(fDay(f[FEv.date])):""}${f[FEv.h]?" · "+esc(f[FEv.h]):""}${f[FEv.lieu]?" · "+esc(f[FEv.lieu]):""}</div>
+ el.querySelectorAll(".ag").forEach(b=>b.onclick=()=>{const r=EV.find(x=>x.id===b.dataset.id),f=r.fields;
+  const s=sheet(`<div class="meta">${esc(sel(f[FEv.src]))} · intérêt ${esc((sel(f[FEv.int])||"—").toLowerCase())}</div><h2>${esc(f[FEv.nom])}</h2>
+  <div class="meta" style="margin-top:6px">${f[FEv.date]?cap(fDay(f[FEv.date])):""}${f[FEv.h]?" · "+esc(f[FEv.h]):""}${f[FEv.lieu]?" · "+esc(f[FEv.lieu]):""}</div>
   ${f[FEv.pq]?`<pre>${esc(f[FEv.pq])}</pre>`:""}
   <div class="row">${["À voir","Inscrits","Demande d'intervention envoyée","On passe"].map(x=>`<button class="chip" data-s="${x}" aria-pressed="${sel(f[FEv.statut])===x}">${x}</button>`).join("")}</div>
-  <div class="row">${f[FEv.lien]?`<a class="btn" href="${esc(f[FEv.lien])}" target="_blank" rel="noopener">La page de l'événement ↗</a>`:""}${f[FEv.interv]?'<button class="btn y" id="interv">✦ Préparer la demande d\'intervention</button>':""}</div>`);
+  <div class="row">${f[FEv.lien]?`<a class="btn" href="${esc(f[FEv.lien])}" target="_blank" rel="noopener">La page de l'événement ↗</a>`:""}${f[FEv.interv]?'<button class="btn y" id="interv">Préparer la demande d\'intervention</button>':""}</div>`);
   const ib=s.querySelector("#interv");if(ib)ib.onclick=()=>claude(evPrompt(f));
   s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const old=sel(f[FEv.statut])||null;f[FEv.statut]=c.dataset.s;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c));drawAgenda(el);
    try{await ecrire(T.events,r.id,{[FEv.statut]:c.dataset.s},{prev:{[FEv.statut]:old},label:c.dataset.s+" · "+String(f[FEv.nom]).slice(0,36)})}catch(_){f[FEv.statut]=old;drawAgenda(el);toast("Pas pu enregistrer")}});
  });
 }
 
-/* ======================================================================================
-   LA COLONNE — la colonne vertébrale de BEGA et ses tâches (Vision BEGA · étapes)
-   ====================================================================================== */
-let ST=[],TX=[],FAITS=[];
+/* ---------- LE RÉACTEUR : les 8 vertèbres et ce qu'il y a à faire, puis les textes prêts rangés par destination ---------- */
+let ST=[],TX=[];
+const DEST=[["Prospects",["Communes","Familles"]],["Prise de parole",["Prise de parole"]],["Presse",["Presse"]],["Site",["Site"]]];
 BEGA.page("studio",{charger:async(el)=>{
- [ST,TX,FAITS]=await Promise.all([lire(T.etapes,{filterByFormula:`AND(NOT({${FSt.arch}}),NOT({${FSt.fait}}),{${FSt.vert}}!='')`}),lire(T.textes,{}),
-  lire(T.etapes,{filterByFormula:`AND({${FSt.fait}},{${FSt.vert}}!='',IS_AFTER(LAST_MODIFIED_TIME({${FSt.fait}}),DATEADD(TODAY(),-7,'days')))`}).catch(()=>[])]);
- drawStudio(el)}});
+ [ST,TX]=await Promise.all([lire(T.etapes,{filterByFormula:`AND(NOT({${FSt.arch}}),NOT({${FSt.fait}}),{${FSt.vert}}!='')`}),lire(T.textes,{})]);drawStudio(el)}});
 const tx=n=>{const r=TX.find(x=>x.fields[FTx.nom]===n);return r?r.fields[FTx.texte]||"":""};
 const RG={retard:0,trancher:1,bientot:2,"":3};
-function lies(avec){const o=[];String(avec||"").split("\n").forEach(l=>{const m=l.match(/^\s*Texte\s*:\s*(.+)$/i);if(m)m[1].split("+").forEach(x=>{x=x.trim();if(x)o.push(x)})});return o}
+let ouverts={};
 function drawStudio(el){
- const ouv=ST.filter(r=>sel(r.fields[FSt.type])!=="Jalon");
- const nR=ouv.filter(r=>etat(r.fields)==="retard").length,nT=ouv.filter(r=>r.fields[FSt.val]).length;
- const tk=r=>{const f=r.fields,e=etat(f),j=sel(f[FSt.type])==="Jalon";return `<button class="task ${e}" data-id="${r.id}"><span class="bar"></span><span style="flex:1">${j?"◆ ":""}${esc(f[FSt.nom])}<small>${[f[FSt.pour]?(e==="retard"?"en retard · ":"")+fShort(f[FSt.pour]):"",sel(f[FSt.temps]),f[FSt.claude]?"✦ Claude":"",lies(f[FSt.avec]).length?"✉ texte prêt":"",e==="trancher"?"à trancher":""].filter(Boolean).join(" · ")}</small></span></button>`};
  const srt=(a,b)=>RG[etat(a.fields)]-RG[etat(b.fields)]||String(a.fields[FSt.pour]||"9").localeCompare(String(b.fields[FSt.pour]||"9"));
- el.innerHTML=`<div class="ph"><div><h1>${esc(tx("Vision · cap").replace(/\*/g,""))||"La colonne"}</h1><div class="sub">La colonne vertébrale de BEGA et ce qu'il y a à faire</div></div></div>
- <div class="kpis"><div class="kpi">${vig("alerte",{taille:38})}<div><b style="color:${nR?"var(--red)":"inherit"}">${nR}</b><span>en retard</span></div></div><div class="kpi">${vig("star",{taille:38,couleur:"appel"})}<div><b>${nT}</b><span>à trancher</span></div></div><div class="kpi">${vig("tache",{taille:38})}<div><b>${ouv.length}</b><span>tâches ouvertes</span></div></div><div class="kpi">${vig("star",{taille:38,couleur:"paperjam"})}<div><b>${ouv.filter(r=>r.fields[FSt.claude]).length}</b><span>✦ avec Claude</span></div></div></div>
- ${VERT.map((v,i)=>{const L=ST.filter(r=>sel(r.fields[FSt.vert])===v).sort(srt),g=L.filter(r=>MAINT.includes(sel(r.fields[FSt.hor]))),d=L.filter(r=>!MAINT.includes(sel(r.fields[FSt.hor])));
-  const t=tx("Vertèbre · "+(i+1)).split("\n").filter(x=>x.trim()&&!x.startsWith("→"));const textes=TX.filter(r=>(r.fields[FTx.vert]||[]).map(sel).includes(v)&&(r.fields[FTx.tags]||[]).length);
-  return `<div class="vt"><div class="col"><h4>Maintenant</h4>${g.map(tk).join("")||'<div class="meta">—</div>'}</div>
-  <div class="card v" style="border-top:3px solid ${VCOL[i]}"><div class="hd">${vig("",{taille:34,texte:i+1,degrade:vigCouleur(VCOL[i])})}<h3>${esc(v.replace(/^\d+\s*·\s*/,""))}</h3></div>${t[0]?`<p style="color:var(--ink);font-weight:500">${esc(t[0])}</p>`:""}${t[1]?`<p>${esc((x=>x.length>170?x.slice(0,170).replace(/\s+\S*$/,"")+"…":x)(t.slice(1).join(" ")))}</p>`:""}
-  ${textes.length?`<div class="txt">${textes.map(r=>`<button class="chip" data-tx="${r.id}">✉ ${esc(r.fields[FTx.nom])}</button>`).join("")}</div>`:""}</div>
-  <div class="col"><h4>Ensuite</h4>${d.map(tk).join("")||'<div class="meta">—</div>'}</div></div>`}).join("")}
- ${FAITS.length?`<div class="done-list"><h2 class="sec">Fait cette semaine <span class="n">${FAITS.length}</span></h2>${FAITS.map(r=>`<div class="card lst">${vig("check",{taille:32})}<div style="flex:1"><h4 style="font-weight:500;color:var(--mut);text-decoration:line-through">${esc(r.fields[FSt.nom])}</h4></div><button class="chip" data-redo="${r.id}">↶ Remettre à faire</button></div>`).join("")}</div>`:""}`;
+ const ligne=r=>{const f=r.fields,e=etat(f);return `<button class="rt ${e}" data-id="${r.id}"><span class="rt-n">${sel(f[FSt.type])==="Jalon"?"◆ ":""}${esc(f[FSt.nom])}</span><span class="rt-d">${e==="retard"?"en retard":e==="trancher"?"à trancher":f[FSt.pour]?fShort(f[FSt.pour]):""}</span></button>`};
+ el.innerHTML=`<div class="ph"><h1>Le réacteur</h1></div>
+ <div class="card re">${VERT.map((v,i)=>{const L=ST.filter(r=>sel(r.fields[FSt.vert])===v).sort(srt),now=L.filter(r=>MAINT.includes(sel(r.fields[FSt.hor]))),apres=L.filter(r=>!MAINT.includes(sel(r.fields[FSt.hor])));
+  const p=tx("Vertèbre · "+(i+1)).split("\n").filter(x=>x.trim()&&!x.startsWith("→"))[0]||"";
+  return `<div class="re-v"><div class="re-h"><span class="re-i">${i+1}</span><div><h3>${esc(v.replace(/^\d+\s*·\s*/,""))}</h3>${p?`<p>${esc(p)}</p>`:""}</div></div>
+  <div class="re-t">${now.map(ligne).join("")||'<div class="meta">Rien à faire maintenant.</div>'}
+  ${apres.length?`<button class="re-more" data-v="${i}">${ouverts[i]?"Masquer":"Ensuite"} · ${apres.length}</button>${ouverts[i]?apres.map(ligne).join(""):""}`:""}</div></div>`}).join("")}</div>
+ ${DEST.map(([n,tags])=>{const L=TX.filter(r=>(r.fields[FTx.tags]||[]).map(sel).some(t=>tags.includes(t))&&!/^(Vertèbre|Ligne|Horizon|Vision)/.test(r.fields[FTx.nom]||""));
+  if(!L.length)return"";
+  return `<h2 class="sec" style="margin-top:34px">Campagnes · ${n}</h2><div class="cp-g">${L.map(r=>{const t=String(r.fields[FTx.texte]||"").split("\n→")[0],obj=(t.match(/^Objet\s*:\s*(.+)$/im)||[])[1]||"",corps=t.replace(/^Objet\s*:[^\n]*\n+/i,"").trim(),acc=corps.split("\n").find(x=>x.trim())||"";
+   return `<button class="card cp" data-tx="${r.id}"><div class="meta">${esc((r.fields[FTx.tags]||[]).map(sel).join(" · "))}</div><h3>${esc(String(r.fields[FTx.nom]).replace(/^\w+\s*·\s*/,"")||r.fields[FTx.nom])}</h3>${obj?`<div class="cp-o">${esc(obj)}</div>`:""}<p class="cp-a">${esc(acc.slice(0,160))}</p><p class="cp-x">${esc(corps.slice(acc.length).replace(/\s+/g," ").trim().slice(0,220))}…</p></button>`}).join("")}</div>`}).join("")}`;
+ el.querySelectorAll(".re-more").forEach(b=>b.onclick=()=>{ouverts[b.dataset.v]=!ouverts[b.dataset.v];drawStudio(el)});
  el.querySelectorAll("[data-tx]").forEach(b=>b.onclick=()=>texte(TX.find(r=>r.id===b.dataset.tx)));
- el.querySelectorAll("[data-redo]").forEach(b=>b.onclick=async()=>{const r=FAITS.find(x=>x.id===b.dataset.redo);b.disabled=true;
-  try{await ecrire(T.etapes,r.id,{[FSt.fait]:false},{prev:{[FSt.fait]:true},label:"« "+String(r.fields[FSt.nom]).slice(0,40)+" » remis à faire"});recharger()}catch(_){b.disabled=false;toast("Pas pu enregistrer")}});
- el.querySelectorAll(".task").forEach(b=>b.onclick=()=>{const r=ST.find(x=>x.id===b.dataset.id),f=r.fields;
-  const L=lies(f[FSt.avec]).map(n=>TX.find(x=>String(x.fields[FTx.nom]).toLowerCase()===n.toLowerCase())).filter(Boolean);
+ el.querySelectorAll(".rt").forEach(b=>b.onclick=()=>{const r=ST.find(x=>x.id===b.dataset.id),f=r.fields;
+  const L=String(f[FSt.avec]||"").split("\n").map(l=>(l.match(/^\s*Texte\s*:\s*(.+)$/i)||[])[1]).filter(Boolean).join("+").split("+").map(x=>x.trim()).filter(Boolean).map(n=>TX.find(x=>String(x.fields[FTx.nom]).toLowerCase()===n.toLowerCase())).filter(Boolean);
   const notes=String(f[FSt.avec]||"").split("\n").filter(l=>!/^\s*Texte\s*:/i.test(l)).join("\n").trim();
-  const vi=VERT.indexOf(sel(f[FSt.vert]));
-  const s=sheet(`<div style="display:flex;gap:14px;align-items:center">${vig("",{taille:46,texte:vi+1,degrade:vigCouleur(VCOL[vi]||"#8C8F86")})}<div><div class="meta">${esc(sel(f[FSt.vert]))} · ${esc(sel(f[FSt.hor]))}</div><h2>${esc(f[FSt.nom])}</h2></div></div>
-  <div class="meta" style="margin-top:8px">${[f[FSt.pour]?"pour le "+fDay(f[FSt.pour]):"",sel(f[FSt.qui])||"Benjamin",sel(f[FSt.temps])].filter(Boolean).join(" · ")}</div>
-  ${f[FSt.amene]?`<pre><span style="color:var(--mut)">Pourquoi : </span>${esc(f[FSt.amene])}</pre>`:""}
-  ${L.map(x=>`<button class="card" style="margin-top:14px;border-left:3px solid var(--y)" data-tx="${x.id}"><div class="meta">✉ Le texte est prêt</div><h3 style="margin:2px 0 0;font-size:16px">${esc(x.fields[FTx.nom])}</h3><p class="meta">${esc(String(x.fields[FTx.texte]||"").split("\n→")[0].replace(/^Objet\s*:[^\n]*\n+/i,"").replace(/\s+/g," ").slice(0,220))}…</p></button>`).join("")}
-  ${notes?`<pre>${esc(notes)}</pre>`:""}
-  <div class="row"><button class="btn y" id="fait">${sel(f[FSt.type])==="Jalon"?"✓ Atteint":"✓ Fait"}</button>${f[FSt.claude]?'<button class="btn" id="cl">✦ Faire avec Claude</button>':""}<a class="btn" href="https://airtable.com/${BASE}/${T.etapes}/${r.id}" target="_blank" rel="noopener">Modifier ↗</a></div>`);
+  const s=sheet(`<div class="meta">${esc(sel(f[FSt.vert]))} · ${esc(sel(f[FSt.hor]))}</div><h2>${esc(f[FSt.nom])}</h2>
+  <div class="meta" style="margin-top:6px">${[f[FSt.pour]?"pour le "+fDay(f[FSt.pour]):"",sel(f[FSt.qui])||"Benjamin",sel(f[FSt.temps])].filter(Boolean).join(" · ")}</div>
+  ${f[FSt.amene]?`<pre>${esc(f[FSt.amene])}</pre>`:""}${notes?`<pre style="color:var(--mut)">${esc(notes)}</pre>`:""}
+  ${L.length?`<div class="row">${L.map(x=>`<button class="chip" data-tx="${x.id}">Texte prêt : ${esc(x.fields[FTx.nom])}</button>`).join("")}</div>`:""}
+  <div class="row"><button class="btn y" id="fait">${sel(f[FSt.type])==="Jalon"?"Atteint":"Fait"}</button>${f[FSt.claude]?'<button class="btn" id="cl">Faire avec Claude</button>':""}<a class="btn" href="https://airtable.com/${BASE}/${T.etapes}/${r.id}" target="_blank" rel="noopener">Modifier ↗</a></div>`);
   s.querySelectorAll("[data-tx]").forEach(c=>c.onclick=()=>texte(TX.find(x=>x.id===c.dataset.tx)));
   const cl=s.querySelector("#cl");if(cl)cl.onclick=()=>claude(promptTache(r));
   s.querySelector("#fait").onclick=async()=>{try{await ecrire(T.etapes,r.id,{[FSt.fait]:true},{prev:{[FSt.fait]:false},label:"« "+String(f[FSt.nom]).slice(0,40)+" » fait"});closeSheet();recharger()}catch(_){toast("Pas pu enregistrer")}};
  });
 }
 function texte(r){if(!r)return;const t=String(r.fields[FTx.texte]||""),i=t.indexOf("\n→ "),corps=i>=0?t.slice(0,i):t,reg=i>=0?t.slice(i+1):"";
- const s=sheet(`<div class="meta">Texte prêt · ${esc((r.fields[FTx.tags]||[]).map(sel).join(", "))}</div><h2>${esc(r.fields[FTx.nom])}</h2><pre>${esc(corps.trim())}</pre>${reg?`<div class="rules">${esc(reg.trim())}</div>`:""}
- <div class="row"><button class="btn y" id="cp">Copier</button><a class="btn" href="https://airtable.com/${BASE}/${T.textes}/${r.id}" target="_blank" rel="noopener">Modifier dans Airtable ↗</a></div>`);
+ const s=sheet(`<div class="meta">${esc((r.fields[FTx.tags]||[]).map(sel).join(", "))}</div><h2>${esc(r.fields[FTx.nom])}</h2><pre>${esc(corps.trim())}</pre>${reg?`<div class="rules">${esc(reg.trim())}</div>`:""}
+ <div class="row"><button class="btn y" id="cp">Copier</button><a class="btn" href="https://airtable.com/${BASE}/${T.textes}/${r.id}" target="_blank" rel="noopener">Modifier ↗</a></div>`);
  s.querySelector("#cp").onclick=()=>{try{navigator.clipboard.writeText(corps.trim());toast("Copié")}catch(_){toast("Copie impossible")}};
 }
 

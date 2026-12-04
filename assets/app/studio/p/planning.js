@@ -9,7 +9,8 @@ const TE="tblG01HrZe3MMSw7N",TP="tbl8SvCW4xtd7LtuT";
 const F={label:"fldrNinhECDGM0KHT",group:"flduIC2BQskYPUH5n",start:"fldYwKp31C38VRtDX",end:"fldHQLP0nTNqlW1U7",status:"fldOEtsAuyBwFTPdX",amount:"fld0QWi6revjgpkrL",dep:"fldE1jQOM5mLY9KQS",projet:"fldNGhqrruUTWZql9"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",statut:"fldDuGuSnzx4mA6XM",suivi:"fldU0dvyoiviStlW6",photos:"fldBkgAi6Se1YqZ3l",gest:"fldCjECgaoGG9zx9W",arch:"fldmQtcCQmkKWqvzy",site:"fldstrWEqDYt1clsy"};
 const DAY=864e5,MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
-const C={y:"#E3B915",ink:"#151613",red:"#C2410C",green:"#4D6553",mauve:"#8E6FA6",lilac:"#B8A3CB",dark:"#8A2A12",grey:"#A3A59E",ben:"#C9784A",helo:"#5E7F9A"};
+const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
+const C={y:KC.engage,ink:"#151613",red:KC.alerte,green:KC.facture,mauve:KC.tva,lilac:"#B8A3CB",dark:"#8A2A12",grey:"#A3A59E",ben:KC.benjamin,helo:KC.heloise};
 const WORDS=[{w:"En cours",c:C.green},{w:"En attente",c:C.mauve},{w:"En pause",c:C.lilac},{w:"En retard",c:C.red},{w:"Litige",c:C.dark},{w:"Terminé",c:C.grey}];
 const colorOf=w=>(WORDS.find(x=>x.w===w)||WORDS[5]).c;
 const TABS=[["engage","Engagé"],["offres","Offres"],["tout","Tout"]];
@@ -24,9 +25,9 @@ const done=st=>st==="Facturé"||st==="Payé"||st==="Réalisé";
 // Couleur d'une étape : selon son statut financier ET sa place par rapport à aujourd'hui (règle du TSX).
 function stepStyle(st,s,e,today){
  if(done(st))return{bg:"#ECECE8",fg:"#7A7C75",bd:"1px solid #E0E0DA",k:"fait"};
- if(st==="Potentiel")return{bg:"rgba(255,255,255,.9)",fg:"#55574F",bd:"1.5px dashed #A3A59E",k:"offre"};
- if(st==="À facturer")return{bg:"linear-gradient(180deg,#F0CB3A,#E3B915)",fg:C.ink,bd:"1px solid #D5AB0B",k:"afact"};
- if(s<=today&&today<=e)return{bg:"linear-gradient(180deg,#5E7A64,#4D6553)",fg:"#fff",bd:"1px solid #4D6553",k:"encours"};
+ if(st==="Potentiel")return{bg:"#fff",fg:"#55574F",bd:"1.5px dashed "+KC.potentiel,k:"offre"};
+ if(st==="À facturer")return{bg:C.y,fg:C.ink,bd:"1px solid "+C.y,k:"afact"};
+ if(s<=today&&today<=e)return{bg:C.green,fg:"#fff",bd:"1px solid "+C.green,k:"encours"};
  if(e<today)return{bg:"#FDE7DC",fg:C.red,bd:"1.5px solid "+C.red,k:"depasse"};
  return{bg:"#EEE5F4",fg:"#6c4f86",bd:"1px solid #D9C8E3",k:"avenir"};
 }
@@ -38,6 +39,8 @@ const garder=()=>{try{localStorage.setItem("bega_planning",JSON.stringify({tab:S
 let D=null,EL=null,TIP=null;
 
 function css(){if(document.getElementById("css-planning"))return;const s=document.createElement("style");s.id="css-planning";s.textContent=`
+#p-planning .card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(21,22,19,.09);border-radius:12px;box-shadow:none}
+#p-planning .pl-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
 #p-planning .pl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
 #p-planning .pl-bar .sp{flex:1}
 #p-planning .seg button{min-height:36px}
@@ -48,14 +51,14 @@ function css(){if(document.getElementById("css-planning"))return;const s=documen
 #p-planning .pl-leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mut);margin:0 0 14px;align-items:center}
 #p-planning .pl-leg i{display:inline-block;width:20px;height:10px;border-radius:5px;margin-right:6px;vertical-align:-1px}
 #p-planning .pl-leg .gs{width:10px;border-radius:50%}
-#p-planning .pl-card{padding:0;overflow:hidden}
+#p-planning .pl-card{padding:0;overflow:hidden;isolation:isolate}
 #p-planning .pl-scroll{position:relative;overflow:auto;max-height:calc(100vh - 220px);min-height:340px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin}
 #p-planning .pl-in{position:relative}
 #p-planning .pl-r{display:flex}
 #p-planning .pl-l{position:sticky;left:0;z-index:20;flex:none;display:flex;align-items:center;gap:8px;border-right:1px solid var(--line);border-bottom:1px solid rgba(21,22,19,.05);background:rgba(252,252,250,.97)}
 #p-planning .pl-t{position:relative;flex:none;border-bottom:1px solid rgba(21,22,19,.05)}
-#p-planning .pl-head{position:sticky;top:0;z-index:30;height:50px;background:rgba(250,250,247,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#p-planning .pl-head .pl-l{z-index:40;align-items:flex-end;padding:0 12px 8px;font-size:12.5px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;background:rgba(250,250,247,.98)}
+#p-planning .pl-head{position:sticky;top:0;z-index:30;height:50px;background:#fff}
+#p-planning .pl-head .pl-l{z-index:40;align-items:flex-end;padding:0 12px 8px;font-size:12.5px;font-weight:600;color:var(--mut);background:#fff}
 #p-planning .pl-m{position:absolute;top:0;bottom:0;border-left:1px solid rgba(21,22,19,.05)}
 #p-planning .pl-m.y0{border-left:1px solid rgba(21,22,19,.25)}
 #p-planning .pl-m .yr{position:absolute;left:7px;top:5px;font-weight:700;font-size:13px}
@@ -72,8 +75,7 @@ function css(){if(document.getElementById("css-planning"))return;const s=documen
 #p-planning .pl-gb .nm>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p-planning .pl-gb .nm small{display:block;font-variant-numeric:tabular-nums;font-weight:500;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p-planning .pl-gb .tot{font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums;flex:none}
-#p-planning .pl-ph{position:relative;flex:none;border-radius:9px}
-#p-planning .pl-ph .gd{position:absolute;right:-3px;bottom:-3px;width:13px;height:13px;border-radius:50%;border:2px solid #fff;font-size:7.5px;font-weight:800;color:#fff;display:grid;place-items:center}
+#p-planning .pl-gb .gd{width:10px;height:10px;border-radius:50%;flex:none}
 #p-planning .pl-sum{position:absolute;top:22px;height:6px;border-radius:3px;opacity:.38}
 #p-planning .pl-mini{position:absolute;top:19px;height:12px;border-radius:4px}
 #p-planning .pl-why{position:absolute;top:16px;font-size:11.5px;white-space:nowrap;pointer-events:none;font-weight:500}
@@ -94,7 +96,7 @@ function css(){if(document.getElementById("css-planning"))return;const s=documen
 #p-planning .pl-links{position:absolute;top:0;pointer-events:none;z-index:5}
 #p-planning .pl-dragging .pl-links{opacity:.25}
 #p-planning .pl-err{background:#FDE7DC;color:var(--red);border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px}
-.pl-tip{position:fixed;z-index:50;pointer-events:none;width:244px;background:rgba(255,255,255,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:14px;box-shadow:var(--sh2);padding:10px 12px;font-size:12.5px;line-height:1.45;opacity:0;transition:opacity .12s}
+.pl-tip{position:fixed;z-index:50;pointer-events:none;width:244px;background:#fff;border:1px solid rgba(21,22,19,.09);border-radius:12px;box-shadow:0 4px 16px rgba(20,22,18,.08);padding:10px 12px;font-size:12.5px;line-height:1.45;opacity:0;transition:opacity .12s}
 .pl-tip.on{opacity:1}
 .pl-tip b{display:block;font-size:13.5px}
 .pl-tip .r{display:flex;justify-content:space-between;gap:8px}.pl-tip .r span:first-child{color:var(--mut)}
@@ -103,7 +105,7 @@ function css(){if(document.getElementById("css-planning"))return;const s=documen
 .pl-sh .acts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:16px}
 .pl-sh .acts .btn{justify-content:center;min-height:44px}
 .pl-sh .dts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-@media (max-width:640px){#p-planning .pl-ph .vg{--s:26px!important}#p-planning .pl-gb{gap:6px;padding:0 6px 0 4px}#p-planning .pl-s .pl-l{padding:0 8px 0 14px;font-size:13px}#p-planning .kpis{grid-template-columns:1fr 1fr;gap:9px}#p-planning .kpi{padding:10px 12px;gap:9px}#p-planning .kpi b{font-size:19px}#p-planning .kpi .vg{--s:30px!important}#p-planning .pl-leg{font-size:12px;gap:4px 12px}#p-planning .pl-gb .nm{font-size:13px}#p-planning .pl-scroll{max-height:calc(100vh - 250px)}#p-planning .pl-bar .seg button{padding:6px 10px}}
+@media (max-width:640px){#p-planning .pl-gb{gap:6px;padding:0 6px 0 4px}#p-planning .pl-s .pl-l{padding:0 8px 0 14px;font-size:13px}#p-planning .pl-kpis{gap:8px}#p-planning .kpi{padding:10px 12px}#p-planning .kpi b{font-size:17px}#p-planning .kpi span{font-size:12px}#p-planning .pl-leg{font-size:12px;gap:4px 12px}#p-planning .pl-gb .nm{font-size:13px}#p-planning .pl-scroll{max-height:calc(100vh - 250px)}#p-planning .pl-bar .seg button{padding:6px 10px}}
 `;document.head.appendChild(s)}
 
 /* ---------- données ---------- */
@@ -168,24 +170,23 @@ function vue(){
 }
 
 /* ---------- dessin ---------- */
-let V=null,PX=1.6,LEFT=300,NARROW=false;
+let V=null,PX=1.6,LEFT=300,NARROW=false,AVAIL=0;
 function draw(){
  const el=EL;css();
  const sc0=el.querySelector(".pl-scroll"),keep=sc0&&!S.first?{l:sc0.scrollLeft,t:sc0.scrollTop}:null;
- NARROW=window.innerWidth<640;LEFT=NARROW?148:300;PX=(ZOOMS.find(z=>z[0]===S.zoom)||ZOOMS[0])[2];
- V=vue();const{visible,counts,range}=V,today=D.today,width=(range.end-range.start)*PX;
+ NARROW=window.innerWidth<640;LEFT=NARROW?148:300;
+ V=vue();const{visible,counts,range}=V,today=D.today;
+ // Le Gantt occupe toute la largeur disponible : l'échelle choisie est un minimum, on l'étire si la fenêtre est plus large.
+ const avail=Math.max(0,(el.clientWidth||window.innerWidth)-LEFT-2);
+ PX=Math.max((ZOOMS.find(z=>z[0]===S.zoom)||ZOOMS[0])[2],avail/Math.max(1,range.end-range.start));AVAIL=el.clientWidth;
+ const width=(range.end-range.start)*PX;
  const tot=visible.reduce((t,g)=>t+g.total,0);
- const vsteps=visible.reduce((a,g)=>a.concat(g.list),[]);
- const enCours=vsteps.filter(s=>s.s<=today&&today<=s.e&&!done(s.status)).length;
- const retard=visible.filter(g=>g.et.w==="En retard").length;
- const afact=vsteps.filter(s=>s.status==="À facturer");
- const kpi=(k,o,v,l)=>`<div class="kpi">${B.vig(k,o)}<div><b>${v}</b><span>${l}</span></div></div>`;
- let h=`<div class="ph"><div><h1>Planning projet</h1><div class="sub">Chaque dossier, ses étapes et ce qui en dépend</div></div></div>
- <div class="kpis">${kpi("gantt",{taille:38},visible.length,"dossiers "+(S.tab==="offres"?"en offre":S.tab==="tout"?"au planning":"engagés"))}
- ${kpi("euro",{taille:38},B.eur(tot),"HTVA au planning")}
- ${kpi("check",{taille:38,couleur:"grille"},enCours,"étapes en cours")}
- ${kpi("alerte",{taille:38},retard,"dossier"+(retard>1?"s":"")+" en retard")}
- ${afact.length?kpi("euro",{taille:38,couleur:"appel"},afact.length,"à facturer · "+B.eur(afact.reduce((t,s)=>t+s.amount,0))):""}</div>
+  const retard=visible.filter(g=>g.et.w==="En retard").length;
+  const kpi=(v,l,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div></div>`;
+ let h=`<div class="ph"><h1>Planning projet</h1></div>
+ <div class="kpis pl-kpis">${kpi(visible.length,"dossiers "+(S.tab==="offres"?"en offre":S.tab==="tout"?"au planning":"engagés"))}
+ ${kpi(B.eur(tot),"HTVA au planning")}
+ ${kpi(retard,"en retard",retard?C.red:"")}</div>
  <div class="pl-bar"><div class="seg" role="tablist" aria-label="Étapes affichées">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div>
  <span class="sp"></span><div class="seg" role="group" aria-label="Échelle de temps">${ZOOMS.map(([k,l])=>`<button data-zoom="${k}" aria-pressed="${S.zoom===k}">${l}</button>`).join("")}</div>
  <button class="btn" data-today style="min-height:40px">Aujourd'hui</button></div>
@@ -210,11 +211,10 @@ function draw(){
   const isClosed=S.closed[gr.name]===undefined?gr.et.w==="Terminé":!!S.closed[gr.name];
   const ec=colorOf(gr.et.w),pr=D.proj[gr.pid]||{};
   const gc=/h[ée]lo/i.test(pr.gest)?C.helo:/benj/i.test(pr.gest)?C.ben:"";
-  const vg=pr.photo?B.vig("projet",{taille:34,img:pr.photo}):B.vig("projet",{taille:34,texte:(gr.name.match(/^[\dP.]+/)||[""])[0].replace(/^P/,"P").slice(0,5)||"·"});
   const titre=gr.name.replace(/_/g," "),mm=gr.name.match(/^([P]?\d[\d.]*)[ _]+(.*)$/),code=mm?mm[1]:"",nom=mm?mm[2].toLowerCase().replace(/(^|[\s(\-'’])([a-zà-ÿ])/g,(x,a,b)=>a+b.toUpperCase()):titre;
   g+=`<section class="pl-grp" data-g="${B.esc(gr.name)}"><div class="pl-r pl-g"><div class="pl-l" style="width:${LEFT}px;box-shadow:inset 3px 0 0 ${ec}">
   <button class="pl-gb" data-tg="${B.esc(gr.name)}" aria-expanded="${!isClosed}" title="${B.esc(titre+" · "+gr.et.w+(gr.et.why?" : "+gr.et.why:""))}"><span class="ar">▶</span>
-  <span class="pl-ph">${vg}${gc?`<span class="gd" style="background:${gc}" title="Gestionnaire : ${B.esc(pr.gest)}">${B.esc(pr.gest.slice(0,1))}</span>`:""}</span>
+  <span class="gd" style="background:${gc||"transparent"}"${gc?` title="Gestionnaire : ${B.esc(pr.gest)}"`:""}></span>
   <span class="nm"><span>${B.esc(nom)}</span><small><span style="color:var(--mut)">${B.esc(code)}</span>${code?" · ":""}<span style="color:${ec}">${B.esc(gr.et.w)}${NARROW?"":" · "+B.esc(gr.et.why)}</span></small></span>${NARROW?"":`<span class="tot">${B.eur(gr.total)}</span>`}</button></div>
   <div class="pl-t" style="width:${width}px"><div class="pl-sum" style="left:${(gr.min-range.start)*PX}px;width:${Math.max((gr.max-gr.min+1)*PX,4)}px;background:${ec}"></div>`;
   if(isClosed)gr.list.forEach(st=>{const y=stepStyle(st.status,st.s,st.e,today);g+=`<div class="pl-mini" style="left:${(st.s-range.start)*PX}px;width:${Math.max((st.e-st.s+1)*PX,3)}px;background:${y.bg};border:${y.bd}"></div>`});
@@ -311,8 +311,7 @@ function tip(st,e){if(!TIP){TIP=document.createElement("div");TIP.className="pl-
 // Fiche d'une étape (toucher sur iPhone, clic sur Mac) : détail + décaler sans glisser.
 function fiche(st){tip(null);const pr=D.proj[st.pid]||{},y=stepStyle(st.status,st.s,st.e,D.today),fol=followersOf(st.id);
  const deps=st.deps.map(i=>D.info[i]).filter(Boolean),nx=(D.kids[st.id]||[]).map(i=>D.info[i]).filter(Boolean);
- const sh=B.sheet(`<div class="pl-sh"><div style="display:flex;gap:14px;align-items:center;margin-bottom:10px">${pr.photo?B.vig("projet",{taille:56,img:pr.photo}):B.vig("gantt",{taille:56})}
- <div><h2>${B.esc(st.label)}</h2><div class="meta">${B.esc(st.group.replace(/_/g," "))}${pr.gest?" · "+B.esc(pr.gest):""}</div></div></div>
+ const sh=B.sheet(`<div class="pl-sh"><div style="margin-bottom:10px"><div><h2>${B.esc(st.label)}</h2><div class="meta">${B.esc(st.group.replace(/_/g," "))}${pr.gest?" · "+B.esc(pr.gest):""}</div></div></div>
  <div class="r2"><span>Statut</span><span><i style="display:inline-block;width:16px;height:9px;border-radius:5px;background:${y.bg};border:${y.bd};margin-right:6px"></i>${B.esc(st.status||"sans statut")}</span></div>
  <div class="r2"><span>Dates</span><span>${fmt(st.s)} → ${fmt(st.e)} · ${Math.round((st.e-st.s+1)/7)} sem.</span></div>
  <div class="r2"><span>Montant</span><b>${B.eur(st.amount)} HTVA</b></div>
@@ -351,11 +350,14 @@ async function deplacer(st,s,e){
 }
 
 let resizeT=0;
-window.addEventListener("resize",()=>{clearTimeout(resizeT);resizeT=setTimeout(()=>{if(EL&&D&&EL.offsetParent!==null&&(window.innerWidth<640)!==NARROW)draw()},200)});
+// Recalcul de l'échelle dès que la largeur de la page change (fenêtre agrandie, page qui devient visible…).
+function surLargeur(){clearTimeout(resizeT);resizeT=setTimeout(()=>{if(!EL||!D||S.drag||!EL.clientWidth||EL.clientWidth===AVAIL)return;if(!AVAIL)S.first=true;draw()},120)}
+window.addEventListener("resize",surLargeur);
+let RO=null;
 
 B.page("planning",{charger:async(el)=>{
- EL=el;css();
- if(!D)el.innerHTML=`<div class="ph"><div><h1>Planning projet</h1><div class="sub">Chaque dossier, ses étapes et ce qui en dépend</div></div></div><div class="kpis">${'<div class="kpi sk" style="height:66px"></div>'.repeat(4)}</div><div class="card sk" style="height:420px"></div>`;
+ EL=el;css();if(!RO&&window.ResizeObserver){RO=new ResizeObserver(surLargeur);RO.observe(el)}
+ if(!D)el.innerHTML=`<div class="ph"><h1>Planning projet</h1></div><div class="kpis pl-kpis">${'<div class="kpi sk" style="height:62px"></div>'.repeat(3)}</div><div class="sk" style="height:420px"></div>`;
  await lireTout(true);S.pending={};S.drag=null;draw();
 }});
 })();
