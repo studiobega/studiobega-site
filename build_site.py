@@ -538,6 +538,7 @@ shutil.copy(ROOT / 'assets' / 'dossier.html', DIST / 'dossier' / 'index.html')
 #   studiobega.be/app/clients/?k=CLÉ  app clients « BEGA · Votre projet » → webhook Make → Airtable (Projets › Espace · Clé) ;
 #                                       source de référence : kDrive Le Système/01_Outils/app-client
 #   studiobega.be/app/cartographie/    cartographie (relief 3D hors réseau, points → Airtable)
+#   studiobega.be/app/studio/?k=CLÉ    app du studio (Aujourd'hui · Agenda · Le studio) → webhook Make « BEGA – App studio » → Airtable
 # Les anciennes adresses /app/?k=… et /app/relief/ redirigent (voir .htaccess plus bas) ; assets/app/sw.js et
 # assets/app/relief/sw.js retirent les anciens service workers. Une nouvelle app = un dossier de plus sous assets/app/.
 shutil.copytree(ROOT / 'assets' / 'app', DIST / 'app', dirs_exist_ok=True)
