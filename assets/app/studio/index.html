@@ -395,6 +395,14 @@ h2.sec{margin:22px 0 10px}
 .tb-v{background:none!important;color:#8A6E00!important;border:1px dashed #C9A10F;padding:0 5px!important}
 .tb.revoir{border:2px dashed #E8833A}.tb em{font-style:normal;font-size:12.5px;color:#C2610C;font-weight:600}
 .rx-foc .tb{opacity:.35;transition:opacity .15s}.rx-foc .tb.lie{opacity:1;outline:2px dashed #C9A10F;outline-offset:2px}
+
+/* Au quotidien : même barre, même place, dans les deux vues */
+.qph{align-items:center!important;justify-content:space-between!important}.qbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.qbar .seg button{min-height:36px;display:inline-flex;align-items:center;gap:6px}.qbar .dl-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+.au-big{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;font:inherit;color:inherit;cursor:pointer;min-height:150px}
+.au-big span{font-size:12.5px;color:var(--mut)}.au-big b{font-size:19px;line-height:1.25}.au-big p{margin:0;font-size:14px;color:#4a4c45;line-height:1.5}
+.au-big.urg,.au-mi.urg{border:2px solid #C2410C}.au-big.urg span{color:#C2410C;font-weight:600}
 </style>
 </head>
 <body>
@@ -640,7 +648,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04s";
+const VERSION="2026-12-04u";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -686,7 +694,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
   $("au-o").textContent=L.h.toFixed(2).replace(".",",")+" m";$("au-ol").textContent="l'Ourthe à Hotton · "+(dc===0?"stable":(dc>0?"+":"−")+Math.abs(dc)+" cm en 24 h")}).catch(()=>{});
  const [ma,op,ev]=await Promise.all([
   lire(T.marches,{filterByFormula:`AND(IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-2,'days')),{${FMa.int}}='Fort')`}).catch(()=>[]),
-  lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"AND({fldCitVqT92WWqy9D}!='Classé',{fldCitVqT92WWqy9D}!='Envoyé',{fldqYJS21llsX9K4F}!='')"}).catch(()=>[]),
+  lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"AND({fldCitVqT92WWqy9D}!='Classé',{fldCitVqT92WWqy9D}!='Envoyé',OR({fldqYJS21llsX9K4F}!='',{fldEu011KrscxjUsC}))","sort[0][field]":"fldEu011KrscxjUsC","sort[0][direction]":"desc"}).catch(()=>[]),
   lire(T.events,{filterByFormula:`IS_AFTER({${FEv.date}},TODAY())`,"sort[0][field]":FEv.date,maxRecords:3}).catch(()=>[])]);
  // les phrases clés : ce qui est tombé, sinon ce qu'on peut aller chercher
  const lignes=ma.length?[`${ma.length} marché${ma.length>1?"s":""} pour BEGA.`,"À regarder ce matin."]:["Rien n'est tombé tout seul.",op.length?`${op.length} fiche${op.length>1?"s":""} prête${op.length>1?"s":""} à partir.`:"Le bon moment pour créer une opportunité.","On va le chercher."];
@@ -695,7 +703,9 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  const e0=ev[0];
  $("au-n").innerHTML=`<div class="au-mot">${lignes.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
  <div class="au-2"><section><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div>
-  <div class="au-ms">${(ma.length?ma.slice(0,3).map(mma):op.slice(0,3).map(mini)).join("")||'<div class="empty">Aucune fiche pour l\'instant.</div>'}</div></section>
+  ${(()=>{const L=ma.length?ma.slice(0,3).map(r=>({k:"Marché public",n:r.fields[FMa.nom],p:[r.fields[FMa.lieu],r.fields[FMa.lim]?"remise le "+fShort(r.fields[FMa.lim]):""].filter(Boolean).join(" · ")})):op.slice(0,3).map(r=>({k:sel(r.fields.fldfLPjafIQOkO1Q0)||"",n:r.fields.fldsRrBQR5NK92xOX,p:r.fields.fldOuZa0m6u3hIPmb||r.fields.fldezhpL23xb2tqGH||"",u:!!r.fields.fldEu011KrscxjUsC}));
+   if(!L.length)return '<div class="empty">Aucune fiche pour l\'instant.</div>';const[a,...rest]=L;
+   return `<button class="au-big${a.u?" urg":""}" data-go="opportunites"><span>${esc(a.k)}${a.u?" · urgent":""}</span><b>${esc(a.n)}</b><p>${esc(String(a.p).slice(0,160))}</p></button><div class="au-ms au-ms2">${rest.map(x=>`<button class="au-mi${x.u?" urg":""}" data-go="opportunites"><span>${esc(x.k)}</span><b>${esc(x.n)}</b></button>`).join("")}</div>`})()}</section>
  <section><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événements</button></div>
   ${e0?`<button class="au-ev" data-go="agenda"><div class="au-evi" data-og="${esc(e0.fields[FEv.lien]||"")}"><span class="ac-d">${(()=>{const x=dd(e0.fields[FEv.date]);return x?x.getDate()+" "+Ms[x.getMonth()]:""})()}</span></div><b>${esc(e0.fields[FEv.nom])}</b><i>${esc([e0.fields[FEv.lieu],sel(e0.fields[FEv.src])].filter(Boolean).join(" · "))}</i></button>`:""}
   <div class="au-ms au-ms2">${ev.slice(1,3).map(r=>{const x=dd(r.fields[FEv.date]);return `<button class="au-mi" data-go="agenda"><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}</span><b>${esc(r.fields[FEv.nom])}</b></button>`}).join("")}</div></section></div>`;

@@ -169,7 +169,11 @@ B.page("publications",{charger:async(el,B)=>{css();
  }
 
  // suppression directe depuis la tuile (la croix au survol), annulable par « Revenir en arrière »
- async function suppr(id){const i=pubs.findIndex(x=>x.id===id);if(i<0)return;const r=pubs[i];pubs.splice(i,1);dessiner();
+ async function suppr(id,ok){const i=pubs.findIndex(x=>x.id===id);if(i<0)return;const r=pubs[i];
+  if(!ok){const s=B.sheet(`<h2>Supprimer cette publication ?</h2><p style="font-size:15px">« ${B.esc(txt(r,F.titre)||"sans titre")} »</p><div class="meta">On peut encore la récupérer avec « Revenir en arrière ».</div>
+   <div class="row"><button class="btn" id="sp-non">Non, garder</button><button class="btn" id="sp-oui" style="background:#C2410C;color:#fff;border-color:#C2410C">Oui, supprimer</button></div>`);
+   s.querySelector("#sp-non").onclick=()=>B.closeSheet();s.querySelector("#sp-oui").onclick=()=>{B.closeSheet();suppr(id,true)};return}
+  pubs.splice(i,1);dessiner();
   try{await B.supprimer(T,id,{prev:r.fields,label:"Publication « "+(txt(r,F.titre)||"sans titre").slice(0,30)+" » supprimée"})}catch(_){pubs.splice(i,0,r);dessiner();B.toast("Pas pu supprimer")}}
  async function maj(r,fields,label){const prev={};Object.keys(fields).forEach(k=>prev[k]=r.fields[k]===undefined?null:r.fields[k]);
   try{await B.ecrire(T,r.id,fields,{label,prev});Object.keys(fields).forEach(k=>{const v=fields[k];if(v===null||v===false||v==="")delete r.fields[k];else r.fields[k]=v});}

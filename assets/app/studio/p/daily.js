@@ -93,9 +93,9 @@ function render(){if(!S||!EL)return;UI.vue="projet";
  const all=S.tasks.filter(t=>t.nom.trim()||t.note.trim());
  const mine=all.filter(match);
  const nobody=all.filter(t=>!t.fait&&t.pour&&t.nom.trim()&&!t.h&&!t.b).length;
- let h=`<div class="ph"><h1>Au quotidien</h1>
- <div class="dl-bar">
-  <div class="seg" role="group" aria-label="Vue">${[["projet","Par projet"],["planning","Planning"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
+ let h=`<div class="ph qph"><h1>Au quotidien</h1>
+ <div class="dl-bar qbar">
+  <div class="seg" role="group" aria-label="Vue">${[["projet","Par projet"],["planning","Échéancier"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
  h+=UI.vue==="personne"?byPerson(mine):byProject(all);

@@ -94,6 +94,8 @@ function css(){if(document.getElementById("css-planification"))return;const s=do
 #p-planification .pf-wkh{font-weight:600;color:var(--ink);text-align:left;padding-left:10px;border-bottom:1px solid var(--line)}
 #p-planification .pf-hd.passe{color:#B9BCB3}#p-planification .pf-hd.lun,#p-planification .pf-c.lun{border-left:2px solid rgba(21,22,19,.18)}
 #p-planification .pf-c.passe{background:repeating-linear-gradient(135deg,#F4F4F1 0 6px,#EDEDE9 6px 12px)}
+#p-planification .pf-dic{padding:16px!important;margin-bottom:14px}#p-planification .pf-dic textarea{width:100%;box-sizing:border-box;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+#p-planification .pf-dl{list-style:none;padding:0;margin:12px 0 0}#p-planification .pf-dl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}#p-planification .pf-dl span{color:var(--mut)}
 @media (max-width:640px){#p-planification .pf-who .nm{display:none}#p-planification .pf-who .ini{display:inline}#p-planification .pf-g{--pf-who:46px!important}#p-planification .pf-who{padding:6px 6px;gap:5px}
 }
 `;document.head.appendChild(s)}
@@ -158,7 +160,7 @@ function draw(){css();const el=EL;K=calc();const{blocs,enRetard,semaines,auj}=K;
   else h+=ligneTemps(S.nbSem,auj);
   if(enRetard.length)h+=`<div class="pf-late"><b>Échéance dépassée, à replanifier</b> · ${enRetard.map(e=>B.esc((e.nom||e.code)+" "+e.phase)).join(", ")} · <button class="pf-lk" data-go="planning">ouvrir le planning projet</button></div>`;
   h+=`<p class="pf-note">Glisser un bloc = le déplacer entre ses dates · le poser chez l'autre = lui confier 4 h</p>`;
- }else h+=heures();
+ }else h+=dictee()+heures();
  el.innerHTML=h;bind();
 }
 // Graphique : heures prévues par semaine, Benjamin et Héloïse, contre la capacité (8 h/jour ouvrable).
@@ -198,6 +200,23 @@ function cellule(j,demi,q){const slot=j+"|"+demi,liste=K.parSlot[q+slot]||[],sur
  return `<div class="pf-c ${demi==="AM"?"am":"pm"}${sur?" sur":""}" data-slot="${slot}" data-q="${q}">${liste.map(b=>{
   const actif=S.choisi===b.cle||S.tire===b.cle;
   return `<button class="pf-blk${sur?" sur":""}" draggable="true" data-cle="${b.cle}" data-code="${B.esc(b.code)}" aria-pressed="${actif}" style="--bc:${b.couleur}" title="${B.esc((b.nom||b.code)+" · "+b.code+" · "+b.phase+" · "+QUI[b.qui].nom+" · "+(demi==="AM"?"matin":"après-midi")+(b.deplace?" · placé à la main":"")+" · bloc de "+HB+" h"+(b.heures?" sur "+b.heures+" h pour l'étape":"")+" · à faire entre le "+dateCourte(b.debut)+" et le "+dateCourte(b.fin))}"><b>${B.esc(b.nom||b.code)}${b.deplace?`<span aria-hidden="true" style="color:${b.couleur}"> ●</span>`:""}</b><small>${B.esc(PH_COURT[b.phase]||b.phase||"")}<span class="hh">${b.phase?" · ":""}${HB} h</span></small></button>`}).join("")}</div>`}
+// dicter les heures : on parle (micro du clavier de la tablette), Claude répartit, on vérifie, on applique tout d'un coup
+function dictee(){return `<div class="card pf-dic"><b>Compléter à la voix</b><div class="meta">Touche le champ, puis le micro du clavier. Par exemple : « Evens avant-projet 40 heures, moitié Héloïse ; Monfort exécution 24 heures, tout Benjamin ».</div>
+ <textarea id="pf-dt" rows="3" placeholder="Dis les étapes, les heures et qui les fait"></textarea><div class="row"><button class="btn y" id="pf-dgo">Proposer avec Claude</button></div><div id="pf-dres"></div></div>`}
+async function dicter(){const t=EL.querySelector("#pf-dt").value.trim();if(!t){B.toast("Dis ou écris d'abord les heures");return}
+ const b=EL.querySelector("#pf-dgo");b.disabled=true;b.textContent="Claude répartit…";
+ const liste=ET.map(e=>`${e.id} | ${e.nom||e.dossier||e.code} | ${e.code} | ${e.phase||e.libelle} | heures actuelles : ${e.heures==null?"vide":e.heures} | part Héloïse : ${e.part} %`).join("\n");
+ const P=`Voici les étapes engagées du studio (id | dossier | code | phase | heures | part Héloïse) :\n${liste}\n\nBenjamin a dicté :\n« ${t} »\n\nPour chaque étape qu'il cite, donne les heures totales et la part d'Héloïse en % (0 = tout Benjamin, 100 = tout Héloïse, 50 = moitié). Si la part n'est pas dite, garde l'actuelle. Ignore ce qui ne correspond à aucune étape. Réponds uniquement en JSON : [{"id":"rec…","heures":40,"part":50}]`;
+ try{const r=await B.ia(P),j=JSON.parse((r.match(/\[[\s\S]*\]/)||["[]"])[0]).filter(x=>ET.find(e=>e.id===x.id));
+  const out=EL.querySelector("#pf-dres");
+  if(!j.length){out.innerHTML='<div class="meta">Claude n\'a reconnu aucune étape. Redis avec le nom du dossier et la phase.</div>'}
+  else{out.innerHTML=`<ul class="pf-dl">${j.map(x=>{const e=ET.find(y=>y.id===x.id);return `<li><b>${B.esc(e.nom||e.code)} · ${B.esc(e.phase||e.libelle)}</b> <span>${e.heures==null?"—":e.heures+" h"} → <b>${x.heures} h</b> · Héloïse ${x.part==null?e.part:x.part} %</span></li>`}).join("")}</ul><div class="row"><button class="btn y" id="pf-dok">Appliquer les ${j.length} étape${j.length>1?"s":""}</button></div>`;
+   EL.querySelector("#pf-dok").onclick=async()=>{let n=0;for(const x of j){const e=ET.find(y=>y.id===x.id);const ch={},pv={};
+     if(typeof x.heures==="number"){ch[F.heures]=Math.max(0,Math.round(x.heures));pv[F.heures]=e.raw.heures}
+     if(typeof x.part==="number"){ch[F.part]=Math.min(100,Math.max(0,Math.round(x.part)));pv[F.part]=e.raw.part}
+     if(!Object.keys(ch).length)continue;try{await B.ecrire(TE,e.id,ch,{prev:pv,silence:true,label:"Heures dictées"});n++}catch(_){}}
+    if(n>1)B.grouper(n,n+" étapes complétées à la voix");B.toast(n+" étape"+(n>1?"s":"")+" complétée"+(n>1?"s":""),true);await lireTout(true);draw()}}}
+ catch(_){B.toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent="Proposer avec Claude"}
 function heures(){
  if(!ET.length)return`<div class="card empty">Aucune étape engagée dans l'Échéancier.</div>`;
  return ET.map(e=>{let al=null;if(e.heures===null)al="Heures à renseigner";else if(e.heures>0&&(!e.debut||!e.fin))al="Dates manquantes dans « Planning projet »";
@@ -235,6 +254,7 @@ function bind(){const el=EL;
   c.addEventListener("click",()=>{if(S.choisi&&c.classList.contains("cible"))poser(c.dataset.slot,c.dataset.q)})});
  marquer();
  // heures par étape
+ const dg=el.querySelector("#pf-dgo");if(dg)dg.onclick=dicter;
  el.querySelectorAll("[data-h]").forEach(inp=>inp.addEventListener("change",()=>{const e=ET.find(x=>x.id===inp.dataset.h);if(!e)return;
   const n=inp.value===""?null:Math.max(0,Math.round(Number(inp.value)));if(n!==null&&isNaN(n))return;if(n===e.heures)return;
   ecrire(e,{[F.heures]:n},{[F.heures]:e.raw.heures},"Heures · "+(e.nom||e.code)+" "+(e.phase||"")+" : "+(n===null?"vidé":n+" h"))}));
