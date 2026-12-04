@@ -411,6 +411,12 @@ h2.sec{margin:22px 0 10px}
 .ac-src{position:absolute;left:10px;top:10px;z-index:1;font-size:12px;font-weight:600;border-radius:6px;padding:3px 9px}
 .ac-d{font-size:13px!important}.ac-d b{font-size:17px;margin-right:2px}
 .ac-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+
+.r4{position:relative;grid-template-columns:minmax(280px,340px) minmax(0,1fr)!important;gap:96px!important}
+.r4 svg.fils{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}.r4 svg.fils g{opacity:.45;transition:opacity .15s}
+.rx-foc .r4 svg.fils g{opacity:.08}.rx-foc .r4 svg.fils g.on{opacity:1}
+.r4>section{position:relative;z-index:1}.org .tb{position:relative;z-index:1}
+.org-c .tb-l{display:flex!important;flex-direction:column}.org-c .tb{width:100%}
 </style>
 </head>
 <body>
@@ -612,21 +618,21 @@ const PAGES=[
  {id:"aujourdhui",titre:"Un petit café",g:"cafe",groupe:""},
  {id:"daily",titre:"Au quotidien",g:"tache",groupe:"",ext:1},
  {id:"planning",titre:"Au quotidien",g:"gantt",groupe:"",ext:1,cache:1,parent:"daily"},
- {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:"Le studio"},
  {id:"agenda",titre:"Événementiel",g:"cal",groupe:"Le studio"},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
+ {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
+ {id:"activite",titre:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
- {id:"activite",titre:"Activité & rentabilité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1}
 ];
 const TABS=["aujourdhui","opportunites","daily","studio","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
-(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav2")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
+(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav3")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
  const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>L.push(p));PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
-function navGarder(){try{localStorage.setItem("bega_nav2",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
+function navGarder(){try{localStorage.setItem("bega_nav3",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
 function navGlisser(){let dragId=null;const L=$("navlist");
  L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
  L.querySelectorAll(".nav,.navsep").forEach(t=>{t.ondragover=e=>{if(!dragId)return;e.preventDefault();L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));t.classList.add("over")};
@@ -656,7 +662,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04w";
+const VERSION="2026-12-04x";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -909,10 +915,21 @@ function drawStudio(el){
  </section></div>`;
  el.querySelectorAll("[data-c]").forEach(b=>{b.onclick=()=>chapitre(+b.dataset.c,el);
   // survol d'un chapitre : les textes qu'il nourrit ressortent en pointillé
-  b.onmouseenter=()=>{el.classList.add("rx-foc");el.querySelectorAll(".tb").forEach(t=>t.classList.toggle("lie",t.dataset.vs.split("|").includes(b.dataset.v)))};
-  b.onmouseleave=()=>{el.classList.remove("rx-foc");el.querySelectorAll(".tb.lie").forEach(t=>t.classList.remove("lie"))}});
+  b.onmouseenter=()=>{el.classList.add("rx-foc");el.querySelectorAll(".tb").forEach(t=>t.classList.toggle("lie",t.dataset.vs.split("|").includes(b.dataset.v)));el.querySelectorAll("svg.fils g").forEach(g=>g.classList.toggle("on",g.dataset.fv===b.dataset.v))};
+  b.onmouseleave=()=>{el.classList.remove("rx-foc");el.querySelectorAll(".tb.lie,svg.fils g.on").forEach(t=>t.classList.remove("lie","on"))}});
  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>texteSeul(TX.find(x=>x.id===b.dataset.t),el));
+ requestAnimationFrame(()=>liens(el));
 }
+// les fils : de chaque chapitre vers les textes qu'il nourrit, en pointillé, avec un point à chaque bout
+function liens(el){const box=el.querySelector(".r4");if(!box)return;let sv=box.querySelector("svg.fils");if(sv)sv.remove();
+ if(window.innerWidth<1100)return;const R=box.getBoundingClientRect();
+ sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("class","fils");sv.setAttribute("width",R.width);sv.setAttribute("height",box.scrollHeight);
+ let h="";el.querySelectorAll(".tb[data-vs]").forEach(t=>{const vs=t.dataset.vs?t.dataset.vs.split("|"):[];const tr=t.getBoundingClientRect();
+  vs.forEach(v=>{const c=el.querySelector(`.mv[data-v="${CSS.escape(v)}"]`);if(!c)return;const cr=c.getBoundingClientRect();
+   const x1=cr.right-R.left,y1=cr.top-R.top+cr.height/2,x2=tr.left-R.left,y2=tr.top-R.top+22,dx=Math.max(40,(x2-x1)*.45);
+   h+=`<g data-fv="${esc(v)}"><path d="M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}" fill="none" stroke="#C9A10F" stroke-width="1.4" stroke-dasharray="4 4"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="#C9A10F"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="#fff" stroke="#C9A10F" stroke-width="1.4"/></g>`})});
+ sv.innerHTML=h;box.appendChild(sv)}
+let LRS=0;addEventListener("resize",()=>{clearTimeout(LRS);LRS=setTimeout(()=>{const el=$("p-studio");if(el&&!el.hidden)liens(el)},150)});
 // marque « à relire » les textes du site et du dossier de presse nourris par ce chapitre
 async function marquerLies(v){const L=lies(v);if(!L.length)return 0;const d=new Date(),m=`Chapitre ${numDe(v)} modifié le ${d.getDate()} ${Ms[d.getMonth()]}`;
  for(const r of L){try{await ecrire(T.textes,r.id,{[FREV]:m},{prev:{[FREV]:r.fields[FREV]||null},silence:true,label:"Texte marqué à relire"});r.fields[FREV]=m}catch(_){}}

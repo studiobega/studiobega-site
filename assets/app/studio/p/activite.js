@@ -401,7 +401,7 @@ function unpaid(){const L=D.unpaid;if(!L.length)return `<div class="empty">Tout 
 /* ---------- page ---------- */
 function draw(){S.tips=[];const el=EL;
  const k=kpis();
- el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1></div></div>
+ el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité</h1></div></div>
  <div id="act-kpis">${k}</div>
  <section class="card" id="act-ca"></section>
  <section class="card"><div class="hd"><h3>Par exercice</h3><span class="meta">point mort ${kilo(D.charges*12)} par exercice</span></div>${exos()}</section>
@@ -415,7 +415,7 @@ function draw(){S.tips=[];const el=EL;
 let RS=0;addEventListener("resize",()=>{clearTimeout(RS);RS=setTimeout(()=>{if(EL&&D&&EL.isConnected&&!EL.hidden)drawCA()},200)});
 
 B.page(ID,{charger:async(el)=>{css();EL=el;
- if(!D)el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1></div></div><div class="kpis">${'<div class="kpi sk" style="height:110px"></div>'.repeat(2)}</div><div class="card sk" style="height:380px"></div></div>`;
+ if(!D)el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité</h1></div></div><div class="kpis">${'<div class="kpi sk" style="height:110px"></div>'.repeat(2)}</div><div class="card sk" style="height:380px"></div></div>`;
  const R=await lireTout(!!D);D=calculer(R);D.R=R;S.draft={};draw();
  // première mesure réelle de la largeur une fois la page visible
  requestAnimationFrame(()=>setTimeout(()=>{if(EL.clientWidth)drawCA()},60))}});
