@@ -409,7 +409,6 @@ function draw(){S.tips=[];const el=EL;
  <div class="two" style="margin-bottom:16px"><section class="card"><div class="hd"><h3>Taille des missions</h3></div>${tailles()}</section>
  <section class="card"><div class="hd"><h3>Commercial</h3></div>${commercial()}</section></div>
  <section class="card"><div class="hd"><h3>Par type de mission</h3></div>${types()}</section>
- <section class="card" id="act-nx"></section>
  </div>`;
  S.tipBase=S.tips.length;drawCA();drawNext();bindTips(el)}
 

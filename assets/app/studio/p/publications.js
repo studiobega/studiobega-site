@@ -12,7 +12,7 @@ const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",photos:"fldBkgAi6Se1Yq
 const GEST={"Héloïse":{c:"#5E7F9A",g:["#C9D6E6","#5E7F9A"],soft:"rgba(94,127,154,.13)"},"Benjamin":{c:"#C9784A",g:["#F0C3A5","#C9784A"],soft:"rgba(201,120,74,.13)"}};
 const RESEAUX=["LinkedIn","Instagram","Facebook"];
 const esc=B.esc,sel=B.sel;
-const S={ouvert:null,reseau:"LinkedIn",quand:"maintenant",dateChoisie:"",prompt:"",publies:false};
+const S={ouvert:null,reseau:"LinkedIn",quand:"maintenant",dateChoisie:"",prompt:"",publies:false,qui:(()=>{try{return localStorage.getItem("bega_pub_qui")||null}catch(_){return null}})()};
 const txt=(r,k)=>{const v=r.fields[k];return typeof v==="string"?v:""};
 const gestion=r=>{const g=sel(r.fields[F.gest]);if(GEST[g])return g;return sel(r.fields[F.serie])==="L'intérieur"?"Héloïse":"Benjamin"};
 const urlMedia=m=>m?(m.thumbnails&&m.thumbnails.large&&m.thumbnails.large.url)||m.url||null:null;
@@ -27,7 +27,7 @@ const dateLongue=s=>{const d=B.dd(s);return d?B.J[d.getDay()]+" "+d.getDate()+" 
 
 function css(){if(document.getElementById("css-publications"))return;const s=document.createElement("style");s.id="css-publications";s.textContent=`
 .publications-g{display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.publications-t{position:relative}.pub-x{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(21,22,19,.12);display:grid;place-items:center;color:#151613;opacity:0;transition:opacity .12s}.publications-t:hover .pub-x,.publications-t:focus-within .pub-x{opacity:1}.pub-x:hover{color:#C2410C;border-color:#C2410C}@media (hover:none){.pub-x{opacity:.85}}
+.publications-t{position:relative}.pub-q{position:absolute;top:8px;left:8px;z-index:3;color:#fff;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 8px}.pub-x{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(21,22,19,.12);display:grid;place-items:center;color:#151613;opacity:0;transition:opacity .12s}.publications-t:hover .pub-x,.publications-t:focus-within .pub-x{opacity:1}.pub-x:hover{color:#C2410C;border-color:#C2410C}@media (hover:none){.pub-x{opacity:.85}}
 .publications-t{display:flex;flex-direction:column;text-align:left;padding:0;margin:0;background:#fff;border:1px solid rgba(21,22,19,.09);border-radius:12px;overflow:hidden;color:inherit;font:inherit;cursor:pointer;transition:border-color .15s}
 .publications-t:hover{border-color:rgba(21,22,19,.22)}
 .publications-t:focus-visible{outline:2px solid var(--y);outline-offset:2px}
@@ -98,8 +98,8 @@ function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m)&&!(es
 // vignette générée : teinte douce de la palette paysage, stable selon l'id
 const TEINTES=["#B9C7B2","#C9D6E6","#D8D2C2","#D9C8E3"];
 const teinte=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return TEINTES[Math.abs(h)%TEINTES.length]};
-function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r);
- return `<button class="publications-t" data-id="${r.id}"><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><q>${esc(a.ph)}</q><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
+function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r),gq=gestion(r);
+ return `<button class="publications-t" data-id="${r.id}"><span class="pub-q" style="background:${GEST[gq].c}" title="${gq}">${gq}</span><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><q>${esc(a.ph)}</q><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
   <div class="bd"><div class="ap">${esc(a.ph)}</div>${a.reste?`<div class="ex">${esc(a.reste)}</div>`:""}
   <div class="ft"><h3>${esc(txt(r,F.titre)||"Sans titre")}</h3><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
 
@@ -157,14 +157,15 @@ B.page("publications",{charger:async(el,B)=>{css();
  const ordre=(a,b)=>(RANG[etat(a).nom]-RANG[etat(b).nom])||((a.fields[F.date]||"9999").localeCompare(b.fields[F.date]||"9999"))||(txt(a,F.titre).localeCompare(txt(b,F.titre),"fr"));
 
  function dessiner(){
-  const avecTexte=pubs.filter(r=>texteDe(r).trim()); // sans texte = pas de tuile
+  const avecTexte=pubs.filter(r=>texteDe(r).trim()&&(!S.qui||gestion(r)===S.qui)); // sans texte = pas de tuile
   const nonPub=avecTexte.filter(r=>sel(r.fields[F.statut])!=="Publié").sort(ordre);
   const publies=avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié").sort((a,b)=>(b.fields[F.date]||"").localeCompare(a.fields[F.date]||""));
-  el.innerHTML=`<div class="ph"><h1>Publications</h1><button class="btn" data-nouv style="min-height:44px">+ Nouvelle publication</button></div>
+  el.innerHTML=`<div class="ph"><h1>Publications</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" role="group" aria-label="Qui">${[["","Tous"],["Héloïse","Héloïse"],["Benjamin","Benjamin"]].map(([k,l])=>`<button data-qp="${k}" aria-pressed="${(S.qui||"")===k}" style="min-height:40px">${k?`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${GEST[k].c};margin-right:6px"></i>`:""}${l}</button>`).join("")}</div><button class="btn" data-nouv style="min-height:44px">+ Nouvelle publication</button></div></div>
   ${nonPub.length?`<div class="publications-g">${nonPub.map(r=>tuile(r,pp)).join("")}</div>`:`<div class="empty">Aucune publication proposée.</div>`}
   ${publies.length?`<details class="publications-pub"${S.publies?" open":""}><summary>Publiées · ${publies.length}</summary><div class="publications-g">${publies.map(r=>tuile(r,pp)).join("")}</div></details>`:""}`;
   el.querySelectorAll(".publications-t").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-del]");if(x){e.stopPropagation();suppr(x.dataset.del);return}ouvrir(b.dataset.id)});
   el.querySelector("[data-nouv]").onclick=nouvelle;
+  el.querySelectorAll("[data-qp]").forEach(b=>b.onclick=()=>{S.qui=b.dataset.qp||null;try{localStorage.setItem("bega_pub_qui",S.qui||"")}catch(_){}dessiner()});
   const d=el.querySelector(".publications-pub");if(d)d.ontoggle=()=>{S.publies=d.open};
  }
 

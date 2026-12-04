@@ -403,6 +403,10 @@ h2.sec{margin:22px 0 10px}
 .au-big{display:flex;flex-direction:column;gap:6px;text-align:left;width:100%;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px;font:inherit;color:inherit;cursor:pointer;min-height:150px}
 .au-big span{font-size:12.5px;color:var(--mut)}.au-big b{font-size:19px;line-height:1.25}.au-big p{margin:0;font-size:14px;color:#4a4c45;line-height:1.5}
 .au-big.urg,.au-mi.urg{border:2px solid #C2410C}.au-big.urg span{color:#C2410C;font-weight:600}
+
+.tr-dd{margin-top:14px}.tr-dd summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:baseline;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:16px}
+.tr-dd summary::-webkit-details-marker{display:none}.tr-dd summary:before{content:"›";display:inline-block;transition:transform .15s;color:var(--mut)}.tr-dd[open] summary:before{transform:rotate(90deg)}
+.tr-dd summary span{font-size:13.5px;color:var(--mut)}.tr-dd[open] summary{border-radius:12px 12px 12px 12px;margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -607,7 +611,7 @@ const PAGES=[
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:"Le studio"},
- {id:"agenda",titre:"Événements",g:"cal",groupe:"Le studio"},
+ {id:"agenda",titre:"Événementiel",g:"cal",groupe:"Le studio"},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"activite",titre:"Activité & rentabilité",g:"courbe",groupe:"L'administratif",ext:1},
@@ -648,7 +652,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04u";
+const VERSION="2026-12-04v";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -706,7 +710,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
   ${(()=>{const L=ma.length?ma.slice(0,3).map(r=>({k:"Marché public",n:r.fields[FMa.nom],p:[r.fields[FMa.lieu],r.fields[FMa.lim]?"remise le "+fShort(r.fields[FMa.lim]):""].filter(Boolean).join(" · ")})):op.slice(0,3).map(r=>({k:sel(r.fields.fldfLPjafIQOkO1Q0)||"",n:r.fields.fldsRrBQR5NK92xOX,p:r.fields.fldOuZa0m6u3hIPmb||r.fields.fldezhpL23xb2tqGH||"",u:!!r.fields.fldEu011KrscxjUsC}));
    if(!L.length)return '<div class="empty">Aucune fiche pour l\'instant.</div>';const[a,...rest]=L;
    return `<button class="au-big${a.u?" urg":""}" data-go="opportunites"><span>${esc(a.k)}${a.u?" · urgent":""}</span><b>${esc(a.n)}</b><p>${esc(String(a.p).slice(0,160))}</p></button><div class="au-ms au-ms2">${rest.map(x=>`<button class="au-mi${x.u?" urg":""}" data-go="opportunites"><span>${esc(x.k)}</span><b>${esc(x.n)}</b></button>`).join("")}</div>`})()}</section>
- <section><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événements</button></div>
+ <section><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div>
   ${e0?`<button class="au-ev" data-go="agenda"><div class="au-evi" data-og="${esc(e0.fields[FEv.lien]||"")}"><span class="ac-d">${(()=>{const x=dd(e0.fields[FEv.date]);return x?x.getDate()+" "+Ms[x.getMonth()]:""})()}</span></div><b>${esc(e0.fields[FEv.nom])}</b><i>${esc([e0.fields[FEv.lieu],sel(e0.fields[FEv.src])].filter(Boolean).join(" · "))}</i></button>`:""}
   <div class="au-ms au-ms2">${ev.slice(1,3).map(r=>{const x=dd(r.fields[FEv.date]);return `<button class="au-mi" data-go="agenda"><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}</span><b>${esc(r.fields[FEv.nom])}</b></button>`}).join("")}</div></section></div>`;
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -844,7 +848,7 @@ function drawAgenda(el){
   <div class="ac-b"><h3>${esc(f[FEv.nom])}</h3><div class="meta">${esc([f[FEv.lieu],sel(f[FEv.src])].filter(Boolean).join(" · "))}</div>
   ${f[FEv.pq]?`<p>${esc(String(f[FEv.pq]).slice(0,150))}</p>`:""}
   ${av!=null&&av>=0?`<div class="ag-w">Inscription avant le ${fShort(f[FEv.avant])}</div>`:""}</div></button>`};
- el.innerHTML=`<div class="ph"><h1>Événements</h1><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div>
+ el.innerHTML=`<div class="ph"><h1>Événementiel</h1><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div>
  <h2 class="sec">Les rendez-vous</h2><div class="ac-g">${L.map(tile).join("")||'<div class="empty">Rien à venir pour l\'instant.</div>'}</div>
  <h2 class="sec" style="margin-top:30px">À lire chez Paperjam</h2><div class="ac-g" id="pj"><div class="sk" style="height:220px"></div></div>`;
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u)return;const img=await ogImage(u);if(img)b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`)});

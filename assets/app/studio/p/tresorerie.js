@@ -288,11 +288,21 @@ function draw(el){
    <span><i style="display:inline-block;width:14px;height:9px;border-radius:2px;background:${COL.tvaF};border:1.2px dashed ${COL.tva};vertical-align:middle"></i> TVA</span></div>
  </div>
  <div class="card" id="tr-imp" style="margin-top:14px"></div>
- <h2 class="sec">Charges</h2>
- <div class="card" id="tr-rec"></div>`;
+ <details class="tr-dd" id="tr-nxd"><summary><b>Prochaines factures</b><span id="tr-nxs"></span></summary><div class="card" id="tr-nx"></div></details>
+ <details class="tr-dd"><summary><b>Charges</b><span>modifiables ici</span></summary><div class="card" id="tr-rec"></div></details>`;
  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;S.hover=null;S.pin=false;el.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S.view));drawChart(el)});
- drawChart(el);drawImpayes(el);drawRec(el);
+ drawChart(el);drawImpayes(el);drawNextT(el);drawRec(el);
 }
+// prochaines factures : les étapes engagées de l'échéancier, à facturer dans l'horizon choisi (venu d'Activité & rentabilité)
+function drawNextT(el){const box=el.querySelector("#tr-nx");if(!box)return;const today=S.M.today,hz=S.nx||90;
+ const L=[];for(const r of RAW.e||[]){const f=r.fields,st=str(f[FE.statut]);if(st!=="Engagé"&&st!=="À facturer")continue;
+  const net=num(f[FE.montant])-num(f[FE.st]),d=toDay(f[FE.date]);if(net<=0||d===null||d>today+hz)continue;
+  const full=str(f[FE.libelle]),parts=full.split(" – ");L.push({d,v:net,dossier:str(f[FE.dossier]).replace(/_/g," ")||parts[0],step:parts.length>2?parts.slice(2).join(" – "):full,late:d<today})}
+ L.sort((a,b)=>a.d-b.d);const sum=L.reduce((a,x)=>a+x.v,0);
+ el.querySelector("#tr-nxs").textContent=`${L.length} étapes · ${euro(sum)} HTVA`;
+ box.innerHTML=`<div class="tr-gh"><div class="seg" role="group" aria-label="Horizon">${[30,90,180].map(o=>`<button type="button" data-nx="${o}" aria-pressed="${hz===o}">${o} j</button>`).join("")}</div>${L.some(x=>x.late)?`<span style="color:var(--red)">${L.filter(x=>x.late).length} en retard</span>`:""}</div>
+ ${L.length?`<ul class="tr-ul">${L.map(x=>`<li><span class="w">${esc(x.dossier)}</span><span class="n"><i>${esc(x.step)}</i></span><span class="d" style="${x.late?"color:var(--red)":""}">${fmtDate(x.d)}</span><span class="v">${euro(x.v)}</span></li>`).join("")}</ul>`:`<div class="empty">Rien à facturer dans les ${hz} jours.</div>`}`;
+ box.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>{S.nx=+b.dataset.nx;drawNextT(el)})}
 
 function setCases(el){
  const M=S.M,bs=S.B||[],hb=S.hover!==null?bs[S.hover]:null,v=S.view;
