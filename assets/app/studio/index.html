@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f2f2ef">
+<meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -198,6 +198,36 @@ section{animation:fi .25s}
 .task small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
 .col h4{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);margin:4px 0 8px;font-weight:700}
 .done-list{margin-top:26px}
+
+/* ===== Règle unique (4 déc. 2026, choix F) : trait d'encre partout, aucun fond coloré, jaune BEGA = seul accent, rouge = alerte seulement.
+   La couleur ne vit que dans les graphiques et les photos. Pas de capitales espacées. ===== */
+.vg{background:none!important;box-shadow:none!important;border-radius:0!important}
+.vg svg{width:70%!important;height:70%!important;stroke:var(--ink)!important;stroke-width:1.1!important;opacity:.78}
+.vg.vt{border:1px solid rgba(21,22,19,.22);border-radius:0 calc(var(--s)*.4) 0 0!important;font-weight:500;color:var(--ink)}
+.vg.vi{border-radius:0 calc(var(--s)*.4) 0 0!important;background:var(--soft)!important}
+.tile.urg,.tile.do,#p-planification .pf-late,.tr-c.libre,.contacts-co>header{background:var(--card)!important}
+.tile.urg .lab{color:var(--red)}
+.pill.g,.pill.m{background:rgba(21,22,19,.06)!important;color:var(--ink)!important}
+.navsep,h2.sec,.tile .lab,.col h4,#p-daily .dl-subh,.publications-cal .hd div,.publications-proc h4,#p-planning .pl-head .pl-l{text-transform:none!important;letter-spacing:0!important}
+.navsep{font-size:12.5px;font-weight:500}
+h2.sec,.tile .lab{font-size:13.5px;font-weight:600;color:var(--ink)}
+.publications-card .im,.publications-mini .ph0{background:#E9E9E5!important}
+.ev.i-Fort{box-shadow:inset 2px 0 0 var(--y),var(--sh)!important}
+
+/* Fond blanc propre (4 déc. 2026) : blanc, filets gris, aucune teinte ni flou de décor */
+html,body{background:#fff!important}
+aside{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-right:1px solid rgba(21,22,19,.08)!important}
+.card,.kpi{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border:1px solid rgba(21,22,19,.09)!important;box-shadow:none!important}
+button.card:hover,a.card:hover,.card.hov:hover{box-shadow:none!important;border-color:rgba(21,22,19,.22)!important;transform:none!important}
+.task{background:#fff!important;box-shadow:none!important;border:1px solid rgba(21,22,19,.09)!important}
+.nav[aria-current=page]{background:rgba(21,22,19,.045)!important;box-shadow:none!important}
+.nav:hover{background:rgba(21,22,19,.03)!important}
+.undo{box-shadow:none!important;border:1px solid rgba(21,22,19,.09)!important;background:#fff!important}
+.btn{box-shadow:none!important;border:1px solid rgba(21,22,19,.14)!important}.btn.y{border-color:var(--y)!important}
+.arrow{box-shadow:none!important;border:1px solid rgba(21,22,19,.14)!important}
+.hero{box-shadow:none!important}.hero .glass{background:rgba(255,255,255,.92)!important}
+nav.tabs{background:rgba(255,255,255,.94)!important;box-shadow:0 0 0 1px rgba(21,22,19,.08),0 6px 20px rgba(0,0,0,.06)!important}
+.sheet>div{background:#fff!important}
 </style>
 </head>
 <body>
@@ -375,11 +405,10 @@ const GR={ // couleurs des vignettes : palette paysage BEGA, rien d'autre (rouge
  colonne:["","#E3B915"],projet:["","#A8A08A"],gantt:["","#5E7F9A"],grille:["","#6F8577"],euro:["","#4D6553"],
  courbe:["","#8E6FA6"],pub:["","#8E6FA6"],contact:["","#5E7F9A"],soleil:["","#E3B915"],plus:["","#8C8F86"],lien:["","#8C8F86"]
 };
-function vig(kind,o){o=o||{};const g=GR[o.couleur||kind]||GR.autre,s=o.taille?`--s:${o.taille}px;`:"";
- const c=Array.isArray(o.degrade)?o.degrade[1]||o.degrade[0]:g[1];
- const hex=/^#[0-9a-f]{6}$/i.test(c)?c:"#8C8F86",a=/E3B915|C99A00|E3A015/i.test(hex)?"8C":"4D";
- const inner=o.img?`<img src="${esc(o.img)}" alt="" loading="lazy" onerror="this.remove()">`:o.texte!=null?`<span style="font-size:calc(var(--s)*${String(o.texte).length>2?.28:.42});letter-spacing:-.01em">${esc(o.texte)}</span>`:`<svg viewBox="0 0 24 24">${G[o.glyphe||kind]||G.plus}</svg>`;
- return `<span class="vg" style="${s}background:${hex}${a}">${inner}</span>`}
+function vig(kind,o){o=o||{};const s=o.taille?`--s:${o.taille}px;`:""; // une seule règle : trait d'encre, sans fond (photo si on en a une)
+ if(o.img)return `<span class="vg vi" style="${s}"><img src="${esc(o.img)}" alt="" loading="lazy" onerror="this.remove()"></span>`;
+ if(o.texte!=null)return `<span class="vg vt" style="${s}"><span style="font-size:calc(var(--s)*${String(o.texte).length>2?.28:.4})">${esc(o.texte)}</span></span>`;
+ return `<span class="vg" style="${s}"><svg viewBox="0 0 24 24">${G[o.glyphe||kind]||G.plus}</svg></span>`}
 const vigCouleur=c=>[c+"cc",c];
 
 /* ---------- feuille ---------- */
@@ -426,7 +455,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04e";
+const VERSION="2026-12-04g";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
