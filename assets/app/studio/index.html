@@ -380,6 +380,21 @@ h2.sec{margin:22px 0 10px}
 @keyframes urg{0%,100%{box-shadow:0 0 0 0 rgba(194,65,12,.0)}50%{box-shadow:0 0 0 6px rgba(194,65,12,.18)}}
 @media (prefers-reduced-motion:reduce){.ob.urgent{animation:none}}
 .ob-u{align-self:flex-start;background:#C2410C;color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px}
+
+/* réacteur v5 : mémoire vive + organigramme */
+.r4{display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:30px;align-items:start}@media (max-width:1100px){.r4{grid-template-columns:1fr}}
+.mvc{background:#F3F2EC;border:1px solid rgba(21,22,19,.1);border-radius:14px;padding:16px}.mvc h2.sec{margin-top:0}
+.mvc .mv{border-color:rgba(21,22,19,.12)}.mvc .mv.alerte{border:2px solid #E8833A}
+.mv-s{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.mv-s span{font-size:12px;border:1px solid rgba(21,22,19,.15);border-radius:6px;padding:2px 7px;color:#34362f;background:#FAFAF7}
+.org-t{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 8px}
+.org-c .tb-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.org-f{height:34px;position:relative;margin:4px 0}.org-f i{position:absolute;left:25%;right:25%;top:50%;border-top:1.5px solid #151613}
+.org-f:before{content:"";position:absolute;left:50%;top:0;height:50%;border-left:1.5px solid #151613}
+.org-f i:before,.org-f i:after{content:"";position:absolute;top:0;height:17px;border-left:1.5px solid #151613}.org-f i:before{left:0}.org-f i:after{right:0}
+.org-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:640px){.org-2{grid-template-columns:1fr}.org-f{display:none}}
+.tb-v{background:none!important;color:#8A6E00!important;border:1px dashed #C9A10F;padding:0 5px!important}
+.tb.revoir{border:2px dashed #E8833A}.tb em{font-style:normal;font-size:12.5px;color:#C2610C;font-weight:600}
+.rx-foc .tb{opacity:.35;transition:opacity .15s}.rx-foc .tb.lie{opacity:1;outline:2px dashed #C9A10F;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -584,7 +599,7 @@ const PAGES=[
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:"Le studio"},
- {id:"agenda",titre:"Actualité",g:"cal",groupe:"Le studio"},
+ {id:"agenda",titre:"Événements",g:"cal",groupe:"Le studio"},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"activite",titre:"Activité & rentabilité",g:"courbe",groupe:"L'administratif",ext:1},
@@ -625,7 +640,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04r";
+const VERSION="2026-12-04s";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -681,7 +696,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  $("au-n").innerHTML=`<div class="au-mot">${lignes.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
  <div class="au-2"><section><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div>
   <div class="au-ms">${(ma.length?ma.slice(0,3).map(mma):op.slice(0,3).map(mini)).join("")||'<div class="empty">Aucune fiche pour l\'instant.</div>'}</div></section>
- <section><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Actualité</button></div>
+ <section><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événements</button></div>
   ${e0?`<button class="au-ev" data-go="agenda"><div class="au-evi" data-og="${esc(e0.fields[FEv.lien]||"")}"><span class="ac-d">${(()=>{const x=dd(e0.fields[FEv.date]);return x?x.getDate()+" "+Ms[x.getMonth()]:""})()}</span></div><b>${esc(e0.fields[FEv.nom])}</b><i>${esc([e0.fields[FEv.lieu],sel(e0.fields[FEv.src])].filter(Boolean).join(" · "))}</i></button>`:""}
   <div class="au-ms au-ms2">${ev.slice(1,3).map(r=>{const x=dd(r.fields[FEv.date]);return `<button class="au-mi" data-go="agenda"><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}</span><b>${esc(r.fields[FEv.nom])}</b></button>`}).join("")}</div></section></div>`;
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -819,7 +834,7 @@ function drawAgenda(el){
   <div class="ac-b"><h3>${esc(f[FEv.nom])}</h3><div class="meta">${esc([f[FEv.lieu],sel(f[FEv.src])].filter(Boolean).join(" · "))}</div>
   ${f[FEv.pq]?`<p>${esc(String(f[FEv.pq]).slice(0,150))}</p>`:""}
   ${av!=null&&av>=0?`<div class="ag-w">Inscription avant le ${fShort(f[FEv.avant])}</div>`:""}</div></button>`};
- el.innerHTML=`<div class="ph"><h1>Actualité</h1><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div>
+ el.innerHTML=`<div class="ph"><h1>Événements</h1><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div>
  <h2 class="sec">Les rendez-vous</h2><div class="ac-g">${L.map(tile).join("")||'<div class="empty">Rien à venir pour l\'instant.</div>'}</div>
  <h2 class="sec" style="margin-top:30px">À lire chez Paperjam</h2><div class="ac-g" id="pj"><div class="sk" style="height:220px"></div></div>`;
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u)return;const img=await ogImage(u);if(img)b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`)});
@@ -837,41 +852,70 @@ function drawAgenda(el){
  });
 }
 
-/* ---------- LE RÉACTEUR : trois colonnes — la mémoire vive (les 8 chapitres, comme une fiche de lecture), le site, le dossier de presse.
-   Une réflexion du jour (Textes « Réflexion · … » liée à un chapitre) entoure le chapitre en orange : on la lit, Claude la fond dans le texte, on remplace, elle disparaît. ---------- */
+/* ---------- LE RÉACTEUR : la mémoire vive (8 chapitres) nourrit le site et le dossier de presse.
+   À droite, en organigramme : ce qui est commun aux deux une seule fois, puis le site d'un côté, le dossier de presse de l'autre.
+   Chaque texte porte les chapitres qui le nourrissent ; quand un chapitre change, ses textes sont marqués « à relire ».
+   Une réflexion du jour (Textes « Réflexion · … ») entoure le chapitre en orange. ---------- */
 let ST=[],TX=[];
+const FREV="fldoKOXXE4QBJeSx0";
 BEGA.page("studio",{charger:async(el)=>{
  [ST,TX]=await Promise.all([lire(T.etapes,{filterByFormula:`AND(NOT({${FSt.arch}}),NOT({${FSt.fait}}),{${FSt.type}}='Piste')`}),lire(T.textes,{},{frais:1})]);drawStudio(el)}});
 const txR=n=>TX.find(x=>x.fields[FTx.nom]===n);
 const tagsDe=r=>(r.fields[FTx.tags]||[]).map(sel);
 const vertsDe=r=>(r.fields[FTx.vert]||[]).map(sel);
+const numDe=v=>+String(v).split(" ")[0];
 const reflex=v=>TX.filter(r=>/^R[ée]flexion\s*·/i.test(r.fields[FTx.nom]||"")&&vertsDe(r).includes(v));
 const sansRegle=t=>String(t||"").split("\n").filter(l=>!l.trim().startsWith("→")).join("\n").trim();
+const lies=v=>TX.filter(r=>vertsDe(r).includes(v)&&(tagsDe(r).includes("Site")||tagsDe(r).includes("Presse")));
 function drawStudio(el){
  const chap=(v,i)=>{const r=txR("Vertèbre · "+(i+1)),L=sansRegle(r&&r.fields[FTx.texte]).split("\n").filter(x=>x.trim()),R=reflex(v);
-  return `<button class="mv${R.length?" alerte":""}" data-c="${i}"><span class="mv-n">${i+1}</span><div><b>${esc(v.replace(/^\d+\s*·\s*/,""))}</b>${L[0]?`<i>${esc(L[0])}</i>`:""}${L[1]?`<p>${esc(L[1])}</p>`:""}${R.length?`<em>${R.length>1?R.length+" réflexions":"Une réflexion"} à intégrer</em>`:""}</div></button>`};
- const colonne=(dest,autre)=>{const L=TX.filter(r=>tagsDe(r).includes(dest));const com=L.filter(r=>tagsDe(r).includes(autre)),pro=L.filter(r=>!tagsDe(r).includes(autre));
-  const bl=r=>`<button class="tb" data-t="${r.id}"><span>${esc(r.fields[FTx.nom])}${tagsDe(r).includes(autre)?' <small>commun</small>':""}</span><p>${esc(sansRegle(r.fields[FTx.texte]).slice(0,240))}</p></button>`;
-  return com.map(bl).join("")+pro.map(bl).join("")||'<div class="meta">—</div>'};
- el.innerHTML=`<div class="ph"><h1>Le réacteur</h1></div>
- <div class="r3"><section><h2 class="sec">Mémoire vive</h2><div class="mv-l">${VERT.map(chap).join("")}</div></section>
- <section><h2 class="sec">Le site</h2><div class="tb-l">${colonne("Site","Presse")}</div></section>
- <section><h2 class="sec">Le dossier de presse</h2><div class="tb-l">${colonne("Presse","Site")}</div></section></div>`;
- el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>chapitre(+b.dataset.c,el));
+  const sous=TX.filter(x=>tagsDe(x).includes("Approche")&&vertsDe(x).includes(v)).map(x=>String(x.fields[FTx.nom]).replace(/^Approche\s*·\s*/,""));
+  return `<button class="mv${R.length?" alerte":""}" data-c="${i}" data-v="${esc(v)}"><span class="mv-n">${i+1}</span><div><b>${esc(v.replace(/^\d+\s*·\s*/,""))}</b>${L[0]?`<i>${esc(L[0])}</i>`:""}${L[1]?`<p>${esc(L[1])}</p>`:""}
+  ${sous.length?`<div class="mv-s">${sous.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:""}${R.length?`<em>${R.length>1?R.length+" réflexions":"Une réflexion"} à intégrer</em>`:""}</div></button>`};
+ const bl=r=>{const vs=vertsDe(r).map(numDe).filter(Boolean).sort(),rev=r.fields[FREV];
+  return `<button class="tb${rev?" revoir":""}" data-t="${r.id}" data-vs="${vertsDe(r).map(esc).join("|")}"><span>${esc(r.fields[FTx.nom])}${vs.length?`<small class="tb-v">← ${vs.join(" · ")}</small>`:""}</span>${rev?`<em>${esc(rev)} · à relire</em>`:""}<p>${esc(sansRegle(r.fields[FTx.texte]).slice(0,220))}</p></button>`};
+ const S_=TX.filter(r=>tagsDe(r).includes("Site")),P_=TX.filter(r=>tagsDe(r).includes("Presse"));
+ const com=S_.filter(r=>tagsDe(r).includes("Presse")),site=S_.filter(r=>!tagsDe(r).includes("Presse")),presse=P_.filter(r=>!tagsDe(r).includes("Site"));
+ const nRev=TX.filter(r=>r.fields[FREV]).length;
+ el.innerHTML=`<div class="ph"><h1>Le réacteur</h1>${nRev?`<span class="pill r">${nRev} texte${nRev>1?"s":""} à relire</span>`:""}</div>
+ <div class="r4"><section class="mvc"><h2 class="sec">Mémoire vive</h2><div class="mv-l">${VERT.map(chap).join("")}</div></section>
+ <section class="org"><h2 class="sec">Ce qu'on en montre</h2>
+  ${com.length?`<div class="org-c"><div class="org-t">Commun au site et au dossier de presse</div><div class="tb-l">${com.map(bl).join("")}</div></div><div class="org-f" aria-hidden="true"><i></i></div>`:""}
+  <div class="org-2"><div><div class="org-t">Le site</div><div class="tb-l">${site.map(bl).join("")||'<div class="meta">—</div>'}</div></div>
+  <div><div class="org-t">Le dossier de presse</div><div class="tb-l">${presse.map(bl).join("")||'<div class="meta">—</div>'}</div></div></div>
+ </section></div>`;
+ el.querySelectorAll("[data-c]").forEach(b=>{b.onclick=()=>chapitre(+b.dataset.c,el);
+  // survol d'un chapitre : les textes qu'il nourrit ressortent en pointillé
+  b.onmouseenter=()=>{el.classList.add("rx-foc");el.querySelectorAll(".tb").forEach(t=>t.classList.toggle("lie",t.dataset.vs.split("|").includes(b.dataset.v)))};
+  b.onmouseleave=()=>{el.classList.remove("rx-foc");el.querySelectorAll(".tb.lie").forEach(t=>t.classList.remove("lie"))}});
  el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>texteSeul(TX.find(x=>x.id===b.dataset.t),el));
 }
-// un texte du site ou du dossier de presse : lu en entier, modifiable, copiable
-function texteSeul(r,el){if(!r)return;const t=String(r.fields[FTx.texte]||"");
- const s=sheet(`<div class="meta">${esc(tagsDe(r).join(" · "))}</div><h2>${esc(r.fields[FTx.nom])}</h2>
- <label class="field"><span>Le texte</span><textarea id="ts" rows="16">${esc(t)}</textarea></label>
+// marque « à relire » les textes du site et du dossier de presse nourris par ce chapitre
+async function marquerLies(v){const L=lies(v);if(!L.length)return 0;const d=new Date(),m=`Chapitre ${numDe(v)} modifié le ${d.getDate()} ${Ms[d.getMonth()]}`;
+ for(const r of L){try{await ecrire(T.textes,r.id,{[FREV]:m},{prev:{[FREV]:r.fields[FREV]||null},silence:true,label:"Texte marqué à relire"});r.fields[FREV]=m}catch(_){}}
+ if(L.length>1)grouper(L.length,"Textes marqués à relire");return L.length}
+// un texte du site ou du dossier de presse : lu en entier, modifiable, copiable ; s'il est à relire, Claude propose une version
+function texteSeul(r,el){if(!r)return;const t=String(r.fields[FTx.texte]||""),rev=r.fields[FREV],vs=vertsDe(r);
+ const s=sheet(`<div class="meta">${esc(tagsDe(r).join(" · "))}${vs.length?" · nourri par "+vs.map(v=>esc(v)).join(", "):""}</div><h2>${esc(r.fields[FTx.nom])}</h2>
+ ${rev?`<div class="rf"><div class="rf-h"><b>${esc(rev)}</b></div><div class="meta">La mémoire vive a bougé : ce texte est peut-être à adapter. Tu peux le laisser pour plus tard.</div>
+  <div class="row"><button class="btn y" id="ts-ia">Proposer une version avec Claude</button><button class="btn" id="ts-okrev">C'est bon, rien à changer</button></div></div>`:""}
+ <label class="field"><span>Le texte</span><textarea id="ts" rows="14">${esc(t)}</textarea></label>
  <div class="row"><button class="btn y" id="ts-ok">Enregistrer</button><button class="btn" id="ts-cp">Copier</button></div>`);
- s.querySelector("#ts-ok").onclick=async()=>{const v=s.querySelector("#ts").value;try{await ecrire(T.textes,r.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"« "+String(r.fields[FTx.nom]).slice(0,30)+" » enregistré"});r.fields[FTx.texte]=v;closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
+ const clear=async()=>{if(!r.fields[FREV])return;await ecrire(T.textes,r.id,{[FREV]:null},{prev:{[FREV]:r.fields[FREV]},silence:true,label:"Texte relu"});r.fields[FREV]=null};
+ s.querySelector("#ts-ok").onclick=async()=>{const v=s.querySelector("#ts").value;try{await ecrire(T.textes,r.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"« "+String(r.fields[FTx.nom]).slice(0,30)+" » enregistré"});r.fields[FTx.texte]=v;await clear();closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
  s.querySelector("#ts-cp").onclick=()=>{try{navigator.clipboard.writeText(sansRegle(s.querySelector("#ts").value));toast("Copié")}catch(_){toast("Copie impossible")}};
+ const ok=s.querySelector("#ts-okrev");if(ok)ok.onclick=async()=>{try{await clear();toast("Marqué comme relu");closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
+ const iab=s.querySelector("#ts-ia");if(iab)iab.onclick=async()=>{iab.disabled=true;iab.textContent="Claude relit…";
+  const ch=vs.map(v=>{const b=txR("Vertèbre · "+numDe(v));return v+" :\n"+(b?b.fields[FTx.texte]:"")}).join("\n\n");
+  const P=[`Tu adaptes un texte public de Studio BEGA (${tagsDe(r).join(" et ")}) : « ${r.fields[FTx.nom]} ».`,"Le texte actuel :\n"+s.querySelector("#ts").value,
+   "Les chapitres de la mémoire vive qui le nourrissent, dans leur nouvelle version :\n"+ch,
+   "Réécris le texte pour qu'il reste fidèle à ces chapitres, en gardant sa forme, sa longueur et ses renvois (lignes qui commencent par →). Change le moins possible. Voix de BEGA : BEGA sujet, jamais « chez BEGA », rien qu'on n'a pas encore, pas de tirets. Réponds uniquement avec le texte."].join("\n\n");
+  try{s.querySelector("#ts").value=await ia(P);toast("Version proposée · Enregistrer pour la garder")}catch(_){toast("Claude ne répond pas, réessaie")}iab.disabled=false;iab.textContent="Proposer une version avec Claude"};
 }
 // un chapitre : le texte de base, ses sous-textes, ses pistes, et les réflexions à intégrer
 function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?String(base.fields[FTx.texte]||""):"";
- const appr=TX.filter(r=>tagsDe(r).includes("Approche")&&vertsDe(r).includes(v)),R=reflex(v),P=ST.filter(r=>sel(r.fields[FSt.vert])===v);
- const s=sheet(`<div class="meta">Chapitre ${i+1}</div><h2>${esc(v.replace(/^\d+\s*·\s*/,""))}</h2>
+ const appr=TX.filter(r=>tagsDe(r).includes("Approche")&&vertsDe(r).includes(v)),R=reflex(v),P=ST.filter(r=>sel(r.fields[FSt.vert])===v),L=lies(v);
+ const s=sheet(`<div class="meta">Chapitre ${i+1}${L.length?" · nourrit "+L.map(r=>esc(r.fields[FTx.nom])).join(", "):""}</div><h2>${esc(v.replace(/^\d+\s*·\s*/,""))}</h2>
  <label class="field"><span>Le texte de base</span><textarea id="c-b" rows="7">${esc(bt)}</textarea></label>
  <div class="row"><button class="btn" id="c-ok">Enregistrer le texte</button></div>
  ${R.map(r=>`<div class="rf" data-rf="${r.id}"><div class="rf-h"><b>${esc(String(r.fields[FTx.nom]).replace(/^R[ée]flexion\s*·\s*/i,""))}</b><button class="lnk" data-rf-del>Supprimer</button></div>
@@ -883,8 +927,9 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
  <form class="rx-add" id="c-p"><input id="c-pn" placeholder="+ Une piste (un nom, un podcast…)"><button class="btn" type="submit">Ajouter</button></form>
  <form class="rx-add" id="c-r"><input id="c-rn" placeholder="+ Une réflexion du jour, à intégrer plus tard"><button class="btn" type="submit">Noter</button></form>`);
  const re=()=>{closeSheet();drawStudio(el);chapitre(i,el)};
- s.querySelector("#c-ok").onclick=async()=>{const nv=s.querySelector("#c-b").value;if(!base){toast("Texte de base introuvable");return}
-  try{await ecrire(T.textes,base.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:bt},label:"Chapitre "+(i+1)+" enregistré"});base.fields[FTx.texte]=nv}catch(_){toast("Pas pu enregistrer")}};
+ const apres=async()=>{const n=await marquerLies(v);if(n)toast(`${n} texte${n>1?"s":""} du site ou du dossier de presse à relire`,true)};
+ s.querySelector("#c-ok").onclick=async()=>{const nv=s.querySelector("#c-b").value;if(!base){toast("Texte de base introuvable");return}if(nv===String(base.fields[FTx.texte]||""))return;
+  try{await ecrire(T.textes,base.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:base.fields[FTx.texte]||""},label:"Chapitre "+(i+1)+" enregistré"});base.fields[FTx.texte]=nv;await apres();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
  s.querySelectorAll("[data-rf]").forEach(box=>{const r=TX.find(x=>x.id===box.dataset.rf),ta=box.querySelector(".rf-t"),pp=box.querySelector(".rf-p"),pt=box.querySelector(".rf-pt");
   box.querySelector("[data-rf-save]").onclick=async()=>{const old=r.fields[FTx.texte]||"";try{await ecrire(T.textes,r.id,{[FTx.texte]:ta.value},{prev:{[FTx.texte]:old},label:"Réflexion enregistrée"});r.fields[FTx.texte]=ta.value}catch(_){toast("Pas pu enregistrer")}};
   box.querySelector("[data-rf-ia]").onclick=async e=>{const b=e.currentTarget,l=b.textContent;b.disabled=true;b.textContent="Claude restructure…";
@@ -897,7 +942,7 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
   box.querySelector("[data-rf-ok]").onclick=async()=>{if(!base||!pt.value.trim())return;const nv=pt.value.trim(),old=base.fields[FTx.texte]||"";
    try{await ecrire(T.textes,base.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:old},silence:true,label:"Chapitre "+(i+1)+" réécrit"});
     await supprimer(T.textes,r.id,{prev:r.fields,silence:true,label:"Réflexion intégrée"});grouper(2,"Réflexion intégrée au chapitre "+(i+1));
-    base.fields[FTx.texte]=nv;TX=TX.filter(x=>x!==r);toast("Réflexion intégrée au chapitre "+(i+1),true);re()}catch(_){toast("Pas pu enregistrer")}};
+    base.fields[FTx.texte]=nv;TX=TX.filter(x=>x!==r);await apres();re()}catch(_){toast("Pas pu enregistrer")}};
   box.querySelector("[data-rf-del]").onclick=async()=>{try{await supprimer(T.textes,r.id,{prev:r.fields,label:"Réflexion supprimée"});TX=TX.filter(x=>x!==r);re()}catch(_){toast("Pas pu supprimer")}};
  });
  s.querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.op),f=r.fields;

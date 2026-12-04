@@ -90,6 +90,10 @@ function css(){if(document.getElementById("css-planification"))return;const s=do
 #p-planification .pf-h input[type=range]{width:100%;min-height:40px;accent-color:${KC.heloise}}
 .pf-tip{position:fixed;z-index:50;pointer-events:none;background:#fff;border:1px solid rgba(21,22,19,.09);border-radius:12px;box-shadow:0 4px 16px rgba(20,22,18,.08);padding:9px 12px;font-size:12.5px;line-height:1.45;opacity:0;transition:opacity .12s;max-width:260px}
 .pf-tip.on{opacity:1}.pf-tip b{display:block;font-size:13.5px}
+#p-planification .pf-lin .pf-sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#p-planification .pf-wkh{font-weight:600;color:var(--ink);text-align:left;padding-left:10px;border-bottom:1px solid var(--line)}
+#p-planification .pf-hd.passe{color:#B9BCB3}#p-planification .pf-hd.lun,#p-planification .pf-c.lun{border-left:2px solid rgba(21,22,19,.18)}
+#p-planification .pf-c.passe{background:repeating-linear-gradient(135deg,#F4F4F1 0 6px,#EDEDE9 6px 12px)}
 @media (max-width:640px){#p-planification .pf-who .nm{display:none}#p-planification .pf-who .ini{display:inline}#p-planification .pf-g{--pf-who:46px!important}#p-planification .pf-who{padding:6px 6px;gap:5px}
 }
 `;document.head.appendChild(s)}
@@ -144,16 +148,15 @@ let K=null;
 function draw(){css();const el=EL;K=calc();const{blocs,enRetard,semaines,auj}=K;
  const sansHeures=ET.filter(e=>e.heures===null).length;
  const vis=semaines.slice(0,S.nbSem);
- let h=`<div class="ph"><h1>Planification</h1><div class="pf-bar"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
+ let h=`<div class="ph"><h1>Planning</h1><div class="pf-bar"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
  ${S.vue==="planning"?`<div class="seg" role="group" aria-label="Semaines affichées">${[2,4,8].map(n=>`<button data-sem="${n}" aria-pressed="${S.nbSem===n}">${n} sem.</button>`).join("")}</div>`:""}</div></div>`;
  if(S.vue==="planning"){
   const bc=blocs.find(b=>b.cle===S.choisi);
   if(bc)h+=`<div class="card pf-sel"><div style="font-size:14px"><b>${B.esc(bc.nom||bc.code)} · ${B.esc(bc.phase)} · ${QUI[bc.qui].nom}</b><div class="meta">Touche une demi-journée en jaune, entre le ${dateCourte(bc.debut)} et le ${dateCourte(bc.fin).replace(/\.$/,"")}. Chez l'autre = lui confier 4 h.</div></div>
   <div class="row" style="margin:0">${bc.deplace?`<button class="btn" data-auto>Remettre en automatique</button>`:""}<button class="btn" data-annul>Annuler</button></div></div>`;
   if(!blocs.length)h+=`<div class="card empty">Aucune étape engagée n'a à la fois des heures et des dates. Renseigne-les dans « Heures par étape » et dans « Planning projet ».</div>`;
-  else vis.forEach((s,i)=>{h+=semaine(s,auj,i===0)});
+  else h+=ligneTemps(S.nbSem,auj);
   if(enRetard.length)h+=`<div class="pf-late"><b>Échéance dépassée, à replanifier</b> · ${enRetard.map(e=>B.esc((e.nom||e.code)+" "+e.phase)).join(", ")} · <button class="pf-lk" data-go="planning">ouvrir le planning projet</button></div>`;
-  h+=chart(semaines);
   h+=`<p class="pf-note">Glisser un bloc = le déplacer entre ses dates · le poser chez l'autre = lui confier 4 h</p>`;
  }else h+=heures();
  el.innerHTML=h;bind();
@@ -170,6 +173,18 @@ function chart(sem){if(!sem.length)return"";
   <rect x="${x0}" y="0" width="${cw}" height="${H}" fill="transparent"/></g>`});
  return `<div class="card pf-chart"><h3>Charge par semaine <span><i class="dot" style="background:${QUI.B.c}"></i>Benjamin</span><span><i class="dot" style="background:${QUI.H.c}"></i>Héloïse</span><span><svg width="18" height="6"><line x1="0" x2="18" y1="3" y2="3" stroke="#151613" stroke-dasharray="3 3" opacity=".5"/></svg>capacité</span></h3>
  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Heures prévues par semaine">${g}</svg></div>`}
+// une seule ligne de temps : les jours ouvrables à la suite (largeur fixe par demi-journée), Benjamin et Héloïse sur deux rangées ; les jours passés de la semaine restent, grisés
+function ligneTemps(nb,auj){const l0=lundi(auj),fin=new Date(jour(l0));fin.setDate(fin.getDate()+nb*7-1);const jours=ouvrables(l0,iso(fin));
+ const cols=`var(--pf-who,116px) repeat(${jours.length*2},86px)`;
+ let h=`<div class="card pf-gc pf-lin"><div class="pf-sc"><div class="pf-g" style="grid-template-columns:${cols};min-width:0;width:max-content">`;
+ h+=`<div class="pf-hd pf-wkh" style="border-left:0;position:sticky;left:0;z-index:4"></div>`;
+ let i=0;while(i<jours.length){const l=lundi(jours[i]);let n=0;while(i+n<jours.length&&lundi(jours[i+n])===l)n++;
+  h+=`<div class="pf-hd pf-wkh" style="grid-column:span ${n*2}">Semaine du ${jour(l).toLocaleDateString("fr-BE",{day:"numeric",month:"long"})}</div>`;i+=n}
+ h+=`<div class="pf-hd" style="border-left:0;position:sticky;left:0;z-index:4"></div>`;
+ jours.forEach(j=>{h+=`<div class="pf-hd${j===auj?" auj":""}${j<auj?" passe":""}${lundi(j)===j?" lun":""}" style="grid-column:span 2">${jour(j).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}<small><span>matin</span><span>ap.-m.</span></small></div>`});
+ ["B","H"].forEach(q=>{h+=`<div class="pf-who"><i style="background:${QUI[q].c}"></i><span class="nm">${QUI[q].nom}</span><span class="ini">${q}</span></div>`;
+  jours.forEach(j=>["AM","PM"].forEach(d=>{h+=j<auj?`<div class="pf-c passe ${d==="AM"?"am":"pm"}${lundi(j)===j&&d==="AM"?" lun":""}"></div>`:cellule(j,d,q).replace('class="pf-c ',`class="pf-c ${lundi(j)===j&&d==="AM"?"lun ":""}`)}))});
+ return h+`</div></div></div>`}
 function semaine(s,auj,first){
  const cols=`var(--pf-who,116px) repeat(${s.jours.length*2},minmax(0,1fr))`;
  const jg=(v,c)=>`<span class="pf-j"><i><u style="width:${Math.min(100,v/s.cap*100)}%;background:${v>s.cap?RED:c}"></u></i><b style="font-weight:600;color:${v>s.cap?RED:"inherit"}">${v} h</b></span>`;
@@ -230,7 +245,7 @@ function bind(){const el=EL;
 }
 // Les demi-journées où le bloc choisi (ou tiré) peut atterrir s'allument en jaune.
 function marquer(){const b=K.blocs.find(x=>x.cle===(S.tire||S.choisi));
- EL.querySelectorAll(".pf-c").forEach(c=>{const j=c.dataset.slot.slice(0,10),q=c.dataset.q;
+ EL.querySelectorAll(".pf-c[data-slot]").forEach(c=>{const j=c.dataset.slot.slice(0,10),q=c.dataset.q;
   c.classList.toggle("cible",!!b&&j>=b.debut&&j<=b.fin&&!(b.qui===q&&b.slot===c.dataset.slot))})}
 function poser(slot,q){const b=K.blocs.find(x=>x.cle===(S.tire||S.choisi));if(!b)return;S.tire=null;deplacer(b,slot,q)}
 function tip(html,e,tap){if(!TIP){TIP=document.createElement("div");TIP.className="pf-tip";document.body.appendChild(TIP)}
@@ -261,6 +276,6 @@ async function ecrire(e,champs,prev,label){
  try{await lireTout(true)}catch(_){}draw()}
 
 B.page("planification",{charger:async(el)=>{EL=el;css();
- if(!ET.length)el.innerHTML=`<div class="ph"><h1>Planification</h1></div><div class="sk" style="height:260px"></div><div class="sk" style="height:170px;margin-top:16px"></div>`;
+ if(!ET.length)el.innerHTML=`<div class="ph"><h1>Planning</h1></div><div class="sk" style="height:260px"></div><div class="sk" style="height:170px;margin-top:16px"></div>`;
  await lireTout(true);S.choisi=null;S.tire=null;draw()}});
 })();
