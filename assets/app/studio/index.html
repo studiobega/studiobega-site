@@ -447,6 +447,14 @@ h2.sec{margin:22px 0 10px}
 @media (max-width:760px){.au-5{display:flex;gap:12px;overflow-x:auto}.au-5 .au-t{flex:none;width:var(--cw,170px)}}
 
 .mv.fc{box-shadow:inset 4px 0 0 var(--fc)}svg.fils g{opacity:.55}
+
+.mq .pill.dt{background:var(--ys);color:var(--ink);font-weight:700}.mq .ob-f{flex-wrap:wrap;gap:6px}
+
+.au-mot{font-size:30px!important;line-height:1.3!important;font-style:italic;font-weight:500!important;letter-spacing:-.01em;margin:38px 0 26px!important;max-width:760px!important}
+.au-mot div{animation:auIn .5s ease both}.au-mot div:nth-child(2){animation-delay:.12s}.au-mot div:nth-child(3){animation-delay:.24s}
+@keyframes auIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.au-mot div{animation:none}}
+@media (max-width:640px){.au-mot{font-size:23px!important}}
 </style>
 </head>
 <body>
@@ -475,7 +483,8 @@ h2.sec{margin:22px 0 10px}
    API pour les pages p/<id>.js : window.BEGA (voir « API » plus bas). Chaque écriture passe par BEGA.ecrire / creer /
    supprimer : elle est annulable (bouton « Revenir en arrière », ⌘Z, ou « Annuler » dans le toast).
    ====================================================================================== */
-const API="https://hook.eu1.make.com/2puvhe1arxfrml16397hp4aplrhthc9u";
+const API="https://hook.eu1.make.com/2puvhe1arxfrml16397hp4aplrhthc9u"; // Make : seulement Claude et les mails (et secours)
+const RELAIS="/app/studio/api.php"; // lecture et écriture Airtable sans Make (relais sur l'hébergement)
 const BASE="app96I5oQRuFkzTbc";
 const T={marches:"tblXL8EAkTOyaAMv0",events:"tblUMp5n4cMmvBs12",etapes:"tblPXV1hhvz4ttoPk",textes:"tblbzLNq3B2BUefMe",projets:"tbl8SvCW4xtd7LtuT",afaire:"tbloVXzfGfWUXzs1s",echeancier:"tblG01HrZe3MMSw7N",factures:"tblU7IxRhqkKCbyog",charges:"tblgd2JBmD3n2CiDt",publications:"tblof4gKtY01Sa8Jx",contacts:"tbl8azyiLCt376VFn"};
 const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc"};
@@ -528,7 +537,8 @@ async function lire(t,params,opt){ // toutes les pages ; champs par ID sauf para
  let out=[],off="";
  for(let i=0;i<30;i++){
   const q=new URLSearchParams();Object.keys(params).forEach(k=>{const v=params[k];if(Array.isArray(v))v.forEach(x=>q.append(/\[\]$/.test(k)?k:k+"[]",x));else q.append(k,v)});if(!q.has("returnFieldsByFieldId"))q.set("returnFieldsByFieldId","true");if(off)q.set("offset",off);
-  const r=await fetch(API+"?"+new URLSearchParams({k:K,t,q:q.toString()}),{cache:"no-store"});
+  const qs="?"+new URLSearchParams({k:K,t,q:q.toString()});let r=await fetch(RELAIS+qs,{cache:"no-store"}).catch(()=>null);
+  if(!r||r.status>=500)r=await fetch(API+qs,{cache:"no-store"}); // relais indisponible : Make prend le relais
   if(r.status===403)throw"cle";if(!r.ok)throw"err";
   const j=await r.json();if(j.error)throw j.error;out=out.concat(j.records||[]);off=j.offset||"";if(!off)break;
  }
@@ -537,7 +547,8 @@ async function lire(t,params,opt){ // toutes les pages ; champs par ID sauf para
 const vider=t=>Object.keys(CACHE).forEach(k=>{if(k.startsWith(t+"?"))delete CACHE[k]});
 async function brut(t,a,body,q){
  const fd=new URLSearchParams({k:K,t,a,b:body?JSON.stringify(body):"{}",q:q||""});
- const r=await fetch(API,{method:"POST",body:fd});if(!r.ok)throw"err";const j=await r.json();if(j&&j.error)throw j.error;vider(t);return j;
+ let r=await fetch(RELAIS,{method:"POST",body:fd}).catch(()=>null);if(!r||r.status>=500)r=await fetch(API,{method:"POST",body:fd});
+ if(!r.ok)throw"err";const j=await r.json();if(j&&j.error)throw j.error;vider(t);return j;
 }
 async function unRec(t,id){const L=await lire(t,{filterByFormula:`RECORD_ID()='${id}'`},{frais:1});return L[0]}
 // Claude dans l'app (Make → Claude) et envoi depuis contact@ (Make → SMTP Infomaniak)
@@ -562,7 +573,7 @@ async function ia(prompt){const r=await fetch(API,{method:"POST",body:new URLSea
 const SIGN=`<p style="margin-top:22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#151613"><b style="font-size:15px">BEGA</b><span style="color:#E3B915;font-size:18px">&#9679;</span><br>Stratégie &amp; architecture des lieux<br>Studio BEGA - 43, rue Simon – 6990 Hotton<br>0474 63 43 09<br><b>studiobega.be</b></p>`;
 async function envoyerMail(to,sujet,texte){const h=`<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#151613">${esc(texte).replace(/\n/g,"<br>")}</div>`+SIGN;
  const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"mail",to,s:sujet,h})});if(!r.ok)throw"err";return true}
-async function web(url){const r=await fetch(API+"?"+new URLSearchParams({k:K,a:"web",u:url}));if(!r.ok)throw"err";return r.text()}
+async function web(url){const qs="?"+new URLSearchParams({k:K,a:"web",u:url});let r=await fetch(RELAIS+qs).catch(()=>null);if(!r||r.status>=500&&r.status!==502)r=await fetch(API+qs);if(!r.ok)throw"err";return r.text()}
 
 /* ---------- annuler : chaque écriture garde de quoi revenir en arrière ---------- */
 let PILE=[];try{PILE=JSON.parse(localStorage.getItem("bega_undo")||"[]")}catch(_){}
@@ -709,7 +720,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-05d";
+const VERSION="2026-12-06a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -750,7 +761,8 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  el.innerHTML=`<div class="au"><div class="au-d">${cap(fDay(iso()))} · Hotton${moi?` · <button class="lnk" id="au-moi">pas ${esc(moi)} ?</button>`:""}</div><h1 class="au-h">${salut}${moi?" "+esc(moi):""}</h1>
  ${moi?"":`<div class="au-qui"><span>Qui ouvre l'app sur cet appareil ?</span><button class="btn" data-moi="Benjamin">Benjamin</button><button class="btn" data-moi="Héloïse">Héloïse</button></div>`}
  <div class="au-row"><div class="au-f au-wx"><span id="au-i"></span><div><b id="au-t">—</b><span id="au-tl">météo</span></div></div><div class="au-f"><b id="au-o">—</b><span id="au-ol">l'Ourthe à Hotton</span></div></div>
- <div id="au-n"></div></div>`;
+ <div id="au-n">${(()=>{try{return localStorage.getItem("bega_cafe")||""}catch(_){return""}})()}</div></div>`;
+ el.querySelectorAll("#au-n [data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  el.querySelectorAll("[data-moi]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("bega_moi",b.dataset.moi)}catch(_){}DEF.aujourdhui.charger(el)});
  const am=el.querySelector("#au-moi");if(am)am.onclick=()=>{try{localStorage.removeItem("bega_moi")}catch(_){}DEF.aujourdhui.charger(el)};
  meteo().then(w=>{if(!w||!w.current)return;$("au-i").innerHTML=wxIcon(w.current.weather_code);$("au-t").textContent=Math.round(w.current.temperature_2m)+"°";
@@ -775,8 +787,9 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  <section class="au-l"><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div><div class="au-5">${O.map(dO).join("")||'<div class="empty">Aucune fiche pour l\'instant.</div>'}</div></section>
  <section class="au-l"><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div><div class="au-5">${ev.map(dE).join("")||'<div class="empty">Rien d\'annoncé.</div>'}</div></section>`;
  if(innerWidth<760)el.querySelectorAll(".au-5").forEach(x=>carrousel(x,170));
+ try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
- el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;const img=await ogImage(u);if(img)b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`)});
+ el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;if(b.querySelector("img"))return;const img=await ogImage(u);if(img){b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`);try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}});
 }});
 
 /* ---------- OPPORTUNITÉS : une ligne par famille (marchés publics, prospection ciblée, campagnes et presse, événements), des blocs comme les publications ---------- */
@@ -810,9 +823,9 @@ function drawOpp(el){
   return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
   <div class="ob-m">${esc(f[FMa.lieu]||"")}${lim?`<br>remise le ${fShort(lim)}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
   ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).slice(0,260))}</p>`:""}
-  <div class="ob-f"><span class="pill it">${{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
+  <div class="ob-f">${f[FMa.recu]?`<span class="pill dt">${fShort(f[FMa.recu])}</span>`:""}<span class="pill it">${{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
  // les marchés publics : une bande qui défile au doigt, du plus récent au plus ancien, jour par jour
- const jours=DAYS.slice(0,10).map(d=>{const L=dayList(d);return L.length?`<div class="mj"><div class="mj-d">${cap(fDay(d))}</div><div class="mj-t">${L.map(mk).join("")}</div></div>`:""}).join("");
+ const jours=DAYS.slice(0,10).map(d=>dayList(d).map(mk).join("")).join("");const jours2=jours?`<div class="mj"><div class="mj-t">${jours}</div></div>`:"";
  const bloc=r=>{const f=r.fields,m=mailDe(r),e=etatOpp(r),n=f[FO.pour]?days(f[FO.pour]):null;
   const urg=!!f[FURG]&&!["Envoyé","Réponse","Classé"].includes(sel(f[FO.statut]));
   return `<div class="card ob${e.c==="y"?" pret":""}${urg?" urgent":""}" data-o="${r.id}" role="button" tabindex="0">${urg?`<div class="ob-u">Urgent · à confirmer</div>`:""}<div class="ob-k">${esc(sel(f[FO.type]))}${f[FO.pour]?` · ${n<0?"échéance passée":"pour le "+fShort(f[FO.pour])}`:""}</div>
@@ -824,7 +837,7 @@ function drawOpp(el){
   return `<section class="ol"><h2 class="sec">${titre}</h2><div class="ol-g">${G.map(bloc).join("")||`<div class="empty">${vide}</div>`}</div></section>`};
  el.innerHTML=`<div class="ph"><h1>Opportunités</h1><button class="btn y" id="op-new">+ Nouvelle opportunité</button></div>
  <section class="ol"><h2 class="sec">Marchés publics</h2>
- ${jours?`<div class="mj-s">${jours}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
+ ${jours?`<div class="mj-s">${jours2}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
  ${LIGNES.map(([t,ty,v])=>ligne(t,ty,v)).join("")}`;
  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
  carrousel(el.querySelector(".mj-s"));

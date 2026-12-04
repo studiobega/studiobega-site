@@ -77,6 +77,12 @@ jobs:
           AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
         run: python3 press.py || echo "::warning::Dossier de presse non construit (le site part quand même)"
 
+      - name: Clé du relais de l'app studio (jeton Airtable, jamais dans le dépôt)
+        env:
+          T: ${{ secrets.AIRTABLE_APP_TOKEN }}
+        run: |
+          if [ -n "$T" ]; then printf "<?php return ['t'=>'%s'];\n" "$T" > dist/app/studio/cle-api.php; else echo "::warning::Pas de secret AIRTABLE_APP_TOKEN : l'app studio passe par Make"; fi
+
       - name: Déposer chez Infomaniak (SFTP)
         env:
           FTP_USER: ${{ secrets.FTP_USER }}
