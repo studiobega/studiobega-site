@@ -1,7 +1,7 @@
 {
   "name": "BEGA · Studio",
   "short_name": "BEGA",
-  "description": "L'app du studio BEGA : marchés du jour, agenda, colonne vertébrale.",
+  "description": "L'app du studio BEGA : aujourd'hui, opportunités, agenda, tâches, planning, chiffres, publications, contacts.",
   "lang": "fr",
   "scope": "./",
   "display": "standalone",
