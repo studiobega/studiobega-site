@@ -364,13 +364,13 @@ h2.sec{margin:22px 0 10px}
 .r3{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:26px;align-items:start}@media (max-width:1100px){.r3{grid-template-columns:1fr}}
 .mv-l,.tb-l{display:flex;flex-direction:column;gap:10px}
 .mv{display:flex;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
-.mv:hover,.tb:hover{border-color:rgba(21,22,19,.28)}.mv.alerte{border:2px solid #E8833A;padding:13px 15px}
+.mv:hover,.tb:hover{border-color:rgba(21,22,19,.28)}.mv.alerte{border:2px solid var(--red);padding:13px 15px}
 .mv-n{font-size:13px;color:var(--mut);width:14px;flex:none;padding-top:2px}.mv b{display:block;font-size:15px}.mv i{display:block;font-style:normal;font-size:14px;margin-top:3px}
 .mv p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mv em{display:block;font-style:normal;font-size:12.5px;color:#C2610C;margin-top:6px;font-weight:600}
 .tb{display:flex;flex-direction:column;gap:5px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font:inherit;color:inherit;cursor:pointer}
 .tb span{font-size:13px;color:var(--mut)}.tb small{font-size:11.5px;background:#F6F1DC;color:#8A6E00;border-radius:6px;padding:1px 6px;margin-left:4px}
 .tb p{margin:0;font-size:14px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.rf{border:2px solid #E8833A;border-radius:12px;padding:12px 14px;margin:16px 0}.rf-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.rf-h b{font-size:14.5px}
+.rf{border:2px solid var(--red);border-radius:12px;padding:12px 14px;margin:16px 0}.rf-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.rf-h b{font-size:14.5px}
 .rf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.5}.rf-p{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 
 .mj-s{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
@@ -384,7 +384,7 @@ h2.sec{margin:22px 0 10px}
 /* réacteur v5 : mémoire vive + organigramme */
 .r4{display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:30px;align-items:start}@media (max-width:1100px){.r4{grid-template-columns:1fr}}
 .mvc{background:#F3F2EC;border:1px solid rgba(21,22,19,.1);border-radius:14px;padding:16px}.mvc h2.sec{margin-top:0}
-.mvc .mv{border-color:rgba(21,22,19,.12)}.mvc .mv.alerte{border:2px solid #E8833A}
+.mvc .mv{border-color:rgba(21,22,19,.12)}.mvc .mv.alerte{border:2px solid var(--red)}
 .mv-s{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.mv-s span{font-size:12px;border:1px solid rgba(21,22,19,.15);border-radius:6px;padding:2px 7px;color:#34362f;background:#FAFAF7}
 .org-t{font-size:13px;color:var(--mut);font-weight:600;margin:0 0 8px}
 .org-c .tb-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
@@ -422,6 +422,8 @@ h2.sec{margin:22px 0 10px}
 #p-daily .dl-blk{margin-bottom:22px!important;border:1px solid rgba(21,22,19,.17)!important;box-shadow:0 1px 2px rgba(20,22,18,.05)}
 #p-daily .dl-side{background:#F6F5F0;border-right:1px solid rgba(21,22,19,.1)}
 #p-daily .dl-hd b{font-size:17px!important;letter-spacing:.005em}
+
+.fo-alt{border:1px dashed #C2410C;border-radius:12px;padding:12px 14px;margin:4px 0 12px}.fo-alt b{font-size:14px;color:#C2410C}.fo-alt p{margin:6px 0 0;font-size:14px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -667,7 +669,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04y";
+const VERSION="2026-12-04z";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -797,6 +799,7 @@ function fiche(r,el,rediger){if(!r)return;const f=r.fields,m=mailDe(r),e=etatOpp
  <div class="fo-2"><label class="field"><span>Pourquoi</span><textarea id="f-pq" rows="6">${esc(f[FO.pq]||"")}</textarea></label>
  <label class="field"><span>Approche</span><textarea id="f-ap" rows="6">${esc(f[FO.appr]||"")}</textarea></label></div>
  ${camp?"":`<div class="f3"><label class="field"><span>Contact</span><input id="f-c" class="${manque(FO.contact)}" value="${esc(f[FO.contact]||"")}" placeholder="à trouver"></label><label class="field"><span>Mail</span><input id="f-e" type="email" class="${manque(FO.email)}" value="${esc(f[FO.email]||"")}" placeholder="à trouver"></label><label class="field"><span>Téléphone</span><input id="f-t" class="${manque(FO.tel)}" value="${esc(f[FO.tel]||"")}" placeholder="à trouver"></label></div>`}
+ ${!camp&&!f[FO.email]?`<div class="fo-alt"><b>Pas de mail : les autres canaux</b>${f[FO.notes]&&/canal|canaux|appeler|lettre|LinkedIn/i.test(f[FO.notes])?`<p>${esc(f[FO.notes])}</p>`:""}<div class="row">${f[FO.tel]?`<a class="btn" href="tel:${esc(String(f[FO.tel]).replace(/\s/g,""))}">Appeler</a>`:""}${f[FO.contact]?`<a class="btn" href="https://www.linkedin.com/search/results/all/?keywords=${encodeURIComponent(String(f[FO.contact]).split(",")[0])}" target="_blank" rel="noopener">LinkedIn ↗</a>`:""}<button class="btn" id="f-let">Le mail en lettre</button></div></div>`:""}
  <label class="field"><span>Objet</span><input id="f-o" value="${esc(m.objet)}"></label>
  <label class="field"><span>Le mail${m.modele?` · modèle « ${esc(m.modele)} »`:""}</span><textarea id="f-m" rows="9" class="fo-mail">${esc(m.corps)}</textarea></label>
  <div class="fo-ia"><input id="f-q" placeholder="${m.corps?"Ce qu'on change : plus court, insiste sur le phasage, tutoie…":"Un angle, un détail à glisser (facultatif)"}"><button class="btn" id="f-ia">${m.corps?"Réécrire":"Rédiger"}</button></div>
@@ -820,6 +823,8 @@ function fiche(r,el,rediger){if(!r)return;const f=r.fields,m=mailDe(r),e=etatOpp
   sb.disabled=true;sb.textContent="Envoi…";
   try{await save(true);await envoyerMail(to,ob,bd);const old=sel(f[FO.statut])||null;await ecrire(TOP,r.id,{[FO.statut]:"Envoyé",[FO.notes]:[f[FO.notes],"Envoyé le "+fShort(iso())+" à "+to].filter(Boolean).join("\n")},{prev:{[FO.statut]:old,[FO.notes]:f[FO.notes]||null},label:"Mail envoyé à "+to,silence:true});
    f[FO.statut]="Envoyé";toast("Envoyé depuis contact@ à "+to);closeSheet();drawOpp(el)}catch(_){sb.disabled=false;sb.textContent="Envoyer";sb.dataset.ok="";toast("Pas pu envoyer")}};
+ const lt=s.querySelector("#f-let");if(lt)lt.onclick=()=>{const w=window.open("","_blank");if(!w){toast("Autorise les fenêtres pour imprimer");return}
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(v("#f-o")||"Lettre")}</title><style>body{font-family:Helvetica,Arial,sans-serif;font-size:12pt;line-height:1.55;max-width:16cm;margin:3cm auto;color:#151613}h1{font-size:15pt;margin:0 0 2px}.p{color:#E3B915}.o{margin:40px 0 24px;font-weight:600}</style><h1>BEGA<span class="p">●</span></h1><div style="font-size:9.5pt;color:#666">Studio BEGA · 43, rue Simon · 6990 Hotton · 0474 63 43 09 · studiobega.be</div><div style="margin-top:40px;text-align:right">${esc(v("#f-c"))}</div><div class="o">${esc(v("#f-o"))}</div><div>${esc(v("#f-m")).replace(/\n/g,"<br>")}</div><script>print()<\/script>`);w.document.close()};
  s.querySelector("#f-cl").onclick=async()=>{const old=sel(f[FO.statut])||null;try{await ecrire(TOP,r.id,{[FO.statut]:"Classé"},{prev:{[FO.statut]:old},label:"« "+String(f[FO.cible]).slice(0,30)+" » classé"});OP=OP.filter(x=>x!==r);closeSheet();drawOpp(el)}catch(_){toast("Pas pu classer")}};
  if(rediger)s.querySelector("#f-ia").click();
 }
