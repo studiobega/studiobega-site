@@ -417,6 +417,11 @@ h2.sec{margin:22px 0 10px}
 .rx-foc .r4 svg.fils g{opacity:.08}.rx-foc .r4 svg.fils g.on{opacity:1}
 .r4>section{position:relative;z-index:1}.org .tb{position:relative;z-index:1}
 .org-c .tb-l{display:flex!important;flex-direction:column}.org-c .tb{width:100%}
+
+/* Au quotidien : chaque dossier se détache (bord plus marqué, colonne du dossier teintée, plus d'air entre les dossiers) */
+#p-daily .dl-blk{margin-bottom:22px!important;border:1px solid rgba(21,22,19,.17)!important;box-shadow:0 1px 2px rgba(20,22,18,.05)}
+#p-daily .dl-side{background:#F6F5F0;border-right:1px solid rgba(21,22,19,.1)}
+#p-daily .dl-hd b{font-size:17px!important;letter-spacing:.005em}
 </style>
 </head>
 <body>
@@ -662,7 +667,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04x";
+const VERSION="2026-12-04y";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
