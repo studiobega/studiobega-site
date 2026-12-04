@@ -358,6 +358,20 @@ h2.sec{margin:22px 0 10px}
 .rx-d{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:900px}@media (max-width:640px){.rx-d{grid-template-columns:1fr}}
 .rx-dl{display:flex!important;flex-direction:column;gap:6px;min-height:150px;text-align:left;padding:20px!important;cursor:pointer}.rx-dl h3{margin:0;font-size:20px}.rx-dl p{margin:0;color:var(--mut);font-size:14px}
 .rx-b{border-bottom:1px solid var(--line);padding:12px 0}.rx-bn{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-bottom:6px}.rx-bt{white-space:pre-line;font-size:14.5px;line-height:1.55}
+
+.nav.drag{opacity:.4}.nav.over,.navsep.over{box-shadow:inset 0 2px 0 #E3B915}
+/* réacteur v4 */
+.r3{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:26px;align-items:start}@media (max-width:1100px){.r3{grid-template-columns:1fr}}
+.mv-l,.tb-l{display:flex;flex-direction:column;gap:10px}
+.mv{display:flex;gap:14px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font:inherit;color:inherit;cursor:pointer}
+.mv:hover,.tb:hover{border-color:rgba(21,22,19,.28)}.mv.alerte{border:2px solid #E8833A;padding:13px 15px}
+.mv-n{font-size:13px;color:var(--mut);width:14px;flex:none;padding-top:2px}.mv b{display:block;font-size:15px}.mv i{display:block;font-style:normal;font-size:14px;margin-top:3px}
+.mv p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.mv em{display:block;font-style:normal;font-size:12.5px;color:#C2610C;margin-top:6px;font-weight:600}
+.tb{display:flex;flex-direction:column;gap:5px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 15px;font:inherit;color:inherit;cursor:pointer}
+.tb span{font-size:13px;color:var(--mut)}.tb small{font-size:11.5px;background:#F6F1DC;color:#8A6E00;border-radius:6px;padding:1px 6px;margin-left:4px}
+.tb p{margin:0;font-size:14px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.rf{border:2px solid #E8833A;border-radius:12px;padding:12px 14px;margin:16px 0}.rf-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.rf-h b{font-size:14.5px}
+.rf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.5}.rf-p{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 </style>
 </head>
 <body>
@@ -564,17 +578,30 @@ const PAGES=[
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:"Le studio"},
  {id:"agenda",titre:"Actualité",g:"cal",groupe:"Le studio"},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
- {id:"contacts",titre:"Contacts",g:"contact",groupe:"Le studio",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
- {id:"activite",titre:"Activité & rentabilité",g:"courbe",groupe:"L'administratif",ext:1}
+ {id:"activite",titre:"Activité & rentabilité",g:"courbe",groupe:"L'administratif",ext:1},
+ {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1}
 ];
 const TABS=["aujourdhui","opportunites","daily","studio","plus"];
 const DEF={};let courante=null;
-function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep">${esc(g)}</div>`}
+// ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
+(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
+ const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>L.push(p));PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
+function navGarder(){try{localStorage.setItem("bega_nav",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
+function navGlisser(){let dragId=null;const L=$("navlist");
+ L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
+ L.querySelectorAll(".nav,.navsep").forEach(t=>{t.ondragover=e=>{if(!dragId)return;e.preventDefault();L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));t.classList.add("over")};
+  t.ondrop=e=>{e.preventDefault();if(!dragId)return;const i=PAGES.findIndex(p=>p.id===dragId),p=PAGES.splice(i,1)[0];
+   if(t.classList.contains("navsep")){const g=t.dataset.g,j=PAGES.findIndex(x=>x.groupe===g);p.groupe=g;PAGES.splice(j<0?PAGES.length:j,0,p)}
+   else{const j=PAGES.findIndex(x=>x.id===t.dataset.p);if(j<0){PAGES.splice(i,0,p);return}p.groupe=PAGES[j].groupe;PAGES.splice(j,0,p)}
+   const kid=PAGES.find(x=>x.parent===p.id);if(kid){PAGES.splice(PAGES.indexOf(kid),1);kid.groupe=p.groupe;PAGES.splice(PAGES.indexOf(p)+1,0,kid)}
+   dragId=null;navGarder();nav();go(courante)}});
+}
+function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  const TI={aujourdhui:G.cafe,opportunites:G.marche,daily:G.tache,studio:G.colonne,plus:G.plus};
  $("tabs").innerHTML=TABS.map(id=>`<button data-p="${id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${TI[id]}</svg></span>${id==="plus"?"Plus":esc(PAGES.find(p=>p.id===id).titre.replace("Au quotidien","Tâches"))}</button>`).join("");
- document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));}
+ document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 function plus(){const s=sheet(`<h2>Toutes les pages</h2><div class="grid" style="--min:150px;margin-top:16px">${PAGES.filter(p=>!p.cache).map(p=>`<button class="card" data-go="${p.id}" style="display:flex;gap:12px;align-items:center;padding:12px">${vig(p.g,{taille:38})}<b style="font-size:14.5px">${esc(p.titre)}</b></button>`).join("")}</div>`);
  s.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.go)})}
 function sect(id){let s=$("p-"+id);if(!s){s=document.createElement("section");s.id="p-"+id;s.hidden=true;$("pages").appendChild(s)}return s}
@@ -590,7 +617,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04p";
+const VERSION="2026-12-04q";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -798,74 +825,77 @@ function drawAgenda(el){
  });
 }
 
-/* ---------- LE RÉACTEUR : la colonne vertébrale. À gauche les 8 vertèbres ; au centre le pourquoi et comment aborder ; à droite les pistes (→ opportunité) et ce qu'il y a à faire. En bas : le site et le dossier de presse. ---------- */
-let ST=[],TX=[],OPV=[],VSEL=0;
-try{VSEL=+localStorage.getItem("bega_vert")||0}catch(_){}
+/* ---------- LE RÉACTEUR : trois colonnes — la mémoire vive (les 8 chapitres, comme une fiche de lecture), le site, le dossier de presse.
+   Une réflexion du jour (Textes « Réflexion · … » liée à un chapitre) entoure le chapitre en orange : on la lit, Claude la fond dans le texte, on remplace, elle disparaît. ---------- */
+let ST=[],TX=[];
 BEGA.page("studio",{charger:async(el)=>{
- [ST,TX,OPV]=await Promise.all([lire(T.etapes,{filterByFormula:`AND(NOT({${FSt.arch}}),{${FSt.vert}}!='')`}),lire(T.textes,{}),
-  lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"{fldCitVqT92WWqy9D}!='Classé'","fields[]":["fldsRrBQR5NK92xOX","fldIDacjsZKa5XNnf","fldCitVqT92WWqy9D"]}).catch(()=>[])]);drawStudio(el)}});
-const tx=n=>{const r=TX.find(x=>x.fields[FTx.nom]===n);return r?r.fields[FTx.texte]||"":""};
-const HOR=["Aujourd'hui","Noël 2026","Printemps 2027","Fin 2027","2029","Plus loin"];
+ [ST,TX]=await Promise.all([lire(T.etapes,{filterByFormula:`AND(NOT({${FSt.arch}}),NOT({${FSt.fait}}),{${FSt.type}}='Piste')`}),lire(T.textes,{},{frais:1})]);drawStudio(el)}});
+const txR=n=>TX.find(x=>x.fields[FTx.nom]===n);
+const tagsDe=r=>(r.fields[FTx.tags]||[]).map(sel);
+const vertsDe=r=>(r.fields[FTx.vert]||[]).map(sel);
+const reflex=v=>TX.filter(r=>/^R[ée]flexion\s*·/i.test(r.fields[FTx.nom]||"")&&vertsDe(r).includes(v));
+const sansRegle=t=>String(t||"").split("\n").filter(l=>!l.trim().startsWith("→")).join("\n").trim();
 function drawStudio(el){
- const v=VERT[VSEL],num=VSEL+1;
- const deV=r=>sel(r.fields[FSt.vert])===v;
- const pistes=ST.filter(r=>deV(r)&&sel(r.fields[FSt.type])==="Piste"&&!r.fields[FSt.fait]);
- const taches=ST.filter(r=>deV(r)&&sel(r.fields[FSt.type])!=="Piste"&&sel(r.fields[FSt.type])!=="Jalon"&&!r.fields[FSt.fait]).sort((a,b)=>HOR.indexOf(sel(a.fields[FSt.hor]))-HOR.indexOf(sel(b.fields[FSt.hor])));
- const jalons=ST.filter(r=>deV(r)&&sel(r.fields[FSt.type])==="Jalon").sort((a,b)=>HOR.indexOf(sel(a.fields[FSt.hor]))-HOR.indexOf(sel(b.fields[FSt.hor])));
- const appr=TX.filter(r=>(r.fields[FTx.tags]||[]).map(sel).includes("Approche")&&(r.fields[FTx.vert]||[]).map(sel).includes(v));
- const enAction=OPV.filter(r=>sel(r.fields.fldIDacjsZKa5XNnf)===v);
- const corps=tx("Vertèbre · "+num).split("\n").filter(x=>x.trim()&&!x.startsWith("→"));
+ const chap=(v,i)=>{const r=txR("Vertèbre · "+(i+1)),L=sansRegle(r&&r.fields[FTx.texte]).split("\n").filter(x=>x.trim()),R=reflex(v);
+  return `<button class="mv${R.length?" alerte":""}" data-c="${i}"><span class="mv-n">${i+1}</span><div><b>${esc(v.replace(/^\d+\s*·\s*/,""))}</b>${L[0]?`<i>${esc(L[0])}</i>`:""}${L[1]?`<p>${esc(L[1])}</p>`:""}${R.length?`<em>${R.length>1?R.length+" réflexions":"Une réflexion"} à intégrer</em>`:""}</div></button>`};
+ const colonne=(dest,autre)=>{const L=TX.filter(r=>tagsDe(r).includes(dest));const com=L.filter(r=>tagsDe(r).includes(autre)),pro=L.filter(r=>!tagsDe(r).includes(autre));
+  const bl=r=>`<button class="tb" data-t="${r.id}"><span>${esc(r.fields[FTx.nom])}${tagsDe(r).includes(autre)?' <small>commun</small>':""}</span><p>${esc(sansRegle(r.fields[FTx.texte]).slice(0,240))}</p></button>`;
+  return com.map(bl).join("")+pro.map(bl).join("")||'<div class="meta">—</div>'};
  el.innerHTML=`<div class="ph"><h1>Le réacteur</h1></div>
- <div class="rx">
-  <nav class="rx-v" aria-label="Vertèbres">${VERT.map((x,i)=>`<button data-v="${i}" aria-current="${i===VSEL}"><span>${i+1}</span>${esc(x.replace(/^\d+\s*·\s*/,""))}</button>`).join("")}</nav>
-  <section class="rx-c"><h2 class="rx-t">${esc(v.replace(/^\d+\s*·\s*/,""))}</h2>
-   ${corps.length?`<div class="rx-txt">${corps.map(l=>`<p>${esc(l)}</p>`).join("")}</div>`:`<div class="meta">Le texte de cette vertèbre reste à écrire.</div>`}
-   ${jalons.length?`<div class="rx-sh">Le chemin</div><ol class="rx-j">${jalons.map(r=>`<li class="${r.fields[FSt.fait]?"ok":""}"><span>${esc(sel(r.fields[FSt.hor])||"")}</span>${esc(r.fields[FSt.nom])}</li>`).join("")}</ol>`:""}
-   ${appr.length?`<div class="rx-sh">Comment aborder</div>${appr.map(r=>`<details class="rx-a"><summary>${esc(String(r.fields[FTx.nom]).replace(/^Approche\s*·\s*/,""))}</summary>${String(r.fields[FTx.texte]||"").split("\n").filter(x=>x.trim()).map(l=>`<p>${esc(l)}</p>`).join("")}</details>`).join("")}`:""}
-  </section>
-  <div class="rx-p">
-   <div class="rx-sh">Pistes</div>
-   <div class="rx-l">${pistes.map(r=>`<div class="rx-i" data-pi="${r.id}" title="Clic droit : créer l'opportunité"><div><b>${esc(r.fields[FSt.nom])}</b>${r.fields[FSt.amene]?`<span>${esc(String(r.fields[FSt.amene]).slice(0,110))}</span>`:""}</div><button class="btn rx-go" data-op="${r.id}" title="Créer l'opportunité">→ Créer</button></div>`).join("")||'<div class="meta">Aucune piste. Un nom, un podcast, une idée qu\'on ne veut pas perdre.</div>'}</div>
-   <form class="rx-add" id="rx-add"><input id="rx-n" placeholder="+ Une piste (un nom, un podcast…)"><button class="btn" type="submit">Ajouter</button></form>
-   ${enAction.length?`<div class="rx-sh">En action <span class="n">${enAction.length}</span></div><div class="rx-l">${enAction.map(r=>`<button class="rx-o" data-go="opportunites"><b>${esc(r.fields.fldsRrBQR5NK92xOX)}</b><span>${esc(sel(r.fields.fldCitVqT92WWqy9D)||"")}</span></button>`).join("")}</div>`:""}
-   ${taches.length?`<div class="rx-sh">À faire</div><div class="rx-l">${taches.map(r=>`<div class="rx-k"><button class="rx-ck" data-fait="${r.id}" aria-label="Fait"></button><button class="rx-kn" data-ta="${r.id}">${esc(r.fields[FSt.nom])}<span>${esc(sel(r.fields[FSt.hor])||"")}</span></button></div>`).join("")}</div>`:""}
-  </div>
- </div>
- <h2 class="sec" style="margin-top:38px">Les textes de BEGA</h2>
- <div class="rx-d"><button class="card rx-dl" data-dal="Site"><h3>Le site</h3><p>Ce que dit studiobega.be : manifeste, galeries, questions.</p></button>
- <button class="card rx-dl" data-dal="Presse"><h3>Le dossier de presse</h3><p>Ce qu'on donne aux journalistes : sujets, chiffres, citations, bios.</p></button></div>`;
- el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{VSEL=+b.dataset.v;try{localStorage.setItem("bega_vert",VSEL)}catch(_){}drawStudio(el)});
- el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
- const versOpp=async id=>{const r=ST.find(x=>x.id===id);if(!r)return;const f=r.fields;
-  try{await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:num===6&&/podcast/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Presse":"Ciblée",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
-   await ecrire(T.etapes,id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+" » → Opportunités");
-   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+" » est dans Opportunités",true);drawStudio(el);
-   try{OPV=await lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"{fldCitVqT92WWqy9D}!='Classé'","fields[]":["fldsRrBQR5NK92xOX","fldIDacjsZKa5XNnf","fldCitVqT92WWqy9D"]},{frais:1});drawStudio(el)}catch(_){}}catch(_){toast("Pas pu créer l'opportunité")}};
- el.querySelectorAll("[data-op]").forEach(b=>b.onclick=e=>{e.stopPropagation();versOpp(b.dataset.op)});
- el.querySelectorAll("[data-pi]").forEach(d=>{d.oncontextmenu=e=>{e.preventDefault();versOpp(d.dataset.pi)};d.onclick=()=>tache(ST.find(x=>x.id===d.dataset.pi),el,versOpp)});
- el.querySelectorAll("[data-ta]").forEach(b=>{b.onclick=()=>tache(ST.find(x=>x.id===b.dataset.ta),el,versOpp);b.oncontextmenu=e=>{e.preventDefault();versOpp(b.dataset.ta)}});
- el.querySelectorAll("[data-fait]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.fait);b.classList.add("on");
-  try{await ecrire(T.etapes,r.id,{[FSt.fait]:true},{prev:{[FSt.fait]:false},label:"« "+String(r.fields[FSt.nom]).slice(0,40)+" » fait"});r.fields[FSt.fait]=true;setTimeout(()=>drawStudio(el),350)}catch(_){b.classList.remove("on");toast("Pas pu enregistrer")}});
- $("rx-add").onsubmit=async e=>{e.preventDefault();const n=$("rx-n").value.trim();if(!n)return;
-  try{const r=await creer(T.etapes,{[FSt.nom]:n,[FSt.type]:"Piste",[FSt.vert]:v},{label:"Piste « "+n.slice(0,30)+" » ajoutée"});ST.push(r);drawStudio(el)}catch(_){toast("Pas pu ajouter")}};
- el.querySelectorAll("[data-dal]").forEach(b=>b.onclick=()=>dalle(b.dataset.dal));
+ <div class="r3"><section><h2 class="sec">Mémoire vive</h2><div class="mv-l">${VERT.map(chap).join("")}</div></section>
+ <section><h2 class="sec">Le site</h2><div class="tb-l">${colonne("Site","Presse")}</div></section>
+ <section><h2 class="sec">Le dossier de presse</h2><div class="tb-l">${colonne("Presse","Site")}</div></section></div>`;
+ el.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>chapitre(+b.dataset.c,el));
+ el.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>texteSeul(TX.find(x=>x.id===b.dataset.t),el));
 }
-function tache(r,el,versOpp){if(!r)return;const f=r.fields,piste=sel(f[FSt.type])==="Piste";
- const s=sheet(`<div class="meta">${esc(sel(f[FSt.vert]))}${sel(f[FSt.hor])?" · "+esc(sel(f[FSt.hor])):""}</div><h2>${esc(f[FSt.nom])}</h2>
- ${f[FSt.amene]?`<pre>${esc(f[FSt.amene])}</pre>`:""}${f[FSt.avec]?`<pre style="color:var(--mut)">${esc(f[FSt.avec])}</pre>`:""}
- <div class="row">${piste?"":`<button class="btn y" id="fait">Fait</button>`}<button class="btn${piste?" y":""}" id="opp">→ Créer l'opportunité</button><a class="btn ghost" href="https://airtable.com/${BASE}/${T.etapes}/${r.id}" target="_blank" rel="noopener">Modifier ↗</a></div>`);
- s.querySelector("#opp").onclick=()=>{closeSheet();versOpp(r.id)};
- const fa=s.querySelector("#fait");if(fa)fa.onclick=async()=>{try{await ecrire(T.etapes,r.id,{[FSt.fait]:true},{prev:{[FSt.fait]:false},label:"« "+String(f[FSt.nom]).slice(0,40)+" » fait"});f[FSt.fait]=true;closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
+// un texte du site ou du dossier de presse : lu en entier, modifiable, copiable
+function texteSeul(r,el){if(!r)return;const t=String(r.fields[FTx.texte]||"");
+ const s=sheet(`<div class="meta">${esc(tagsDe(r).join(" · "))}</div><h2>${esc(r.fields[FTx.nom])}</h2>
+ <label class="field"><span>Le texte</span><textarea id="ts" rows="16">${esc(t)}</textarea></label>
+ <div class="row"><button class="btn y" id="ts-ok">Enregistrer</button><button class="btn" id="ts-cp">Copier</button></div>`);
+ s.querySelector("#ts-ok").onclick=async()=>{const v=s.querySelector("#ts").value;try{await ecrire(T.textes,r.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"« "+String(r.fields[FTx.nom]).slice(0,30)+" » enregistré"});r.fields[FTx.texte]=v;closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
+ s.querySelector("#ts-cp").onclick=()=>{try{navigator.clipboard.writeText(sansRegle(s.querySelector("#ts").value));toast("Copié")}catch(_){toast("Copie impossible")}};
 }
-// le site et le dossier de presse : ce qu'ils ont en commun d'abord, puis ce qui leur est propre
-function dalle(dest){const autre=dest==="Site"?"Presse":"Site";
- const tags=r=>(r.fields[FTx.tags]||[]).map(sel);
- const L=TX.filter(r=>tags(r).includes(dest)),com=L.filter(r=>tags(r).includes(autre)),propre=L.filter(r=>!tags(r).includes(autre));
- const bloc=r=>{const t=String(r.fields[FTx.texte]||"").split("\n→")[0].trim();return `<div class="rx-b"><div class="rx-bn">${esc(r.fields[FTx.nom])}<button class="lnk" data-cp="${r.id}">Copier</button></div><div class="rx-bt">${esc(t)}</div></div>`};
- const s=sheet(`<h2>${dest==="Site"?"Le site":"Le dossier de presse"}</h2>
- ${com.length?`<div class="rx-sh">En commun avec ${dest==="Site"?"le dossier de presse":"le site"}</div>${com.map(bloc).join("")}`:""}
- <div class="rx-sh">${dest==="Site"?"Propre au site":"Propre au dossier de presse"}</div>${propre.map(bloc).join("")||'<div class="meta">—</div>'}`);
- s.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{const r=TX.find(x=>x.id===b.dataset.cp);try{navigator.clipboard.writeText(String(r.fields[FTx.texte]||"").split("\n→")[0].trim());toast("Copié")}catch(_){toast("Copie impossible")}});
+// un chapitre : le texte de base, ses sous-textes, ses pistes, et les réflexions à intégrer
+function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?String(base.fields[FTx.texte]||""):"";
+ const appr=TX.filter(r=>tagsDe(r).includes("Approche")&&vertsDe(r).includes(v)),R=reflex(v),P=ST.filter(r=>sel(r.fields[FSt.vert])===v);
+ const s=sheet(`<div class="meta">Chapitre ${i+1}</div><h2>${esc(v.replace(/^\d+\s*·\s*/,""))}</h2>
+ <label class="field"><span>Le texte de base</span><textarea id="c-b" rows="7">${esc(bt)}</textarea></label>
+ <div class="row"><button class="btn" id="c-ok">Enregistrer le texte</button></div>
+ ${R.map(r=>`<div class="rf" data-rf="${r.id}"><div class="rf-h"><b>${esc(String(r.fields[FTx.nom]).replace(/^R[ée]flexion\s*·\s*/i,""))}</b><button class="lnk" data-rf-del>Supprimer</button></div>
+  <textarea class="rf-t" rows="8">${esc(r.fields[FTx.texte]||"")}</textarea>
+  <div class="row"><button class="btn y" data-rf-ia>Fondre dans le texte avec Claude</button><button class="btn ghost" data-rf-save>Enregistrer la réflexion</button></div>
+  <div class="rf-p" hidden><div class="meta">La proposition de Claude</div><textarea class="rf-pt" rows="9"></textarea><div class="row"><button class="btn y" data-rf-ok>Remplacer le texte de base</button><button class="btn" data-rf-cp>Copier</button></div></div></div>`).join("")}
+ ${appr.length?`<div class="rx-sh">Ce qu'on y développe</div>${appr.map(r=>`<details class="rx-a"><summary>${esc(String(r.fields[FTx.nom]).replace(/^Approche\s*·\s*/,""))}</summary>${String(r.fields[FTx.texte]||"").split("\n").filter(x=>x.trim()).map(l=>`<p>${esc(l)}</p>`).join("")}</details>`).join("")}`:""}
+ <div class="rx-sh">Pistes</div><div class="rx-l">${P.map(r=>`<div class="rx-i"><div><b>${esc(r.fields[FSt.nom])}</b>${r.fields[FSt.amene]?`<span>${esc(String(r.fields[FSt.amene]).slice(0,120))}</span>`:""}</div><button class="btn rx-go" data-op="${r.id}">→ Créer</button></div>`).join("")||'<div class="meta">Aucune piste.</div>'}</div>
+ <form class="rx-add" id="c-p"><input id="c-pn" placeholder="+ Une piste (un nom, un podcast…)"><button class="btn" type="submit">Ajouter</button></form>
+ <form class="rx-add" id="c-r"><input id="c-rn" placeholder="+ Une réflexion du jour, à intégrer plus tard"><button class="btn" type="submit">Noter</button></form>`);
+ const re=()=>{closeSheet();drawStudio(el);chapitre(i,el)};
+ s.querySelector("#c-ok").onclick=async()=>{const nv=s.querySelector("#c-b").value;if(!base){toast("Texte de base introuvable");return}
+  try{await ecrire(T.textes,base.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:bt},label:"Chapitre "+(i+1)+" enregistré"});base.fields[FTx.texte]=nv}catch(_){toast("Pas pu enregistrer")}};
+ s.querySelectorAll("[data-rf]").forEach(box=>{const r=TX.find(x=>x.id===box.dataset.rf),ta=box.querySelector(".rf-t"),pp=box.querySelector(".rf-p"),pt=box.querySelector(".rf-pt");
+  box.querySelector("[data-rf-save]").onclick=async()=>{const old=r.fields[FTx.texte]||"";try{await ecrire(T.textes,r.id,{[FTx.texte]:ta.value},{prev:{[FTx.texte]:old},label:"Réflexion enregistrée"});r.fields[FTx.texte]=ta.value}catch(_){toast("Pas pu enregistrer")}};
+  box.querySelector("[data-rf-ia]").onclick=async e=>{const b=e.currentTarget,l=b.textContent;b.disabled=true;b.textContent="Claude restructure…";
+   const P=[`Tu restructures un chapitre de la « colonne vertébrale » de Studio BEGA (Benjamin Gaspard, architecte à Hotton ; « Architecture & stratégie de lieu »). Chapitre ${i+1} : ${v}.`,
+    "Le texte de base actuel (court, en phrases clés à la ligne ; les lignes qui commencent par → sont des renvois, garde-les telles quelles à la fin) :\n"+s.querySelector("#c-b").value,
+    "La réflexion du jour à intégrer (elle peut contenir des consignes de portée et des garde-fous : respecte-les, ne les recopie pas) :\n"+ta.value,
+    "Écris le nouveau texte de base du chapitre : il intègre l'essentiel de la réflexion sans la recopier, reste court (6 à 10 lignes, phrases clés à la ligne, première ligne = le titre court du chapitre), dans la voix de BEGA (BEGA sujet, jamais « chez BEGA », rien qu'on n'a pas encore, pas de tirets). Réponds uniquement avec le texte."].join("\n\n");
+   try{pt.value=await ia(P);pp.hidden=false}catch(_){toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent=l};
+  box.querySelector("[data-rf-cp]").onclick=()=>{try{navigator.clipboard.writeText(pt.value);toast("Copié")}catch(_){toast("Copie impossible")}};
+  box.querySelector("[data-rf-ok]").onclick=async()=>{if(!base||!pt.value.trim())return;const nv=pt.value.trim(),old=base.fields[FTx.texte]||"";
+   try{await ecrire(T.textes,base.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:old},silence:true,label:"Chapitre "+(i+1)+" réécrit"});
+    await supprimer(T.textes,r.id,{prev:r.fields,silence:true,label:"Réflexion intégrée"});grouper(2,"Réflexion intégrée au chapitre "+(i+1));
+    base.fields[FTx.texte]=nv;TX=TX.filter(x=>x!==r);toast("Réflexion intégrée au chapitre "+(i+1),true);re()}catch(_){toast("Pas pu enregistrer")}};
+  box.querySelector("[data-rf-del]").onclick=async()=>{try{await supprimer(T.textes,r.id,{prev:r.fields,label:"Réflexion supprimée"});TX=TX.filter(x=>x!==r);re()}catch(_){toast("Pas pu supprimer")}};
+ });
+ s.querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.op),f=r.fields;
+  try{await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Presse":"Ciblée",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
+   await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+" » → Opportunités");
+   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+" » est dans Opportunités",true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
+ s.querySelector("#c-p").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-pn").value.trim();if(!n)return;
+  try{const r=await creer(T.etapes,{[FSt.nom]:n,[FSt.type]:"Piste",[FSt.vert]:v},{label:"Piste ajoutée"});ST.push(r);re()}catch(_){toast("Pas pu ajouter")}};
+ s.querySelector("#c-r").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-rn").value.trim();if(!n)return;const d=new Date();
+  try{const r=await creer(T.textes,{[FTx.nom]:`Réflexion · ${d.getDate()} ${Ms[d.getMonth()]} ${d.getFullYear()} · ${n.slice(0,50)}`,[FTx.texte]:n,[FTx.vert]:[v]},{label:"Réflexion notée"});TX.push(r);re()}catch(_){toast("Pas pu noter")}};
 }
 
 /* ---------- démarrage ---------- */
