@@ -372,6 +372,14 @@ h2.sec{margin:22px 0 10px}
 .tb p{margin:0;font-size:14px;line-height:1.5;white-space:pre-line;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .rf{border:2px solid #E8833A;border-radius:12px;padding:12px 14px;margin:16px 0}.rf-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.rf-h b{font-size:14.5px}
 .rf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.5}.rf-p{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+
+.mj-s{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.mj{flex:none;scroll-snap-align:start}.mj-d{font-size:13px;color:var(--mut);margin:0 0 8px 2px;font-weight:600}
+.mj-t{display:flex;gap:12px}.mj-t .ob{width:280px;flex:none}
+.ob.urgent{border:2px solid #C2410C!important;animation:urg 1.6s ease-in-out infinite}
+@keyframes urg{0%,100%{box-shadow:0 0 0 0 rgba(194,65,12,.0)}50%{box-shadow:0 0 0 6px rgba(194,65,12,.18)}}
+@media (prefers-reduced-motion:reduce){.ob.urgent{animation:none}}
+.ob-u{align-self:flex-start;background:#C2410C;color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:3px 8px}
 </style>
 </head>
 <body>
@@ -617,7 +625,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04q";
+const VERSION="2026-12-04r";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -686,7 +694,10 @@ const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92
 let MA=[],DAYS=[],di=0,OP=[],TXO=[];
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
 const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
-const campagne=r=>["Campagne","Presse"].includes(sel(r.fields[FO.type]));
+// une campagne = un modèle de mail envoyé à plusieurs (pas un seul destinataire) : pas de contact à trouver
+const campagne=r=>["Campagne","Presse"].includes(sel(r.fields[FO.type]))||(sel(r.fields[FO.type])==="Communes"&&/Texte\s*:/i.test(r.fields[FO.notes]||"")&&!r.fields[FO.email]);
+const FURG="fldEu011KrscxjUsC";
+const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Partenariats",["Partenaire"],"Aucun partenaire à approcher."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Événements",["Événement","Presse"],"Aucun événement à saisir."]];
 // le mail d'une fiche : son propre texte, sinon le modèle lié dans Textes (« Texte : … » dans Notes)
 function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",corps:f[FO.mail],modele:false};
  const m=String(f[FO.notes]||"").match(/Texte\s*:\s*(.+)/i);if(!m)return{objet:f[FO.objet]||"",corps:"",modele:false};
@@ -704,30 +715,31 @@ BEGA.page("opportunites",{charger:async(el)=>{
   lire(TOP,{filterByFormula:`{${FO.statut}}!='Classé'`}),lire(T.textes,{})]);
  DAYS=[...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse();if(di>=DAYS.length)di=0;drawOpp(el)}});
 function drawOpp(el){
- const d=DAYS[di],L=d?dayList(d):[];
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
   return `<button class="card ob mq${it==="Fort"?" fort":""}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
   <div class="ob-m">${esc(f[FMa.lieu]||"")}${lim?`<br>remise le ${fShort(lim)}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
   ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).slice(0,260))}</p>`:""}
   <div class="ob-f"><span class="pill${it==="Fort"?" y":""}">intérêt ${esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
+ // les marchés publics : une bande qui défile au doigt, du plus récent au plus ancien, jour par jour
+ const jours=DAYS.slice(0,10).map(d=>{const L=dayList(d);return L.length?`<div class="mj"><div class="mj-d">${cap(fDay(d))}</div><div class="mj-t">${L.map(mk).join("")}</div></div>`:""}).join("");
  const bloc=r=>{const f=r.fields,m=mailDe(r),e=etatOpp(r),n=f[FO.pour]?days(f[FO.pour]):null;
-  return `<div class="card ob${e.c==="y"?" pret":""}" data-o="${r.id}" role="button" tabindex="0"><div class="ob-k">${esc(sel(f[FO.type]))}${f[FO.pour]?` · ${n<0?"échéance passée":"pour le "+fShort(f[FO.pour])}`:""}</div>
+  const urg=!!f[FURG]&&!["Envoyé","Réponse","Classé"].includes(sel(f[FO.statut]));
+  return `<div class="card ob${e.c==="y"?" pret":""}${urg?" urgent":""}" data-o="${r.id}" role="button" tabindex="0">${urg?`<div class="ob-u">Urgent · à confirmer</div>`:""}<div class="ob-k">${esc(sel(f[FO.type]))}${f[FO.pour]?` · ${n<0?"échéance passée":"pour le "+fShort(f[FO.pour])}`:""}</div>
   <h3>${esc(f[FO.cible])}</h3>
   ${f[FO.pq]?`<p class="ob-p">${esc(f[FO.pq])}</p>`:""}
   ${m.corps?`<div class="ob-mail"><b>${esc(m.objet||"Sans objet")}</b><span>${esc(m.corps.slice(0,320))}</span></div>`:`<div class="ob-mail vide">Le mail n'est pas encore écrit.</div>`}
   <div class="ob-f"><span class="pill ${e.c}">${esc(e.t)}</span>${!campagne(r)?`<span class="ob-c${f[FO.email]||f[FO.tel]?"":" manque"}">${esc(f[FO.contact]||"contact à trouver")}</span>`:""}</div></div>`};
- const ligne=(titre,types,vide)=>{const G=OP.filter(r=>types.includes(sel(r.fields[FO.type]))).sort((a,b)=>String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
+ const ligne=(titre,types,vide)=>{const G=OP.filter(r=>types.includes(sel(r.fields[FO.type]))).sort((a,b)=>(!!b.fields[FURG]-!!a.fields[FURG])||String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
   return `<section class="ol"><h2 class="sec">${titre}</h2><div class="ol-g">${G.map(bloc).join("")||`<div class="empty">${vide}</div>`}</div></section>`};
  el.innerHTML=`<div class="ph"><h1>Opportunités</h1><button class="btn y" id="op-new">+ Nouvelle opportunité</button></div>
- <section class="ol"><div class="ol-h"><h2 class="sec">Marchés publics</h2>${d?`<div class="dayhead"><button class="arrow" id="older" ${di>=DAYS.length-1?"disabled":""} aria-label="Jour précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${cap(fDay(d))}</b><button class="arrow" id="newer" ${di===0?"disabled":""} aria-label="Jour suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`:""}</div>
- <div class="ol-g">${!d?'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>':L.map(mk).join("")||'<div class="empty">Rien pour un auteur de projet ce jour-là.</div>'}</div></section>
- ${ligne("Prospection ciblée",["Ciblée"],"Aucune cible pour l'instant.")}${ligne("Campagnes et presse",["Campagne","Presse"],"Aucune campagne.")}${ligne("Événements",["Événement"],"Aucun événement à saisir.")}`;
- const o=$("older"),n=$("newer");if(o)o.onclick=()=>{di++;drawOpp(el)};if(n)n.onclick=()=>{di--;drawOpp(el)};
+ <section class="ol"><h2 class="sec">Marchés publics</h2>
+ ${jours?`<div class="mj-s">${jours}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
+ ${LIGNES.map(([t,ty,v])=>ligne(t,ty,v)).join("")}`;
  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
  el.querySelectorAll("[data-o]").forEach(b=>{const go=()=>fiche(OP.find(x=>x.id===b.dataset.o),el);b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}});
  $("op-new").onclick=()=>{const s=sheet(`<h2>Nouvelle opportunité</h2>
   <label class="field"><span>La cible (société, lieu, média, événement)</span><input id="n-c" placeholder="Récréalle · Alle-sur-Semois"></label>
-  <label class="field"><span>Type</span><select id="n-t"><option>Ciblée</option><option>Campagne</option><option>Presse</option><option>Événement</option></select></label>
+  <label class="field"><span>Type</span><select id="n-t"><option>Client pro</option><option>Partenaire</option><option>Communes</option><option>Événement</option></select></label>
   <label class="field"><span>Pourquoi c'est intéressant, en une phrase</span><textarea id="n-p" rows="3"></textarea></label>
   <div class="row"><button class="btn y" id="n-ok">Créer et rédiger</button></div>`);
   s.querySelector("#n-ok").onclick=async()=>{const c=s.querySelector("#n-c").value.trim();if(!c){toast("Donne un nom à la cible");return}
@@ -889,7 +901,7 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
   box.querySelector("[data-rf-del]").onclick=async()=>{try{await supprimer(T.textes,r.id,{prev:r.fields,label:"Réflexion supprimée"});TX=TX.filter(x=>x!==r);re()}catch(_){toast("Pas pu supprimer")}};
  });
  s.querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.op),f=r.fields;
-  try{await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Presse":"Ciblée",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
+  try{await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast|conf[ée]rence|salon|soir[ée]e/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Événement":/s'entourer/.test(v)?"Partenaire":/commune|province/i.test(f[FSt.nom])?"Communes":"Client pro",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
    await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+" » → Opportunités");
    ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+" » est dans Opportunités",true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
  s.querySelector("#c-p").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-pn").value.trim();if(!n)return;
