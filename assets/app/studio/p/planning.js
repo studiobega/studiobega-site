@@ -185,7 +185,7 @@ function draw(){
  const tot=visible.reduce((t,g)=>t+g.list.filter(x=>x.e>=ex0&&x.e<=ex1).reduce((a,x)=>a+x.amount,0),0);
  const exLab="exercice "+String(y0).slice(2)+"-"+String(y0+1).slice(2);
   const kpi=(v,l,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div></div>`;
- let h=`<div class="ph"><h1>Planning projet</h1></div>
+ let h=`<div class="ph"><h1>Au quotidien</h1><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Par projet</button><button aria-pressed="true">Planning</button></div></div>
  <div class="kpis pl-kpis">${kpi(visible.length,"dossiers "+(S.tab==="offres"?"en offre":S.tab==="tout"?"au planning":"engagés"))}
  ${kpi(B.eur(tot),"HTVA prévus · "+exLab)}</div>
  <div class="pl-bar"><div class="seg" role="tablist" aria-label="Étapes affichées">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div>
@@ -358,7 +358,7 @@ let RO=null;
 
 B.page("planning",{charger:async(el)=>{
  EL=el;css();if(!RO&&window.ResizeObserver){RO=new ResizeObserver(surLargeur);RO.observe(el)}
- if(!D)el.innerHTML=`<div class="ph"><h1>Planning projet</h1></div><div class="kpis pl-kpis">${'<div class="kpi sk" style="height:62px"></div>'.repeat(2)}</div><div class="sk" style="height:420px"></div>`;
+ if(!D)el.innerHTML=`<div class="ph"><h1>Au quotidien</h1><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Par projet</button><button aria-pressed="true">Planning</button></div></div><div class="kpis pl-kpis">${'<div class="kpi sk" style="height:62px"></div>'.repeat(2)}</div><div class="sk" style="height:420px"></div>`;
  await lireTout(true);S.pending={};S.drag=null;draw();
 }});
 })();
