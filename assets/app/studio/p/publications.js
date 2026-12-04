@@ -91,6 +91,9 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 @media (min-width:1051px){.publications-apercu>.seg{margin-right:40px}}
 @media (max-width:1050px){.publications-det{grid-template-columns:1fr}.publications-apercu{position:static}.publications-det .tt{font-size:21px}}
 @media (max-width:600px){.publications-g{grid-template-columns:1fr;gap:16px}.publications-t .ap{font-size:16.5px}}
+.publications-t .sj{margin:0;font-size:16px;font-weight:700;line-height:1.3;color:var(--ink);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.publications-t .ac{font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.publications-t .ac.vide{color:var(--faint)}
+.publications-t .mt{font-size:12.5px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 `;document.head.appendChild(s)}
 
 function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m)&&!(estVideo(m)&&!(m.thumbnails&&m.thumbnails.large)))return urlMedia(m);
@@ -99,9 +102,10 @@ function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m)&&!(es
 const TEINTES=["#B9C7B2","#C9D6E6","#D8D2C2","#D9C8E3"];
 const teinte=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return TEINTES[Math.abs(h)%TEINTES.length]};
 function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r),gq=gestion(r);
- return `<button class="publications-t" data-id="${r.id}"><span class="pub-q" style="background:${GEST[gq].c}" title="${gq}">${gq}</span><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><q>${esc(a.ph)}</q><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
-  <div class="bd"><div class="ap">${esc(a.ph)}</div>${a.reste?`<div class="ex">${esc(a.reste)}</div>`:""}
-  <div class="ft"><h3>${esc(txt(r,F.titre)||"Sans titre")}</h3><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
+ return `<button class="publications-t" data-id="${r.id}"><span class="pub-q" style="background:${GEST[gq].c}" title="${gq}">${gq}</span><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
+  <div class="bd"><h3 class="sj">${esc(txt(r,F.titre)||"Sans titre")}</h3>${(()=>{const ph=a.ph.trim(),brouillon=/^\[/.test(ph),idee=ph.replace(/^\[|\]$/g,"").replace(/^twist\s*(à écrire)?\s*:?\s*/i,"").trim();
+   return !ph?`<div class="ac vide">Texte à écrire</div>`:brouillon?`<div class="ac vide">Texte à écrire · ${esc(idee)}</div>`:`<div class="ac">« ${esc(ph)} »</div>`})()}
+  <div class="ft"><span class="mt">${esc([sel(r.fields[F.serie]),r.fields[F.date]?B.fShort(r.fields[F.date]):""].filter(Boolean).join(" · ")||"Pas encore daté")}</span><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
 
 /* ---------- la fiche d'un post ---------- */
 function telephone(r){const R=S.reseau,tM=txt(r,F.meta),tL=txt(r,F.li);const texte=R==="LinkedIn"?tL||tM:tM||tL;
