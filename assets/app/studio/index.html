@@ -407,6 +407,10 @@ h2.sec{margin:22px 0 10px}
 .tr-dd{margin-top:14px}.tr-dd summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:baseline;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:16px}
 .tr-dd summary::-webkit-details-marker{display:none}.tr-dd summary:before{content:"›";display:inline-block;transition:transform .15s;color:var(--mut)}.tr-dd[open] summary:before{transform:rotate(90deg)}
 .tr-dd summary span{font-size:13.5px;color:var(--mut)}.tr-dd[open] summary{border-radius:12px 12px 12px 12px;margin-bottom:8px}
+
+.ac-src{position:absolute;left:10px;top:10px;z-index:1;font-size:12px;font-weight:600;border-radius:6px;padding:3px 9px}
+.ac-d{font-size:13px!important}.ac-d b{font-size:17px;margin-right:2px}
+.ac-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 </style>
 </head>
 <body>
@@ -605,9 +609,9 @@ function claude(prompt){try{navigator.clipboard.writeText(prompt)}catch(_){}wind
 
 /* ---------- pages : déclarées ici, code dans ce fichier ou dans p/<id>.js ---------- */
 const PAGES=[
- {id:"aujourdhui",titre:"Aujourd'hui",g:"cafe",groupe:""},
- {id:"daily",titre:"Au quotidien",g:"tache",groupe:"Les projets",ext:1},
- {id:"planning",titre:"Au quotidien",g:"gantt",groupe:"Les projets",ext:1,cache:1,parent:"daily"},
+ {id:"aujourdhui",titre:"Un petit café",g:"cafe",groupe:""},
+ {id:"daily",titre:"Au quotidien",g:"tache",groupe:"",ext:1},
+ {id:"planning",titre:"Au quotidien",g:"gantt",groupe:"",ext:1,cache:1,parent:"daily"},
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:"Le studio"},
@@ -620,9 +624,9 @@ const PAGES=[
 const TABS=["aujourdhui","opportunites","daily","studio","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
-(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
+(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav2")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
  const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>L.push(p));PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
-function navGarder(){try{localStorage.setItem("bega_nav",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
+function navGarder(){try{localStorage.setItem("bega_nav2",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
 function navGlisser(){let dragId=null;const L=$("navlist");
  L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
  L.querySelectorAll(".nav,.navsep").forEach(t=>{t.ondragover=e=>{if(!dragId)return;e.preventDefault();L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));t.classList.add("over")};
@@ -652,7 +656,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04v";
+const VERSION="2026-12-04w";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -828,7 +832,9 @@ function marche(r,el){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
 }
 
 /* ---------- ACTUALITÉ (ex-Agenda) : les rendez-vous des clubs en tuiles avec photo, et ce qui se lit chez Paperjam ---------- */
-let EV=[],evF="tous";
+let EV=[],evF="tous",evS="";
+// couleur de la pastille par source (Paperjam jaune, CCI mauve, salons bleu ardoise…)
+const SRC_C=s=>/paperjam/i.test(s)?["#E3B915","#151613"]:/akt|ccilb|cci/i.test(s)?["#8E6FA6","#fff"]:/salon|conf/i.test(s)?["#5E7F9A","#fff"]:/appel/i.test(s)?["#4D6553","#fff"]:["#C8CBC2","#151613"];
 const srcKind=s=>/paperjam/i.test(s)?"paperjam":/ccilb/i.test(s)?"ccilb":/salon|conf/i.test(s)?"salon":/appel/i.test(s)?"appel":"autre";
 const OGOK=/^https:\/\/(paperjam\.lu|www\.lecho\.be|www\.rtbf\.be|www\.levif\.be|trends\.levif\.be|legrandcontinent\.eu|theconversation\.com|www\.lavenir\.net)\//;
 async function ogImage(url){const k="bega_og_"+url;try{const c=localStorage.getItem(k);if(c!=null)return c}catch(_){}
@@ -842,18 +848,21 @@ async function paperjamNews(){const k="bega_pj";try{const c=JSON.parse(localStor
 BEGA.page("agenda",{charger:async(el)=>{
  EV=await lire(T.events,{"sort[0][field]":FEv.date,filterByFormula:`OR({${FEv.date}}=BLANK(),IS_AFTER({${FEv.date}},DATEADD(TODAY(),-1,'days')),IS_AFTER({${FEv.avant}},DATEADD(TODAY(),-1,'days')))`});drawAgenda(el)}});
 function drawAgenda(el){
- const L=EV.filter(r=>evF==="tous"||sel(r.fields[FEv.int])==="Fort");
+ const sources=[...new Set(EV.map(r=>sel(r.fields[FEv.src])).filter(Boolean))];
+ const L=EV.filter(r=>(evF==="tous"||sel(r.fields[FEv.int])==="Fort")&&(!evS||sel(r.fields[FEv.src])===evS));
  const tile=r=>{const f=r.fields,x=dd(f[FEv.date]),av=days(f[FEv.avant]),fort=sel(f[FEv.int])==="Fort";
-  return `<button class="card ac${fort?" fort":""}" data-id="${r.id}"><div class="ac-img" data-og="${esc(f[FEv.lien]||"")}"><span class="ac-d">${x?`${x.getDate()} ${Ms[x.getMonth()]}`:"date à préciser"}</span></div>
-  <div class="ac-b"><h3>${esc(f[FEv.nom])}</h3><div class="meta">${esc([f[FEv.lieu],sel(f[FEv.src])].filter(Boolean).join(" · "))}</div>
+  const src=sel(f[FEv.src])||"",[bg,fg]=SRC_C(src),pj=/paperjam/i.test(src);
+  return `<button class="card ac${fort?" fort":""}" data-id="${r.id}"><div class="ac-img" data-og="${esc(f[FEv.lien]||"")}">${src?`<span class="ac-src" style="background:${bg};color:${fg}">${esc(src)}</span>`:""}<span class="ac-d">${x?`<b>${x.getDate()}</b> ${Ms[x.getMonth()]}${x.getFullYear()!==new Date().getFullYear()?" "+x.getFullYear():""}`:"date à préciser"}</span></div>
+  <div class="ac-b"><h3>${esc(f[FEv.nom])}</h3>${!pj&&f[FEv.lieu]?`<div class="meta">${esc(f[FEv.lieu])}</div>`:""}
   ${f[FEv.pq]?`<p>${esc(String(f[FEv.pq]).slice(0,150))}</p>`:""}
   ${av!=null&&av>=0?`<div class="ag-w">Inscription avant le ${fShort(f[FEv.avant])}</div>`:""}</div></button>`};
- el.innerHTML=`<div class="ph"><h1>Événementiel</h1><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div>
+ el.innerHTML=`<div class="ph"><h1>Événementiel</h1><div style="display:flex;gap:10px;flex-wrap:wrap"><div class="seg" role="group" aria-label="Source">${[["","Toutes"]].concat(sources.map(x=>[x,x])).map(([k,l])=>`<button data-s="${esc(k)}" aria-pressed="${evS===k}">${k?`<i class="ac-dot" style="background:${SRC_C(k)[0]}"></i>`:""}${esc(l)}</button>`).join("")}</div><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div></div>
  <h2 class="sec">Les rendez-vous</h2><div class="ac-g">${L.map(tile).join("")||'<div class="empty">Rien à venir pour l\'instant.</div>'}</div>
  <h2 class="sec" style="margin-top:30px">À lire chez Paperjam</h2><div class="ac-g" id="pj"><div class="sk" style="height:220px"></div></div>`;
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u)return;const img=await ogImage(u);if(img)b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`)});
  paperjamNews().then(N=>{$("pj").innerHTML=N.map(a=>`<a class="card ac" href="${esc(a.l)}" target="_blank" rel="noopener"><div class="ac-img">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div class="ac-b"><h3>${esc(a.t)}</h3>${a.txt?`<p>${esc(a.txt)}</p>`:""}</div></a>`).join("")||'<div class="empty">Rien pour l\'instant.</div>'}).catch(()=>{$("pj").innerHTML='<div class="empty">Paperjam ne répond pas.</div>'});
  el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{evF=b.dataset.f;drawAgenda(el)});
+ el.querySelectorAll(".ph [data-s]").forEach(b=>b.onclick=()=>{evS=b.dataset.s;drawAgenda(el)});
  el.querySelectorAll("button.ac").forEach(b=>b.onclick=()=>{const r=EV.find(x=>x.id===b.dataset.id),f=r.fields;
   const s=sheet(`<div class="meta">${esc(sel(f[FEv.src]))} · intérêt ${esc((sel(f[FEv.int])||"—").toLowerCase())}</div><h2>${esc(f[FEv.nom])}</h2>
   <div class="meta" style="margin-top:6px">${f[FEv.date]?cap(fDay(f[FEv.date])):""}${f[FEv.h]?" · "+esc(f[FEv.h]):""}${f[FEv.lieu]?" · "+esc(f[FEv.lieu]):""}</div>
