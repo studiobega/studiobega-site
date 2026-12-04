@@ -10,7 +10,7 @@ const F={libelle:"fldrNinhECDGM0KHT",projet:"fldNGhqrruUTWZql9",dossier:"flduIC2
  debut:"fldYwKp31C38VRtDX",fin:"fldHQLP0nTNqlW1U7",heures:"fldRBRu2sOzxBKgQ9",part:"fldCBsSVKGbSYbpyP",blocs:"fldTq2l9WE6aOp1Jo"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy",gest:"fldCjECgaoGG9zx9W"};
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
-const HB=4,JOURS_VUS=62,RED=KC.alerte;
+const HB=4,JOURS_VUS=150,RED=KC.alerte;
 // Les blocs prennent la couleur de la personne (palette commune B.COUL) ; le nom du dossier est écrit en clair dans chaque bloc.
 const PH_COURT={"Permis d'urbanisme":"Permis","Dossier d'exécution":"Exécution","Suivi de chantier":"Chantier"};
 const QUI={B:{nom:"Benjamin",c:KC.benjamin},H:{nom:"Héloïse",c:KC.heloise}};
@@ -26,7 +26,7 @@ function nomDossier(dossier,code){const i=dossier.indexOf("_");const brut=i>=0?d
  return brut.toLowerCase().replace(/(^|[\s(\-'])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()).trim()}
 const str=v=>Array.isArray(v)?v.map(x=>x&&typeof x==="object"?(x.name||""):x).filter(x=>x!=null&&x!=="").join(", "):B.sel(v)||"";
 
-const S={vue:"planning",nbSem:4,choisi:null,tire:null};
+const S={vue:"planning",nbSem:4,dec:0,choisi:null,tire:null};
 try{const o=JSON.parse(localStorage.getItem("bega_planif")||"{}");if(o.nbSem)S.nbSem=o.nbSem}catch(_){}
 let EL=null,ET=[],PROJ={},TIP=null;
 
@@ -90,13 +90,13 @@ function css(){if(document.getElementById("css-planification"))return;const s=do
 #p-planification .pf-h input[type=range]{width:100%;min-height:40px;accent-color:${KC.heloise}}
 .pf-tip{position:fixed;z-index:50;pointer-events:none;background:#fff;border:1px solid rgba(21,22,19,.09);border-radius:12px;box-shadow:0 4px 16px rgba(20,22,18,.08);padding:9px 12px;font-size:12.5px;line-height:1.45;opacity:0;transition:opacity .12s;max-width:260px}
 .pf-tip.on{opacity:1}.pf-tip b{display:block;font-size:13.5px}
-#p-planification .pf-lin .pf-sc{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#p-planification .pf-pile{display:flex;flex-direction:column;gap:12px}#p-planification .pf-band.cur{border:1px solid rgba(21,22,19,.2)}#p-planification .pf-wkn{text-align:left;padding-left:12px;color:var(--ink);font-weight:600;font-size:12.5px;display:flex;align-items:center}#p-planification .pf-nav button{min-width:44px}#p-planification .pf-nav button:disabled{opacity:.35}
 #p-planification .pf-wkh{font-weight:600;color:var(--ink);text-align:left;padding-left:10px;border-bottom:1px solid var(--line)}
 #p-planification .pf-hd.passe{color:#B9BCB3}#p-planification .pf-hd.lun,#p-planification .pf-c.lun{border-left:2px solid rgba(21,22,19,.18)}
 #p-planification .pf-c.passe{background:repeating-linear-gradient(135deg,#F4F4F1 0 6px,#EDEDE9 6px 12px)}
 #p-planification .pf-dic{padding:16px!important;margin-bottom:14px}#p-planification .pf-dic textarea{width:100%;box-sizing:border-box;margin-top:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
 #p-planification .pf-dl{list-style:none;padding:0;margin:12px 0 0}#p-planification .pf-dl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}#p-planification .pf-dl span{color:var(--mut)}
-@media (max-width:640px){#p-planification .pf-who .nm{display:none}#p-planification .pf-who .ini{display:inline}#p-planification .pf-g{--pf-who:46px!important}#p-planification .pf-who{padding:6px 6px;gap:5px}
+@media (max-width:640px){#p-planification .pf-hd small,#p-planification .pf-blk small{display:none}#p-planification .pf-blk{padding:4px 3px;min-height:30px}#p-planification .pf-blk b{font-size:9.5px;-webkit-line-clamp:1;word-break:break-all}#p-planification .pf-wkn{font-size:10.5px;padding-left:6px}#p-planification .pf-hd{font-size:10.5px}#p-planification .pf-who .nm{display:none}#p-planification .pf-who .ini{display:inline}#p-planification .pf-g{--pf-who:46px!important}#p-planification .pf-who{padding:6px 6px;gap:5px}
 }
 `;document.head.appendChild(s)}
 
@@ -151,7 +151,8 @@ function draw(){css();const el=EL;K=calc();const{blocs,enRetard,semaines,auj}=K;
  const sansHeures=ET.filter(e=>e.heures===null).length;
  const vis=semaines.slice(0,S.nbSem);
  let h=`<div class="ph"><h1>Planning</h1><div class="pf-bar"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
- ${S.vue==="planning"?`<div class="seg" role="group" aria-label="Semaines affichées">${[2,4,8].map(n=>`<button data-sem="${n}" aria-pressed="${S.nbSem===n}">${n} sem.</button>`).join("")}</div>`:""}</div></div>`;
+ ${S.vue==="planning"?`<div class="seg" role="group" aria-label="Semaines affichées">${[2,4,8].map(n=>`<button data-sem="${n}" aria-pressed="${S.nbSem===n}">${n} sem.</button>`).join("")}</div>
+ <div class="seg pf-nav" role="group" aria-label="Se déplacer"><button data-dec="-1" aria-label="Semaine précédente"${S.dec<=0?" disabled":""}>‹</button><button data-dec="0" aria-pressed="${S.dec===0}">Cette semaine</button><button data-dec="1" aria-label="Semaine suivante">›</button></div>`:""}</div></div>`;
  if(S.vue==="planning"){
   const bc=blocs.find(b=>b.cle===S.choisi);
   if(bc)h+=`<div class="card pf-sel"><div style="font-size:14px"><b>${B.esc(bc.nom||bc.code)} · ${B.esc(bc.phase)} · ${QUI[bc.qui].nom}</b><div class="meta">Touche une demi-journée en jaune, entre le ${dateCourte(bc.debut)} et le ${dateCourte(bc.fin).replace(/\.$/,"")}. Chez l'autre = lui confier 4 h.</div></div>
@@ -175,18 +176,18 @@ function chart(sem){if(!sem.length)return"";
   <rect x="${x0}" y="0" width="${cw}" height="${H}" fill="transparent"/></g>`});
  return `<div class="card pf-chart"><h3>Charge par semaine <span><i class="dot" style="background:${QUI.B.c}"></i>Benjamin</span><span><i class="dot" style="background:${QUI.H.c}"></i>Héloïse</span><span><svg width="18" height="6"><line x1="0" x2="18" y1="3" y2="3" stroke="#151613" stroke-dasharray="3 3" opacity=".5"/></svg>capacité</span></h3>
  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Heures prévues par semaine">${g}</svg></div>`}
-// une seule ligne de temps : les jours ouvrables à la suite (largeur fixe par demi-journée), Benjamin et Héloïse sur deux rangées ; les jours passés de la semaine restent, grisés
-function ligneTemps(nb,auj){const l0=lundi(auj),fin=new Date(jour(l0));fin.setDate(fin.getDate()+nb*7-1);const jours=ouvrables(l0,iso(fin));
- const cols=`var(--pf-who,116px) repeat(${jours.length*2},86px)`;
- let h=`<div class="card pf-gc pf-lin"><div class="pf-sc"><div class="pf-g" style="grid-template-columns:${cols};min-width:0;width:max-content">`;
- h+=`<div class="pf-hd pf-wkh" style="border-left:0;position:sticky;left:0;z-index:4"></div>`;
- let i=0;while(i<jours.length){const l=lundi(jours[i]);let n=0;while(i+n<jours.length&&lundi(jours[i+n])===l)n++;
-  h+=`<div class="pf-hd pf-wkh" style="grid-column:span ${n*2}">Semaine du ${jour(l).toLocaleDateString("fr-BE",{day:"numeric",month:"long"})}</div>`;i+=n}
- h+=`<div class="pf-hd" style="border-left:0;position:sticky;left:0;z-index:4"></div>`;
- jours.forEach(j=>{h+=`<div class="pf-hd${j===auj?" auj":""}${j<auj?" passe":""}${lundi(j)===j?" lun":""}" style="grid-column:span 2">${jour(j).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}<small><span>matin</span><span>ap.-m.</span></small></div>`});
- ["B","H"].forEach(q=>{h+=`<div class="pf-who"><i style="background:${QUI[q].c}"></i><span class="nm">${QUI[q].nom}</span><span class="ini">${q}</span></div>`;
-  jours.forEach(j=>["AM","PM"].forEach(d=>{h+=j<auj?`<div class="pf-c passe ${d==="AM"?"am":"pm"}${lundi(j)===j&&d==="AM"?" lun":""}"></div>`:cellule(j,d,q).replace('class="pf-c ',`class="pf-c ${lundi(j)===j&&d==="AM"?"lun ":""}`)}))});
- return h+`</div></div></div>`}
+// le planning tient dans la largeur de la fenêtre : une bande par semaine, empilées vers le bas (2, 4 ou 8), Benjamin et Héloïse sur une ligne chacun ; jours passés hachurés
+function ligneTemps(nb,auj){const l0=jour(lundi(auj)),we=[0,6].includes(new Date().getDay());l0.setDate(l0.getDate()+(S.dec+(we?1:0))*7);
+ let h=`<div class="pf-pile">`;
+ for(let w=0;w<nb;w++){const d=new Date(l0);d.setDate(d.getDate()+w*7);const f=new Date(d);f.setDate(f.getDate()+4);const jours=ouvrables(iso(d),iso(f));
+  const cols=`var(--pf-who,116px) repeat(${jours.length*2},minmax(0,1fr))`;
+  h+=`<section class="card pf-gc pf-band${iso(d)===lundi(auj)?" cur":""}"><div class="pf-g" style="grid-template-columns:${cols};min-width:0">
+  <div class="pf-hd pf-wkn" style="border-left:0">${iso(d)===lundi(auj)||(we&&w===0&&S.dec===0)?(we?"Semaine qui vient":"Cette semaine"):"Sem. du "+d.toLocaleDateString("fr-BE",{day:"numeric",month:"short"})}</div>`;
+  jours.forEach(j=>{h+=`<div class="pf-hd${j===auj?" auj":""}${j<auj?" passe":""}" style="grid-column:span 2">${jour(j).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}<small><span>matin</span><span>ap.-m.</span></small></div>`});
+  ["B","H"].forEach(q=>{h+=`<div class="pf-who"><i style="background:${QUI[q].c}"></i><span class="nm">${QUI[q].nom}</span><span class="ini">${q}</span></div>`;
+   jours.forEach(j=>["AM","PM"].forEach(dm=>{h+=j<auj?`<div class="pf-c passe ${dm==="AM"?"am":"pm"}"></div>`:cellule(j,dm,q)}))});
+  h+=`</div></section>`}
+ return h+`</div>`}
 function semaine(s,auj,first){
  const cols=`var(--pf-who,116px) repeat(${s.jours.length*2},minmax(0,1fr))`;
  const jg=(v,c)=>`<span class="pf-j"><i><u style="width:${Math.min(100,v/s.cap*100)}%;background:${v>s.cap?RED:c}"></u></i><b style="font-weight:600;color:${v>s.cap?RED:"inherit"}">${v} h</b></span>`;
@@ -231,6 +232,12 @@ function heures(){
 function bind(){const el=EL;
  el.querySelectorAll("[data-vue]").forEach(b=>b.onclick=()=>{S.vue=b.dataset.vue;S.choisi=null;draw()});
  el.querySelectorAll("[data-sem]").forEach(b=>b.onclick=()=>{S.nbSem=+b.dataset.sem;try{localStorage.setItem("bega_planif",JSON.stringify({nbSem:S.nbSem}))}catch(_){}draw()});
+ el.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const v=+b.dataset.dec;S.dec=v===0?0:Math.max(0,Math.min(12,S.dec+v));draw()});
+ // glisser vers la gauche/droite (trackpad ou doigt) = semaine suivante/précédente, sans barre de défilement
+ const pile=el.querySelector(".pf-pile");if(pile){let acc=0,t0=0,x0=null;const pas=v=>{const n=Math.max(0,Math.min(12,S.dec+v));if(n!==S.dec){S.dec=n;draw()}};
+  pile.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();acc+=e.deltaX;const now=Date.now();if(now-t0>450&&Math.abs(acc)>60){t0=now;pas(acc>0?1:-1);acc=0}},{passive:false});
+  pile.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  pile.addEventListener("touchend",e=>{if(x0==null||S.tire)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)pas(dx<0?1:-1)},{passive:true})}
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>B.go(b.dataset.go));
  const an=el.querySelector("[data-annul]");if(an)an.onclick=()=>{S.choisi=null;draw()};
  const au=el.querySelector("[data-auto]");if(au)au.onclick=()=>{const b=K.blocs.find(x=>x.cle===S.choisi);if(b)deplacer(b,null)};

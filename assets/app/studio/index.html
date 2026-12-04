@@ -424,6 +424,16 @@ h2.sec{margin:22px 0 10px}
 #p-daily .dl-hd b{font-size:17px!important;letter-spacing:.005em}
 
 .fo-alt{border:1px dashed #C2410C;border-radius:12px;padding:12px 14px;margin:4px 0 12px}.fo-alt b{font-size:14px;color:#C2410C}.fo-alt p{margin:6px 0 0;font-size:14px;line-height:1.5}
+
+/* carrousel */
+.crs{position:relative}.crs-s{scrollbar-width:none;cursor:grab}.crs-s::-webkit-scrollbar{display:none}.crs-s.drag{cursor:grabbing;scroll-snap-type:none!important;user-select:none}.crs-s.drag *{pointer-events:none}
+.crs::after{content:"";position:absolute;top:0;right:0;bottom:10px;width:56px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);pointer-events:none;transition:opacity .2s}.crs.fin::after{opacity:0}
+.crs-a{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(21,22,19,.14);background:#fff;box-shadow:0 2px 10px rgba(20,22,18,.1);font-size:24px;line-height:1;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
+.crs-a.g{left:-14px}.crs-a.d{right:-14px}.crs-a.off{opacity:0;pointer-events:none}
+.mj-t .ob{width:var(--cw,280px)!important}
+/* marchés : couleur d'intérêt (vert haut, jaune potentiel, orange faible, rouge hors BEGA) */
+.mq{--ic:#E8833A;border:1.5px solid color-mix(in srgb,var(--ic) 55%,#fff)!important}.mq.it-f{--ic:#4D6553}.mq.it-m{--ic:#E3B915}.mq.it-b{--ic:#E8833A}.mq.it-h{--ic:#C2410C}
+.mq .pill.it{background:color-mix(in srgb,var(--ic) 16%,#fff);color:color-mix(in srgb,var(--ic) 80%,#151613);font-weight:600}.mq .pill.it::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ic);margin-right:6px;vertical-align:1px}
 </style>
 </head>
 <body>
@@ -518,6 +528,21 @@ async function brut(t,a,body,q){
 }
 async function unRec(t,id){const L=await lire(t,{filterByFormula:`RECORD_ID()='${id}'`},{frais:1});return L[0]}
 // Claude dans l'app (Make → Claude) et envoi depuis contact@ (Make → SMTP Infomaniak)
+// carrousel : toute bande horizontale montre toujours une fiche à moitié (il y a encore du monde), flèches gauche/droite, glisser à la souris ; pas de barre de défilement
+const CRS={sc:null,x:0,sl:0,moved:false};
+document.addEventListener("pointermove",e=>{const c=CRS;if(!c.sc)return;const dx=e.clientX-c.x;if(Math.abs(dx)>6){c.moved=true;c.sc.classList.add("drag")}if(c.moved)c.sc.scrollLeft=c.sl-dx});
+document.addEventListener("pointerup",()=>{if(CRS.sc){const sc=CRS.sc;CRS.sc=null;setTimeout(()=>sc.classList.remove("drag"),0)}});
+function carrousel(sc,min=290){if(!sc||sc.dataset.crs)return;sc.dataset.crs=1;sc.classList.add("crs-s");
+ const w=document.createElement("div");w.className="crs";sc.parentNode.insertBefore(w,sc);w.appendChild(sc);
+ const mk=(c,t,l)=>{const b=document.createElement("button");b.type="button";b.className="crs-a "+c;b.textContent=t;b.setAttribute("aria-label",l);w.appendChild(b);return b};
+ const g=mk("g","‹","Voir à gauche"),d=mk("d","›","Voir à droite");
+ const tail=()=>{const W=sc.clientWidth,k=Math.max(1,Math.floor(W/min));sc.style.setProperty("--cw",Math.floor((W-14*k)/(k+.5))+"px")};
+ const maj=()=>{g.classList.toggle("off",sc.scrollLeft<4);d.classList.toggle("off",sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4);w.classList.toggle("fin",sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4)};
+ g.onclick=()=>sc.scrollBy({left:-sc.clientWidth*.75,behavior:"smooth"});d.onclick=()=>sc.scrollBy({left:sc.clientWidth*.75,behavior:"smooth"});
+ sc.addEventListener("scroll",maj,{passive:true});if(window.ResizeObserver)new ResizeObserver(()=>{tail();maj()}).observe(sc);tail();requestAnimationFrame(maj);
+ sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button)return;CRS.sc=sc;CRS.x=e.clientX;CRS.sl=sc.scrollLeft;CRS.moved=false});
+ sc.addEventListener("click",e=>{if(CRS.moved){e.stopPropagation();e.preventDefault();CRS.moved=false}},true);
+ sc.addEventListener("dragstart",e=>e.preventDefault())}
 async function ia(prompt){const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"claude",p:prompt})});if(!r.ok)throw"err";const j=await r.json();return String(j.texte||"").trim()}
 const SIGN=`<p style="margin-top:22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#151613"><b style="font-size:15px">BEGA</b><span style="color:#E3B915;font-size:18px">&#9679;</span><br>Stratégie &amp; architecture des lieux<br>Studio BEGA - 43, rue Simon – 6990 Hotton<br>0474 63 43 09<br><b>studiobega.be</b></p>`;
 async function envoyerMail(to,sujet,texte){const h=`<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#151613">${esc(texte).replace(/\n/g,"<br>")}</div>`+SIGN;
@@ -669,7 +694,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04z";
+const VERSION="2026-12-05a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -762,10 +787,10 @@ BEGA.page("opportunites",{charger:async(el)=>{
  DAYS=[...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse();if(di>=DAYS.length)di=0;drawOpp(el)}});
 function drawOpp(el){
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
-  return `<button class="card ob mq${it==="Fort"?" fort":""}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
+  return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
   <div class="ob-m">${esc(f[FMa.lieu]||"")}${lim?`<br>remise le ${fShort(lim)}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
   ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).slice(0,260))}</p>`:""}
-  <div class="ob-f"><span class="pill${it==="Fort"?" y":""}">intérêt ${esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
+  <div class="ob-f"><span class="pill it">${{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
  // les marchés publics : une bande qui défile au doigt, du plus récent au plus ancien, jour par jour
  const jours=DAYS.slice(0,10).map(d=>{const L=dayList(d);return L.length?`<div class="mj"><div class="mj-d">${cap(fDay(d))}</div><div class="mj-t">${L.map(mk).join("")}</div></div>`:""}).join("");
  const bloc=r=>{const f=r.fields,m=mailDe(r),e=etatOpp(r),n=f[FO.pour]?days(f[FO.pour]):null;
@@ -782,6 +807,7 @@ function drawOpp(el){
  ${jours?`<div class="mj-s">${jours}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
  ${LIGNES.map(([t,ty,v])=>ligne(t,ty,v)).join("")}`;
  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
+ carrousel(el.querySelector(".mj-s"));
  el.querySelectorAll("[data-o]").forEach(b=>{const go=()=>fiche(OP.find(x=>x.id===b.dataset.o),el);b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}});
  $("op-new").onclick=()=>{const s=sheet(`<h2>Nouvelle opportunité</h2>
   <label class="field"><span>La cible (société, lieu, média, événement)</span><input id="n-c" placeholder="Récréalle · Alle-sur-Semois"></label>
