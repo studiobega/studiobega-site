@@ -434,6 +434,19 @@ h2.sec{margin:22px 0 10px}
 /* marchés : couleur d'intérêt (vert haut, jaune potentiel, orange faible, rouge hors BEGA) */
 .mq{--ic:#E8833A;border:1.5px solid color-mix(in srgb,var(--ic) 55%,#fff)!important}.mq.it-f{--ic:#4D6553}.mq.it-m{--ic:#E3B915}.mq.it-b{--ic:#E8833A}.mq.it-h{--ic:#C2410C}
 .mq .pill.it{background:color-mix(in srgb,var(--ic) 16%,#fff);color:color-mix(in srgb,var(--ic) 80%,#151613);font-weight:600}.mq .pill.it::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ic);margin-right:6px;vertical-align:1px}
+
+/* un petit café : dalles au même calibre, 5 par ligne */
+.au{max-width:1180px!important}.au-l{margin-top:26px}
+.au-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.au-t{display:flex;flex-direction:column;gap:5px;text-align:left;height:200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
+.au-t:hover{border-color:rgba(21,22,19,.28)}.au-t span{font-size:12px;color:var(--mut)}.au-t b{font-size:15px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.au-t p{margin:0;font-size:13px;line-height:1.45;color:#4a4c45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.au-t.urg{border:2px solid #C2410C}.au-t.urg span{color:#C2410C;font-weight:600}
+.au-t.ev{padding:0 0 12px}.au-t.ev span,.au-t.ev b{padding:0 14px}.au-ti{height:88px;flex:none;background:#EEEEEA;margin-bottom:6px}.au-ti img{width:100%;height:100%;object-fit:cover;display:block}
+.au-qui{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:6px 0 14px;font-size:15px;color:var(--mut)}
+@media (max-width:760px){.au-5{display:flex;gap:12px;overflow-x:auto}.au-5 .au-t{flex:none;width:var(--cw,170px)}}
+
+.mv.fc{box-shadow:inset 4px 0 0 var(--fc)}svg.fils g{opacity:.55}
 </style>
 </head>
 <body>
@@ -543,6 +556,8 @@ function carrousel(sc,min=290){if(!sc||sc.dataset.crs)return;sc.dataset.crs=1;sc
  sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button)return;CRS.sc=sc;CRS.x=e.clientX;CRS.sl=sc.scrollLeft;CRS.moved=false});
  sc.addEventListener("click",e=>{if(CRS.moved){e.stopPropagation();e.preventDefault();CRS.moved=false}},true);
  sc.addEventListener("dragstart",e=>e.preventDefault())}
+// qui ouvre l'app : Benjamin ou Héloïse (gardé sur cet appareil)
+const MOI=()=>{try{return localStorage.getItem("bega_moi")||""}catch(_){return""}};
 async function ia(prompt){const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"claude",p:prompt})});if(!r.ok)throw"err";const j=await r.json();return String(j.texte||"").trim()}
 const SIGN=`<p style="margin-top:22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#151613"><b style="font-size:15px">BEGA</b><span style="color:#E3B915;font-size:18px">&#9679;</span><br>Stratégie &amp; architecture des lieux<br>Studio BEGA - 43, rue Simon – 6990 Hotton<br>0474 63 43 09<br><b>studiobega.be</b></p>`;
 async function envoyerMail(to,sujet,texte){const h=`<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#151613">${esc(texte).replace(/\n/g,"<br>")}</div>`+SIGN;
@@ -650,9 +665,9 @@ const PAGES=[
  {id:"aujourdhui",titre:"Un petit café",g:"cafe",groupe:""},
  {id:"daily",titre:"Au quotidien",g:"tache",groupe:"",ext:1},
  {id:"planning",titre:"Au quotidien",g:"gantt",groupe:"",ext:1,cache:1,parent:"daily"},
+ {id:"opportunites",titre:"Opportunités",g:"marche",groupe:""},
+ {id:"agenda",titre:"Événementiel",g:"cal",groupe:""},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
- {id:"opportunites",titre:"Opportunités",g:"marche",groupe:"Le studio"},
- {id:"agenda",titre:"Événementiel",g:"cal",groupe:"Le studio"},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"activite",titre:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
@@ -662,9 +677,9 @@ const PAGES=[
 const TABS=["aujourdhui","opportunites","daily","studio","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
-(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav3")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
+(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav4")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
  const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>L.push(p));PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
-function navGarder(){try{localStorage.setItem("bega_nav3",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
+function navGarder(){try{localStorage.setItem("bega_nav4",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
 function navGlisser(){let dragId=null;const L=$("navlist");
  L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
  L.querySelectorAll(".nav,.navsep").forEach(t=>{t.ondragover=e=>{if(!dragId)return;e.preventDefault();L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));t.classList.add("over")};
@@ -694,7 +709,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-05a";
+const VERSION="2026-12-05c";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -731,9 +746,13 @@ function wxIcon(c){const sun='<circle cx="22" cy="20" r="9" fill="#E3B915"/>',cl
  return `<svg viewBox="0 0 60 60" width="64" height="64" aria-hidden="true">${g}</svg>`}
 BEGA.page("aujourdhui",{charger:async(el)=>{
  const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
- el.innerHTML=`<div class="au"><div class="au-d">${cap(fDay(iso()))} · Hotton</div><h1 class="au-h">${salut} Benjamin</h1>
+ const moi=MOI();
+ el.innerHTML=`<div class="au"><div class="au-d">${cap(fDay(iso()))} · Hotton${moi?` · <button class="lnk" id="au-moi">pas ${esc(moi)} ?</button>`:""}</div><h1 class="au-h">${salut}${moi?" "+esc(moi):""}</h1>
+ ${moi?"":`<div class="au-qui"><span>Qui ouvre l'app sur cet appareil ?</span><button class="btn" data-moi="Benjamin">Benjamin</button><button class="btn" data-moi="Héloïse">Héloïse</button></div>`}
  <div class="au-row"><div class="au-f au-wx"><span id="au-i"></span><div><b id="au-t">—</b><span id="au-tl">météo</span></div></div><div class="au-f"><b id="au-o">—</b><span id="au-ol">l'Ourthe à Hotton</span></div></div>
  <div id="au-n"></div></div>`;
+ el.querySelectorAll("[data-moi]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("bega_moi",b.dataset.moi)}catch(_){}DEF.aujourdhui.charger(el)});
+ const am=el.querySelector("#au-moi");if(am)am.onclick=()=>{try{localStorage.removeItem("bega_moi")}catch(_){}DEF.aujourdhui.charger(el)};
  meteo().then(w=>{if(!w||!w.current)return;$("au-i").innerHTML=wxIcon(w.current.weather_code);$("au-t").textContent=Math.round(w.current.temperature_2m)+"°";
   $("au-tl").textContent=WMO(w.current.weather_code)+" · "+Math.round(w.daily.temperature_2m_min[0])+"° / "+Math.round(w.daily.temperature_2m_max[0])+"°"}).catch(()=>{});
  ourthe().then(o=>{if(!o||!o.length)return;const L=o[o.length-1],a=o.find(p=>p.t>=L.t-864e5)||o[0],dc=Math.round((L.h-a.h)*100);
@@ -741,20 +760,21 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  const [ma,op,ev]=await Promise.all([
   lire(T.marches,{filterByFormula:`AND(IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-2,'days')),{${FMa.int}}='Fort')`}).catch(()=>[]),
   lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"AND({fldCitVqT92WWqy9D}!='Classé',{fldCitVqT92WWqy9D}!='Envoyé',OR({fldqYJS21llsX9K4F}!='',{fldEu011KrscxjUsC}))","sort[0][field]":"fldEu011KrscxjUsC","sort[0][direction]":"desc"}).catch(()=>[]),
-  lire(T.events,{filterByFormula:`IS_AFTER({${FEv.date}},TODAY())`,"sort[0][field]":FEv.date,maxRecords:3}).catch(()=>[])]);
+  lire(T.events,{filterByFormula:`IS_AFTER({${FEv.date}},TODAY())`,"sort[0][field]":FEv.date,maxRecords:5}).catch(()=>[])]);
  // les phrases clés : ce qui est tombé, sinon ce qu'on peut aller chercher
  const lignes=ma.length?[`${ma.length} marché${ma.length>1?"s":""} pour BEGA.`,"À regarder ce matin."]:["Rien n'est tombé tout seul.",op.length?`${op.length} fiche${op.length>1?"s":""} prête${op.length>1?"s":""} à partir.`:"Le bon moment pour créer une opportunité.","On va le chercher."];
  const mini=r=>{const f=r.fields;return `<button class="au-mi" data-go="opportunites"><span>${esc(sel(f.fldfLPjafIQOkO1Q0)||"")}</span><b>${esc(f.fldsRrBQR5NK92xOX)}</b><i>${esc(String(f.fldezhpL23xb2tqGH||"").slice(0,60))}</i></button>`};
  const mma=r=>`<button class="au-mi" data-go="opportunites"><span>Marché public</span><b>${esc(r.fields[FMa.nom])}</b><i>${esc(r.fields[FMa.lieu]||"")}</i></button>`;
  const e0=ev[0];
+ // deux lignes de 5 dalles au même calibre : ce qu'on peut aller chercher, puis ce qui se passe dans le coin
+ const O=[...ma.map(r=>({k:"Marché public",n:r.fields[FMa.nom],p:[r.fields[FMa.lieu],r.fields[FMa.lim]?"remise le "+fShort(r.fields[FMa.lim]):""].filter(Boolean).join(" · ")})),
+  ...op.map(r=>({k:sel(r.fields.fldfLPjafIQOkO1Q0)||"",n:r.fields.fldsRrBQR5NK92xOX,p:r.fields.fldOuZa0m6u3hIPmb||r.fields.fldezhpL23xb2tqGH||"",u:!!r.fields.fldEu011KrscxjUsC}))].slice(0,5);
+ const dO=x=>`<button class="au-t${x.u?" urg":""}" data-go="opportunites"><span>${esc(x.k)}${x.u?" · urgent":""}</span><b>${esc(x.n)}</b><p>${esc(String(x.p).slice(0,110))}</p></button>`;
+ const dE=r=>{const f=r.fields,x=dd(f[FEv.date]);return `<button class="au-t ev" data-go="agenda"><div class="au-ti" data-og="${esc(f[FEv.lien]||"")}"></div><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}${sel(f[FEv.src])?" · "+esc(sel(f[FEv.src])):""}</span><b>${esc(f[FEv.nom])}</b></button>`};
  $("au-n").innerHTML=`<div class="au-mot">${lignes.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
- <div class="au-2"><section><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div>
-  ${(()=>{const L=ma.length?ma.slice(0,3).map(r=>({k:"Marché public",n:r.fields[FMa.nom],p:[r.fields[FMa.lieu],r.fields[FMa.lim]?"remise le "+fShort(r.fields[FMa.lim]):""].filter(Boolean).join(" · ")})):op.slice(0,3).map(r=>({k:sel(r.fields.fldfLPjafIQOkO1Q0)||"",n:r.fields.fldsRrBQR5NK92xOX,p:r.fields.fldOuZa0m6u3hIPmb||r.fields.fldezhpL23xb2tqGH||"",u:!!r.fields.fldEu011KrscxjUsC}));
-   if(!L.length)return '<div class="empty">Aucune fiche pour l\'instant.</div>';const[a,...rest]=L;
-   return `<button class="au-big${a.u?" urg":""}" data-go="opportunites"><span>${esc(a.k)}${a.u?" · urgent":""}</span><b>${esc(a.n)}</b><p>${esc(String(a.p).slice(0,160))}</p></button><div class="au-ms au-ms2">${rest.map(x=>`<button class="au-mi${x.u?" urg":""}" data-go="opportunites"><span>${esc(x.k)}</span><b>${esc(x.n)}</b></button>`).join("")}</div>`})()}</section>
- <section><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div>
-  ${e0?`<button class="au-ev" data-go="agenda"><div class="au-evi" data-og="${esc(e0.fields[FEv.lien]||"")}"><span class="ac-d">${(()=>{const x=dd(e0.fields[FEv.date]);return x?x.getDate()+" "+Ms[x.getMonth()]:""})()}</span></div><b>${esc(e0.fields[FEv.nom])}</b><i>${esc([e0.fields[FEv.lieu],sel(e0.fields[FEv.src])].filter(Boolean).join(" · "))}</i></button>`:""}
-  <div class="au-ms au-ms2">${ev.slice(1,3).map(r=>{const x=dd(r.fields[FEv.date]);return `<button class="au-mi" data-go="agenda"><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}</span><b>${esc(r.fields[FEv.nom])}</b></button>`}).join("")}</div></section></div>`;
+ <section class="au-l"><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div><div class="au-5">${O.map(dO).join("")||'<div class="empty">Aucune fiche pour l\'instant.</div>'}</div></section>
+ <section class="au-l"><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div><div class="au-5">${ev.map(dE).join("")||'<div class="empty">Rien d\'annoncé.</div>'}</div></section>`;
+ if(innerWidth<760)el.querySelectorAll(".au-5").forEach(x=>carrousel(x,170));
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;const img=await ogImage(u);if(img)b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`)});
 }});
@@ -957,13 +977,16 @@ function drawStudio(el){
  requestAnimationFrame(()=>liens(el));
 }
 // les fils : de chaque chapitre vers les textes qu'il nourrit, en pointillé, avec un point à chaque bout
+// une couleur par chapitre : le fil garde la couleur de son chapitre de la mémoire vive jusqu'au texte
+const FILC=["#5E7F9A","#D4A90F","#4D6553","#8E6FA6","#3F8A8C","#E8833A","#B5658A","#6B6D66"];
 function liens(el){const box=el.querySelector(".r4");if(!box)return;let sv=box.querySelector("svg.fils");if(sv)sv.remove();
  if(window.innerWidth<1100)return;const R=box.getBoundingClientRect();
  sv=document.createElementNS("http://www.w3.org/2000/svg","svg");sv.setAttribute("class","fils");sv.setAttribute("width",R.width);sv.setAttribute("height",box.scrollHeight);
  let h="";el.querySelectorAll(".tb[data-vs]").forEach(t=>{const vs=t.dataset.vs?t.dataset.vs.split("|"):[];const tr=t.getBoundingClientRect();
   vs.forEach(v=>{const c=el.querySelector(`.mv[data-v="${CSS.escape(v)}"]`);if(!c)return;const cr=c.getBoundingClientRect();
    const x1=cr.right-R.left,y1=cr.top-R.top+cr.height/2,x2=tr.left-R.left,y2=tr.top-R.top+22,dx=Math.max(40,(x2-x1)*.45);
-   h+=`<g data-fv="${esc(v)}"><path d="M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}" fill="none" stroke="#C9A10F" stroke-width="1.4" stroke-dasharray="4 4"/><circle cx="${x1}" cy="${y1}" r="3.5" fill="#C9A10F"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="#fff" stroke="#C9A10F" stroke-width="1.4"/></g>`})});
+   const k=FILC[(numDe(v)-1+FILC.length)%FILC.length];c.style.setProperty("--fc",k);c.classList.add("fc");
+   h+=`<g data-fv="${esc(v)}"><path d="M${x1} ${y1} C${x1+dx} ${y1},${x2-dx} ${y2},${x2} ${y2}" fill="none" stroke="${k}" stroke-width="1.8" stroke-dasharray="5 4"/><circle cx="${x1}" cy="${y1}" r="4" fill="${k}"/><circle cx="${x2}" cy="${y2}" r="4" fill="#fff" stroke="${k}" stroke-width="1.8"/></g>`})});
  sv.innerHTML=h;box.appendChild(sv)}
 let LRS=0;addEventListener("resize",()=>{clearTimeout(LRS);LRS=setTimeout(()=>{const el=$("p-studio");if(el&&!el.hidden)liens(el)},150)});
 // marque « à relire » les textes du site et du dossier de presse nourris par ce chapitre
