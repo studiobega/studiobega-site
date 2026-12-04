@@ -29,6 +29,20 @@ e = lambda s: html.escape(s or '', quote=False)
 P = json.load(open(DATA / 'projets.json'))
 MAN = json.load(open(DATA / 'photos_manifest.json')) if (DATA / 'photos_manifest.json').exists() else []
 PORTES = [('territoires', 'Territoires'), ('activites', 'Activités'), ('habitat', 'Habitat')]
+# programmes balisés pour les assistants IA (llms.txt, fiche schema.org) : projet (adresse /projets/…/) → familles de programme
+E, L, T, H, C, P = 'événementiel', 'loisirs et activités récréatives', 'tourisme', 'hébergement touristique', 'culture et patrimoine', 'espace public'
+PROGRAMMES_IA = {
+    'centre-evenementiel': [E, L, P], 'cinema-plaza': [E, C, L], 'lumiere-sur-le-chateau': [E, C, T],
+    'marque-ta-voie': [E, C, L], 'voliere-touristique': [L, T], 'site-du-football-de-sibret': [L, P],
+    'tour-a-tour': [L, T], 'plis-de-famenne': [L, T, P], 'passerelle-de-frahan': [L, T, P],
+    'esplanade-du-chateau': [T, C, P], 'parking-du-bastogne-war-museum': [T, C], 'centre-d-interpretation': [C, T],
+    'lavoir-de-thibessart': [C, P], 'hotel-de-ville-reinvente': [C, P], 'le-long-point': [C, P],
+    'gites-atelier-et-maison': [H, T], 'gite-de-prestige': [H, T], 'batisse-ardennaise-en-gite': [H, T],
+    'ferme-en-logements-touristiques': [H, T], 'horeca-et-logements-touristiques': [H, T],
+    'grand-rue': [P], 'axe-de-noirefontaine': [P],
+}
+ORDRE_PROGRAMMES = [E, L, T, H, C, P]
+
 PKEY = {n: k for k, n in PORTES}
 # anciennes valeurs de « Site · Porte », au cas où une ligne n'a pas été rebasculée
 PKEY.update({'Communes': 'territoires', 'Hôtellerie & commerces': 'activites', 'Promotion': 'habitat', 'Maisons': 'habitat'})
@@ -443,6 +457,7 @@ if V2:
                "image": ['https://studiobega.be' + abs_(x[0]).split('?')[0] for x in PICS[q['id']][:4]],
                "creator": {"@id": "https://studiobega.be/#studio"}, "publisher": {"@id": "https://studiobega.be/#studio"},
                "isPartOf": {"@id": "https://studiobega.be/#site"}}
+        if PROGRAMMES_IA.get(q['id']): _ld["keywords"] = ', '.join(PROGRAMMES_IA[q['id']])
         if lieu: _ld["contentLocation"] = {"@type": "Place", "name": lieu, "address": {"@type": "PostalAddress", "addressLocality": lieu, "addressCountry": "BE"}}
         if ph(q.get('etat')): _ld["creativeWorkStatus"] = ph(q['etat'])
         _y = re.findall(r'(?:19|20)\d\d', ph(q.get('annee')) or '')
@@ -503,6 +518,10 @@ if V2:
            '- [Questions](https://studiobega.be/questions/) : les réponses courtes sur le studio', '',
            '## Projets']
     _lt += [f"- [{ph(q['nom'])} — {ph(q['lieu'])}](https://studiobega.be/projets/{q['id']}/)" + (f" : {ph(q['cle'])}" if ph(q['cle']) else '') for q in tous]
+    _lt += ['', '## Par programme', '']
+    for _g in ORDRE_PROGRAMMES:
+        _ps = [q for q in tous if _g in PROGRAMMES_IA.get(q['id'], [])]
+        if _ps: _lt.append(f"- {_g[0].upper() + _g[1:]} : " + ', '.join(f"[{ph(q['nom'])} — {ph(q['lieu'])}](https://studiobega.be/projets/{q['id']}/)" for q in _ps))
     _lt += ['', '## Ailleurs', '- [LinkedIn](https://be.linkedin.com/company/studiobega)', '- [Instagram](https://www.instagram.com/studio_bega_/)', '- [Facebook](https://www.facebook.com/studiobega.be)']
     _lt.insert(_lt.index('## Projets'), '- [Tout le contenu en texte](https://studiobega.be/llms-full.txt) : chaque projet en entier, et le manifeste')
     (DIST / 'llms.txt').write_text('\n'.join(_lt) + '\n')
@@ -515,6 +534,7 @@ if V2:
         for q in [q for q in tous if q['pk'] == k]:
             _lf += ['', f"### {ph(q['nom'])} — {ph(q['lieu'])}", f"https://studiobega.be/projets/{q['id']}/",
                     ' · '.join(x for x in (ph(q.get('type')), ph(q.get('annee')), ph(q.get('etat'))) if x)]
+            if PROGRAMMES_IA.get(q['id']): _lf.append('Programme : ' + ', '.join(PROGRAMMES_IA[q['id']]))
             for lab, key in (('Demandé', 'dem'), ('La clé', 'cle'), ('Sorti', 'sorti'), ('En détail', 'para')):
                 if ph(q.get(key)): _lf.append(f"{lab} : {ph(q[key]).strip()}")
     _lf += ['', '## Questions'] + [x for q_, a_ in _FQ for x in ('', f'### {q_}', a_)]
