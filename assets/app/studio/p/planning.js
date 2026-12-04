@@ -33,6 +33,8 @@ function stepStyle(st,s,e,today){
 }
 
 /* ---------- état de la page (garde l'onglet, l'échelle, les dossiers repliés entre deux visites) ---------- */
+function quiLu(){try{const u=JSON.parse(localStorage.getItem("bega_daily_ui")||"{}");return ["h","b"].includes(u.qui)?u.qui:"a"}catch(_){return "a"}}
+function quiMet(v){try{const u=JSON.parse(localStorage.getItem("bega_daily_ui")||"{}");u.qui=v;localStorage.setItem("bega_daily_ui",JSON.stringify(u))}catch(_){}}
 const S={tab:"engage",zoom:"a",only:null,closed:{},drag:null,pending:{},first:true};
 try{const o=JSON.parse(localStorage.getItem("bega_planning")||"{}");if(o.tab)S.tab=o.tab;if(o.zoom)S.zoom=o.zoom;if(o.closed)S.closed=o.closed}catch(_){}
 const garder=()=>{try{localStorage.setItem("bega_planning",JSON.stringify({tab:S.tab,zoom:S.zoom,closed:S.closed}))}catch(_){}};
@@ -111,12 +113,16 @@ function css(){if(document.getElementById("css-planning"))return;const s=documen
 /* ---------- données ---------- */
 async function lireTout(frais){
  const o={frais:frais?1:0};
- const [recs,projs]=await Promise.all([
+ const [recs,projs,taches]=await Promise.all([
   B.lire(TE,{filterByFormula:`{${F.start}}!=''`,"fields[]":Object.values(F)},o),
-  B.lire(TP,{"fields[]":Object.values(P)},o).catch(()=>[])]);
+  B.lire(TP,{"fields[]":Object.values(P)},o).catch(()=>[]),
+  B.lire("tbloVXzfGfWUXzs1s",{filterByFormula:"NOT({fldhCQKDuj3Wt8FOC})","fields[]":["fldaKecye4WvUyMWs","fldnMIofUvLenDhLW","fldvmpGdCvCplx92p"]},o).catch(()=>[])]);
  const proj={};projs.forEach(r=>{const f=r.fields,ph=f[P.photos];
   proj[r.id]={code:str(f[P.code]),nom:String(f[P.nom]||f[P.site]||"").split("\n")[0],statut:B.sel(f[P.statut]),suivi:B.sel(f[P.suivi]),gest:B.sel(f[P.gest]),arch:!!f[P.arch],
    photo:ph&&ph[0]?((ph[0].thumbnails&&(ph[0].thumbnails.large||ph[0].thumbnails.small)||{}).url||ph[0].url):""}});
+ // qui travaille sur quel dossier : les tâches ouvertes (À faire) + le gestionnaire
+ Object.values(proj).forEach(p=>{p.qui={h:/h[ée]lo/i.test(p.gest),b:/benj/i.test(p.gest)}});
+ taches.forEach(r=>{const f=r.fields;(f.fldaKecye4WvUyMWs||[]).forEach(d=>{const id=typeof d==="string"?d:d.id,p=proj[id];if(!p)return;if(f.fldnMIofUvLenDhLW)p.qui.b=true;if(f.fldvmpGdCvCplx92p)p.qui.h=true})});
  const info={},kids={};
  recs.forEach(r=>{const f=r.fields,s0=toDay(f[F.start]);if(s0===null)return;
   const e0=toDay(f[F.end]);const full=String(f[F.label]||"");const parts=full.split(" – ");
@@ -160,7 +166,9 @@ function vue(){
   return{name,list,pid:(list.find(x=>x.pid)||{}).pid||"",min:Math.min(...list.map(x=>x.s)),max:Math.max(...list.map(x=>x.e)),total:list.reduce((t,x)=>t+x.amount,0),et:etats[name]||{w:"Terminé",why:""}}})
   .sort((a,b)=>a.name.localeCompare(b.name,"fr",{numeric:true}));
  const counts={};groups.forEach(g=>counts[g.et.w]=(counts[g.et.w]||0)+1);
- const visible=S.only?groups.filter(g=>g.et.w===S.only):groups;
+ const qui=quiLu();
+ const parQui=qui==="a"?groups:groups.filter(g=>{const p=D.proj[g.pid];return p&&p.qui&&p.qui[qui]});
+ const visible=S.only?parQui.filter(g=>g.et.w===S.only):parQui;
  let lo=today-30,hi=today+180;steps.forEach(s=>{if(s.s<lo)lo=s.s;if(s.e>hi)hi=s.e});
  const a=new Date(lo*DAY),b=new Date(hi*DAY);
  const start=Math.round(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/DAY),end=Math.round(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+2,1)/DAY);
@@ -185,7 +193,7 @@ function draw(){
  const tot=visible.reduce((t,g)=>t+g.list.filter(x=>x.e>=ex0&&x.e<=ex1).reduce((a,x)=>a+x.amount,0),0);
  const exLab="exercice "+String(y0).slice(2)+"-"+String(y0+1).slice(2);
   const kpi=(v,l,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div></div>`;
- let h=`<div class="ph"><h1>Au quotidien</h1><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Par projet</button><button aria-pressed="true">Planning</button></div></div>
+ let h=`<div class="ph"><h1>Au quotidien</h1><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Par projet</button><button aria-pressed="true">Planning</button></div><div class="seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${quiLu()===k}">${k!=="a"?`<i class="gs" style="background:${k==="h"?C.helo:C.ben};margin-right:6px"></i>`:""}${l}</button>`).join("")}</div></div>
  <div class="kpis pl-kpis">${kpi(visible.length,"dossiers "+(S.tab==="offres"?"en offre":S.tab==="tout"?"au planning":"engagés"))}
  ${kpi(B.eur(tot),"HTVA prévus · "+exLab)}</div>
  <div class="pl-bar"><div class="seg" role="tablist" aria-label="Étapes affichées">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div>
@@ -250,6 +258,7 @@ function goToday(n){const sc=EL.querySelector(".pl-scroll");if(!sc||!V)return;
 function bindTop(){
  EL.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.first=true;garder();draw()});
  EL.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{S.zoom=b.dataset.zoom;S.first=true;garder();draw()});
+ EL.querySelectorAll("[data-qui]").forEach(b=>b.onclick=()=>{quiMet(b.dataset.qui);draw()});
  EL.querySelectorAll("[data-only]").forEach(b=>b.onclick=()=>{S.only=S.only===b.dataset.only?null:b.dataset.only;draw()});
  const t=EL.querySelector("[data-today]");if(t)t.onclick=goToday;
 }

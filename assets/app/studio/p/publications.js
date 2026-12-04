@@ -27,6 +27,7 @@ const dateLongue=s=>{const d=B.dd(s);return d?B.J[d.getDay()]+" "+d.getDate()+" 
 
 function css(){if(document.getElementById("css-publications"))return;const s=document.createElement("style");s.id="css-publications";s.textContent=`
 .publications-g{display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.publications-t{position:relative}.pub-x{position:absolute;top:8px;right:8px;z-index:3;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);border:1px solid rgba(21,22,19,.12);display:grid;place-items:center;color:#151613;opacity:0;transition:opacity .12s}.publications-t:hover .pub-x,.publications-t:focus-within .pub-x{opacity:1}.pub-x:hover{color:#C2410C;border-color:#C2410C}@media (hover:none){.pub-x{opacity:.85}}
 .publications-t{display:flex;flex-direction:column;text-align:left;padding:0;margin:0;background:#fff;border:1px solid rgba(21,22,19,.09);border-radius:12px;overflow:hidden;color:inherit;font:inherit;cursor:pointer;transition:border-color .15s}
 .publications-t:hover{border-color:rgba(21,22,19,.22)}
 .publications-t:focus-visible{outline:2px solid var(--y);outline-offset:2px}
@@ -98,7 +99,7 @@ function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m)&&!(es
 const TEINTES=["#B9C7B2","#C9D6E6","#D8D2C2","#D9C8E3"];
 const teinte=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return TEINTES[Math.abs(h)%TEINTES.length]};
 function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r);
- return `<button class="publications-t" data-id="${r.id}"><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><q>${esc(a.ph)}</q><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
+ return `<button class="publications-t" data-id="${r.id}"><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><q>${esc(a.ph)}</q><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
   <div class="bd"><div class="ap">${esc(a.ph)}</div>${a.reste?`<div class="ex">${esc(a.reste)}</div>`:""}
   <div class="ft"><h3>${esc(txt(r,F.titre)||"Sans titre")}</h3><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
 
@@ -162,11 +163,14 @@ B.page("publications",{charger:async(el,B)=>{css();
   el.innerHTML=`<div class="ph"><h1>Publications</h1><button class="btn" data-nouv style="min-height:44px">+ Nouvelle publication</button></div>
   ${nonPub.length?`<div class="publications-g">${nonPub.map(r=>tuile(r,pp)).join("")}</div>`:`<div class="empty">Aucune publication proposée.</div>`}
   ${publies.length?`<details class="publications-pub"${S.publies?" open":""}><summary>Publiées · ${publies.length}</summary><div class="publications-g">${publies.map(r=>tuile(r,pp)).join("")}</div></details>`:""}`;
-  el.querySelectorAll(".publications-t").forEach(b=>b.onclick=()=>ouvrir(b.dataset.id));
+  el.querySelectorAll(".publications-t").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-del]");if(x){e.stopPropagation();suppr(x.dataset.del);return}ouvrir(b.dataset.id)});
   el.querySelector("[data-nouv]").onclick=nouvelle;
   const d=el.querySelector(".publications-pub");if(d)d.ontoggle=()=>{S.publies=d.open};
  }
 
+ // suppression directe depuis la tuile (la croix au survol), annulable par « Revenir en arrière »
+ async function suppr(id){const i=pubs.findIndex(x=>x.id===id);if(i<0)return;const r=pubs[i];pubs.splice(i,1);dessiner();
+  try{await B.supprimer(T,id,{prev:r.fields,label:"Publication « "+(txt(r,F.titre)||"sans titre").slice(0,30)+" » supprimée"})}catch(_){pubs.splice(i,0,r);dessiner();B.toast("Pas pu supprimer")}}
  async function maj(r,fields,label){const prev={};Object.keys(fields).forEach(k=>prev[k]=r.fields[k]===undefined?null:r.fields[k]);
   try{await B.ecrire(T,r.id,fields,{label,prev});Object.keys(fields).forEach(k=>{const v=fields[k];if(v===null||v===false||v==="")delete r.fields[k];else r.fields[k]=v});}
   catch(_){B.toast("La modification n'a pas été enregistrée. Vérifie la connexion.")}

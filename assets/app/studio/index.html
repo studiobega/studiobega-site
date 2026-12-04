@@ -298,6 +298,37 @@ h2.sec{margin:22px 0 10px}
 .ac-d{position:absolute;left:10px;bottom:10px;background:#fff;border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600;z-index:1}
 .ac-b{padding:12px 15px 15px}.ac-b h3{margin:0 0 4px;font-size:15.5px;font-weight:600;line-height:1.3}.ac-b p{margin:6px 0 0;font-size:13.5px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .au-mot{font-size:19px;line-height:1.45;max-width:560px;margin:34px 0 14px;color:var(--ink)}
+
+/* v4 : Aujourd'hui, Opportunités en lignes de blocs */
+.au-wx{display:flex!important;align-items:center;gap:12px}.au-wx>div{display:flex;flex-direction:column}
+.au-mot{font-size:21px;line-height:1.4;margin:34px 0 22px;font-weight:500}.au-mot div:last-child{color:var(--mut);font-weight:400}
+.au-2{display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1100px}@media (max-width:820px){.au-2{grid-template-columns:1fr}}
+.au-sh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}.au-sh b{font-size:15px}
+.lnk{background:none;border:0;color:var(--mut);font:inherit;font-size:13.5px;cursor:pointer;padding:4px}.lnk:hover{color:var(--ink)}
+.au-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.au-ms2{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:10px}
+.au-mi{display:flex;flex-direction:column;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px;min-height:112px;font:inherit;color:inherit;cursor:pointer}
+.au-mi:hover,.au-ev:hover{border-color:rgba(21,22,19,.28)}
+.au-mi span{font-size:12px;color:var(--mut)}.au-mi b{font-size:14.5px;line-height:1.3}.au-mi i{font-style:normal;font-size:12.5px;color:var(--mut);margin-top:auto}
+.au-ev{display:flex;flex-direction:column;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;padding:0;width:100%;font:inherit;color:inherit;cursor:pointer}
+.au-evi{aspect-ratio:21/9;background:#EEEEEA;position:relative}.au-evi img{width:100%;height:100%;object-fit:cover;display:block}
+.au-ev b{padding:11px 14px 2px;font-size:15px}.au-ev i{font-style:normal;padding:0 14px 12px;font-size:13px;color:var(--mut)}
+.ol{margin-bottom:34px}.ol-h{display:flex;align-items:center;gap:16px}.ol-h .dayhead{margin:0}
+.ol-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
+.ob{display:flex!important;flex-direction:column;gap:8px;min-height:380px;padding:18px!important;text-align:left;cursor:pointer}
+.ob.pret{border-color:rgba(227,185,21,.7)!important}.ob.mq{min-height:300px}.ob.mq.fort{border-color:rgba(227,185,21,.7)!important}
+.ob-k{font-size:12.5px;color:var(--mut)}.ob h3{margin:0;font-size:19px;font-weight:600;line-height:1.25}
+.ob-m{font-size:13.5px;color:var(--mut)}
+.ob-p{margin:0;font-size:13.5px;line-height:1.5;color:#3d3f39;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.ob-mail{background:#F6F6F3;border-radius:10px;padding:12px 13px;font-size:13px;line-height:1.5;display:flex;flex-direction:column;gap:6px;flex:1;overflow:hidden;max-height:190px;-webkit-mask-image:linear-gradient(#000 70%,transparent)}
+.ob-mail b{font-size:13.5px}.ob-mail span{white-space:pre-line;color:#4a4c45}.ob-mail.vide{color:var(--mut);-webkit-mask-image:none;flex:0}
+.ob-f{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:auto}.ob-c{font-size:12.5px;color:var(--mut)}.ob-c.manque{color:#C2410C}
+.pill.r{background:#FDE7DC;color:#C2410C}
+.fo-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media (max-width:640px){.fo-2{grid-template-columns:1fr}}
+.field input.manque{border-color:#C2410C!important;background:#FFF7F3}.field input.manque::placeholder{color:#C2410C}
+.fo-mail{max-height:240px}
+.fo-ia{display:flex;gap:8px;margin:4px 0 12px}.fo-ia input{flex:1;min-height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;font-size:14.5px}
+.fo-act{border-top:1px solid var(--line);padding-top:14px}.fo-act .sp{flex:1}.btn.ghost{background:none;border-color:transparent;color:var(--mut)}
+.m-r{background:#F6F6F3;border-radius:10px;padding:14px 15px;font-size:14.5px;line-height:1.55;margin-top:8px}
 </style>
 </head>
 <body>
@@ -391,6 +422,11 @@ async function brut(t,a,body,q){
  const r=await fetch(API,{method:"POST",body:fd});if(!r.ok)throw"err";const j=await r.json();if(j&&j.error)throw j.error;vider(t);return j;
 }
 async function unRec(t,id){const L=await lire(t,{filterByFormula:`RECORD_ID()='${id}'`},{frais:1});return L[0]}
+// Claude dans l'app (Make → Claude) et envoi depuis contact@ (Make → SMTP Infomaniak)
+async function ia(prompt){const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"claude",p:prompt})});if(!r.ok)throw"err";const j=await r.json();return String(j.texte||"").trim()}
+const SIGN=`<p style="margin-top:22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#151613"><b style="font-size:15px">BEGA</b><span style="color:#E3B915;font-size:18px">&#9679;</span><br>Stratégie &amp; architecture des lieux<br>Studio BEGA - 43, rue Simon – 6990 Hotton<br>0474 63 43 09<br><b>studiobega.be</b></p>`;
+async function envoyerMail(to,sujet,texte){const h=`<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#151613">${esc(texte).replace(/\n/g,"<br>")}</div>`+SIGN;
+ const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"mail",to,s:sujet,h})});if(!r.ok)throw"err";return true}
 async function web(url){const r=await fetch(API+"?"+new URLSearchParams({k:K,a:"web",u:url}));if(!r.ok)throw"err";return r.text()}
 
 /* ---------- annuler : chaque écriture garde de quoi revenir en arrière ---------- */
@@ -525,7 +561,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04n";
+const VERSION="2026-12-04o";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -538,7 +574,7 @@ const VERSION="2026-12-04n";
    Classes CSS : .ph .sub .card .grid(--min) .kpis .kpi .seg .sec .meta .row .chip .pill(.y .r .g .m) .btn(.y) .empty .task .vg
    ====================================================================================== */
 const COUL={facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"}; // mêmes couleurs dans tous les graphiques
-const BEGA=window.BEGA={COUL,page:(id,def)=>{DEF[id]=def},lire,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,web,go,recharger,G,GR,BASE};
+const BEGA=window.BEGA={COUL,page:(id,def)=>{DEF[id]=def},lire,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,ia,envoyerMail,web,go,recharger,G,GR,BASE};
 
 /* ======================================================================================
    PAGES DU CŒUR (v2, 4 déc. 2026) — règle : titre, au plus 3-4 chiffres, l'essentiel, un peu de secondaire. Rien d'autre.
@@ -555,41 +591,58 @@ function etat(f){const n=days(f[FSt.pour]);if(n!=null&&n<0)return"retard";if(f[F
 function promptTache(r){const f=r.fields;return `Tâche BEGA à faire avec toi : « ${f[FSt.nom]} »\n\n${f[FSt.amene]?"Pourquoi : "+f[FSt.amene]+"\n\n":""}${f[FSt.avec]?"Notes : "+f[FSt.avec]+"\n\n":""}Charge d'abord le skill bega (Mode d'emploi). Quand c'est fait, coche « Fait » sur la ligne ${r.id} de Vision BEGA · étapes (base ${BASE}, table ${T.etapes}).`}
 
 /* ---------- AUJOURD'HUI : la météo, l'Ourthe, et une bonne nouvelle s'il y en a une ---------- */
+// petite icône météo en couleur douce (soleil jaune BEGA, nuage gris-bleu, pluie bleue)
+function wxIcon(c){const sun='<circle cx="22" cy="20" r="9" fill="#E3B915"/>',cl='<path d="M17 40h26a9 9 0 0 0 0-18 12 12 0 0 0-23 3 7.5 7.5 0 0 0-3 15z" fill="#C9D3D6"/>',
+ rain='<path d="M22 44l-3 7M31 44l-3 7M40 44l-3 7" stroke="#5E7F9A" stroke-width="2.6" stroke-linecap="round"/>',snow='<g fill="#9FB0B4"><circle cx="21" cy="48" r="2"/><circle cx="30" cy="51" r="2"/><circle cx="39" cy="48" r="2"/></g>';
+ const g=c===0?'<circle cx="30" cy="30" r="12" fill="#E3B915"/>':c<=2?sun+cl:c<=48?cl:c<=67||(c>=80&&c<=82)?cl+rain:c<=77||c<=86?cl+snow:cl+rain;
+ return `<svg viewBox="0 0 60 60" width="64" height="64" aria-hidden="true">${g}</svg>`}
 BEGA.page("aujourdhui",{charger:async(el)=>{
  const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
  el.innerHTML=`<div class="au"><div class="au-d">${cap(fDay(iso()))} · Hotton</div><h1 class="au-h">${salut} Benjamin</h1>
- <div class="au-row"><div class="au-f"><b id="au-t">—</b><span id="au-tl">météo</span></div><div class="au-f"><b id="au-o">—</b><span id="au-ol">l'Ourthe à Hotton</span></div></div>
+ <div class="au-row"><div class="au-f au-wx"><span id="au-i"></span><div><b id="au-t">—</b><span id="au-tl">météo</span></div></div><div class="au-f"><b id="au-o">—</b><span id="au-ol">l'Ourthe à Hotton</span></div></div>
  <div id="au-n"></div></div>`;
- meteo().then(w=>{if(!w||!w.current)return;$("au-t").textContent=Math.round(w.current.temperature_2m)+"°";
+ meteo().then(w=>{if(!w||!w.current)return;$("au-i").innerHTML=wxIcon(w.current.weather_code);$("au-t").textContent=Math.round(w.current.temperature_2m)+"°";
   $("au-tl").textContent=WMO(w.current.weather_code)+" · "+Math.round(w.daily.temperature_2m_min[0])+"° / "+Math.round(w.daily.temperature_2m_max[0])+"°"}).catch(()=>{});
  ourthe().then(o=>{if(!o||!o.length)return;const L=o[o.length-1],a=o.find(p=>p.t>=L.t-864e5)||o[0],dc=Math.round((L.h-a.h)*100);
   $("au-o").textContent=L.h.toFixed(2).replace(".",",")+" m";$("au-ol").textContent="l'Ourthe à Hotton · "+(dc===0?"stable":(dc>0?"+":"−")+Math.abs(dc)+" cm en 24 h")}).catch(()=>{});
- // bonnes nouvelles : un marché du jour à fort intérêt pour BEGA (les réponses positives aux offres viendront ici aussi)
- const ma=await lire(T.marches,{filterByFormula:`AND(IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-2,'days')),{${FMa.int}}='Fort')`}).catch(()=>[]);
- const bn=ma.slice(0,2);
- // le petit mot du jour : s'il ne tombe rien, on va le chercher
- const [pr,ev]=await Promise.all([lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"{fldCitVqT92WWqy9D}='Fiche prête'","fields[]":["fldsRrBQR5NK92xOX"]}).catch(()=>[]),
-  lire(T.events,{filterByFormula:`IS_AFTER({${FEv.date}},TODAY())`,"sort[0][field]":FEv.date,maxRecords:1,"fields[]":[FEv.nom,FEv.date]}).catch(()=>[])]);
+ const [ma,op,ev]=await Promise.all([
+  lire(T.marches,{filterByFormula:`AND(IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-2,'days')),{${FMa.int}}='Fort')`}).catch(()=>[]),
+  lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"AND({fldCitVqT92WWqy9D}!='Classé',{fldCitVqT92WWqy9D}!='Envoyé',{fldqYJS21llsX9K4F}!='')"}).catch(()=>[]),
+  lire(T.events,{filterByFormula:`IS_AFTER({${FEv.date}},TODAY())`,"sort[0][field]":FEv.date,maxRecords:3}).catch(()=>[])]);
+ // les phrases clés : ce qui est tombé, sinon ce qu'on peut aller chercher
+ const lignes=ma.length?[`${ma.length} marché${ma.length>1?"s":""} pour BEGA.`,"À regarder ce matin."]:["Rien n'est tombé tout seul.",op.length?`${op.length} fiche${op.length>1?"s":""} prête${op.length>1?"s":""} à partir.`:"Le bon moment pour créer une opportunité.","On va le chercher."];
+ const mini=r=>{const f=r.fields;return `<button class="au-mi" data-go="opportunites"><span>${esc(sel(f.fldfLPjafIQOkO1Q0)||"")}</span><b>${esc(f.fldsRrBQR5NK92xOX)}</b><i>${esc(String(f.fldezhpL23xb2tqGH||"").slice(0,60))}</i></button>`};
+ const mma=r=>`<button class="au-mi" data-go="opportunites"><span>Marché public</span><b>${esc(r.fields[FMa.nom])}</b><i>${esc(r.fields[FMa.lieu]||"")}</i></button>`;
  const e0=ev[0];
- const mot=bn.length?"":`<p class="au-mot">${pr.length?`Rien n'est tombé tout seul aujourd'hui. Pas grave : ${pr.length} fiche${pr.length>1?"s sont prêtes":" est prête"} à partir, on va le chercher.`:"Aucune nouvelle directe aujourd'hui. Le bon moment pour créer une opportunité."}</p>
- <div class="row"><button class="btn y" data-go="opportunites">Aller aux opportunités</button>${e0?`<button class="btn" data-go="agenda">Dans le coin : ${esc(String(e0.fields[FEv.nom]).split(" · ")[0].slice(0,40))}, le ${fShort(e0.fields[FEv.date])}</button>`:""}</div>`;
- $("au-n").innerHTML=mot+(bn.length?`<div class="au-nl">Bonne nouvelle</div>`+bn.map(r=>`<button class="au-news" data-go="opportunites"><b>${esc(r.fields[FMa.nom])}</b><span>Marché public · ${esc([r.fields[FMa.lieu],r.fields[FMa.lim]?"remise le "+fShort(r.fields[FMa.lim]):""].filter(Boolean).join(" · "))}</span></button>`).join(""):"");
+ $("au-n").innerHTML=`<div class="au-mot">${lignes.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
+ <div class="au-2"><section><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div>
+  <div class="au-ms">${(ma.length?ma.slice(0,3).map(mma):op.slice(0,3).map(mini)).join("")||'<div class="empty">Aucune fiche pour l\'instant.</div>'}</div></section>
+ <section><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Actualité</button></div>
+  ${e0?`<button class="au-ev" data-go="agenda"><div class="au-evi" data-og="${esc(e0.fields[FEv.lien]||"")}"><span class="ac-d">${(()=>{const x=dd(e0.fields[FEv.date]);return x?x.getDate()+" "+Ms[x.getMonth()]:""})()}</span></div><b>${esc(e0.fields[FEv.nom])}</b><i>${esc([e0.fields[FEv.lieu],sel(e0.fields[FEv.src])].filter(Boolean).join(" · "))}</i></button>`:""}
+  <div class="au-ms au-ms2">${ev.slice(1,3).map(r=>{const x=dd(r.fields[FEv.date]);return `<button class="au-mi" data-go="agenda"><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}</span><b>${esc(r.fields[FEv.nom])}</b></button>`}).join("")}</div></section></div>`;
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+ el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;const img=await ogImage(u);if(img)b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`)});
 }});
 
-/* ---------- OPPORTUNITÉS : tout ce qui n'existe pas encore — marchés publics | fiches (ciblées, campagnes & presse, événements) ---------- */
+/* ---------- OPPORTUNITÉS : une ligne par famille (marchés publics, prospection ciblée, campagnes et presse, événements), des blocs comme les publications ---------- */
 const TOP="tbl6uPh1Xi9D6fFSA";
 const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",notes:"fld5Qj8jEsOSqpdiv"};
-const STO=["Idée","Fiche prête","Envoyé","Réponse","Classé"];
 let MA=[],DAYS=[],di=0,OP=[],TXO=[];
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
 const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
+const campagne=r=>["Campagne","Presse"].includes(sel(r.fields[FO.type]));
 // le mail d'une fiche : son propre texte, sinon le modèle lié dans Textes (« Texte : … » dans Notes)
 function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",corps:f[FO.mail],modele:false};
  const m=String(f[FO.notes]||"").match(/Texte\s*:\s*(.+)/i);if(!m)return{objet:f[FO.objet]||"",corps:"",modele:false};
  const t=TXO.find(x=>String(x.fields[FTx.nom]).toLowerCase()===m[1].trim().toLowerCase());if(!t)return{objet:"",corps:"",modele:false};
  let s=String(t.fields[FTx.texte]||"").split("\n→")[0];const ob=(s.match(/^Objet\s*:\s*(.+)$/im)||[])[1]||"";s=s.replace(/^Objet\s*:[^\n]*\n+/i,"").trim();
  return{objet:f[FO.objet]||ob,corps:s,modele:m[1].trim()}}
+// où en est la fiche : déduit des faits, jamais coché à la main (Envoyé est posé par l'envoi lui-même)
+function etat(r){const f=r.fields,st=sel(f[FO.statut]),m=mailDe(r);
+ if(["Envoyé","Réponse","Classé"].includes(st))return{t:st+(st==="Envoyé"&&f[FO.pour]?"":""),c:st==="Réponse"?"g":""};
+ if(!m.corps)return{t:"Mail à rédiger",c:"r"};
+ if(!campagne(r)&&!f[FO.email])return{t:f[FO.tel]?"Mail à trouver · on peut appeler":"Contact à trouver",c:"r"};
+ return{t:campagne(r)?"Modèle prêt":"Prête à partir",c:"y"}}
 BEGA.page("opportunites",{charger:async(el)=>{
  [MA,OP,TXO]=await Promise.all([lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),
   lire(TOP,{filterByFormula:`{${FO.statut}}!='Classé'`}),lire(T.textes,{})]);
@@ -597,66 +650,84 @@ BEGA.page("opportunites",{charger:async(el)=>{
 function drawOpp(el){
  const d=DAYS[di],L=d?dayList(d):[];
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
-  return `<button class="card mq${it==="Fort"?" fort":""}" data-m="${r.id}"><h4>${esc(f[FMa.nom])}</h4><div class="meta">${esc(f[FMa.lieu]||"")}${lim?` · remise ${fShort(lim)}`:""}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}</div><div class="meta">intérêt ${esc(it.toLowerCase())}${sel(f[FMa.suite])?" · "+esc(sel(f[FMa.suite]).toLowerCase()):""}</div></button>`};
- const tuile=r=>{const f=r.fields,m=mailDe(r),st=sel(f[FO.statut])||"Idée",n=f[FO.pour]?days(f[FO.pour]):null;
-  return `<button class="card ot${st==="Fiche prête"?" pret":""}" data-o="${r.id}"><div class="ot-h"><h3>${esc(f[FO.cible])}</h3><span class="pill${st==="Fiche prête"?" y":st==="Réponse"?" g":""}">${esc(st)}</span></div>
-  ${f[FO.pq]?`<p>${esc(f[FO.pq])}</p>`:""}
-  <div class="meta">${[m.corps?"mail prêt":"mail à écrire",f[FO.pour]?(n<0?"échéance passée":"pour le "+fShort(f[FO.pour])):"",f[FO.contact]||""].filter(Boolean).join(" · ")}</div></button>`};
- const grp=(titre,types)=>{const G=OP.filter(r=>types.includes(sel(r.fields[FO.type]))).sort((a,b)=>STO.indexOf(sel(b.fields[FO.statut]))-STO.indexOf(sel(a.fields[FO.statut]))||String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
-  return `<h2 class="sec">${titre} <span class="n">${G.length}</span></h2><div class="ot-g">${G.map(tuile).join("")||'<div class="meta">—</div>'}</div>`};
+  return `<button class="card ob mq${it==="Fort"?" fort":""}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
+  <div class="ob-m">${esc(f[FMa.lieu]||"")}${lim?`<br>remise le ${fShort(lim)}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
+  ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).slice(0,260))}</p>`:""}
+  <div class="ob-f"><span class="pill${it==="Fort"?" y":""}">intérêt ${esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
+ const bloc=r=>{const f=r.fields,m=mailDe(r),e=etat(r),n=f[FO.pour]?days(f[FO.pour]):null;
+  return `<div class="card ob${e.c==="y"?" pret":""}" data-o="${r.id}" role="button" tabindex="0"><div class="ob-k">${esc(sel(f[FO.type]))}${f[FO.pour]?` · ${n<0?"échéance passée":"pour le "+fShort(f[FO.pour])}`:""}</div>
+  <h3>${esc(f[FO.cible])}</h3>
+  ${f[FO.pq]?`<p class="ob-p">${esc(f[FO.pq])}</p>`:""}
+  ${m.corps?`<div class="ob-mail"><b>${esc(m.objet||"Sans objet")}</b><span>${esc(m.corps.slice(0,320))}</span></div>`:`<div class="ob-mail vide">Le mail n'est pas encore écrit.</div>`}
+  <div class="ob-f"><span class="pill ${e.c}">${esc(e.t)}</span>${!campagne(r)?`<span class="ob-c${f[FO.email]||f[FO.tel]?"":" manque"}">${esc(f[FO.contact]||"contact à trouver")}</span>`:""}</div></div>`};
+ const ligne=(titre,types,vide)=>{const G=OP.filter(r=>types.includes(sel(r.fields[FO.type]))).sort((a,b)=>String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
+  return `<section class="ol"><h2 class="sec">${titre}</h2><div class="ol-g">${G.map(bloc).join("")||`<div class="empty">${vide}</div>`}</div></section>`};
  el.innerHTML=`<div class="ph"><h1>Opportunités</h1><button class="btn y" id="op-new">+ Nouvelle opportunité</button></div>
- <div class="op3"><section><h2 class="sec">Marchés publics</h2>
-  ${!d?'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>':`<div class="dayhead"><button class="arrow" id="older" ${di>=DAYS.length-1?"disabled":""} aria-label="Jour précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="arrow" id="newer" ${di===0?"disabled":""} aria-label="Jour suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><b>${cap(fDay(d))}</b></div>
-  ${L.map(mk).join("")||'<div class="empty">Rien d\'auteur de projet ce jour-là.</div>'}`}
- </section><section>${grp("Prospection ciblée",["Ciblée"])}${grp("Campagnes et presse",["Campagne","Presse"])}${grp("Événements",["Événement"])}</section></div>`;
+ <section class="ol"><div class="ol-h"><h2 class="sec">Marchés publics</h2>${d?`<div class="dayhead"><button class="arrow" id="older" ${di>=DAYS.length-1?"disabled":""} aria-label="Jour précédent"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>${cap(fDay(d))}</b><button class="arrow" id="newer" ${di===0?"disabled":""} aria-label="Jour suivant"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>`:""}</div>
+ <div class="ol-g">${!d?'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>':L.map(mk).join("")||'<div class="empty">Rien pour un auteur de projet ce jour-là.</div>'}</div></section>
+ ${ligne("Prospection ciblée",["Ciblée"],"Aucune cible pour l'instant.")}${ligne("Campagnes et presse",["Campagne","Presse"],"Aucune campagne.")}${ligne("Événements",["Événement"],"Aucun événement à saisir.")}`;
  const o=$("older"),n=$("newer");if(o)o.onclick=()=>{di++;drawOpp(el)};if(n)n.onclick=()=>{di--;drawOpp(el)};
  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
- el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>fiche(OP.find(x=>x.id===b.dataset.o),el));
+ el.querySelectorAll("[data-o]").forEach(b=>{const go=()=>fiche(OP.find(x=>x.id===b.dataset.o),el);b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}});
  $("op-new").onclick=()=>{const s=sheet(`<h2>Nouvelle opportunité</h2>
-  <label class="field"><span>Cible (société, lieu, média, événement)</span><input id="n-c" placeholder="Récréalle · Alle-sur-Semois"></label>
+  <label class="field"><span>La cible (société, lieu, média, événement)</span><input id="n-c" placeholder="Récréalle · Alle-sur-Semois"></label>
   <label class="field"><span>Type</span><select id="n-t"><option>Ciblée</option><option>Campagne</option><option>Presse</option><option>Événement</option></select></label>
-  <label class="field"><span>Pourquoi c'est intéressant (une phrase, Claude complète ensuite)</span><textarea id="n-p" rows="3"></textarea></label>
-  <div class="row"><button class="btn y" id="n-ok">Créer la fiche</button></div>`);
+  <label class="field"><span>Pourquoi c'est intéressant, en une phrase</span><textarea id="n-p" rows="3"></textarea></label>
+  <div class="row"><button class="btn y" id="n-ok">Créer et rédiger</button></div>`);
   s.querySelector("#n-ok").onclick=async()=>{const c=s.querySelector("#n-c").value.trim();if(!c){toast("Donne un nom à la cible");return}
-   try{const r=await creer(TOP,{[FO.cible]:c,[FO.type]:s.querySelector("#n-t").value,[FO.statut]:"Idée",[FO.pq]:s.querySelector("#n-p").value.trim()},{label:"Opportunité « "+c.slice(0,30)+" » créée"});
-    OP.push(r);drawOpp(el);fiche(r,el)}catch(_){toast("Pas pu créer")}}};
+   try{const r=await creer(TOP,{[FO.cible]:c,[FO.type]:s.querySelector("#n-t").value,[FO.statut]:"Idée",[FO.pq]:s.querySelector("#n-p").value.trim()||null},{label:"Opportunité « "+c.slice(0,30)+" » créée"});
+    OP.push(r);drawOpp(el);fiche(r,el,true)}catch(_){toast("Pas pu créer")}}};
 }
-function promptOpp(r){const f=r.fields,m=mailDe(r);return [`Opportunité BEGA à préparer avec toi : « ${f[FO.cible]} » (${sel(f[FO.type])}).`,
- f[FO.pq]?"Pourquoi : "+f[FO.pq]:"",f[FO.appr]?"Approche : "+f[FO.appr]:"",f[FO.contact]||f[FO.email]?`Contact : ${[f[FO.contact],f[FO.email],f[FO.tel]].filter(Boolean).join(" · ")}`:"",
- m.corps?`Mail actuel${m.modele?" (modèle « "+m.modele+" »)":""} :\nObjet : ${m.objet}\n\n${m.corps}`:"",
- `Charge les skills bega et bega-identity (et bega-textes-prets si utile). Renseigne-toi sur la cible (web), complète la fiche et rédige le mail adapté à cette cible (ton « voisin qui a l'œil », première phrase ancrée dans une observation réelle, pas de prix, pas de tirets). Écris le résultat dans Airtable : base ${BASE}, table Opportunités ${TOP}, ligne ${r.id} — champs Pourquoi, Approche, Contact, Email, Téléphone, Objet, Mail, et Statut = « Fiche prête ». Montre-moi le mail avant tout envoi.`].filter(Boolean).join("\n\n")}
-function fiche(r,el){if(!r)return;const f=r.fields,m=mailDe(r),st=sel(f[FO.statut])||"Idée";
- const s=sheet(`<div class="meta">${esc(sel(f[FO.type]))}</div><h2>${esc(f[FO.cible])}</h2>
- <div class="row">${STO.map(x=>`<button class="chip" data-s="${x}" aria-pressed="${st===x}">${x}</button>`).join("")}</div>
- <label class="field"><span>Pourquoi</span><textarea id="f-pq" rows="2">${esc(f[FO.pq]||"")}</textarea></label>
- <label class="field"><span>Approche</span><textarea id="f-ap" rows="3">${esc(f[FO.appr]||"")}</textarea></label>
- <div class="f3"><label class="field"><span>Contact</span><input id="f-c" value="${esc(f[FO.contact]||"")}"></label><label class="field"><span>Mail</span><input id="f-e" type="email" value="${esc(f[FO.email]||"")}"></label><label class="field"><span>Téléphone</span><input id="f-t" value="${esc(f[FO.tel]||"")}"></label></div>
+const VOIX=`Tu écris pour Studio BEGA (Benjamin Gaspard, architecte à Hotton, province de Luxembourg ; « Architecture & stratégie de lieu »). Preuves réelles : Bouillon, La Roche-en-Ardenne, le cinéma Le Plaza à Hotton, le Centre culturel de Hotton. Ton : le voisin qui a l'œil. Première phrase ancrée dans une observation réelle sur la cible, jamais une formule. Court, chaleureux, concret. Jamais de prix ni d'honoraires : on propose de se rencontrer. Pas de tirets. Ne jamais écrire « chez BEGA » : BEGA est sujet. Rien qu'on n'a pas encore. Pas de « je reviens vers vous ». Remercier. Signer « Benjamin Gaspard / Architecte, fondateur de Studio BEGA ». N'invente aucun fait ni aucun nom : si une info manque, écris autour.`;
+function fiche(r,el,rediger){if(!r)return;const f=r.fields,m=mailDe(r),e=etat(r),camp=campagne(r);
+ const manque=k=>!camp&&!f[k]?" manque":"";
+ const s=sheet(`<div class="meta">${esc(sel(f[FO.type]))}</div><h2>${esc(f[FO.cible])}</h2><div class="row" style="margin-top:6px"><span class="pill ${e.c}">${esc(e.t)}</span>${f[FO.lien]?`<a class="btn" href="${esc(f[FO.lien])}" target="_blank" rel="noopener">Le site ↗</a>`:""}</div>
+ <div class="fo-2"><label class="field"><span>Pourquoi</span><textarea id="f-pq" rows="6">${esc(f[FO.pq]||"")}</textarea></label>
+ <label class="field"><span>Approche</span><textarea id="f-ap" rows="6">${esc(f[FO.appr]||"")}</textarea></label></div>
+ ${camp?"":`<div class="f3"><label class="field"><span>Contact</span><input id="f-c" class="${manque(FO.contact)}" value="${esc(f[FO.contact]||"")}" placeholder="à trouver"></label><label class="field"><span>Mail</span><input id="f-e" type="email" class="${manque(FO.email)}" value="${esc(f[FO.email]||"")}" placeholder="à trouver"></label><label class="field"><span>Téléphone</span><input id="f-t" class="${manque(FO.tel)}" value="${esc(f[FO.tel]||"")}" placeholder="à trouver"></label></div>`}
  <label class="field"><span>Objet</span><input id="f-o" value="${esc(m.objet)}"></label>
- <label class="field"><span>Le mail${m.modele?` · modèle « ${esc(m.modele)} », à adapter`:""}</span><textarea id="f-m" rows="12">${esc(m.corps)}</textarea></label>
- <div class="row"><button class="btn y" id="f-save">Enregistrer</button><button class="btn" id="f-send">Envoyer par mail</button>${f[FO.tel]?`<a class="btn" href="tel:${esc(String(f[FO.tel]).replace(/\s/g,""))}">Appeler</a>`:""}<button class="btn" id="f-cl">Préparer avec Claude</button>${f[FO.lien]?`<a class="btn" href="${esc(f[FO.lien])}" target="_blank" rel="noopener">Lien ↗</a>`:""}</div>`);
- const v=id=>s.querySelector(id).value;
- const champs=()=>({[FO.pq]:v("#f-pq").trim()||null,[FO.appr]:v("#f-ap").trim()||null,[FO.contact]:v("#f-c").trim()||null,[FO.email]:v("#f-e").trim()||null,[FO.tel]:v("#f-t").trim()||null,[FO.objet]:v("#f-o").trim()||null,[FO.mail]:v("#f-m").trim()||null});
- const prev=()=>{const p={};[FO.pq,FO.appr,FO.contact,FO.email,FO.tel,FO.objet,FO.mail].forEach(k=>p[k]=f[k]==null?null:f[k]);return p};
- s.querySelector("#f-save").onclick=async()=>{const c=champs();if(c[FO.mail]===m.corps&&m.modele)c[FO.mail]=c[FO.mail]; // le modèle devient le mail de la fiche
-  try{await ecrire(TOP,r.id,c,{prev:prev(),label:"Fiche « "+String(f[FO.cible]).slice(0,30)+" » enregistrée"});Object.assign(f,c);drawOpp(el)}catch(_){toast("Pas pu enregistrer")}};
- s.querySelector("#f-send").onclick=()=>{const to=v("#f-e").trim(),ob=v("#f-o").trim(),bd=v("#f-m").trim();if(!bd){toast("Le mail est vide");return}
-  location.href=`mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(ob)}&body=${encodeURIComponent(bd)}`;
-  setTimeout(()=>{if(st!=="Envoyé")ecrire(TOP,r.id,{[FO.statut]:"Envoyé"},{prev:{[FO.statut]:st},label:"« "+String(f[FO.cible]).slice(0,30)+" » envoyé"}).then(()=>{f[FO.statut]="Envoyé";drawOpp(el)}).catch(()=>{})},800)};
- s.querySelector("#f-cl").onclick=()=>claude(promptOpp(r));
- s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const old=st;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c));
-  try{await ecrire(TOP,r.id,{[FO.statut]:c.dataset.s},{prev:{[FO.statut]:old},label:c.dataset.s+" · "+String(f[FO.cible]).slice(0,30)});f[FO.statut]=c.dataset.s;drawOpp(el)}catch(_){toast("Pas pu enregistrer")}});
+ <label class="field"><span>Le mail${m.modele?` · modèle « ${esc(m.modele)} »`:""}</span><textarea id="f-m" rows="9" class="fo-mail">${esc(m.corps)}</textarea></label>
+ <div class="fo-ia"><input id="f-q" placeholder="${m.corps?"Ce qu'on change : plus court, insiste sur le phasage, tutoie…":"Un angle, un détail à glisser (facultatif)"}"><button class="btn" id="f-ia">${m.corps?"Réécrire":"Rédiger"}</button></div>
+ <div class="row fo-act"><button class="btn y" id="f-save">Enregistrer</button>${camp?"":`<button class="btn" id="f-send">Envoyer</button>`}${f[FO.tel]?`<a class="btn" href="tel:${esc(String(f[FO.tel]).replace(/\s/g,""))}">Appeler</a>`:""}<span class="sp"></span><button class="btn ghost" id="f-cl">Classer</button></div>`);
+ const v=id=>{const x=s.querySelector(id);return x?x.value.trim():""};
+ const champs=()=>{const c={[FO.pq]:v("#f-pq")||null,[FO.appr]:v("#f-ap")||null,[FO.objet]:v("#f-o")||null,[FO.mail]:v("#f-m")||null};
+  if(!camp)Object.assign(c,{[FO.contact]:v("#f-c")||null,[FO.email]:v("#f-e")||null,[FO.tel]:v("#f-t")||null});return c};
+ const prev=c=>{const p={};Object.keys(c).forEach(k=>p[k]=f[k]==null?null:f[k]);return p};
+ const save=async(quiet)=>{const c=champs();await ecrire(TOP,r.id,c,{prev:prev(c),label:"Fiche « "+String(f[FO.cible]).slice(0,30)+" » enregistrée",silence:quiet});Object.assign(f,c);drawOpp(el)};
+ s.querySelector("#f-save").onclick=()=>save().catch(()=>toast("Pas pu enregistrer"));
+ s.querySelector("#f-ia").onclick=async()=>{const b=s.querySelector("#f-ia"),txt=b.textContent;b.disabled=true;b.textContent="Claude écrit…";
+  const P=[VOIX,`La cible : ${f[FO.cible]} (${sel(f[FO.type])}).`,v("#f-pq")?"Pourquoi : "+v("#f-pq"):"",v("#f-ap")?"Approche : "+v("#f-ap"):"",!camp&&v("#f-c")?"Destinataire : "+v("#f-c"):"",
+   v("#f-m")?`Le mail actuel :\nObjet : ${v("#f-o")}\n\n${v("#f-m")}`:"",camp?"C'est un modèle de campagne : il sera adapté à chaque destinataire, laisse le nom en « Madame, Monsieur, ».":"",
+   v("#f-q")?"Ce que Benjamin demande : "+v("#f-q"):(v("#f-m")?"Améliore le mail en gardant sa structure.":"Rédige le mail."),
+   "Réponds uniquement avec le mail, au format exact :\nObjet : …\n\n<le corps du mail>"].filter(Boolean).join("\n\n");
+  try{const t=await ia(P),ob=(t.match(/^\s*Objet\s*:\s*(.+)$/im)||[])[1];s.querySelector("#f-o").value=ob?ob.trim():v("#f-o");s.querySelector("#f-m").value=t.replace(/^\s*Objet\s*:[^\n]*\n+/i,"").trim();
+   s.querySelector("#f-q").value="";toast("Mail réécrit · Enregistrer pour le garder")}catch(_){toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent=txt};
+ const sb=s.querySelector("#f-send");if(sb)sb.onclick=async()=>{const to=v("#f-e"),ob=v("#f-o"),bd=v("#f-m");
+  if(!bd){toast("Le mail est vide");return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){toast("Il manque l'adresse mail");s.querySelector("#f-e").focus();return}
+  if(sb.dataset.ok!=="1"){sb.dataset.ok="1";sb.textContent="Envoyer à "+to+" ?";sb.classList.add("y");return}
+  sb.disabled=true;sb.textContent="Envoi…";
+  try{await save(true);await envoyerMail(to,ob,bd);const old=sel(f[FO.statut])||null;await ecrire(TOP,r.id,{[FO.statut]:"Envoyé",[FO.notes]:[f[FO.notes],"Envoyé le "+fShort(iso())+" à "+to].filter(Boolean).join("\n")},{prev:{[FO.statut]:old,[FO.notes]:f[FO.notes]||null},label:"Mail envoyé à "+to,silence:true});
+   f[FO.statut]="Envoyé";toast("Envoyé depuis contact@ à "+to);closeSheet();drawOpp(el)}catch(_){sb.disabled=false;sb.textContent="Envoyer";sb.dataset.ok="";toast("Pas pu envoyer")}};
+ s.querySelector("#f-cl").onclick=async()=>{const old=sel(f[FO.statut])||null;try{await ecrire(TOP,r.id,{[FO.statut]:"Classé"},{prev:{[FO.statut]:old},label:"« "+String(f[FO.cible]).slice(0,30)+" » classé"});OP=OP.filter(x=>x!==r);closeSheet();drawOpp(el)}catch(_){toast("Pas pu classer")}};
+ if(rediger)s.querySelector("#f-ia").click();
 }
 function marche(r,el){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
  const s=sheet(`<div class="meta">${esc([f[FMa.pa],f[FMa.lieu]].filter(Boolean).join(" · "))}</div><h2>${esc(f[FMa.nom])}</h2>
  <div class="meta" style="margin-top:6px">${[f[FMa.recu]?"reçu le "+fShort(f[FMa.recu]):"",f[FMa.lim]?"remise le "+fDay(f[FMa.lim]):"","intérêt "+(sel(f[FMa.int])||"—").toLowerCase(),f[FMa.ref]?"réf. "+f[FMa.ref]:""].filter(Boolean).join(" · ")}</div>
  ${f[FMa.ten]?`<pre>${esc(f[FMa.ten])}</pre>`:""}${f[FMa.avis]?`<div class="rules">${esc(f[FMa.avis])}</div>`:""}
  <div class="row">${["On regarde","On répond","On passe"].map(x=>`<button class="chip" data-s="${x}" aria-pressed="${su===x}">${x}</button>`).join("")}${f[FMa.lien]?`<a class="btn" href="${esc(f[FMa.lien])}" target="_blank" rel="noopener">Le cahier des charges ↗</a>`:""}</div>
- <label class="field"><span>Une question à Claude sur ce marché</span><textarea id="m-q" rows="3" placeholder="Quelle est la mission exacte ? Faut-il un ingénieur ? Ça vaut le coup pour BEGA ?"></textarea></label>
- <div class="row"><button class="btn y" id="m-ask">Demander à Claude</button></div>`);
- s.querySelector("#m-ask").onclick=()=>claude([`Marché public : « ${f[FMa.nom]} » — ${[f[FMa.pa],f[FMa.lieu]].filter(Boolean).join(", ")}${f[FMa.lim]?", remise le "+fDay(f[FMa.lim]):""}.`,f[FMa.ten]?"Teneur : "+f[FMa.ten]:"",f[FMa.lien]?"Lien e-Procurement : "+f[FMa.lien]:"",
-  "Ouvre le lien, lis l'avis et le cahier des charges (documents du marché), puis réponds à ma question en t'appuyant sur le texte. Charge le skill bega.","Ma question : "+(s.querySelector("#m-q").value.trim()||"Résume la mission, les exigences (équipe, références, critères d'attribution) et dis-moi si ça vaut le coup pour BEGA.")].filter(Boolean).join("\n\n"));
- s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const v=c.getAttribute("aria-pressed")==="true"?null:c.dataset.s,old=sel(f[FMa.suite])||null;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c&&!!v));
-  try{await ecrire(T.marches,r.id,{[FMa.suite]:v},{prev:{[FMa.suite]:old},label:(v||"Décision retirée")+" · "+String(f[FMa.nom]).slice(0,36)});f[FMa.suite]=v;drawOpp(el)}catch(_){toast("Pas pu enregistrer")}});
+ <div class="fo-ia" style="margin-top:16px"><input id="m-q" placeholder="Ta question : faut-il un ingénieur ? ça vaut le coup pour BEGA ?"><button class="btn y" id="m-ask">Demander</button></div>
+ <div id="m-r" class="m-r" hidden></div>`);
+ const ask=async()=>{const b=s.querySelector("#m-ask"),out=s.querySelector("#m-r");b.disabled=true;b.textContent="Claude lit…";
+  const P=[`Tu aides Studio BEGA (Benjamin Gaspard, architecte à Hotton, province de Luxembourg ; architecture, urbanisme, paysage, stratégie de lieu ; noyau de deux personnes, s'entoure d'ingénieurs et de paysagistes au besoin) à lire un marché public.`,
+   `Marché : ${f[FMa.nom]}`,f[FMa.pa]?"Pouvoir adjudicateur : "+f[FMa.pa]:"",f[FMa.lieu]?"Lieu : "+f[FMa.lieu]:"",f[FMa.lim]?"Remise : "+fDay(f[FMa.lim]):"",f[FMa.ten]?"Teneur de l'avis : "+f[FMa.ten]:"",f[FMa.avis]?"Notre lecture : "+f[FMa.avis]:"",
+   "Question : "+(v("#m-q")||"Résume la mission, les exigences probables et dis si ça vaut le coup pour BEGA."),
+   "Réponds en français, en phrases clés à la ligne, sans titres ni gras, 8 lignes maximum. Si la réponse dépend du cahier des charges que tu n'as pas sous les yeux, dis-le et dis quoi y vérifier."].filter(Boolean).join("\n\n");
+  try{const t=await ia(P);out.hidden=false;out.innerHTML=esc(t).replace(/\n/g,"<br>")}catch(_){toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent="Demander"};
+ const v=id=>s.querySelector(id).value.trim();
+ s.querySelector("#m-ask").onclick=ask;s.querySelector("#m-q").onkeydown=e=>{if(e.key==="Enter")ask()};
+ s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const nv=c.getAttribute("aria-pressed")==="true"?null:c.dataset.s,old=sel(f[FMa.suite])||null;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c&&!!nv));
+  try{await ecrire(T.marches,r.id,{[FMa.suite]:nv},{prev:{[FMa.suite]:old},label:(nv||"Décision retirée")+" · "+String(f[FMa.nom]).slice(0,36)});f[FMa.suite]=nv;drawOpp(el)}catch(_){toast("Pas pu enregistrer")}});
 }
 
 /* ---------- ACTUALITÉ (ex-Agenda) : les rendez-vous des clubs en tuiles avec photo, et ce qui se lit chez Paperjam ---------- */
