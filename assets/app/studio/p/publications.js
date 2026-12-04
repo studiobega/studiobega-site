@@ -1,7 +1,8 @@
 /* Publications — les posts BEGA proposés (porté de l'interface Airtable « Publications », publications.tsx), version simplifiée du 4 déc. 2026.
    Table Publications (tblof4gKtY01Sa8Jx). La page = uniquement des tuiles : image (média, sinon photo du dossier, sinon gris uni),
    titre, phrase d'appel (1re ligne du texte), extrait, un seul statut (Idée · À valider · Validé). TOUTES les publications non publiées
-   sont affichées, avec ou sans date. Les publiées : section repliée en bas. Clic = fiche (texte complet, actions annulables). */
+   sont affichées, avec ou sans date — sauf celles sans texte (pas de tuile). Tuiles verticales 4:5 ; sans visuel, vignette générée
+   (teinte paysage stable selon l'id, phrase d'appel en Bodoni italique, BEGA + point jaune). Les publiées : section repliée en bas. Clic = fiche (texte complet, actions annulables). */
 (()=>{const B=window.BEGA;
 const T="tblof4gKtY01Sa8Jx",TP="tbl8SvCW4xtd7LtuT";
 const F={titre:"fldFAM97RZtGdpdjD",serie:"fldXfppK4faUXW5kR",statut:"fldJELbu4lUgbXT5w",date:"fldvhwRG44u4gxr8x",projet:"fldfosSSVkoMV7hQL",idee:"fldZbUhrFgnfsRtDW",
@@ -21,24 +22,27 @@ function etat(r){if(sel(r.fields[F.statut])==="Publié")return{nom:"Publié",p:"
  if(txt(r,F.meta)||txt(r,F.li))return{nom:"À valider",p:"y"};
  return{nom:"Idée",p:""}}
 const texteDe=r=>txt(r,F.meta)||txt(r,F.li);
-function appel(r){const L=texteDe(r).split("\n").map(s=>s.trim()).filter(Boolean);return{ph:L[0]||"",reste:L.slice(1).join(" ")||(L.length?"":txt(r,F.idee))}}
+function appel(r){const L=texteDe(r).split("\n").map(s=>s.trim()).filter(Boolean);return{ph:L[0]||"",reste:L.slice(1).join(" ")}}
 const dateLongue=s=>{const d=B.dd(s);return d?B.J[d.getDay()]+" "+d.getDate()+" "+B.M[d.getMonth()]+" "+d.getFullYear():"Sans date"};
 
 function css(){if(document.getElementById("css-publications"))return;const s=document.createElement("style");s.id="css-publications";s.textContent=`
-.publications-g{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.publications-g{display:grid;gap:22px 18px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .publications-t{display:flex;flex-direction:column;text-align:left;padding:0;margin:0;background:#fff;border:1px solid rgba(21,22,19,.09);border-radius:12px;overflow:hidden;color:inherit;font:inherit;cursor:pointer;transition:border-color .15s}
 .publications-t:hover{border-color:rgba(21,22,19,.22)}
 .publications-t:focus-visible{outline:2px solid var(--y);outline-offset:2px}
-.publications-t .im{aspect-ratio:4/3;background:#ECEDE9;position:relative;overflow:hidden}
+.publications-t .im{aspect-ratio:4/5;position:relative;overflow:hidden;container-type:inline-size}
 .publications-t .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.publications-t .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:7px;flex:1}
-.publications-t .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.publications-t h3{margin:0;font-size:13px;font-weight:600;color:var(--mut);line-height:1.3}
+.publications-v{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:11cqw 10cqw 18cqw;color:#151613}
+.publications-v q{quotes:none;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:9.4cqw;line-height:1.16;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.publications-v b{position:absolute;left:10cqw;bottom:8cqw;font-weight:800;font-size:5.4cqw;letter-spacing:-.02em;display:inline-flex;align-items:center;gap:1.6cqw}
+.publications-v b i{width:2.2cqw;height:2.2cqw;border-radius:50%;background:#E3B915;display:inline-block;margin-top:.8cqw}
+.publications-t .bd{padding:13px 15px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.publications-t .ap{font-size:15.5px;font-weight:700;line-height:1.32;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.publications-t .ex{font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.publications-t .ft{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:6px}
+.publications-t h3{margin:0;font-size:12.5px;font-weight:500;color:var(--faint);line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .publications-t .st{flex:none;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(21,22,19,.06);color:var(--mut)}
 .publications-t .st.y{background:#F8EDC2;color:#6b5500}.publications-t .st.g{background:#E3EADF;color:#4D6553}
-.publications-t .ap{font-size:17px;font-weight:700;line-height:1.3;letter-spacing:-.005em;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.publications-t .ex{font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.publications-t .vide{color:var(--faint);font-size:14px}
 .publications-pub{margin-top:34px;border-top:1px solid rgba(21,22,19,.09);padding-top:6px}
 .publications-pub summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--mut)}
 .publications-pub summary::-webkit-details-marker{display:none}
@@ -85,15 +89,18 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 .publications-apercu{position:sticky;top:0;align-self:start}
 @media (min-width:1051px){.publications-apercu>.seg{margin-right:40px}}
 @media (max-width:1050px){.publications-det{grid-template-columns:1fr}.publications-apercu{position:static}.publications-det .tt{font-size:21px}}
-@media (max-width:600px){.publications-g{grid-template-columns:1fr;gap:14px}.publications-t .ap{font-size:16.5px}}
+@media (max-width:600px){.publications-g{grid-template-columns:1fr;gap:16px}.publications-t .ap{font-size:16.5px}}
 `;document.head.appendChild(s)}
 
-function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m))return urlMedia(m);
+function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m)&&!(estVideo(m)&&!(m.thumbnails&&m.thumbnails.large)))return urlMedia(m);
  for(const id of r.fields[F.projet]||[]){const p=pp[id];if(p&&p.photo)return p.photo}return null}
+// vignette générée : teinte douce de la palette paysage, stable selon l'id
+const TEINTES=["#B9C7B2","#C9D6E6","#D8D2C2","#D9C8E3"];
+const teinte=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return TEINTES[Math.abs(h)%TEINTES.length]};
 function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r);
- return `<button class="publications-t" data-id="${r.id}"><div class="im">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
-  <div class="bd"><div class="hd"><h3>${esc(txt(r,F.titre)||"Sans titre")}</h3><span class="st ${e.p}">${esc(e.nom)}</span></div>
-  ${a.ph?`<div class="ap">${esc(a.ph)}</div>`:""}${a.reste?`<div class="ex">${esc(a.reste)}</div>`:a.ph?"":`<div class="vide">Pas encore de texte</div>`}</div></button>`}
+ return `<button class="publications-t" data-id="${r.id}"><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><q>${esc(a.ph)}</q><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
+  <div class="bd"><div class="ap">${esc(a.ph)}</div>${a.reste?`<div class="ex">${esc(a.reste)}</div>`:""}
+  <div class="ft"><h3>${esc(txt(r,F.titre)||"Sans titre")}</h3><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
 
 /* ---------- la fiche d'un post ---------- */
 function telephone(r){const R=S.reseau,tM=txt(r,F.meta),tL=txt(r,F.li);const texte=R==="LinkedIn"?tL||tM:tM||tL;
@@ -140,7 +147,7 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
  </div><div class="publications-apercu"><div class="seg" style="display:flex" role="tablist" aria-label="Aperçu sur iPhone">${RESEAUX.map(n=>`<button style="flex:1;min-height:40px" data-res="${n}" aria-pressed="${S.reseau===n}">${n}</button>`).join("")}</div>${telephone(r)}</div></div>`}
 
 B.page("publications",{charger:async(el,B)=>{css();
- if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Publications</h1></div><div class="publications-g">${'<div class="sk" style="height:380px;border-radius:12px"></div>'.repeat(6)}</div>`;
+ if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Publications</h1></div><div class="publications-g">${'<div class="sk" style="height:440px;border-radius:12px"></div>'.repeat(6)}</div>`;
  const [pubs,projs]=await Promise.all([B.lire(T,{},{frais:1}),B.lire(TP,{"fields[]":[P.code,P.nom,P.photos]}).catch(()=>[])]);
  const pp={};projs.forEach(p=>{const ph=(p.fields[P.photos]||[])[0];pp[p.id]={code:p.fields[P.code]||"",nom:p.fields[P.nom]||"",photo:ph?(ph.thumbnails&&ph.thumbnails.large&&ph.thumbnails.large.url)||ph.url:null}});
  const choix=[...new Set(["LinkedIn","Facebook","Instagram",...pubs.flatMap(r=>(r.fields[F.canaux]||[]).map(sel))])];
@@ -149,8 +156,9 @@ B.page("publications",{charger:async(el,B)=>{css();
  const ordre=(a,b)=>(RANG[etat(a).nom]-RANG[etat(b).nom])||((a.fields[F.date]||"9999").localeCompare(b.fields[F.date]||"9999"))||(txt(a,F.titre).localeCompare(txt(b,F.titre),"fr"));
 
  function dessiner(){
-  const nonPub=pubs.filter(r=>sel(r.fields[F.statut])!=="Publié").sort(ordre);
-  const publies=pubs.filter(r=>sel(r.fields[F.statut])==="Publié").sort((a,b)=>(b.fields[F.date]||"").localeCompare(a.fields[F.date]||""));
+  const avecTexte=pubs.filter(r=>texteDe(r).trim()); // sans texte = pas de tuile
+  const nonPub=avecTexte.filter(r=>sel(r.fields[F.statut])!=="Publié").sort(ordre);
+  const publies=avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié").sort((a,b)=>(b.fields[F.date]||"").localeCompare(a.fields[F.date]||""));
   el.innerHTML=`<div class="ph"><h1>Publications</h1><button class="btn" data-nouv style="min-height:44px">+ Nouvelle publication</button></div>
   ${nonPub.length?`<div class="publications-g">${nonPub.map(r=>tuile(r,pp)).join("")}</div>`:`<div class="empty">Aucune publication proposée.</div>`}
   ${publies.length?`<details class="publications-pub"${S.publies?" open":""}><summary>Publiées · ${publies.length}</summary><div class="publications-g">${publies.map(r=>tuile(r,pp)).join("")}</div></details>`:""}`;

@@ -2,7 +2,7 @@
    Mêmes règles de calcul que le TSX : CA net (CA net HTVA, sinon Montant HTVA), exercice fiscal 1er oct → 30 sept, point mort = charges actives
    récurrentes (hors Ponctuel, hors TVA, hors PRIVÉ), objectif = point mort + marge cible (5 000 €/mois au départ déc. 2026, × 2 par an),
    prospects pondérés = montant × Chance (%) du dossier, taux horaire de référence 95 € HTVA.
-   Ajout par rapport au TSX : « Factures non payées » (table Factures, statut ni Payée ni Annulée). */
+   Factures non payées : retirées (déjà dans Trésorerie). */
 (()=>{const B=window.BEGA,ID="activite";
 const T={ech:"tblG01HrZe3MMSw7N",proj:"tbl8SvCW4xtd7LtuT",charges:"tblgd2JBmD3n2CiDt",contacts:"tbl8azyiLCt376VFn",fact:"tblU7IxRhqkKCbyog"};
 const FE={date:"fldBzltthHgeZYkhO",proj:"fldNGhqrruUTWZql9",st:"fldOEtsAuyBwFTPdX",net:"fld7rCXM82KXgVjE7",mt:"fld0QWi6revjgpkrL",st2:"fld2aKSOZQyNzyDzJ",exo:"fldlyxyl5uxMEvBY1",lib:"fldrNinhECDGM0KHT",dos:"flduIC2BQskYPUH5n",h:"fldRBRu2sOzxBKgQ9",phase:"fldu2O54lh2K2Orf1"};
@@ -40,7 +40,9 @@ let D=null,EL=null;
 
 /* ---------- style ---------- */
 function css(){if(document.getElementById("css-"+ID))return;const s=document.createElement("style");s.id="css-"+ID;s.textContent=`
-.act .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.act .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.act .kpi span{order:-1}.act .kpi b{font-size:30px}.act .kpi small{font-size:15px!important;font-weight:700;color:var(--ink)!important}.act .kpi small.r{color:var(--red)!important}
+.act .k2{display:flex;gap:34px;flex-wrap:wrap}.act .k2 small{font-weight:500!important;color:var(--mut)!important;font-size:13px!important}
 .act .kpi{align-items:flex-start}.act .kpi .vg{margin-top:2px}
 .act .kpi small{display:block;font-size:12px;color:var(--faint);line-height:1.3;margin-top:3px;font-variant-numeric:tabular-nums}
 .act .card,.act .kpi{border-radius:12px}.act .kpi.on{border-color:var(--y)!important}
@@ -139,7 +141,7 @@ function css(){if(document.getElementById("css-"+ID))return;const s=document.cre
  .act .pros input[type=range]{width:74px}
  .act .pros .w{width:60px}
  .act .donut{flex-direction:column;align-items:stretch}.act .donut svg{width:170px;margin:0 auto}
- .act .kpis{grid-template-columns:1fr 1fr;gap:10px}
+ .act .kpis{grid-template-columns:1fr;gap:10px}.act .kpi b{font-size:26px}.act .k2{gap:24px}
  .act .kpi{padding:11px 12px;gap:10px}.act .kpi b{font-size:20px}.act .kpi .vg{--s:30px!important}
 }
 `;document.head.appendChild(s)}
@@ -245,13 +247,11 @@ function kpis(){const {rows,cur,charges}=D;
  const unp=D.unpaid.reduce((a,x)=>a+x.ttc,0),late=D.unpaid.filter(x=>x.age!=null&&x.age>30).length;
  D.k={exo,fait,eng,marge,pct,obj,ahead,pot12W};
  const k=(g,o,big,lab,small,red,on)=>`<div class="kpi${on?" on":""}"><div><b class="${red?"r":""}">${big}</b><span>${lab}</span><small>${small}</small></div></div>`;
+ const eng12=w12.reduce((a,r)=>a+r.fait+r.engage,0); // engagé à 12 mois : étapes Facturé / Engagé / À facturer datées dans la fenêtre (CA net)
+ D.k.eng12=eng12;D.k.pot12=pot12;
  return `<div class="kpis">
- ${k("euro",0,euro(fait+eng),"CA exercice "+exo,"facturé "+kilo(fait)+" · engagé "+kilo(eng),false,true)}
- ${k("courbe",0,pct+" %","Objectif exercice "+exo,"objectif "+kilo(obj)+" (point mort + marge cible)",pct<100)}
- ${k(marge<0?"alerte":"check",0,euro(marge),"Marge exercice "+exo,"après 12 mois de charges à "+euro(charges),marge<0)}
- ${k("colonne",{couleur:"gantt",glyphe:"gantt"},euro(ahead),"Carnet de commandes","engagé à venir · "+dec(covered)+" mois de charges")}
- ${k("offre",0,euro(pot12W),"Prospects pondérés 12 mois","brut "+kilo(pot12)+" d’ici "+mLab(cur+11)+(charges>0?" · "+dec(pot12W/charges)+" mois de charges":""))}
- ${k(late?"alerte":"envoi",0,euro(unp),"Factures non payées",D.unpaid.length+(D.unpaid.length>1?" factures":" facture")+(late?" · "+late+" à plus de 30 jours":""),late>0)}
+ <div class="kpi on"><div><span>CA 20${exo}</span><b>${euro(fait+eng)}</b><small class="${marge<0?"r":""}">dont ≈ ${euro(marge)} de marge</small></div></div>
+ <div class="kpi"><div><span>À 12 mois · jusqu’à ${mLab(cur+11)}</span><div class="k2"><div><b>${euro(eng12)}</b><small>engagé</small></div><div><b>${euro(pot12)}</b><small>potentiel</small></div></div></div></div>
  </div>`}
 
 /* ---------- CA net par mois ---------- */
@@ -410,14 +410,13 @@ function draw(){S.tips=[];const el=EL;
  <section class="card"><div class="hd"><h3>Commercial</h3></div>${commercial()}</section></div>
  <section class="card"><div class="hd"><h3>Par type de mission</h3></div>${types()}</section>
  <section class="card" id="act-nx"></section>
- <section class="card"><div class="hd"><h3>Factures non payées</h3><span class="meta">${D.unpaid.length} · ${euro(D.unpaid.reduce((a,x)=>a+x.ttc,0))}</span></div>${unpaid()}</section>
  </div>`;
  S.tipBase=S.tips.length;drawCA();drawNext();bindTips(el)}
 
 let RS=0;addEventListener("resize",()=>{clearTimeout(RS);RS=setTimeout(()=>{if(EL&&D&&EL.isConnected&&!EL.hidden)drawCA()},200)});
 
 B.page(ID,{charger:async(el)=>{css();EL=el;
- if(!D)el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1></div></div><div class="kpis">${'<div class="kpi sk" style="height:84px"></div>'.repeat(6)}</div><div class="card sk" style="height:380px"></div></div>`;
+ if(!D)el.innerHTML=`<div class="act"><div class="ph"><div><h1>Activité &amp; rentabilité</h1></div></div><div class="kpis">${'<div class="kpi sk" style="height:110px"></div>'.repeat(2)}</div><div class="card sk" style="height:380px"></div></div>`;
  const R=await lireTout(!!D);D=calculer(R);D.R=R;S.draft={};draw();
  // première mesure réelle de la largeur une fois la page visible
  requestAnimationFrame(()=>setTimeout(()=>{if(EL.clientWidth)drawCA()},60))}});

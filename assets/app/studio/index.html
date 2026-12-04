@@ -475,9 +475,9 @@ const PAGES=[
  {id:"aujourdhui",titre:"Aujourd'hui",g:"cafe",groupe:""},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:""},
  {id:"agenda",titre:"Agenda",g:"cal",groupe:""},
- {id:"daily",titre:"Au quotidien",g:"tache",groupe:"Le studio",ext:1},
+ {id:"daily",titre:"Au quotidien",g:"tache",groupe:"Les projets",ext:1},
+ {id:"planning",titre:"Planning projet",g:"gantt",groupe:"Les projets",ext:1},
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
- {id:"planning",titre:"Planning projet",g:"gantt",groupe:"Le studio",ext:1},
  {id:"planification",titre:"Planification",g:"grille",groupe:"Le studio",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"Les chiffres",ext:1},
  {id:"activite",titre:"Activité & rentabilité",g:"courbe",groupe:"Les chiffres",ext:1},
@@ -506,7 +506,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-04k";
+const VERSION="2026-12-04l";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

@@ -213,6 +213,9 @@ function css(){if(document.getElementById("css-"+PID))return;const s=document.cr
 .tr-ul .v{min-width:84px;flex:none;text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr-sh{display:none}
 .tr-ul li.tot{font-weight:700;border-top:1px solid rgba(21,22,19,.15)}
+.tr-ui li{padding:5px 2px;font-size:13.5px;align-items:center}
+.tr-ui .w{flex:1;min-width:0}.tr-ui .n{width:64px;font-weight:500;color:var(--mut)}.tr-ui .d{width:82px;flex:none;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-ui .v{width:92px;min-width:0;padding:0!important;background:none!important;border:0!important}.tr-ui .n{flex:none}.tr-ui i{font-style:normal}.tr-ui .a{width:56px}
 .tr-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .tr-gh h3{margin:0;font-size:15px;font-weight:700}
 .tr-gh b{font-variant-numeric:tabular-nums}.tr-gh span{color:var(--mut);font-size:13px}
@@ -249,6 +252,7 @@ function css(){if(document.getElementById("css-"+PID))return;const s=document.cr
  .tr-tip{position:static;width:auto;opacity:1;background:rgba(21,22,19,.035);margin-top:8px;border:0;min-height:92px}
  .tr-tip.idle{color:var(--mut);display:flex;align-items:center;justify-content:center;text-align:center}
  .tr-ul .w small{white-space:normal}
+ .tr-ui li{flex-wrap:nowrap!important;gap:6px!important}.tr-ui .w{order:0!important;flex:1 1 auto!important;flex-basis:auto!important;white-space:nowrap!important}.tr-ui .d{width:auto;font-size:11.5px}.tr-ui .n{width:auto!important;font-size:11.5px}.tr-ui li{font-size:12.5px}.tr-ui .v{width:76px}.tr-ui .a{width:40px;margin-left:0}
  .tr-ul li{gap:8px;flex-wrap:wrap;row-gap:0}.tr-ul .n{width:auto}.tr-ul .w{flex:1 1 60%;order:2;flex-basis:100%;white-space:normal}.tr-ul .a{margin-left:auto;width:48px}.tr-ul .v{min-width:84px}.tr-ul li.tot .w{order:0;flex-basis:auto}
  .tr-lo{display:none}.tr-sh{display:inline}.tr-top .seg{width:100%;display:grid;grid-template-columns:repeat(3,1fr)}.tr-top .seg button{min-height:36px}
  .tr-r{grid-template-columns:30px repeat(3,minmax(0,1fr)) 32px;grid-template-areas:"ck nm nm nm del" ". fq fq fq ." ". m q a .";padding:8px 0;row-gap:2px}
@@ -400,11 +404,11 @@ function drawImpayes(el){
  const M=S.M,rows=[...M.flows.unpaid].sort((a,b)=>a.d0-b.d0),box=el.querySelector("#tr-imp");
  let h=`<div class="tr-gh"><h3>Impayés</h3><span>${rows.length} factures · <b style="color:var(--ink)">${euro(M.unpaidTot)}</b> HTVA hors sous-traitance</span></div>`;
  if(!rows.length){box.innerHTML=h+`<div class="empty">Toutes les factures émises sont payées.</div>`;return}
- h+=`<ul class="tr-ul">`+rows.map(r=>{const age=M.today-r.d0;
+ h+=`<ul class="tr-ul tr-ui">`+rows.map(r=>{const age=M.today-r.d0;
   const state=r.late>30?"hors calcul, plus de 30 j de retard":r.late>0?"attendue demain":"attendue le "+(r.day!==null?fmtDate(r.day):"—");
-  return `<li><span class="n">${esc(r.n)}</span><span class="w">${esc(r.who||"—")}<small>émise le ${fmtDate(r.d0)} · ${state}</small></span><span class="a${r.late>0?" late":""}">${age} j</span><span class="v"${r.sub>0?` title="${esc(euro(r.ht)+" HTVA − "+euro(r.sub)+" de sous-traitance")}"`:""}>${euro(r.v)}</span></li>`}).join("")
-  +`<li class="tot"><span class="w">Total compté</span><span class="v">${euro(M.unpaidTot)}</span></li></ul>
-  <div class="tr-note">C'est ce total qui s'ajoute dans « si on me payait tout ». HTVA, sous-traitance retirée · âge depuis la date de facture, en rouge passé l'échéance (facture + 9 jours).</div>`;
+  return `<li title="${esc(state+(r.sub>0?" · "+euro(r.ht)+" HTVA − "+euro(r.sub)+" de sous-traitance":""))}"><span class="w">${esc(r.who||"—")}</span><span class="n"><i class="tr-lo">${esc(r.n)}</i><i class="tr-sh">${esc(String(r.n).replace(/^20(\d\d)/,"$1"))}</i></span><span class="d"><i class="tr-lo">${fmtDate(r.d0)}</i><i class="tr-sh">${(()=>{const q=partsOf(r.d0);return String(q.d).padStart(2,"0")+"/"+String(q.m+1).padStart(2,"0")})()}</i></span><span class="v">${euro(r.v)}</span><span class="a${r.late>0?" late":""}">${age} j${r.late>30?"*":""}</span></li>`}).join("")
+  +`<li class="tot"><span class="w">Total compté</span><span class="v">${euro(M.unpaidTot)}</span><span class="a"></span></li></ul>
+  <div class="tr-note">HTVA, sous-traitance retirée · retard depuis la date de facture, en rouge passé l'échéance (facture + 9 j) · * plus de 30 j de retard : hors calcul.</div>`;
  box.innerHTML=h}
 
 /* ---------- charges (table Charges) : modifiables ici, en direct, tout annulable ---------- */
