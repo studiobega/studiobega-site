@@ -16,7 +16,8 @@ const esc=B.esc,sel=B.sel;
 const LS="bega_daily_ui";let UI={vue:"projet",qui:"a",plies:[],ouverts:[]};
 try{Object.assign(UI,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(_){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(UI))}catch(_){}};
-const isFold=k=>UI.plies.includes(k),isOpen=k=>UI.ouverts.includes(k);
+const MOB=()=>innerWidth<700&&!/^bk:/.test("");
+const isFold=k=>innerWidth<700&&!String(k).startsWith("bk:")?!UI.ouverts.includes("m:"+k):UI.plies.includes(k),isOpen=k=>UI.ouverts.includes(k);
 const tog=(arr,k)=>{const i=UI[arr].indexOf(k);if(i>=0)UI[arr].splice(i,1);else UI[arr].push(k);save()};
 let S=null,EL=null,justDone=new Set(),confirmDel=null;
 
@@ -233,7 +234,7 @@ function wire(el){
   if(act!=="del"&&confirmDel){confirmDel=null;const c=el.querySelector(".dl-del.c");if(c){c.textContent="×";c.classList.remove("c")}}
   if(act==="vue"){if(b.dataset.v==="planning"){BEGA.go("planning");return}UI.vue="projet";save();render()}
   else if(act==="qui"){UI.qui=b.dataset.v;save();render()}
-  else if(act==="fold"){tog("plies",b.dataset.k);render()}
+  else if(act==="fold"){const k=b.dataset.k;if(innerWidth<700&&!k.startsWith("bk:"))tog("ouverts","m:"+k);else tog("plies",k);render()}
   else if(act==="open"){tog("ouverts",b.dataset.k);render()}
   else if(act==="gantt")B.go("planning");
   else if(act==="fait"&&t){const v=!t.fait;if(v)justDone.add(t.id);else justDone.delete(t.id);maj(t,{fait:v},(v?"Fait : ":"Remise à faire : ")+short(t.nom))}

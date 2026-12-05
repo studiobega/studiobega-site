@@ -455,6 +455,23 @@ h2.sec{margin:22px 0 10px}
 @keyframes auIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.au-mot div{animation:none}}
 @media (max-width:640px){.au-mot{font-size:23px!important}}
+
+/* ——— téléphone ——— */
+@media (hover:none),(pointer:coarse){.crs-a{display:none}}
+@media (max-width:700px){
+ .au-h{font-size:34px!important;line-height:1.1!important}
+ .au-mot{font-size:22px!important;margin:24px 0 18px!important}
+ .au-5 .au-t{height:180px}
+ /* barres de filtres : une ligne qui glisse, jamais sur deux lignes */
+ .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;max-width:100%}.seg::-webkit-scrollbar{display:none}.seg button{white-space:nowrap;flex:none}
+ .qph .row,.qbar{justify-content:flex-start!important}
+ /* réacteur : une seule colonne, sans fils */
+ .r4{grid-template-columns:minmax(0,1fr)!important;gap:22px!important}.r4 svg.fils{display:none}
+ .org-2{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}.org-f{display:none}
+ .mvc{max-width:none!important}
+ /* événementiel : images moins hautes */
+ .ac-img{aspect-ratio:2/1!important}.ac-img:not(:has(img)){aspect-ratio:auto!important;height:58px}
+}
 </style>
 </head>
 <body>
@@ -538,7 +555,7 @@ async function lire(t,params,opt){ // toutes les pages ; champs par ID sauf para
  for(let i=0;i<30;i++){
   const q=new URLSearchParams();Object.keys(params).forEach(k=>{const v=params[k];if(Array.isArray(v))v.forEach(x=>q.append(/\[\]$/.test(k)?k:k+"[]",x));else q.append(k,v)});if(!q.has("returnFieldsByFieldId"))q.set("returnFieldsByFieldId","true");if(off)q.set("offset",off);
   const qs="?"+new URLSearchParams({k:K,t,q:q.toString()});let r=await fetch(RELAIS+qs,{cache:"no-store"}).catch(()=>null);
-  if(!r||r.status>=500)r=await fetch(API+qs,{cache:"no-store"}); // relais indisponible : Make prend le relais
+  if(!r||r.status>=500||r.status===404||!/json/.test(r.headers.get("content-type")||""))r=await fetch(API+qs,{cache:"no-store"}); // relais indisponible : Make prend le relais
   if(r.status===403)throw"cle";if(!r.ok)throw"err";
   const j=await r.json();if(j.error)throw j.error;out=out.concat(j.records||[]);off=j.offset||"";if(!off)break;
  }
@@ -547,7 +564,7 @@ async function lire(t,params,opt){ // toutes les pages ; champs par ID sauf para
 const vider=t=>Object.keys(CACHE).forEach(k=>{if(k.startsWith(t+"?"))delete CACHE[k]});
 async function brut(t,a,body,q){
  const fd=new URLSearchParams({k:K,t,a,b:body?JSON.stringify(body):"{}",q:q||""});
- let r=await fetch(RELAIS,{method:"POST",body:fd}).catch(()=>null);if(!r||r.status>=500)r=await fetch(API,{method:"POST",body:fd});
+ let r=await fetch(RELAIS,{method:"POST",body:fd}).catch(()=>null);if(!r||r.status>=500||r.status===404||!/json/.test(r.headers.get("content-type")||""))r=await fetch(API,{method:"POST",body:fd});
  if(!r.ok)throw"err";const j=await r.json();if(j&&j.error)throw j.error;vider(t);return j;
 }
 async function unRec(t,id){const L=await lire(t,{filterByFormula:`RECORD_ID()='${id}'`},{frais:1});return L[0]}
@@ -573,7 +590,7 @@ async function ia(prompt){const r=await fetch(API,{method:"POST",body:new URLSea
 const SIGN=`<p style="margin-top:22px;font-family:Helvetica,Arial,sans-serif;font-size:13px;line-height:1.5;color:#151613"><b style="font-size:15px">BEGA</b><span style="color:#E3B915;font-size:18px">&#9679;</span><br>Stratégie &amp; architecture des lieux<br>Studio BEGA - 43, rue Simon – 6990 Hotton<br>0474 63 43 09<br><b>studiobega.be</b></p>`;
 async function envoyerMail(to,sujet,texte){const h=`<div style="font-family:Helvetica,Arial,sans-serif;font-size:14px;line-height:1.55;color:#151613">${esc(texte).replace(/\n/g,"<br>")}</div>`+SIGN;
  const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"mail",to,s:sujet,h})});if(!r.ok)throw"err";return true}
-async function web(url){const qs="?"+new URLSearchParams({k:K,a:"web",u:url});let r=await fetch(RELAIS+qs).catch(()=>null);if(!r||r.status>=500&&r.status!==502)r=await fetch(API+qs);if(!r.ok)throw"err";return r.text()}
+async function web(url){const qs="?"+new URLSearchParams({k:K,a:"web",u:url});let r=await fetch(RELAIS+qs).catch(()=>null);if(!r||r.status===404||r.status>=500&&r.status!==502)r=await fetch(API+qs);if(!r.ok)throw"err";return r.text()}
 
 /* ---------- annuler : chaque écriture garde de quoi revenir en arrière ---------- */
 let PILE=[];try{PILE=JSON.parse(localStorage.getItem("bega_undo")||"[]")}catch(_){}
@@ -685,7 +702,7 @@ const PAGES=[
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1}
 ];
-const TABS=["aujourdhui","opportunites","daily","studio","plus"];
+const TABS=["aujourdhui","daily","opportunites","planification","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
 (function(){try{const o=JSON.parse(localStorage.getItem("bega_nav4")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
@@ -703,7 +720,7 @@ function navGlisser(){let dragId=null;const L=$("navlist");
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  const TI={aujourdhui:G.cafe,opportunites:G.marche,daily:G.tache,studio:G.colonne,plus:G.plus};
- $("tabs").innerHTML=TABS.map(id=>`<button data-p="${id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${TI[id]}</svg></span>${id==="plus"?"Plus":esc(PAGES.find(p=>p.id===id).titre.replace("Au quotidien","Tâches"))}</button>`).join("");
+ $("tabs").innerHTML=TABS.map(id=>`<button data-p="${id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${TI[id]}</svg></span>${id==="plus"?"Plus":esc({aujourdhui:"Café",daily:"Quotidien",opportunites:"Opportunités",planification:"Planning"}[id]||PAGES.find(p=>p.id===id).titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 function plus(){const s=sheet(`<h2>Toutes les pages</h2><div class="grid" style="--min:150px;margin-top:16px">${PAGES.filter(p=>!p.cache).map(p=>`<button class="card" data-go="${p.id}" style="display:flex;gap:12px;align-items:center;padding:12px">${vig(p.g,{taille:38})}<b style="font-size:14.5px">${esc(p.titre)}</b></button>`).join("")}</div>`);
  s.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.go)})}
@@ -720,7 +737,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-06a";
+const VERSION="2026-12-06b";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -786,7 +803,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  $("au-n").innerHTML=`<div class="au-mot">${lignes.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
  <section class="au-l"><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div><div class="au-5">${O.map(dO).join("")||'<div class="empty">Aucune fiche pour l\'instant.</div>'}</div></section>
  <section class="au-l"><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div><div class="au-5">${ev.map(dE).join("")||'<div class="empty">Rien d\'annoncé.</div>'}</div></section>`;
- if(innerWidth<760)el.querySelectorAll(".au-5").forEach(x=>carrousel(x,170));
+ if(innerWidth<760)el.querySelectorAll(".au-5").forEach(x=>carrousel(x,240));
  try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;if(b.querySelector("img"))return;const img=await ogImage(u);if(img){b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`);try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}});

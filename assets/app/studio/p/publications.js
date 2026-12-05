@@ -94,6 +94,7 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 .publications-t .sj{margin:0;font-size:16px;font-weight:700;line-height:1.3;color:var(--ink);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .publications-t .ac{font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.publications-t .ac.vide{color:var(--faint)}
 .publications-t .mt{font-size:12.5px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:700px){.publications-g{grid-template-columns:1fr 1fr!important;gap:14px 10px!important}.publications-t .im{aspect-ratio:1/1}.publications-t .sj{font-size:14px}.publications-t .ac{font-size:12.5px;-webkit-line-clamp:2}.publications-t .mt{font-size:11px}.publications-t .ft{flex-wrap:wrap;gap:4px}.publications-t .bd{padding:10px 10px 12px}}
 `;document.head.appendChild(s)}
 
 function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m)&&!(estVideo(m)&&!(m.thumbnails&&m.thumbnails.large)))return urlMedia(m);
