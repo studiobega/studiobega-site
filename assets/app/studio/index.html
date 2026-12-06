@@ -1372,7 +1372,7 @@ let start="aujourdhui";try{start=localStorage.getItem("bega_studio_p")||"aujourd
 if(start==="veille")start="aujourdhui";
 if(u.searchParams.get("p"))start=u.searchParams.get("p");
 go(start);
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 })();
 </script>
 </body>
