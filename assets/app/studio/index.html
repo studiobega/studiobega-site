@@ -314,7 +314,6 @@ h2.sec{margin:22px 0 10px}
 .au-ev b{padding:11px 14px 2px;font-size:15px}.au-ev i{font-style:normal;padding:0 14px 12px;font-size:13px;color:var(--mut)}
 .ol{margin-bottom:34px}.ol-h{display:flex;align-items:center;gap:16px}.ol-h .dayhead{margin:0}
 .ref-i{height:170px;margin:-18px -18px 6px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#eef0ec center/cover no-repeat}
-.ref-h>.ob{width:calc((100% - 36px)/4)!important;min-width:240px}
 .ref-l{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:13px}
 .ol-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .ob{display:flex!important;flex-direction:column;gap:8px;min-height:380px;padding:18px!important;text-align:left;cursor:pointer}
@@ -986,7 +985,7 @@ function tuileRef(o){return `<div class="card ob ref"${o.id?` data-o="${o.id}" r
 function ligneRef(){ // les dernières références de Projets (REF.…), la plus récente à gauche ; on fait défiler vers la gauche pour remonter le temps
  const ref=REFS.slice().sort((a,b)=>String(b.createdTime).localeCompare(String(a.createdTime))).map(r=>{const f=r.fields;
   return tuileRef({k:String(f[FRF.code]||"Référence").split("\n")[0],titre:f[FRF.snom]||String(f[FRF.nom]||"").split("\n")[0],lieu:f[FRF.slieu]||String(f[FRF.loc]||"").split("\n")[0],txt:String(f[FRF.prog]||"").split("\n")[0],src:imgDe(f[FRF.photos])})});
- return `<section class="ol"><h2 class="sec">Projets références</h2><div class="ol-g ol-h ref-h">${ref.join("")||'<div class="empty">Aucune référence.</div>'}</div></section>`}
+ return `<section class="ol"><h2 class="sec">Projets à développer</h2><div class="ol-g ol-h">${ref.join("")||'<div class="empty">Aucun projet à développer.</div>'}</div></section>`}
 function drawOpp(el){
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
   return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
@@ -1016,10 +1015,14 @@ function drawOpp(el){
  el.querySelectorAll("[data-o]").forEach(b=>{const go=()=>fiche(OP.find(x=>x.id===b.dataset.o),el);b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}});
  $("op-new").onclick=()=>{const s=sheet(`<h2>Nouvelle opportunité</h2>
   <label class="field"><span>La cible (société, lieu, média, événement)</span><input id="n-c" placeholder="Récréalle · Alle-sur-Semois"></label>
-  <label class="field"><span>Type</span><select id="n-t"><option>Client pro</option><option>Partenaire</option><option>Communes</option><option>Événement</option></select></label>
+  <label class="field"><span>Type</span><select id="n-t"><option>Client pro</option><option>Partenaire</option><option>Communes</option><option>Événement</option><option>Projet à développer</option></select></label>
   <label class="field"><span>Pourquoi c'est intéressant, en une phrase</span><textarea id="n-p" rows="3"></textarea></label>
   <div class="row"><button class="btn y" id="n-ok">Créer et rédiger</button></div>`);
   s.querySelector("#n-ok").onclick=async()=>{const c=s.querySelector("#n-c").value.trim();if(!c){toast("Donne un nom à la cible");return}
+   if(s.querySelector("#n-t").value==="Projet à développer"){ // un projet à développer = une ligne REF de Projets (dossier kDrive : Claude)
+    try{const n=REFS.reduce((m,r)=>Math.max(m,parseInt(String(r.fields[FRF.code]||"").replace(/\D/g,""))||0),0)+1,code="REF."+String(n).padStart(2,"0"),pp=c.split("·");
+     const r=await creer(T.projets,{[FRF.code]:code,[FRF.nom]:pp[0].trim(),[FRF.snom]:pp[0].trim(),[FRF.loc]:(pp[1]||"").trim()||null,[FRF.slieu]:(pp[1]||"").trim()||null,[FRF.prog]:s.querySelector("#n-p").value.trim()||null,fldDuGuSnzx4mA6XM:"Référence"},{label:code+" « "+pp[0].trim().slice(0,30)+" » créé"});
+     if(r){REFS.push(r);vider(T.projets)}closeSheet();drawOpp(el)}catch(_){toast("Pas pu créer")}return}
    try{const r=await creer(TOP,{[FO.cible]:c,[FO.type]:s.querySelector("#n-t").value,[FO.statut]:"Idée",[FO.pq]:s.querySelector("#n-p").value.trim()||null},{label:"Opportunité « "+c.slice(0,30)+" » créée"});
     OP.push(r);drawOpp(el);fiche(r,el,true)}catch(_){toast("Pas pu créer")}}};
 }
