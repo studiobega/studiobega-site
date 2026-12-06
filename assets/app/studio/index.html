@@ -596,11 +596,41 @@ input[type=checkbox],input[type=radio]{accent-color:var(--y)}
 .ia-a{display:flex;gap:10px;align-items:flex-start;border:.5px solid var(--sep);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
 .ia-a b{flex:none;font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--fill)}.ia-a b.c{background:var(--ys)}.ia-a b.s{background:#FDE7DC;color:#C2410C}
 .ia-a small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;word-break:break-word}
+
+/* ===== colonnes qui s'affichent / se cachent (menu à gauche, fiche à droite) ===== */
+:root{--pan:460px}
+.side-tg{position:absolute;top:calc(18px + env(safe-area-inset-top));right:12px;width:30px;height:30px;border:0;border-radius:8px;background:none;display:grid;place-items:center;color:var(--mut)}
+.side-tg:hover{background:var(--fill2,rgba(118,118,128,.08))}
+.side-tg svg,#side-open svg,.pan-x svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#side-open{position:fixed;top:calc(16px + env(safe-area-inset-top));left:14px;z-index:11;width:36px;height:36px;border:0;border-radius:11px;display:grid;place-items:center;color:var(--ink);background:rgba(255,255,255,.85);box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 4px 14px rgba(0,0,0,.08)}
+aside{transition:transform .35s var(--spring,cubic-bezier(.32,.72,0,1)),opacity .25s}
+main{transition:margin .35s var(--spring,cubic-bezier(.32,.72,0,1))}
+body.nav-off aside{transform:translateX(calc(-100% - 20px));opacity:0;pointer-events:none}
+body.nav-off main{margin-left:0;padding-left:clamp(64px,5vw,72px)}
+#pan{position:fixed;top:10px;right:10px;bottom:10px;width:calc(var(--pan) - 20px);z-index:15;display:flex;flex-direction:column;background:#fff;border-radius:22px;
+ box-shadow:0 0 0 .5px rgba(0,0,0,.09),0 18px 50px rgba(20,22,18,.14);overflow:hidden;animation:panin .4s var(--spring,cubic-bezier(.32,.72,0,1))}
+@keyframes panin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+.pan-hd{display:flex;align-items:center;gap:8px;padding:12px 12px 10px 18px;border-bottom:.5px solid rgba(60,60,67,.14);flex:none}
+.pan-hd b{flex:1;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pan-x{width:32px;height:32px;border:0;border-radius:50%;background:var(--fill,rgba(118,118,128,.12));display:grid;place-items:center;color:var(--mut);flex:none}
+.pan-back{display:none;border:0;background:none;color:var(--ink);font-weight:500;font-size:16px;align-items:center;gap:2px;padding:6px 4px}
+.pan-back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2}
+#panIn{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (min-width:821px){body.pan-on #ia-fab{right:calc(var(--pan) + 8px)}}
+@media (min-width:1180px){body.pan-on main{margin-right:calc(var(--pan) - 10px)}}
+@media (max-width:820px){
+ #side-open,.side-tg{display:none}
+ #pan{inset:0;width:auto;border-radius:0;z-index:25;padding-top:env(safe-area-inset-top);animation:panm .42s var(--spring,cubic-bezier(.32,.72,0,1))}
+ @keyframes panm{from{transform:translateX(100%)}to{transform:none}}
+ .pan-hd{padding:8px 12px 8px 6px}.pan-back{display:inline-flex}.pan-x{display:none}
+ body.pan-on{overflow:hidden}body.pan-on #ia-fab,body.pan-on nav.tabs,body.pan-on #tdots{visibility:hidden}
+}
 </style>
 </head>
 <body>
 <aside aria-label="Navigation" id="side">
  <span class="logo">BEGA<i></i></span>
+ <button class="side-tg" id="side-tg" aria-label="Masquer le menu" title="Masquer le menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
  <div id="navlist"></div>
  <button class="undo" id="undo" disabled title="Revenir en arrière (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><div><b>Revenir en arrière</b><span id="undoLab">Rien à annuler</span></div></button>
 </aside>
@@ -613,6 +643,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--y)}
 <div id="tdots" aria-hidden="true"></div>
 <button id="ia-fab" aria-label="Demander à Claude (⌘K)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg><span>Claude</span><kbd>⌘K</kbd></button>
 <button class="mundo" id="mundo" hidden><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Revenir en arrière</button>
+<button id="side-open" hidden aria-label="Afficher le menu" title="Afficher le menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
+<div id="pan" role="complementary" hidden aria-label="Fiche"><div class="pan-hd"><button class="pan-back" id="panBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Retour</button><b id="panT"></b><button class="pan-x" id="panX" aria-label="Fermer la fiche"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="panIn"></div></div>
 <div id="sheet" class="sheet" hidden><div id="sheetIn"></div></div>
 <div id="toast" role="status"><span id="toastTx"></span><button id="toastBt" hidden>Annuler</button></div>
 <script>
@@ -810,6 +842,20 @@ const vigCouleur=c=>[c+"cc",c];
 function sheet(html){$("sheetIn").innerHTML='<button class="x" aria-label="Fermer">×</button>'+html;$("sheet").hidden=false;$("sheetIn").querySelector(".x").onclick=closeSheet;$("sheetIn").scrollTop=0;return $("sheetIn")}
 function closeSheet(){$("sheet").hidden=true}
 $("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+// colonne de droite (fiche) : posée à côté du contenu sur grand écran, par-dessus sinon, plein écran sur téléphone (glisser vers la droite pour fermer)
+let panClose=null;
+function panel(html,o){o=o||{};$("panT").textContent=o.titre||"";$("panIn").innerHTML=html;$("panIn").scrollTop=0;const was=!$("pan").hidden;$("pan").hidden=false;if(was){$("pan").style.animation="none";void $("pan").offsetWidth;$("pan").style.animation=""}document.body.classList.add("pan-on");panClose=o.onClose||null;return $("panIn")}
+function closePanel(){if($("pan").hidden)return;$("pan").hidden=true;document.body.classList.remove("pan-on");const f=panClose;panClose=null;if(f)f()}
+$("panX").onclick=closePanel;$("panBack").onclick=closePanel;
+(()=>{const el=$("pan");let x0=null,y0=0,dx=0;el.addEventListener("touchstart",e=>{if(innerWidth>820)return;x0=e.touches[0].clientX;y0=e.touches[0].clientY;dx=0},{passive:true});
+ el.addEventListener("touchmove",e=>{if(x0===null)return;dx=e.touches[0].clientX-x0;const dy=Math.abs(e.touches[0].clientY-y0);if(dy>Math.abs(dx)&&dx<30){x0=null;el.style.transform="";return}if(dx>0)el.style.transform=`translateX(${dx}px)`},{passive:true});
+ el.addEventListener("touchend",()=>{if(x0===null)return;el.style.transition="transform .3s cubic-bezier(.32,.72,0,1)";if(dx>90){el.style.transform="translateX(100%)";setTimeout(()=>{closePanel();el.style.transform="";el.style.transition=""},260)}else{el.style.transform="";setTimeout(()=>el.style.transition="",300)}x0=null},{passive:true})})();
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").hidden)closePanel()});
+// colonne de gauche (menu) : se masque et revient, mémorisé sur l'appareil
+function navSet(off){document.body.classList.toggle("nav-off",off);$("side-open").hidden=!off;try{localStorage.setItem("bega_nav_off",off?"1":"")}catch(_){}}
+$("side-tg").onclick=()=>navSet(true);$("side-open").onclick=()=>navSet(false);
+try{if(localStorage.getItem("bega_nav_off"))navSet(true)}catch(_){}
+
 // iPhone : tirer la feuille vers le bas pour la fermer, comme iOS (seulement quand elle est déjà en haut)
 (()=>{const el=$("sheetIn");let y0=null,dy=0;
  el.addEventListener("touchstart",e=>{if(el.scrollTop>0||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
@@ -872,13 +918,13 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-current",b.dataset.p===(p.parent||id)?"page":"false"));
  tabsPage(p.parent||id);
  try{localStorage.setItem("bega_studio_p",id)}catch(_){}
- closeSheet();window.scrollTo(0,0);const el=sect(id);
+ closeSheet();closePanel();window.scrollTo(0,0);const el=sect(id);
  if(el.dataset.ok)return;
  $("gate").hidden=false;$("spin").hidden=false;$("gmsg").textContent="Chargement…";
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-06h";
+const VERSION="2026-12-06i";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -886,12 +932,12 @@ const VERSION="2026-12-06h";
    B.lire(tableId, paramsAirtable, {frais}) → [{id, fields:{fldXXX: valeur}}]   (pagination faite ; cache 60 s)
    B.ecrire(tableId, recId, {fldX: v}, {label, prev, silence})   → annulable ; prev = anciennes valeurs si on les a (sinon relues)
    B.creer(tableId, {fldX: v}, {label})   B.supprimer(tableId, recId, {label, prev})   B.annuler()   B.grouper(n, label) = les n dernières actions s'annulent d'un coup
-   B.sheet(html) → élément de la feuille ; B.closeSheet() ; B.toast(msg) ; B.vig(kind,{taille,img,texte,glyphe,couleur,degrade})
+   B.sheet(html) → élément de la feuille ; B.closeSheet() ; B.panel(html,{titre,onClose}) → colonne de droite ; B.closePanel() ; B.toast(msg) ; B.vig(kind,{taille,img,texte,glyphe,couleur,degrade})
    B.esc B.sel B.dd B.iso B.fDay B.fShort B.days B.eur B.cap B.M B.Ms B.J B.T (tables) B.claude(prompt) B.web(url) B.go(id) B.recharger()
    Classes CSS : .ph .sub .card .grid(--min) .kpis .kpi .seg .sec .meta .row .chip .pill(.y .r .g .m) .btn(.y) .empty .task .vg
    ====================================================================================== */
 const COUL={facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"}; // mêmes couleurs dans tous les graphiques
-const BEGA=window.BEGA={COUL,page:(id,def)=>{DEF[id]=def},lire,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,ia,envoyerMail,web,go,recharger,G,GR,BASE};
+const BEGA=window.BEGA={COUL,page:(id,def)=>{DEF[id]=def},lire,panel,closePanel,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,ia,envoyerMail,web,go,recharger,G,GR,BASE};
 
 /* ======================================================================================
    PAGES DU CŒUR (v2, 4 déc. 2026) — règle : titre, au plus 3-4 chiffres, l'essentiel, un peu de secondaire. Rien d'autre.

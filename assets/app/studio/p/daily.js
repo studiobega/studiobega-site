@@ -13,13 +13,13 @@ const CH=KC.heloise,CB=KC.benjamin,CR=KC.alerte,CG=KC.facture,CM=KC.tva;
 const esc=B.esc,sel=B.sel;
 
 /* ---------- état de la page (gardé d'un rechargement à l'autre) ---------- */
-const LS="bega_daily_ui";let UI={vue:"projet",qui:"a",plies:[],ouverts:[]};
+const LS="bega_daily_ui";let UI={vue:"projet",qui:"a",dos:"c",plies:[],ouverts:[]};
 try{Object.assign(UI,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(_){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(UI))}catch(_){}};
 const MOB=()=>innerWidth<700&&!/^bk:/.test("");
 const isFold=k=>innerWidth<700&&!String(k).startsWith("bk:")?!UI.ouverts.includes("m:"+k):UI.plies.includes(k),isOpen=k=>UI.ouverts.includes(k);
 const tog=(arr,k)=>{const i=UI[arr].indexOf(k);if(i>=0)UI[arr].splice(i,1);else UI[arr].push(k);save()};
-let S=null,EL=null,justDone=new Set(),confirmDel=null;
+let S=null,EL=null,justDone=new Set(),confirmDel=null,FICHE=null;
 
 /* ---------- outils ---------- */
 const today=()=>B.iso(new Date());
@@ -55,6 +55,8 @@ async function charger(el){
 
 /* ---------- règles métier (identiques à la page Airtable) ---------- */
 const titleOf=d=>d.dossier||(d.code+" "+d.nom).trim();
+const actif=d=>(d.code||d.nom)&&!d.archive&&!HIDDEN.includes(d.statut);
+const isPot=d=>/^P[_ ]?\d/i.test(d.code)||d.statut==="Prospect"||d.statut==="Offre en cours"||d.statut==="Potentiel";
 function etapesOf(id){return S.etapes.filter(e=>e.projet.includes(id)).sort((a,b)=>(a.ordre-b.ordre)||(a.date||"9999").localeCompare(b.date||"9999"))}
 function phasesOf(id){const out=[];
  for(const e of etapesOf(id)){
@@ -97,11 +99,12 @@ function render(){if(!S||!EL)return;UI.vue="projet";
  let h=`<div class="ph qph"><h1>Au quotidien</h1>
  <div class="dl-bar qbar">
   <div class="seg" role="group" aria-label="Vue">${[["projet","Par projet"],["planning","Échéancier"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Dossiers">${[["c","En cours"],["p","Potentiels"]].map(([k,l])=>`<button data-act="dos" data-v="${k}" aria-pressed="${UI.dos===k}">${l} <span class="dl-n">${S.projets.filter(d=>actif(d)&&(k==="p")===isPot(d)).length}</span></button>`).join("")}</div>
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
  h+=UI.vue==="personne"?byPerson(mine):byProject(all);
  h+=recentHTML(mine);
- if(UI.vue==="projet")h+=archivedHTML();
+ if(UI.vue==="projet"&&UI.dos!=="p")h+=archivedHTML();
  const y=window.scrollY;EL.innerHTML=h;window.scrollTo(0,y);
  fitAll();
 }
@@ -127,22 +130,23 @@ const addRow=a=>`<div class="dl-add"><span>+</span><input type="text" placeholde
 
 /* vue par projet */
 function byProject(all){const T=today();
- const ds=S.projets.filter(d=>(d.code||d.nom)&&!d.archive&&!HIDDEN.includes(d.statut))
+ const ds=S.projets.filter(d=>actif(d)&&(UI.dos==="p")===isPot(d))
   .sort((a,b)=>{const ka=codeKey(a.code),kb=codeKey(b.code);return(ka[0]-kb[0])||(ka[1]-kb[1])||a.code.localeCompare(b.code)});
  const forP=id=>all.filter(t=>t.dossier.includes(id)&&match(t));
  const shown=UI.qui==="a"?ds:ds.filter(d=>forP(d.id).some(t=>!t.fait));
  let h="";
- if(!ds.length)h+=`<p class="empty">Aucun dossier en cours dans Projets.</p>`;
+ if(!ds.length)h+=`<p class="empty">${UI.dos==="p"?"Aucun dossier potentiel.":"Aucun dossier en cours dans Projets."}</p>`;
  else if(!shown.length)h+=`<p class="empty">Aucune tâche ouverte pour ${UI.qui==="h"?"Héloïse":"Benjamin"} dans les dossiers.</p>`;
  const busy=shown.filter(d=>forP(d.id).some(t=>visible(t))),calm=shown.filter(d=>!busy.includes(d));
  const blk=d=>{const ph=phasesOf(d.id),et=etatOf(d,ph),tk=forP(d.id),title=titleOf(d),gc=gestColor(d.gest);
-  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}`;
+  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche<span>ce que voit le client</span></button>`;
   return block("p:"+d.id,title,
    [d.gest?`<span class="dl-g" style="--gc:${gc||"#8C8F86"}">${esc(d.gest)}</span>`:"",d.statut?`<span>${esc(d.statut)}</span>`:""].filter(Boolean).join(""),side,tk,{key:"p:"+d.id,proj:d.id,name:title},gc)};
  h+=busy.map(blk).join("");
  if(calm.length){const op=isOpen("calm");
   h+=`<h2 class="sec dl-bk"><button data-act="open" data-k="calm" aria-expanded="${op}"><svg class="dl-chev${op?"":" r"}" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>Dossiers sans tâche ouverte</button><span class="n">${calm.length}</span><span class="dl-arch-sum">${esc(calm.map(titleOf).slice(0,6).join(" · "))}${calm.length>6?" …":""}</span></h2>`+(op?calm.map(blk).join(""):"")}
  // Administratif : tâches sans dossier, en sous-blocs
+ if(UI.dos==="p")return h;
  const hors=all.filter(t=>!t.dossier.length&&match(t));
  const groups=ADMIN_BLOCS.map(b=>[b,hors.filter(t=>t.bloc===b)]);const div=hors.filter(t=>!ADMIN_BLOCS.includes(t.bloc));if(div.length)groups.push(["Divers",div]);
  const adm=groups.map(([n,l])=>`<div class="dl-sub"><div class="dl-subh">${esc(n)} <span>${l.filter(t=>!t.fait).length}</span></div>${listHTML(l,{key:"a:"+n,bloc:n==="Divers"?"":n,name:"administratif, "+n})}</div>`).join("");
@@ -151,7 +155,7 @@ function byProject(all){const T=today();
 function block(k,title,meta,side,tasks,add,gc,custom){const T=today(),fold=isFold(k);
  const op=tasks.filter(t=>!t.fait),late=op.filter(t=>t.pour&&t.pour<T).length,next=op.map(t=>t.pour).filter(Boolean).sort()[0];
  const sum=op.length?`${pl(op.length,"tâche")}${next?` · prochaine le ${sd(next)}`:""}`:"aucune tâche";
- return `<section class="card dl-blk${fold?" fold":""}"${gc?` style="--gc:${gc}"`:""} aria-label="${esc(title)}">${gc?`<div class="dl-band"></div>`:""}
+ return `<section class="card dl-blk${fold?" fold":""}${FICHE&&k==="p:"+FICHE?" sel":""}"${gc?` style="--gc:${gc}"`:""} aria-label="${esc(title)}">${gc?`<div class="dl-band"></div>`:""}
  <div class="dl-side"><button class="dl-hd" data-act="fold" data-k="${esc(k)}" aria-expanded="${!fold}"><div><b>${esc(title).replace(/_/g,"_<wbr>")}</b><div class="dl-meta">${meta}</div></div><svg class="dl-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${side}</div>
  <div class="dl-main">${fold?`<button class="dl-sum${late?" late":""}" data-act="fold" data-k="${esc(k)}">${sum}${late?` · ${late} en retard`:""}</button>`:custom||listHTML(tasks,add)}</div></section>`}
 function etatHTML(e){const c=etatColor(e.w);return`<div class="dl-etat" title="${esc(e.why)}"><i style="background:${c}"></i><b style="color:${c}">${esc(e.w)}</b><span>· ${esc(e.why)}</span></div>`}
@@ -234,6 +238,8 @@ function wire(el){
   if(act!=="del"&&confirmDel){confirmDel=null;const c=el.querySelector(".dl-del.c");if(c){c.textContent="×";c.classList.remove("c")}}
   if(act==="vue"){if(b.dataset.v==="planning"){BEGA.go("planning");return}UI.vue="projet";save();render()}
   else if(act==="qui"){UI.qui=b.dataset.v;save();render()}
+  else if(act==="dos"){UI.dos=b.dataset.v;save();render()}
+  else if(act==="fiche"){const id=b.dataset.pid;if(FICHE===id&&!document.getElementById("pan").hidden){B.closePanel();return}ouvrirFiche(id)}
   else if(act==="fold"){const k=b.dataset.k;if(innerWidth<700&&!k.startsWith("bk:"))tog("ouverts","m:"+k);else tog("plies",k);render()}
   else if(act==="open"){tog("ouverts",b.dataset.k);render()}
   else if(act==="gantt")B.go("planning");
@@ -257,6 +263,128 @@ function wire(el){
   else if(x.matches("textarea.dl-ta")&&e.key==="Enter"&&!(x.dataset.f==="note"&&e.shiftKey)){e.preventDefault();x.blur()}
   else if(x.matches("textarea.dl-ta")&&e.key==="Escape"){const li=x.closest("[data-id]"),t=li&&S.tasks.find(y=>y.id===li.dataset.id);if(t){x.value=t[x.dataset.f];x.blur()}}};
 }
+
+/* ---------- fiche du dossier (colonne de droite) : ce que voit le client, et ce qui est partagé avec lui ----------
+   Mêmes données que l'app client (studiobega.be/app/clients) : rien n'est recopié, une correction ici se voit chez le client. */
+const TCR="tblQmOSbQsfb0gMKk",TFT="tble32gW732qXKWeT",TCO="tbl8azyiLCt376VFn";
+const FP={client:"fldYCmHAFXXB0XP0T",nomSite:"fldstrWEqDYt1clsy",adr:"fldpOicULPn9qkAMM",loc:"fld85JRQb7iTxo0Jv",parc:"fldEZRYcjyTCQFZGU",capa:"fld19ITVwt2fFqhKA",affect:"fldLVrG2qWaCHJX4I",
+ depart:"fldzj9hHtXRkzHYcH",valide:"fld3jnUuZmoYrsCmP",auj:"fldwyWcRILzrmda3P",budget:"fldFF1CEG9XvV4HgR",espace:"fldA845ApkSAtvZ0t",lien:"fldhfseqRntxZdcsQ",cr:"flduAJF46DoaYtNyY",ft:"fldutPUOPnXe7gAmb"};
+const FCR={projet:"fldM0uHAFHPpB9D3p",num:"fld0su0ntUlwVTe9C",date:"fldOrcGKCEa5VY43t",objet:"fldi7Ms9mElgdgNXu",points:"fldsrqWWvx1PF3iJP",prochaine:"fldQTCupDHuyLoARU",statut:"fldMQHqVH8R0GDqPo",type:"flddjUjgPUm5weFh7"};
+const FFT={choix:"fldBVRuH6NLbBo6Qh",projet:"fldrfpHeKwIiCNjRb",domaine:"fldfPIdIA3NxxOLdl",rubrique:"fldHu1nrcYBlVgIU7",detail:"fldzhHrRlZ7Skf6Nq",statut:"fldgcWDdZBnfRNHkE",ordre:"fldNFYEY1U0BcfyjQ"};
+const FC={prenom:"fld2lk8TMD2VsM2Oy",nom:"flda9l2grlncBC8hs",org:"fld6LpZYDoEBXJP4s",email:"fldOOvuOStWeeyPE7",tel:"fldq42Gzy25OxL7Bj",rue:"fldgCQLj9I1MgJywy",cp:"fldSC9ekmTbo0kvRT",loc:"fldKMsoiAdAb7PRy7",p2:"fldvvGfWqjOP5Rwls",n2:"fldyCrKsUYXLL4njP",valide:"fldFSC9gKhXOnXopm"};
+const DOMAINES=["Le projet","Gros œuvre","Charpente, planchers et toiture","Façades et menuiseries extérieures","Techniques spéciales","Parachèvements","Mobilier et aménagement intérieur","Abords","Options et variante (hors total de base)","Encore à trancher"];
+let F=null,FED=null; // données de la fiche ouverte ; volet en cours de modification
+const lignes=t=>String(t||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+const lignesHTML=t=>lignes(t).map(x=>{const m=x.match(/^([^:]{2,40}) : (.*)$/);return m?`<li><b>${esc(m[1])}</b> · ${esc(m[2])}</li>`:`<li>${esc(x)}</li>`}).join("");
+const manque=t=>`<span class="fi-miss">${esc(t)}</span>`;
+const oeil=`<span class="fi-eye" title="Le client voit ce volet dans son app"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.6"/></svg>client</span>`;
+const studio=`<span class="fi-eye off" title="Pas encore dans l'app client">studio</span>`;
+
+async function ouvrirFiche(id){const d=S.projets.find(x=>x.id===id);if(!d)return;FICHE=id;FED=null;
+ EL.querySelectorAll(".dl-blk.sel").forEach(x=>x.classList.remove("sel"));
+ EL.querySelectorAll(`[data-act="fiche"]`).forEach(x=>x.setAttribute("aria-pressed",x.dataset.pid===id));
+ const blk=EL.querySelector(`[data-pid="${id}"]`);if(blk)blk.closest(".dl-blk").classList.add("sel");
+ const pan=B.panel(`<div class="fi"><div class="sk" style="height:120px;margin:16px"></div><div class="sk" style="height:220px;margin:16px"></div></div>`,{titre:titleOf(d),onClose:()=>{FICHE=null;FED=null;F=null;if(EL){EL.querySelectorAll(".dl-blk.sel").forEach(x=>x.classList.remove("sel"));EL.querySelectorAll(`[data-act="fiche"]`).forEach(x=>x.setAttribute("aria-pressed","false"))}}});
+ wireFiche(pan);
+ try{
+  const [pr]=await B.lire(TP,{filterByFormula:`RECORD_ID()='${id}'`},{frais:1});
+  const f=pr?pr.fields:{};
+  const crIds=f[FP.cr]||[],ftIds=f[FP.ft]||[],cIds=f[FP.client]||[];
+  const orIds=ids=>ids.length?{filterByFormula:"OR("+ids.map(x=>`RECORD_ID()='${x}'`).join(",")+")"}:null;
+  const [cr,ft,co]=await Promise.all([
+   B.lire(TCR,{"fields[]":Object.values(FCR)}).catch(()=>[]),
+   ftIds.length?B.lire(TFT,orIds(ftIds)).catch(()=>[]):[],
+   cIds.length?B.lire(TCO,orIds(cIds)).catch(()=>[]):[]]);
+  if(FICHE!==id)return;
+  F={id,d,f,cr:cr.filter(r=>(r.fields[FCR.projet]||[]).includes(id)||crIds.includes(r.id)).map(r=>r.fields).sort((a,b)=>String(b[FCR.date]||"").localeCompare(String(a[FCR.date]||""))),
+   ft:ft.map(r=>r.fields),co:co.map(r=>r.fields)};
+  dessinerFiche();
+ }catch(_){if(FICHE===id)pan.innerHTML=`<p class="empty" style="padding:20px">La fiche n'a pas pu se charger. Vérifie la connexion puis rouvre-la.</p>`}
+}
+function dessinerFiche(){const pan=document.getElementById("panIn");if(!F||!pan)return;const {d,f}=F,y=pan.scrollTop;
+ const lien=str(f[FP.lien]),actif=!!lien;
+ const adr=[str(f[FP.adr]).replace(/\s*\(.*?\)\s*/g," ").trim(),str(f[FP.loc]).trim()].filter(Boolean).join(", ");
+ const ph=(f.fldBkgAi6Se1YqZ3l||[])[0],img=ph?(ph.thumbnails&&ph.thumbnails.large||ph).url:"";
+ let h=`<div class="fi">
+ <div class="fi-top">${img?`<img src="${esc(img)}" alt="">`:""}<div>
+  <div class="fi-nom">${esc(str(f[FP.nomSite])||titleOf(d))}</div>
+  <div class="fi-sub">${adr?esc(adr):manque("adresse manquante")}${d.code?" · "+esc(d.code):""}</div>
+  <div class="fi-app">${actif?`<i class="on"></i>App client active`:`<i></i>${isPot(d)?"Pas d'app client (dossier potentiel)":"App client pas encore activée"}`}</div>
+ </div></div>
+ ${actif?`<a class="btn y fi-voir" href="${esc(lien)}" target="_blank" rel="noopener">Voir comme le client</a>`:""}
+ <nav class="fi-nav">${[["lieu","Lieu"],["prog","Programme"],["plan","Planning"],["cr","Comptes rendus"],["tech","Technique"],["cli","Client"]].map(([k,l])=>`<button data-fa="ancre" data-k="${k}">${l}</button>`).join("")}</nav>`;
+ // Lieu
+ h+=volet("lieu","Lieu",oeil,FED==="lieu"?champs([[FP.adr,"Adresse du projet"],[FP.loc,"Localité"],[FP.parc,"Parcelles cadastrales"]],f):
+  `<dl class="fi-dl"><dt>Adresse</dt><dd>${str(f[FP.adr]).trim()?esc(str(f[FP.adr])):manque("à compléter")}</dd><dt>Localité</dt><dd>${str(f[FP.loc]).trim()?esc(str(f[FP.loc])):manque("à compléter")}</dd>
+  ${str(f[FP.parc]).trim()?`<dt>Parcelle</dt><dd>${esc(str(f[FP.parc]))}</dd>`:""}${str(f[FP.affect]).trim()?`<dt>Plan de secteur</dt><dd>${esc(str(f[FP.affect]))}</dd>`:""}</dl>`,true);
+ // Programme
+ const dep=str(f[FP.depart]),auj=str(f[FP.auj]),bud=str(f[FP.budget]),val=str(f[FP.valide]).slice(0,10);
+ h+=volet("prog","Programme",oeil,FED==="prog"?champs([[FP.depart,"Au départ",5],[FP.valide,"Départ validé le","date"],[FP.auj,"Aujourd'hui",5],[FP.budget,"Budget",2]],f):
+  `<div class="fi-h">Au départ${val?` · validé le ${sd(val)}`:""}</div>${dep.trim()?`<ul class="fi-ul">${lignesHTML(dep)}</ul>`:`<p>${manque("à formuler lors de la première rencontre")}</p>`}
+  <div class="fi-h">Aujourd'hui</div>${auj.trim()?`<ul class="fi-ul">${lignesHTML(auj)}</ul>`:`<p class="fi-mut">Rien n'a bougé depuis le départ.</p>`}
+  <div class="fi-h">Budget</div>${bud.trim()?`<p>${esc(bud)}</p>`:`<p>${manque("pas encore de budget")}</p>`}`,true);
+ // Planning (même lecture que l'app client)
+ h+=volet("plan","Planning",oeil,planningHTML(d.id),false,`<button class="fi-lk" data-fa="gantt">Planning complet</button>`);
+ // Comptes rendus
+ h+=volet("cr","Comptes rendus",oeil,crHTML(),false);
+ // Fiche technique
+ h+=volet("tech","Fiche technique",studio,ftHTML(),false);
+ // Client
+ h+=volet("cli","Le client",oeil,clientHTML(),false);
+ h+=`<p class="fi-foot">Mêmes données que l'app du client. Ce que tu corriges ici, il le voit aussi.</p></div>`;
+ pan.innerHTML=h;pan.scrollTop=y;
+ pan.querySelectorAll("textarea").forEach(t=>{t.style.height="auto";t.style.height=Math.max(t.scrollHeight,40)+"px"});
+}
+function volet(k,titre,tag,corps,modifiable,extra){const ed=FED===k;
+ return `<section class="fi-v" id="fi-${k}"><div class="fi-vh"><h3>${titre}</h3>${tag}<span class="fi-sp"></span>${extra||""}${modifiable?(ed?`<button class="fi-lk" data-fa="annuler">Annuler</button><button class="btn y fi-ok" data-fa="ok" data-k="${k}">Enregistrer</button>`:`<button class="fi-lk fi-mod" data-fa="mod" data-k="${k}">Modifier</button>`):""}</div>${corps}</section>`}
+function champs(L,f){return `<div class="fi-form">${L.map(([id,l,t])=>`<label><span>${l}</span>${t==="date"?`<input type="date" data-ff="${id}" value="${esc(str(f[id]).slice(0,10))}">`:`<textarea data-ff="${id}" rows="${t||1}">${esc(str(f[id]))}</textarea>`}</label>`).join("")}<p class="fi-mut">Une ligne par point. « Étiquette : texte » s'affiche en gras chez le client.</p></div>`}
+function planningHTML(id){const DONE=["Réalisé","À facturer","Facturé","Payé"],T=today();
+ const L=etapesOf(id).filter(e=>e.statut!=="Abandonné").map(e=>{const a=(e.debut||e.fin||e.date).slice(0,10),b=(e.fin||e.date||e.debut).slice(0,10);return{n:e.phase||e.libelle||"Étape",a,b,s:e.statut}}).filter(x=>x.a);
+ // une ligne par phase, comme chez le client
+ const ph=[];L.forEach(x=>{const p=ph.find(y=>y.n===x.n);if(p){if(x.a<p.a)p.a=x.a;if(x.b>p.b)p.b=x.b;p.s=p.s&&DONE.includes(p.s)&&DONE.includes(x.s)?p.s:x.s}else ph.push(Object.assign({},x))});
+ if(!ph.length)return`<p>${manque("pas encore de planning dans l'Échéancier")}</p>`;
+ ph.sort((a,b)=>a.a.localeCompare(b.a));ph.forEach(x=>x.k=DONE.includes(x.s)||x.b<T?"done":x.a<=T?"cur":"next");
+ if(!ph.some(x=>x.k==="cur")){const n=ph.find(x=>x.k==="next");if(n)n.k="cur"}
+ const t0=dayNum(ph[0].a),t1=Math.max(dayNum(T),...ph.map(x=>dayNum(x.b)))+15,sp=Math.max(1,t1-t0),pc=s=>((dayNum(s)-t0)/sp*100).toFixed(2)+"%";
+ const SH={"Permis d'urbanisme":"Permis","Dossier d'exécution":"Exécution","Suivi de chantier":"Chantier"};
+ return `<div class="fi-g">${ph.map(x=>`<div class="fi-gr ${x.k}" title="${esc(x.n)} : ${sd(x.a)} – ${sd(x.b)}"><span>${esc(SH[x.n]||x.n)}</span><div><i style="left:${pc(x.a)};width:max(6px,calc(${pc(x.b)} - ${pc(x.a)}))"></i>${dayNum(T)>=t0?`<b style="left:${pc(T)}"></b>`:""}</div><small>${x.k==="done"?"fait":sd(x.a)+" → "+sd(x.b)}</small></div>`).join("")}</div>`}
+function crHTML(){const C=F.cr;if(!C.length)return`<p class="fi-mut">Pas encore de compte rendu. Le client voit : « le premier compte rendu apparaîtra ici après notre prochaine réunion ».</p>`;
+ let asks=[];
+ const out=C.map((c,i)=>{let pts=[];try{pts=JSON.parse(c[FCR.points]||"[]")}catch(_){}if(!Array.isArray(pts))pts=[];
+  if(i===0)pts.forEach(p=>{if(/\b(MO|client|maître d'ouvrage)\b/i.test(String(p.qui||""))&&!/clôtur/i.test(p.statut||""))asks.push(p.titre+(p.action?" · "+p.action:""))});
+  const st=str(c[FCR.statut]),k="cr:"+FICHE+":"+i,op=i===0?!isOpen(k):isOpen(k);
+  return `<div class="fi-cr${op?" op":""}"><button data-fa="cr" data-k="${k}" data-first="${i===0}"><div><b>${str(c[FCR.type])==="Chantier"?"Visite de chantier":"Compte rendu"} n° ${String(c[FCR.num]||"").padStart(2,"0")} · ${sd(str(c[FCR.date]))}</b><small>${esc(str(c[FCR.objet]).replace(/^Réunion client\s*[—-]\s*/,""))}${st&&st!=="Envoyé"?` · <em>${esc(st)}, pas encore envoyé</em>`:""}</small></div><svg class="fi-chev${op?"":" r"}" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+  ${op?`<div class="fi-pts">${pts.map(p=>`<div><b>${esc(p.titre)}</b>${p.statut?` <span class="fi-chip">${esc(p.statut)}</span>`:""}<span>${esc([p.constat,p.action].filter(Boolean).join(" "))}</span></div>`).join("")||`<p class="fi-mut">Le détail est dans le PDF.</p>`}${c[FCR.prochaine]?`<p class="fi-mut">Prochaine rencontre : ${sd(str(c[FCR.prochaine]))}</p>`:""}</div>`:""}</div>`}).join("");
+ return (asks.length?`<div class="fi-ask"><b>Le client voit « à faire de votre côté »</b><ul>${asks.map(a=>`<li>${esc(a)}</li>`).join("")}</ul></div>`:"")+out}
+function ftHTML(){if(!F.ft.length)return`<p class="fi-mut">Pas encore de choix techniques pour ce dossier.</p>`;
+ const L=F.ft.slice().sort((a,b)=>(DOMAINES.indexOf(str(a[FFT.domaine]))-DOMAINES.indexOf(str(b[FFT.domaine])))||((a[FFT.ordre]||0)-(b[FFT.ordre]||0)));
+ const G=[];L.forEach(x=>{const k=str(x[FFT.domaine])||"Autres";let g=G.find(y=>y.k===k);if(!g)G.push(g={k,l:[]});g.l.push(x)});
+ return G.map(g=>`<div class="fi-h">${esc(g.k)}</div><dl class="fi-dl">${g.l.map(x=>{const st=str(x[FFT.statut]);return`<dt>${esc(str(x[FFT.rubrique])||"·")}</dt><dd>${esc(str(x[FFT.choix]))}${st&&st!=="Retenu"?` <span class="fi-chip${st==="À trancher"?" y":""}">${esc(st)}</span>`:""}${str(x[FFT.detail]).trim()?`<small>${esc(str(x[FFT.detail]))}</small>`:""}</dd>`}).join("")}</dl>`).join("")}
+function clientHTML(){if(!F.co.length)return`<p>${manque("aucun contact client lié au dossier")}</p>`;
+ return F.co.map(c=>{const v=k=>str(c[FC[k]]).trim(),val=v("valide").slice(0,10);
+  const nom=[v("prenom"),v("nom")].filter(Boolean).join(" ")||v("org");
+  const adr=[v("rue"),[v("cp"),v("loc")].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+  return `<dl class="fi-dl"><dt>Demandeur</dt><dd>${nom?esc(nom):manque("nom manquant")}</dd>
+   <dt>E-mail</dt><dd>${v("email")?`<a href="mailto:${esc(v("email"))}">${esc(v("email"))}</a>`:manque("manquant")}</dd>
+   <dt>Téléphone</dt><dd>${v("tel")?`<a href="tel:${esc(v("tel").replace(/\s/g,""))}">${esc(v("tel"))}</a>`:manque("manquant")}</dd>
+   <dt>Adresse</dt><dd>${adr?esc(adr):manque("manquante")}</dd>
+   ${v("p2")||v("n2")?`<dt>2e demandeur</dt><dd>${esc([v("p2"),v("n2")].join(" ").trim())}</dd>`:""}
+   <dt>Infos</dt><dd>${val?`validées par le client le ${sd(val)}`:manque("pas encore validées par le client")}</dd></dl>`}).join("")}
+function wireFiche(pan){
+ pan.onclick=async e=>{const b=e.target.closest("[data-fa]");if(!b||!F&&b.dataset.fa!=="gantt")return;const a=b.dataset.fa;
+  if(a==="ancre"){const t=pan.querySelector("#fi-"+b.dataset.k);if(t)pan.scrollTo({top:t.offsetTop-54,behavior:"smooth"})}
+  else if(a==="gantt"){B.go("planning")}
+  else if(a==="mod"){FED=b.dataset.k;dessinerFiche();const t=pan.querySelector("#fi-"+FED+" textarea");if(t)t.focus()}
+  else if(a==="annuler"){FED=null;dessinerFiche()}
+  else if(a==="cr"){const k=b.dataset.k;tog("ouverts",k);dessinerFiche()}
+  else if(a==="ok"){const fields={},prev={};pan.querySelectorAll(`#fi-${b.dataset.k} [data-ff]`).forEach(x=>{const id=x.dataset.ff,old=str(F.f[id]),nv=x.type==="date"?x.value:x.value.replace(/\s+$/,"");
+    if(nv!==(x.type==="date"?old.slice(0,10):old)){fields[id]=nv===""?null:nv;prev[id]=F.f[id]===undefined?null:F.f[id]}});
+   if(!Object.keys(fields).length){FED=null;dessinerFiche();return}
+   b.disabled=true;const old=Object.assign({},F.f);Object.assign(F.f,fields);FED=null;dessinerFiche();
+   try{await B.ecrire(TP,F.id,fields,{label:(b.dataset.k==="prog"?"Programme":"Lieu")+" de "+titleOf(F.d)+" modifié",prev})}
+   catch(_){F.f=old;dessinerFiche();B.toast("Pas enregistré. Vérifie la connexion puis réessaie.")}}
+ }}
+
 /* ---------- style propre à la page ---------- */
 function css(){if(document.getElementById("css-daily"))return;const s=document.createElement("style");s.id="css-daily";s.textContent=`
 #p-daily .card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(21,22,19,.09);border-radius:12px;box-shadow:none}
@@ -337,6 +465,71 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-r>div{flex:1}#p-daily .dl-r s{color:var(--mut)}#p-daily .dl-r small{display:block;color:var(--faint);font-size:12.5px}
 #p-daily .dl-r .btn{font-size:13px;padding:8px 12px;white-space:nowrap}
 #p-daily .dl-arch{display:flex;gap:12px;align-items:flex-start}#p-daily .dl-arch>div{flex:1}#p-daily .dl-arch b{font-size:14.5px}
+#p-daily{container-type:inline-size}
+@container (max-width:980px){#p-daily .dl-blk{grid-template-columns:1fr}#p-daily .dl-side{border-right:0!important;border-bottom:1px solid var(--line)}}
+.fi-cr .fi-chev{width:18px;height:18px;stroke:var(--mut);fill:none;stroke-width:2;flex:none;transition:transform .2s}.fi-cr .fi-chev.r{transform:rotate(-90deg)}
+#p-daily .dl-n{font-weight:500;color:var(--mut);margin-left:2px;font-size:12.5px}
+#p-daily .dl-fiche{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:9px 12px;border:.5px solid rgba(60,60,67,.2);border-radius:10px;background:#fff;font-size:13.5px;font-weight:600;text-align:left;transition:background .15s,border-color .15s}
+#p-daily .dl-fiche svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.4;flex:none}
+#p-daily .dl-fiche span{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:auto}
+#p-daily .dl-fiche:hover{background:#FAFAF7}
+#p-daily .dl-fiche[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 2px rgba(227,185,21,.35)}
+#p-daily .dl-blk.sel{border-color:var(--y)!important;box-shadow:0 0 0 2px rgba(227,185,21,.3)!important}
+.fi{padding:0 0 30px;font-size:14px}
+.fi-top{display:flex;gap:14px;align-items:center;padding:16px 18px 6px}
+.fi-top img{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none}
+.fi-nom{font-size:19px;font-weight:700;letter-spacing:-.02em;line-height:1.2}
+.fi-sub{color:var(--mut);font-size:13.5px;margin-top:2px}
+.fi-app{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut);margin-top:6px}
+.fi-app i{width:8px;height:8px;border-radius:50%;background:#C8CBC2}.fi-app i.on{background:#4D6553}
+.fi-voir{display:flex!important;justify-content:center;align-items:center;margin:10px 18px 4px;text-decoration:none}
+.fi-nav{position:sticky;top:0;z-index:2;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 18px;background:#fff;border-bottom:.5px solid rgba(60,60,67,.12)}
+.fi-nav::-webkit-scrollbar{display:none}
+.fi-nav button{flex:none;border:0;border-radius:999px;background:var(--fill,rgba(118,118,128,.12));padding:5px 12px;font-size:13px;font-weight:500;white-space:nowrap}
+.fi-nav button:hover{background:rgba(118,118,128,.2)}
+.fi-v{padding:16px 18px 6px;border-bottom:.5px solid rgba(60,60,67,.1)}
+.fi-vh{display:flex;align-items:center;gap:8px;margin-bottom:8px;min-height:30px}
+.fi-vh h3{margin:0;font-size:16px;font-weight:650}
+.fi-sp{flex:1}
+.fi-eye{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:#4D6553;background:rgba(77,101,83,.09);border-radius:6px;padding:1px 7px}
+.fi-eye svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.6}
+.fi-eye.off{color:var(--mut);background:var(--fill2,rgba(118,118,128,.08))}
+.fi-lk{border:0;background:none;color:var(--mut);font-size:13px;padding:4px 6px;border-radius:6px}
+.fi-lk:hover{color:var(--ink);background:var(--fill2,rgba(118,118,128,.08))}
+.fi-mod{opacity:.75}
+.fi-ok{min-height:30px!important;padding:5px 14px!important;font-size:13px!important}
+.fi-h{font-size:12.5px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+.fi-h:first-child{margin-top:0}
+.fi-ul{margin:0;padding:0 0 0 16px}.fi-ul li{margin:2px 0}
+.fi p{margin:4px 0}
+.fi-mut{color:var(--mut);font-size:13px}
+.fi-miss{color:#C2410C;font-weight:500}
+.fi-dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px 12px;margin:0 0 8px}
+.fi-dl dt{color:var(--mut);font-size:13px}.fi-dl dd{margin:0;word-break:break-word}
+.fi-dl dd small{display:block;color:var(--mut);font-size:12.5px}
+.fi-dl a{color:inherit}
+.fi-chip{display:inline-block;font-size:11.5px;border-radius:6px;padding:0 6px;background:var(--fill2,rgba(118,118,128,.1));color:var(--mut);margin-left:4px}
+.fi-chip.y{background:var(--ys);color:#7A5E00}
+.fi-form label{display:block;margin-bottom:10px}.fi-form label span{display:block;font-size:12.5px;color:var(--mut);margin-bottom:3px}
+.fi-form textarea,.fi-form input{width:100%;resize:none;line-height:1.45}
+.fi-g{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+.fi-gr{display:grid;grid-template-columns:86px minmax(0,1fr) 96px;gap:10px;align-items:center;font-size:13px}
+.fi-gr>div{position:relative;height:14px;background:rgba(21,22,19,.05);border-radius:4px}
+.fi-gr i{position:absolute;top:0;bottom:0;border-radius:4px;background:#C8CBC2}
+.fi-gr.cur i{background:#4D6553}.fi-gr.next i{background:rgba(21,22,19,.16)}
+.fi-gr b{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--y)}
+.fi-gr small{color:var(--mut);font-size:12px;text-align:right;white-space:nowrap}
+.fi-gr.cur span{font-weight:600}
+.fi-cr{border:.5px solid rgba(60,60,67,.16);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.fi-cr>button{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;padding:10px 12px;text-align:left}
+.fi-cr>button>div{flex:1}.fi-cr b{font-size:13.5px}.fi-cr small{display:block;color:var(--mut);font-size:12.5px}
+.fi-cr em{color:#8E6FA6;font-style:normal}
+.fi-pts{padding:0 12px 10px}.fi-pts>div{padding:6px 0;border-top:.5px solid rgba(60,60,67,.1)}
+.fi-pts>div span:last-child{display:block;color:#3c3e38;font-size:13px}
+.fi-ask{background:var(--ys);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:13px}.fi-ask ul{margin:4px 0 0;padding-left:16px}
+.fi-foot{color:var(--faint);font-size:12px;padding:14px 18px 0}
+@media (max-width:820px){.fi-gr{grid-template-columns:70px minmax(0,1fr) 112px}.fi-gr small{font-size:11.5px}.fi-dl{grid-template-columns:96px minmax(0,1fr)}#p-daily .dl-fiche{min-height:44px}.fi-nav button{padding:7px 13px}}
+
 @media (max-width:820px){
  #p-daily .dl-blk{grid-template-columns:1fr}
  #p-daily .dl-side{border-right:0;border-bottom:1px solid var(--line)}
