@@ -30,6 +30,9 @@ function appel($method, $url, $headers = [], $body = null) {
 
 $a = isset($in['a']) ? (string)$in['a'] : '';
 
+// schéma des tables (écrit au déploiement) : pour Claude dans l'app
+if ($a === 'schema') { $s = @include __DIR__ . '/schema-bega.php'; echo is_string($s) ? $s : '{}'; exit; }
+
 // lire une page web (rivière, image d'aperçu d'un événement…) : http(s) public seulement
 if ($a === 'web') {
   $u = isset($in['u']) ? (string)$in['u'] : '';
