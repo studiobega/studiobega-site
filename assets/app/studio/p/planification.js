@@ -10,7 +10,7 @@ const F={libelle:"fldrNinhECDGM0KHT",projet:"fldNGhqrruUTWZql9",dossier:"flduIC2
  debut:"fldYwKp31C38VRtDX",fin:"fldHQLP0nTNqlW1U7",heures:"fldRBRu2sOzxBKgQ9",part:"fldCBsSVKGbSYbpyP",blocs:"fldTq2l9WE6aOp1Jo"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy",gest:"fldCjECgaoGG9zx9W"};
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
-const HB=4,JOURS_VUS=150,RED=KC.alerte;
+const HB=4,JOURS_VUS=420,RED=KC.alerte;
 // Les blocs prennent la couleur de la personne (palette commune B.COUL) ; le nom du dossier est écrit en clair dans chaque bloc.
 const PH_COURT={"Permis d'urbanisme":"Permis","Dossier d'exécution":"Exécution","Suivi de chantier":"Chantier"};
 const QUI={B:{nom:"Benjamin",c:KC.benjamin},H:{nom:"Héloïse",c:KC.heloise}};
@@ -26,8 +26,8 @@ function nomDossier(dossier,code){const i=dossier.indexOf("_");const brut=i>=0?d
  return brut.toLowerCase().replace(/(^|[\s(\-'])([a-zà-ÿ])/g,(m,a,b)=>a+b.toUpperCase()).trim()}
 const str=v=>Array.isArray(v)?v.map(x=>x&&typeof x==="object"?(x.name||""):x).filter(x=>x!=null&&x!=="").join(", "):B.sel(v)||"";
 
-const S={vue:"planning",nbSem:4,dec:0,choisi:null,tire:null};
-try{const o=JSON.parse(localStorage.getItem("bega_planif")||"{}");if(o.nbSem)S.nbSem=o.nbSem}catch(_){}
+const S={vue:"planning",nbSem:6,nbMois:3,nbAns:1,dec:0,choisi:null,tire:null,cal:innerWidth<700?"jour":"semaine"};
+try{const o=JSON.parse(localStorage.getItem("bega_planif")||"{}");if(o.cal)S.cal=o.cal}catch(_){}
 let EL=null,ET=[],PROJ={},TIP=null;
 
 function css(){if(document.getElementById("css-planification"))return;const s=document.createElement("style");s.id="css-planification";s.textContent=`
@@ -159,6 +159,45 @@ button.pf-kv>span{color:var(--ink)}.pf-kv em{font-style:normal;font-size:13px;fo
 .pf-opts{max-height:46vh;overflow:auto}
 @media (max-width:699px){#p-planification .pf-desk{display:none!important}#p-planification .ph .pf-bar{width:100%}#p-planification .ph .pf-bar>.seg{width:100%}#p-planification .ph .pf-bar>.seg button{flex:1}
  #p-planification .pf-qui .seg{width:100%}#p-planification .pf-qui .seg button{flex:1}}
+
+/* Jour / Semaine / Mois / Année */
+#p-planification .pf-auj{min-height:34px}
+#p-planification .pf-more{height:1px}
+#p-planification .pf-jw{max-width:640px}
+@media (min-width:700px){#p-planification .pf-jw .pf-strip{margin:0;border-radius:16px;border:.5px solid var(--sep);position:static}}
+#p-planification .pf-mcard,#p-planification .pf-acard{margin-bottom:8px}
+#p-planification .pf-mcard h2,#p-planification .pf-acard h2{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:6px 0 10px}
+#p-planification .pf-mg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.5px;border:.5px solid var(--sep);border-radius:16px;overflow:hidden;background:var(--sep)}#p-planification .pf-mh,#p-planification .pf-md{background:#fff}
+#p-planification .pf-mh{font-size:12px;font-weight:600;color:var(--mut);padding:8px 10px;text-align:right}
+#p-planification .pf-md{border:0;background:#fff;font:inherit;text-align:left;min-height:104px;padding:6px 7px;display:flex;flex-direction:column;gap:2px;min-width:0;cursor:pointer}
+#p-planification .pf-md.vide{background:#FAFAFB;cursor:default}
+#p-planification .pf-md:not(.vide):not(:disabled):hover{background:#F7F7F8}
+#p-planification .pf-md b{align-self:flex-end;font-size:14px;font-weight:600;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-bottom:2px}
+#p-planification .pf-md.auj b{background:var(--y)}#p-planification .pf-md.passe{background:#FAFAFB}#p-planification .pf-md.passe b{color:var(--faint)}
+#p-planification .pf-md span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:1px 4px;border-radius:5px;background:color-mix(in srgb,var(--bc) 12%,#fff)}
+#p-planification .pf-md span i{width:6px;height:6px;border-radius:50%;background:var(--bc);flex:none}
+#p-planification .pf-md span small{margin-left:auto;color:var(--mut);font-size:10.5px}
+#p-planification .pf-md em{font-style:normal;font-size:11.5px;color:var(--mut);padding-left:4px}
+#p-planification .pf-ag12{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px 18px}
+#p-planification .pf-am{display:block;align-self:start;border:0;background:none;font:inherit;text-align:left;padding:8px;border-radius:12px;cursor:pointer}
+#p-planification .pf-am:hover{background:var(--fill2)}#p-planification .pf-am b{display:block;font-size:15px;font-weight:600;text-transform:capitalize;margin-bottom:6px}
+#p-planification .pf-am.cur b{color:#9A7A00}
+#p-planification .pf-amg{display:grid;grid-template-columns:repeat(5,22px);gap:4px}
+#p-planification .pf-amg i{aspect-ratio:1;border-radius:4px;background:var(--fill2)}#p-planification .pf-amg i.passe{opacity:.35}
+#p-planification .pf-amg i.auj{box-shadow:0 0 0 1.5px #1D1D1F}
+@media (max-width:699px){
+ #p-planification .pf-cv{width:100%}#p-planification .pf-cv button{flex:1}#p-planification .pf-auj{display:none}
+ #p-planification .pf-md{min-height:64px;padding:4px 3px}#p-planification .pf-md span{font-size:0;padding:0;background:none;gap:0}#p-planification .pf-md span i{width:7px;height:7px}
+ #p-planification .pf-md{flex-direction:column;align-items:center}#p-planification .pf-md b{align-self:center;font-size:13px}
+ #p-planification .pf-md>span{display:inline-flex}#p-planification .pf-md em{font-size:10px;padding:0}
+ #p-planification .pf-ag12{grid-template-columns:repeat(3,1fr);gap:10px}#p-planification .pf-am{padding:4px}#p-planification .pf-am b{font-size:13px}
+ #p-planification .pf-amg{gap:2px;grid-template-columns:repeat(5,1fr)}
+ #p-planification .pf-md span small{display:none}
+ #p-planification .pf-cal{--pfw:26px}#p-planification .pf-cw{padding:0 0 0 10px}#p-planification .pf-cw span{display:none}
+ #p-planification .pf-ch{flex-direction:column;gap:1px;font-size:11px}#p-planification .pf-ch b{width:26px;height:26px;font-size:14px}
+ #p-planification .pf-wt{padding:12px 14px 8px}#p-planification .pf-wt h2{font-size:16px}#p-planification .pf-wl{gap:4px 10px;font-size:12px}#p-planification .pf-wl .pf-jg i{width:40px}
+ #p-planification .pf-ev{padding:4px 6px;margin:3px 2px}#p-planification .pf-ev b{font-size:12px}#p-planification .pf-ev small{font-size:10.5px}
+}
 `;document.head.appendChild(s)}
 
 /* ---------- données ---------- */
@@ -212,11 +251,10 @@ function draw(){css();const el=EL;K=calc();const{blocs,enRetard,semaines,auj}=K;
  const sansHeures=ET.filter(e=>e.heures===null).length;
  const vis=semaines.slice(0,S.nbSem);
  let h=`<div class="ph"><h1>Planning</h1><div class="pf-bar"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
- ${S.vue==="planning"?`<div class="seg pf-desk" role="group" aria-label="Semaines affichées">${[2,4,8].map(n=>`<button data-sem="${n}" aria-pressed="${S.nbSem===n}">${n} sem.</button>`).join("")}</div>
- <div class="seg pf-nav pf-desk" role="group" aria-label="Se déplacer"><button data-dec="-1" aria-label="Semaine précédente"${S.dec<=0?" disabled":""}>‹</button><button data-dec="0" aria-pressed="${S.dec===0}">Cette semaine</button><button data-dec="1" aria-label="Semaine suivante">›</button></div>`:""}</div></div>`;
+ ${S.vue==="planning"?`<div class="seg pf-cv" role="group" aria-label="Affichage">${[["jour","Jour"],["semaine","Semaine"],["mois","Mois"],["annee","Année"]].map(([k,l])=>`<button data-cal="${k}" aria-pressed="${S.cal===k}">${l}</button>`).join("")}</div><button class="btn pf-auj" data-today>Aujourd'hui</button>`:""}</div></div>`;
  if(S.vue==="planning"){
   if(!blocs.length)h+=`<div class="card empty">Aucune étape engagée n'a à la fois des heures et des dates. Renseigne-les dans « Heures par étape » et dans « Planning projet ».</div>`;
-  else h+=qui()+(window.innerWidth<700?agenda(auj):vueSemaines(S.nbSem,auj));
+  else h+=qui()+(S.cal==="jour"?`<div class="pf-jw">${agenda(auj)}</div>`:S.cal==="mois"?vueMois(S.nbMois,auj):S.cal==="annee"?vueAnnee(S.nbAns,auj):vueSemaines(S.nbSem,auj)+`<div class="pf-more" data-more="nbSem"></div>`);
   if(enRetard.length)h+=`<div class="pf-late"><b>Échéance dépassée, à replanifier</b> · ${enRetard.map(e=>B.esc((e.nom||e.code)+" "+e.phase)).join(", ")} · <button class="pf-lk" data-go="planning">ouvrir le planning projet</button></div>`;
  }else h+=dictee()+heures();
  el.innerHTML=h;bind();
@@ -234,7 +272,7 @@ function chart(sem){if(!sem.length)return"";
  return `<div class="card pf-chart"><h3>Charge par semaine <span><i class="dot" style="background:${QUI.B.c}"></i>Benjamin</span><span><i class="dot" style="background:${QUI.H.c}"></i>Héloïse</span><span><svg width="18" height="6"><line x1="0" x2="18" y1="3" y2="3" stroke="#151613" stroke-dasharray="3 3" opacity=".5"/></svg>capacité</span></h3>
  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Heures prévues par semaine">${g}</svg></div>`}
 // le planning tient dans la largeur de la fenêtre : une bande par semaine, empilées vers le bas (2, 4 ou 8), Benjamin et Héloïse sur une ligne chacun ; jours passés hachurés
-function ligneTemps(nb,auj){const l0=jour(lundi(auj)),we=[0,6].includes(new Date().getDay());l0.setDate(l0.getDate()+(S.dec+(we?1:0))*7);
+function ligneTemps(nb,auj){const l0=jour(lundi(auj)),we=[0,6].includes(new Date().getDay());l0.setDate(l0.getDate()+(we?7:0));
  let h=`<div class="pf-pile">`;
  for(let w=0;w<nb;w++){const d=new Date(l0);d.setDate(d.getDate()+w*7);const f=new Date(d);f.setDate(f.getDate()+4);const jours=ouvrables(iso(d),iso(f));
   const cols=`var(--pf-who,116px) repeat(${jours.length*2},minmax(0,1fr))`;
@@ -279,22 +317,47 @@ function barres(jours,q){const idx={};jours.forEach((j,i)=>{idx[j+"|AM"]=2*i;idx
 function heuresSem(jours,q){let h=0;jours.forEach(j=>SLOTS(j).forEach(s=>{h+=(K.parSlot[q+s]||[]).length*HB}));return h}
 function jauge(v,cap,c){return `<span class="pf-jg"><i><u style="width:${Math.min(100,v/cap*100)}%;background:${v>cap?RED:c}"></u></i>${v}<small>/${cap} h</small></span>`}
 const PH=ph=>PH_COURT[ph]||ph||"";
-function vueSemaines(nb,auj){const we=[0,6].includes(jour(auj).getDay());const l0=jour(lundi(auj));l0.setDate(l0.getDate()+(S.dec+(we?1:0))*7);
+function vueSemaines(nb,auj){const we=[0,6].includes(jour(auj).getDay());const l0=jour(lundi(auj));l0.setDate(l0.getDate()+(we?7:0));
  let h=`<div class="pf-pile">`;
  for(let w=0;w<nb;w++){const d=new Date(l0);d.setDate(d.getDate()+w*7);const l=iso(d),jours=joursSemaine(l),cap=jours.length*8;
   const titre=l===lundi(auj)?"Cette semaine":w===0&&we&&S.dec===0?"Semaine qui vient":"Semaine du "+d.toLocaleDateString("fr-BE",{day:"numeric",month:"long"});
   h+=`<section class="pf-wcard"><header class="pf-wt"><h2>${titre}</h2><div class="pf-wl">${["B","H"].filter(montre).map(q=>`<span class="pf-lp"><span class="pf-wn"><i style="background:${QUI[q].c}"></i>${QUI[q].nom}</span>${jauge(heuresSem(jours,q),cap,QUI[q].c)}</span>`).join("")}</div></header>
-  <div class="pf-cal" style="grid-template-columns:92px repeat(${jours.length*2},minmax(0,1fr))"><div class="pf-ch0"></div>`;
+  <div class="pf-cal" style="grid-template-columns:var(--pfw,92px) repeat(${jours.length*2},minmax(0,1fr))"><div class="pf-ch0"></div>`;
   jours.forEach(j=>{const dj=jour(j);h+=`<div class="pf-ch${j===auj?" auj":""}${j<auj?" passe":""}" style="grid-column:span 2"><span>${dj.toLocaleDateString("fr-BE",{weekday:"short"}).replace(".","")}</span><b>${dj.getDate()}</b></div>`});
   let row=2;
   ["B","H"].filter(montre).forEach(q=>{const{bars,n}=barres(jours,q);
-   h+=`<div class="pf-cw" style="grid-row:${row}/span ${n}"><i style="background:${QUI[q].c}"></i>${QUI[q].nom}</div>`;
+   h+=`<div class="pf-cw" style="grid-row:${row}/span ${n}"><i style="background:${QUI[q].c}"></i><span>${QUI[q].nom}</span></div>`;
    jours.forEach((j,i)=>["AM","PM"].forEach((dm,k)=>{const c=2+2*i+k,sur=(K.parSlot[q+j+"|"+dm]||[]).length>1;
     h+=`<div class="pf-cc ${dm==="AM"?"am":"pm"}${j<auj?" passe":""}${j===auj?" auj":""}${sur?" sur":""}" style="grid-row:${row}/span ${n};grid-column:${c}"></div>`}));
    bars.forEach(r=>{h+=`<button class="pf-ev${r.dep?" dep":""}" data-bar="${r.blocs.map(b=>b.cle).join(",")}" style="--bc:${r.c};grid-row:${row+r.lane};grid-column:${2+r.a}/${3+r.z}" title="${B.esc(r.nom+" · "+r.phase+" · "+QUI[q].nom+" · "+r.blocs.length*HB+" h")}"><b>${B.esc(r.nom)}</b><small>${B.esc(PH(r.phase))} · ${r.blocs.length*HB} h</small></button>`});
    row+=n});
   h+=`</div></section>`}
  return h+`</div>`}
+// Mois : grille lundi → vendredi comme Calendrier ; chaque jour liste ses dossiers (point de la personne) ; on descend à l'infini
+function entreesJour(j){const m={};["B","H"].filter(montre).forEach(q=>SLOTS(j).forEach(sl=>(K.parSlot[q+sl]||[]).forEach(b=>{const k=b.recId+q;if(!m[k])m[k]={b,n:0};m[k].n++})));return Object.values(m)}
+function vueMois(nb,auj){const t=jour(auj);let h=`<div class="pf-pile">`;
+ for(let k=0;k<nb;k++){const d0=new Date(t.getFullYear(),t.getMonth()+k,1),y=d0.getFullYear(),mo=d0.getMonth(),dern=new Date(y,mo+1,0).getDate();
+  const nom=d0.toLocaleDateString("fr-BE",{month:"long",year:"numeric"});
+  h+=`<section class="pf-mcard" id="pf-m-${y}-${mo}"><h2>${nom.charAt(0).toUpperCase()+nom.slice(1)}</h2><div class="pf-mg"><div class="pf-mh">Lun</div><div class="pf-mh">Mar</div><div class="pf-mh">Mer</div><div class="pf-mh">Jeu</div><div class="pf-mh">Ven</div>`;
+  const w1=(d0.getDay()+6)%7;let nc=0;for(let i=0;i<Math.min(w1,5);i++){h+=`<div class="pf-md vide"></div>`;nc++}
+  for(let dd=1;dd<=dern;dd++){const dt=new Date(y,mo,dd),w=dt.getDay();if(w===0||w===6)continue;const j=iso(dt),E=j>=auj?entreesJour(j):[];nc++;
+   h+=`<button class="pf-md${j===auj?" auj":""}${j<auj?" passe":""}" data-voir-jour="${j}"${j<auj?" disabled":""}><b>${dd}</b>${E.slice(0,3).map(({b,n})=>`<span style="--bc:${b.couleur}"><i></i>${B.esc(b.nom||b.code)}${n>1?`<small>${n*HB} h</small>`:""}</span>`).join("")}${E.length>3?`<em>+${E.length-3}</em>`:""}</button>`}
+  while(nc%5){h+=`<div class="pf-md vide"></div>`;nc++}
+  h+=`</div></section>`}
+ return h+`</div><div class="pf-more" data-more="nbMois"></div>`}
+// Année : douze petits mois ; chaque jour coloré selon la charge (jaune), rouge si on dépasse ; toucher un mois l'ouvre
+function vueAnnee(nb,auj){const t=jour(auj);let h=`<div class="pf-pile">`;
+ for(let k=0;k<nb;k++){const y=t.getFullYear()+k;h+=`<section class="pf-acard"><h2>${y}</h2><div class="pf-ag12">`;
+  for(let mo=(k===0?t.getMonth():0);mo<12;mo++){const d0=new Date(y,mo,1),dern=new Date(y,mo+1,0).getDate(),w1=(d0.getDay()+6)%7;
+   h+=`<button class="pf-am${y===t.getFullYear()&&mo===t.getMonth()?" cur":""}" data-voir-mois="${y}-${mo}"><b>${d0.toLocaleDateString("fr-BE",{month:"long"})}</b><div class="pf-amg">`;
+   for(let i=0;i<Math.min(w1,5);i++)h+=`<i></i>`;
+   for(let dd=1;dd<=dern;dd++){const dt=new Date(y,mo,dd),w=dt.getDay();if(w===0||w===6)continue;const j=iso(dt);
+    let hh=0,sur=false;["B","H"].filter(montre).forEach(q=>SLOTS(j).forEach(sl=>{const n=(K.parSlot[q+sl]||[]).length;hh+=n*HB;if(n>1)sur=true}));
+    const cap=8*["B","H"].filter(montre).length,v=Math.min(1,hh/cap);
+    h+=`<i class="${j===auj?"auj":""}${j<auj?" passe":""}" style="${j>=auj&&hh?`background:${sur?"rgba(194,65,12,.55)":`rgba(227,185,21,${(.18+.72*v).toFixed(2)})`}`:""}" title="${dateCourte(j)} · ${hh} h"></i>`}
+   h+=`</div></button>`}
+  h+=`</div></section>`}
+ return h+`</div><div class="pf-more" data-more="nbAns"></div>`}
 // iPhone : bande de la semaine + agenda du jour
 function agenda(auj){if(!S.jour||S.jour<auj){const d=jour(auj),w=d.getDay();if(w===6)d.setDate(d.getDate()+2);if(w===0)d.setDate(d.getDate()+1);S.jour=iso(d)}
  const l=lundi(S.jour),jours=joursSemaine(l),cap=jours.length*8,dj=jour(S.jour);
@@ -360,12 +423,15 @@ function bind(){const el=EL;
  el.querySelectorAll("[data-vue]").forEach(b=>b.onclick=()=>{S.vue=b.dataset.vue;S.choisi=null;draw()});
  el.querySelectorAll("[data-sem]").forEach(b=>b.onclick=()=>{S.nbSem=+b.dataset.sem;try{localStorage.setItem("bega_planif",JSON.stringify({nbSem:S.nbSem}))}catch(_){}draw()});
  el.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const v=+b.dataset.dec;S.dec=v===0?0:Math.max(0,Math.min(12,S.dec+v));draw()});
- // glisser vers la gauche/droite (trackpad ou doigt) = semaine suivante/précédente, sans barre de défilement
- const pile=el.querySelector(".pf-pile");if(pile){let acc=0,t0=0,x0=null;const pas=v=>{const n=Math.max(0,Math.min(12,S.dec+v));if(n!==S.dec){S.dec=n;draw()}};
-  pile.addEventListener("wheel",e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;e.preventDefault();acc+=e.deltaX;const now=Date.now();if(now-t0>450&&Math.abs(acc)>60){t0=now;pas(acc>0?1:-1);acc=0}},{passive:false});
-  pile.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
-  pile.addEventListener("touchend",e=>{if(x0==null||S.tire)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)pas(dx<0?1:-1)},{passive:true})}
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>B.go(b.dataset.go));
+ el.querySelectorAll("[data-cal]").forEach(b=>b.onclick=()=>{S.cal=b.dataset.cal;try{localStorage.setItem("bega_planif",JSON.stringify({cal:S.cal}))}catch(_){}draw();scrollTo({top:0})});
+ const td=el.querySelector("[data-today]");if(td)td.onclick=()=>{S.jour=null;draw();scrollTo({top:0,behavior:"smooth"})};
+ el.querySelectorAll("[data-voir-jour]").forEach(b=>b.onclick=()=>{S.jour=b.dataset.voirJour;S.cal="jour";draw();scrollTo({top:0})});
+ el.querySelectorAll("[data-voir-mois]").forEach(b=>b.onclick=()=>{const[y,m]=b.dataset.voirMois.split("-").map(Number),t=jour(K.auj),n=(y-t.getFullYear())*12+m-t.getMonth();if(n<0)return;
+  S.cal="mois";S.nbMois=Math.max(S.nbMois,n+2);draw();const c=document.getElementById(`pf-m-${y}-${m}`);if(c)c.scrollIntoView({block:"start"})});
+ // défilement à l'infini : en arrivant en bas, on ajoute la suite
+ const mo=el.querySelector("[data-more]");if(mo&&"IntersectionObserver" in window){const io=new IntersectionObserver(es=>{if(!es.some(e=>e.isIntersecting))return;io.disconnect();
+  const k=mo.dataset.more;S[k]+=k==="nbSem"?6:k==="nbMois"?3:1;const y=scrollY;draw();scrollTo({top:y})},{rootMargin:"600px"});io.observe(mo)}
  el.querySelectorAll("[data-qui]").forEach(b=>b.onclick=()=>{S.qui=b.dataset.qui||null;draw()});
  el.querySelectorAll("[data-bar]").forEach(b=>b.onclick=()=>ficheBarre(b.dataset.bar));
  el.querySelectorAll("[data-jour]").forEach(b=>b.onclick=()=>{S.jour=b.dataset.jour;draw()});
