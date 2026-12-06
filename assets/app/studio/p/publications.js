@@ -95,33 +95,65 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 .publications-t .ac{font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.publications-t .ac.vide{color:var(--faint)}
 .publications-t .mt{font-size:12.5px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:700px){.publications-g{grid-template-columns:1fr 1fr!important;gap:14px 10px!important}.publications-t .im{aspect-ratio:1/1}.publications-t .sj{font-size:14px}.publications-t .ac{font-size:12.5px;-webkit-line-clamp:2}.publications-t .mt{font-size:11px}.publications-t .ft{flex-wrap:wrap;gap:4px}.publications-t .bd{padding:10px 10px 12px}}
-.pub-cta{display:none}
 .publications-det .tt{background:transparent!important;padding-left:0!important}.publications-det .tt:focus{box-shadow:none!important}
 .publications-ph .ac{display:flex!important;flex-direction:row!important}
-/* iPhone : feuille plein écran, ordre logique (titre, visuel, étapes), une seule action principale épinglée en bas */
-@media (max-width:700px){
- .sheet>div:has(.publications-det){height:calc(100dvh - 10px - env(safe-area-inset-top));max-height:none;padding:30px 16px 0!important}
- .publications-det{display:flex;flex-direction:column;gap:0;margin-top:0}
- .publications-main{display:contents}
- .publications-main>:is(.tt,.row,label){order:0}
- .publications-apercu{order:1;margin:4px 0 8px;align-self:stretch;position:static}
- .publications-et{order:2;padding:16px 0}
- .publications-apercu>.seg{display:none!important}
- .publications-ph{border:0;border-radius:14px;max-width:none;margin:0;background:none}
- .publications-ph>:is(.sb,.rn,.hb){display:none}
- .publications-ph>div[style]{min-height:0!important}
- .publications-ph :is(.au,.tx,.more,.ac),.publications-ph>div>div[style*="gap:16px"]{display:none!important}
- .publications-ph .vi{border-radius:14px;aspect-ratio:4/5!important;max-height:52vh;width:100%}
- .publications-det .tt{font-size:22px;padding-right:40px}
- .publications-main>.row{flex-wrap:wrap}
- .publications-main>.row .seg{margin-left:0!important;width:100%}
- .publications-main>.row .seg button{flex:1}
- .publications-det .row .btn{flex:1 1 auto;justify-content:center}
- .publications-et>h3{font-size:17px}
- .pub-cta{display:block;order:9;position:sticky;bottom:0;margin:8px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
-  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.85));backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-top:.5px solid rgba(60,60,67,.18)}
- .pub-cta .btn{width:100%;min-height:50px;justify-content:center;font-size:17px}
- .publications-et:last-of-type{padding-bottom:24px}
+
+/* fiche d'une publication (6 déc. 2026) : feuille iOS — en-tête, avancement, sections groupées, aperçu, une action épinglée */
+.sheet>div:has(.pd){max-width:1000px;padding:0!important;display:flex;flex-direction:column}
+.sheet>div:has(.pd)>.x{position:absolute;right:16px;top:16px;z-index:5}
+.pd{display:flex;flex-direction:column;min-height:100%}
+.pd-h{padding:26px 64px 14px 24px}
+.pd .tt{display:block;width:100%;resize:none;overflow:hidden;font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.15;padding:0!important;background:transparent!important;border-radius:0!important;field-sizing:content}
+.pd .tt:focus{box-shadow:none!important}
+.pd-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.pd-mut{color:var(--mut)}
+.pd-prog{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.pd-prog span{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--mut);background:var(--fill2);border-radius:999px;padding:4px 10px}
+.pd-prog span.on{color:#3A5A42;background:rgba(77,101,83,.12)}
+.pd-body{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;padding:4px 24px 24px;align-items:start}
+.pd-s{margin-bottom:22px}
+.pd-s>header{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px 7px;font-size:13px;font-weight:600;color:var(--mut)}
+.pd-s>header em{font-style:normal;font-weight:600;color:var(--mut);display:inline-flex;align-items:center;gap:4px}
+.pd-s>header em.ok{color:#3A5A42}
+.pd-g{background:var(--fill2);border-radius:14px;overflow:hidden}
+.pd-g>*+*{box-shadow:inset 0 .5px 0 var(--sep)}
+.pd-foot{margin:7px 4px 0;font-size:12.5px;color:var(--mut)}
+.pd-f{display:block;padding:11px 14px 4px}
+.pd-l{display:block;font-size:13px;font-weight:600}.pd-l small{display:block;font-weight:400;color:var(--mut);font-size:12px;margin-top:1px}
+.pd-f textarea{display:block;width:100%;margin:6px -12px 0;width:calc(100% + 24px);background:transparent!important;font-size:16px;line-height:1.5;resize:vertical;min-height:2.6em}
+.pd-f textarea:focus{background:#fff!important}
+.pd-r{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:8px 14px;width:100%;border:0;background:none;font:inherit;font-size:15.5px;text-align:left;color:var(--ink);text-decoration:none}
+button.pd-r,a.pd-r{cursor:pointer}button.pd-r:active,a.pd-r:active{background:rgba(118,118,128,.12)}
+.pd-ck svg{color:#1D1D1F}
+.pd-lk{border:0;background:none;font:inherit;font-weight:600;color:#1D1D1F;cursor:pointer;padding:0;text-decoration:none}
+a.pd-r.pd-lk span{color:var(--faint);font-size:20px;font-weight:400}
+.pd-lk[disabled]{opacity:.35}
+.pd-r.pd-lk{padding:8px 14px}
+.pd .pd-r .seg{flex-wrap:nowrap}.pd [data-quand]{flex:1!important}.pd-r>.seg:has([data-quand]){flex:1;width:100%}
+.pd-rm{color:var(--red)!important;font-weight:500}
+.pd-gest .seg button{display:inline-flex;align-items:center;gap:6px;padding:5px 12px}.pd-gest .seg i{width:7px;height:7px;border-radius:50%}
+.pd-ia input{flex:1;background:transparent!important;padding:4px 0!important;font-size:15.5px}
+.pd-ret span{font-size:14.5px;white-space:pre-wrap}
+.pd-r input[type=date]{max-width:180px;text-align:right}
+.pd-ap{position:sticky;top:20px}
+.pd-ap .publications-ph{max-width:none;border:1px solid #E5E5EA;border-radius:36px;margin-top:12px}
+.pub-cta{position:sticky;bottom:0;margin-top:auto;padding:12px 24px calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:flex-end;
+ background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.9));backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-top:.5px solid var(--sep);z-index:4}
+.pub-cta .btn{min-height:44px;min-width:200px;justify-content:center;font-size:16px}
+@media (max-width:820px){
+ .sheet>div:has(.pd){height:calc(100dvh - 10px - env(safe-area-inset-top));max-height:none;border-radius:22px 22px 0 0!important}
+ .pd-h{padding:30px 58px 10px 16px}.pd .tt{font-size:24px}
+ .pd-body{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:4px 16px 8px}
+ .pd-col{display:contents}
+ .pd-ap{order:-1;position:static;margin:4px 0 20px;align-self:stretch}
+ .pd-ap>.seg{display:none!important}
+ .pd-ap .publications-ph{border:0;border-radius:14px;margin:0;background:none}
+ .pd-ap .publications-ph>:is(.sb,.rn,.hb){display:none}
+ .pd-ap .publications-ph>div[style]{min-height:0!important}
+ .pd-ap .publications-ph :is(.au,.tx,.more,.ac),.pd-ap .publications-ph>div>div[style*="gap:16px"]{display:none!important}
+ .pd-ap .publications-ph .vi{border-radius:14px;aspect-ratio:4/5!important;max-height:50vh;width:100%}
+ .pub-cta{padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+ .pub-cta .btn{width:100%;min-height:50px;font-size:17px}
 }
 `;document.head.appendChild(s)}
 
@@ -150,41 +182,48 @@ function telephone(r){const R=S.reseau,tM=txt(r,F.meta),tL=txt(r,F.li);const tex
 function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publié";const texteOk=f[F.texteOk]===true,photoOk=f[F.photoOk]===true,prog=f[F.aPublier]===true;
  const tM=txt(r,F.meta),tL=txt(r,F.li),aTexte=!!(tM||tL),crochets=tM.includes("[")||tL.includes("[");
  const canaux=(f[F.canaux]||[]).map(sel),medias=f[F.media]||[],retouche=txt(r,F.retouche),date=f[F.date]||"",idee=txt(r,F.idee);
- const cls=texteOk?"ok":aTexte?"prop":"",eti=texteOk?'<em style="color:var(--green)">Validé</em>':aTexte?'<em style="color:#C9784A">Proposition</em>':"";
- const bloquant=[];if(!texteOk)bloquant.push("valider le texte");if(!photoOk)bloquant.push("valider la photo");if(!canaux.length)bloquant.push("choisir un canal");if(S.quand==="date"&&!S.dateChoisie)bloquant.push("choisir une date");
  const e=etat(r),g=gestion(r);const dis=publie?" disabled":"";
- const et=(n,t,ok,mot,body)=>`<section class="publications-et" data-et="${n}"><h3><span class="no${ok?" ok":""}">${ok?"✓":n}</span>${t}${ok&&mot?`<small>${mot}</small>`:""}</h3>${body}</section>`;
  const airt=`https://airtable.com/${B.BASE}/${T}/${r.id}`;
+ const OK=`<svg viewBox="0 0 16 16" width="14" height="14"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+ // une section = en-tête gris (titre + état à droite) puis un groupe arrondi, comme les réglages iOS
+ const sec=(n,t,etat,body,foot)=>`<section class="pd-s" data-et="${n}"><header><span>${t}</span>${etat}</header><div class="pd-g">${body}</div>${foot?`<p class="pd-foot">${foot}</p>`:""}</section>`;
+ const ok=m=>`<em class="ok">${OK}${m}</em>`,att=m=>`<em>${m}</em>`;
+ const champ=(lab,sous,html)=>`<label class="pd-f"><span class="pd-l">${lab}${sous?`<small>${sous}</small>`:""}</span>${html}</label>`;
+ const tEtat=texteOk?ok("Validé"):aTexte?att("Proposition"):att("À écrire");
  let dep;
- if(publie)dep=`<div style="font-size:14.5px"><b>Publié le ${esc(dateLongue(date))}</b>${txt(r,F.detail)?`<div class="hint" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}${txt(r,F.lien)?`<a class="btn" style="margin-top:10px" href="${esc(txt(r,F.lien))}" target="_blank" rel="noopener">Voir le post</a>`:""}</div>`;
- else if(prog)dep=`<div class="dep">${date&&date>B.iso()?"Programmé pour le "+esc(dateLongue(date)):"Part au prochain passage"}</div>${txt(r,F.detail)?`<div class="hint" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}<div class="row"><button class="btn" data-act="annulerDepart">Annuler le départ</button></div>`;
- else dep=`<div class="seg" role="tablist" aria-label="Quand publier"><button aria-pressed="${S.quand==="maintenant"}" data-quand="maintenant" style="min-height:40px">Publier maintenant</button><button aria-pressed="${S.quand==="date"}" data-quand="date" style="min-height:40px">Programmer</button></div>
-  ${S.quand==="date"?`<label class="f">Date de publication<input type="date" data-dc min="${B.iso()}" value="${esc(S.dateChoisie)}" style="max-width:220px;min-height:44px"></label>`:""}
-  <div class="row" style="margin-top:14px"><button class="btn y" data-act="finaliser"${bloquant.length?" disabled style=\"opacity:.45\"":""}>${S.quand==="date"?"Finaliser et programmer":"Finaliser et publier"}</button></div>
-  ${bloquant.length?`<div class="hint">Avant de finaliser : ${esc(bloquant.join(", "))}.</div>`:""}`;
+ if(publie)dep=`<div class="pd-r"><span>Publié le ${esc(dateLongue(date))}</span>${txt(r,F.lien)?`<a class="pd-lk" href="${esc(txt(r,F.lien))}" target="_blank" rel="noopener">Voir le post</a>`:""}</div>${txt(r,F.detail)?`<div class="pd-r pd-mut" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}`;
+ else if(prog)dep=`<div class="pd-r"><span>${date&&date>B.iso()?"Programmé pour le "+esc(dateLongue(date)):"Part au prochain passage"}</span><button class="pd-lk" data-act="annulerDepart">Annuler</button></div>${txt(r,F.detail)?`<div class="pd-r pd-mut" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}`;
+ else dep=`<div class="pd-r"><div class="seg" style="display:flex;width:100%"><button style="flex:1" aria-pressed="${S.quand==="maintenant"}" data-quand="maintenant">Maintenant</button><button style="flex:1" aria-pressed="${S.quand==="date"}" data-quand="date">Programmer</button></div></div>
+  ${S.quand==="date"?`<label class="pd-r"><span>Date</span><input type="date" data-dc min="${B.iso()}" value="${esc(S.dateChoisie)}"></label>`:""}`;
  let cta="";if(!publie&&!prog){
   if(!texteOk)cta=aTexte&&!crochets?`<button class="btn y" data-act="texteOk">Valider le texte</button>`:`<button class="btn y" data-go-et="2">Écrire le texte</button>`;
   else if(!photoOk)cta=medias.length?`<button class="btn y" data-act="photoOk">Valider la photo</button>`:`<a class="btn y" href="${airt}" target="_blank" rel="noopener">Ajouter une photo</a>`;
   else if(!canaux.length)cta=`<button class="btn y" data-go-et="1">Choisir un canal</button>`;
   else if(S.quand==="date"&&!S.dateChoisie)cta=`<button class="btn y" data-go-et="4">Choisir une date</button>`;
-  else cta=`<button class="btn y" data-act="finaliser">${S.quand==="date"?"Finaliser et programmer":"Finaliser et publier"}</button>`}
- return `<div class="publications-det"><div class="publications-main">
-  <label class="sr" style="position:absolute;left:-9999px" for="pub-tt">Titre de travail</label><input id="pub-tt" class="tt" data-f="${F.titre}" value="${esc(txt(r,F.titre))}"${dis}>
-  <div class="row" style="margin:6px 0 14px"><span class="pill ${e.p}">${esc(e.nom)}</span>${sel(f[F.serie])?`<span class="pill">${esc(sel(f[F.serie]))}</span>`:""}${sel(f[F.format])?`<span class="pill">${esc(sel(f[F.format]))}</span>`:""}
-   <div class="seg" aria-label="Gestionnaire" style="margin-left:auto">${Object.keys(GEST).map(n=>`<button data-gest="${n}" aria-pressed="${g===n}" style="min-height:36px${g===n?";color:"+GEST[n].c+";font-weight:700":""}">${n}</button>`).join("")}</div></div>
-  ${et(1,"L'idée",!!idee,"",`<label class="f">Ce que tu veux raconter<small>Quelques mots suffisent. Claude en tire une proposition de texte à son prochain passage.</small><textarea rows="3" data-f="${F.idee}"${dis}>${esc(idee)}</textarea></label>
-   <label class="f" style="margin-top:14px">Canaux</label><div class="row" style="margin-top:6px">${choix.map(c=>`<button class="chip" data-canal="${esc(c)}" aria-pressed="${canaux.includes(c)}"${dis}>${canaux.includes(c)?"✓ ":""}${esc(c)}</button>`).join("")}</div>
-`)}
-  ${et(2,"Le texte",texteOk,"Validé",`<label class="f">LinkedIn ${eti}<small>Un peu plus corporate. Vide, LinkedIn reprend le texte Facebook et Instagram.</small><textarea rows="6" class="${cls}" data-f="${F.li}" data-tx${dis}>${esc(tL)}</textarea></label>
-   <label class="f">Facebook et Instagram ${eti}<small>Plus flashy. Le twist en première ligne.</small><textarea rows="6" class="${cls}" data-f="${F.meta}" data-tx${dis}>${esc(tM)}</textarea></label>
-   ${publie?"":retouche?`<div class="ret" style="margin-top:14px"><b>Retouche en attente</b><div style="white-space:pre-wrap;margin-top:4px">${esc(retouche)}</div><div class="row"><button class="btn" data-act="annulerRetouche">Annuler la retouche</button></div></div>`
-   :`<label class="f" style="margin-top:14px">Ce qu'il faut changer<textarea rows="2" data-prompt placeholder="Plus court, commence par le pont, enlève la dernière phrase">${esc(S.prompt)}</textarea></label>
-    <div class="row"><button class="btn" data-act="retouche"${S.prompt.trim()?"":" disabled style=\"opacity:.45\""}>Demander la retouche</button><button class="btn${texteOk?"":" y"}" data-act="texteOk"${!aTexte||crochets?" disabled style=\"opacity:.45\"":""}>${texteOk?"Retirer la validation":"Valider le texte"}</button></div>
-    ${crochets?'<div class="hint">Il reste des passages entre crochets à écrire.</div>':""}`}`)}
-  ${et(3,"La photo",photoOk,"Validée",`<div class="hint" style="margin:0">${medias.length?(medias.length>1?"Le visuel retenu est dans l'aperçu ("+medias.length+" médias joints, le premier part).":"Le visuel est dans l'aperçu."):"Pas encore de photo ni de vidéo sur cette publication."}</div>
-   ${publie?"":`<div class="row"><a class="btn" href="${airt}" target="_blank" rel="noopener">Ajouter ou changer les photos</a>${txt(r,F.kdrive)?`<a class="btn" href="${esc(txt(r,F.kdrive))}" target="_blank" rel="noopener">Photos kDrive</a>`:""}<button class="btn${photoOk?"":" y"}" data-act="photoOk"${medias.length?"":" disabled style=\"opacity:.45\""}>${photoOk?"Retirer la validation":"Valider la photo"}</button></div>`}`)}
-  ${et(4,"Le départ",prog||publie,publie?"Publié":"Programmé",dep)}
- </div><div class="publications-apercu"><div class="seg" style="display:flex" role="tablist" aria-label="Aperçu sur iPhone">${RESEAUX.map(n=>`<button style="flex:1;min-height:40px" data-res="${n}" aria-pressed="${S.reseau===n}">${n}</button>`).join("")}</div>${telephone(r)}</div>${cta?`<div class="pub-cta">${cta}</div>`:""}</div>`}
+  else cta=`<button class="btn y" data-act="finaliser">${S.quand==="date"?"Programmer":"Publier"}</button>`}
+ const etapes=[["Texte",texteOk],["Photo",photoOk],["Canal",canaux.length>0],["Départ",prog||publie]];
+ return `<div class="pd">
+ <div class="pd-h">
+  <label class="sr" style="position:absolute;left:-9999px" for="pub-tt">Titre de travail</label><textarea id="pub-tt" class="tt" rows="1" data-f="${F.titre}"${dis}>${esc(txt(r,F.titre))}</textarea>
+  <div class="pd-meta"><span class="pill ${e.p}">${esc(e.nom)}</span>${[sel(f[F.serie]),sel(f[F.format])].filter(Boolean).map(x=>`<span class="pd-mut">${esc(x)}</span>`).join('<span class="pd-mut">·</span>')}</div>
+  <div class="pd-prog" aria-label="Avancement">${etapes.map(([t,o])=>`<span class="${o?"on":""}">${o?OK:""}${t}</span>`).join("")}</div>
+ </div>
+ <div class="pd-body"><div class="pd-col">
+  ${sec(1,"L'idée",idee?ok(""):"",`${champ("Ce que tu veux raconter","",`<textarea rows="2" data-f="${F.idee}" placeholder="Quelques mots suffisent"${dis}>${esc(idee)}</textarea>`)}
+   <div class="pd-r pd-gest"><span>Gestion</span><div class="seg">${Object.keys(GEST).map(n=>`<button data-gest="${n}" aria-pressed="${g===n}"><i style="background:${GEST[n].c}"></i>${n}</button>`).join("")}</div></div>
+   ${choix.map(c=>`<button class="pd-r pd-ck" data-canal="${esc(c)}" aria-pressed="${canaux.includes(c)}"${dis}><span>${esc(c)}</span>${canaux.includes(c)?OK:""}</button>`).join("")}`,"Claude tire une proposition de texte de l'idée à son prochain passage.")}
+  ${sec(2,"Le texte",tEtat,`${champ("LinkedIn","Vide, LinkedIn reprend le texte Facebook et Instagram.",`<textarea rows="5" data-f="${F.li}" data-tx${dis}>${esc(tL)}</textarea>`)}
+   ${champ("Facebook et Instagram","Le twist en première ligne.",`<textarea rows="5" data-f="${F.meta}" data-tx${dis}>${esc(tM)}</textarea>`)}
+   ${publie?"":retouche?`<div class="pd-r pd-ret"><span><b>Retouche en attente</b><br>${esc(retouche)}</span><button class="pd-lk" data-act="annulerRetouche">Annuler</button></div>`
+   :`<div class="pd-r pd-ia"><input data-prompt placeholder="Ce qu'il faut changer…" value="${esc(S.prompt)}"><button class="pd-lk" data-act="retouche"${S.prompt.trim()?"":" disabled"}>Retoucher</button></div>
+    ${texteOk?`<button class="pd-r pd-lk pd-rm" data-act="texteOk">Retirer la validation</button>`:""}`}`,crochets?"Il reste des passages entre crochets à écrire.":"")}
+  ${sec(3,"La photo",photoOk?ok("Validée"):medias.length?att("À valider"):att("Manquante"),`<div class="pd-r pd-mut">${medias.length?(medias.length>1?"Le premier des "+medias.length+" médias part, il est dans l'aperçu.":"Le visuel est dans l'aperçu."):"Pas encore de photo ni de vidéo."}</div>
+   ${publie?"":`<a class="pd-r pd-lk" href="${airt}" target="_blank" rel="noopener">${medias.length?"Changer la photo":"Ajouter une photo"}<span>›</span></a>${txt(r,F.kdrive)?`<a class="pd-r pd-lk" href="${esc(txt(r,F.kdrive))}" target="_blank" rel="noopener">Photos kDrive<span>›</span></a>`:""}${photoOk?`<button class="pd-r pd-lk pd-rm" data-act="photoOk">Retirer la validation</button>`:""}`}`)}
+  ${sec(4,"Le départ",publie?ok("Publié"):prog?ok("Programmé"):"",dep)}
+ </div>
+ <div class="publications-apercu pd-ap"><div class="seg" style="display:flex">${RESEAUX.map(n=>`<button style="flex:1" data-res="${n}" aria-pressed="${S.reseau===n}">${n}</button>`).join("")}</div>${telephone(r)}</div></div>
+ ${cta?`<div class="pub-cta">${cta}</div>`:""}
+</div>`}
 
 B.page("publications",{charger:async(el,B)=>{css();
  if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Publications</h1></div><div class="publications-g">${'<div class="sk" style="height:440px;border-radius:12px"></div>'.repeat(6)}</div>`;
@@ -228,13 +267,13 @@ B.page("publications",{charger:async(el,B)=>{css();
   if(!garder||S.ouvert!==id){S.quand="maintenant";S.dateChoisie="";S.prompt=""}S.ouvert=id;
   const sc=document.getElementById("sheetIn").scrollTop;
   const s=B.sheet(fiche(r,choix));if(garder)s.scrollTop=sc;
-  const tt=s.querySelector(".tt");tt.onchange=()=>{const v=tt.value.trim();if(v!==txt(r,F.titre))maj(r,{[F.titre]:v},"Titre modifié")};
+  const tt=s.querySelector(".tt");tt.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();tt.blur()}};tt.onchange=()=>{const v=tt.value.trim();if(v!==txt(r,F.titre))maj(r,{[F.titre]:v},"Titre modifié")};
   s.querySelectorAll("textarea[data-f]").forEach(t=>t.onchange=()=>{const k=t.dataset.f;if(t.value===txt(r,k))return;
    const fl={[k]:t.value};let lab="Angle modifié";if(t.hasAttribute("data-tx")){fl[F.texteOk]=false;lab=(k===F.li?"Texte LinkedIn":"Texte Facebook et Instagram")+" modifié"}maj(r,fl,lab)});
   s.querySelectorAll("[data-canal]").forEach(b=>b.onclick=()=>{const c=b.dataset.canal,cur=(r.fields[F.canaux]||[]).map(sel);const on=cur.includes(c);
    maj(r,{[F.canaux]:on?cur.filter(x=>x!==c):cur.concat([c])},(on?"Canal retiré : ":"Canal ajouté : ")+c)});
   s.querySelectorAll("[data-gest]").forEach(b=>b.onclick=()=>{if(sel(r.fields[F.gest])===b.dataset.gest)return;maj(r,{[F.gest]:b.dataset.gest},"Gestionnaire : "+b.dataset.gest)});
-  const pr=s.querySelector("[data-prompt]");if(pr)pr.oninput=()=>{S.prompt=pr.value;const b=s.querySelector('[data-act="retouche"]');b.disabled=!S.prompt.trim();b.style.opacity=S.prompt.trim()?"":".45"};
+  const pr=s.querySelector("[data-prompt]");if(pr)pr.oninput=()=>{S.prompt=pr.value;const b=s.querySelector('[data-act="retouche"]');if(b)b.disabled=!S.prompt.trim()};
   s.querySelectorAll("[data-quand]").forEach(b=>b.onclick=()=>{S.quand=b.dataset.quand;if(S.quand==="date"&&!S.dateChoisie&&r.fields[F.date])S.dateChoisie=r.fields[F.date];ouvrir(id,true)});
   const dc=s.querySelector("[data-dc]");if(dc)dc.onchange=()=>{S.dateChoisie=dc.value;ouvrir(id,true)};
   s.querySelectorAll("[data-res]").forEach(b=>b.onclick=()=>{S.reseau=b.dataset.res;ouvrir(id,true)});
