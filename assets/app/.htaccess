@@ -4,3 +4,7 @@ Header set Referrer-Policy "no-referrer"
 <Files "sw.js">
   Header set Cache-Control "no-cache"
 </Files>
+# pages et scripts des apps : toujours revalidés auprès du serveur (une mise à jour se voit à la réouverture)
+<FilesMatch "\.(html|js|webmanifest)$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
