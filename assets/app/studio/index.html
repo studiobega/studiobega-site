@@ -313,6 +313,8 @@ h2.sec{margin:22px 0 10px}
 .au-evi{aspect-ratio:21/9;background:#EEEEEA;position:relative}.au-evi img{width:100%;height:100%;object-fit:cover;display:block}
 .au-ev b{padding:11px 14px 2px;font-size:15px}.au-ev i{font-style:normal;padding:0 14px 12px;font-size:13px;color:var(--mut)}
 .ol{margin-bottom:34px}.ol-h{display:flex;align-items:center;gap:16px}.ol-h .dayhead{margin:0}
+.ref-i{height:170px;margin:-18px -18px 6px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#eef0ec center/cover no-repeat}
+.ref-l{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:13px}
 .ol-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
 .ob{display:flex!important;flex-direction:column;gap:8px;min-height:380px;padding:18px!important;text-align:left;cursor:pointer}
 .ob.pret{border-color:rgba(227,185,21,.7)!important}.ob.mq{min-height:300px}.ob.mq.fort{border-color:rgba(227,185,21,.7)!important}
@@ -902,7 +904,9 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
 /* ---------- OPPORTUNITÉS : une ligne par famille (marchés publics, prospection ciblée, campagnes et presse, événements), des blocs comme les publications ---------- */
 const TOP="tbl6uPh1Xi9D6fFSA";
 const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",notes:"fld5Qj8jEsOSqpdiv"};
-let MA=[],DAYS=[],di=0,OP=[],TXO=[];
+let MA=[],DAYS=[],di=0,OP=[],TXO=[],REFS=[];
+// Projets références : les projets fictifs (Opportunités, type « Projet fictif ») + les dernières lignes REF de Projets
+const FVIS="fldcjPyPvMxqeKWkv",FRF={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",snom:"fldstrWEqDYt1clsy",slieu:"fldY8WTSf8S7rSLpS",loc:"fld85JRQb7iTxo0Jv",prog:"fldewSEHLOjqMniXn",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy"};
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
 const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
 // une campagne = un modèle de mail envoyé à plusieurs (pas un seul destinataire) : pas de contact à trouver
@@ -922,9 +926,20 @@ function etatOpp(r){const f=r.fields,st=sel(f[FO.statut]),m=mailDe(r);
  if(!campagne(r)&&!f[FO.email])return{t:f[FO.tel]?"Mail à trouver · on peut appeler":"Contact à trouver",c:"r"};
  return{t:campagne(r)?"Modèle prêt":"Prête à partir",c:"y"}}
 BEGA.page("opportunites",{charger:async(el)=>{
- [MA,OP,TXO]=await Promise.all([lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),
+ [REFS,MA,OP,TXO]=await Promise.all([lire(T.projets,{filterByFormula:`LEFT({${FRF.code}},3)='REF'`}).catch(()=>[]),lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),
   lire(TOP,{filterByFormula:`{${FO.statut}}!='Classé'`}),lire(T.textes,{})]);
  DAYS=[...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse();if(di>=DAYS.length)di=0;drawOpp(el)}});
+const imgDe=a=>Array.isArray(a)&&a[0]?((a[0].thumbnails&&a[0].thumbnails.large&&a[0].thumbnails.large.url)||a[0].url):"";
+const PIN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>';
+function tuileRef(o){return `<div class="card ob ref"${o.id?` data-o="${o.id}" role="button" tabindex="0"`:""}>${o.src?`<div class="ref-i" style="background-image:url('${esc(o.src)}')"></div>`:`<div class="ref-i ref-l">${PIN}<span>${esc(o.lieu||"Lieu à préciser")}</span></div>`}
+  <div class="ob-k">${esc(o.k)}${o.lieu&&o.src?" · "+esc(o.lieu):""}</div><h3>${esc(o.titre)}</h3>${o.txt?`<p class="ob-p">${esc(o.txt)}</p>`:""}</div>`}
+function ligneRef(){
+ const fic=OP.filter(r=>sel(r.fields[FO.type])==="Projet fictif").sort((a,b)=>String(b.createdTime).localeCompare(String(a.createdTime))).map(r=>{const f=r.fields,c=String(f[FO.cible]||""),p=c.split("·");
+  return tuileRef({id:r.id,k:"Projet fictif",titre:p[0].trim(),lieu:(p[1]||"").trim(),txt:String(f[FO.pq]||"").split("\n")[0],src:imgDe(f[FVIS])})});
+ const ref=REFS.filter(r=>!r.fields[FRF.arch]).sort((a,b)=>String(b.createdTime).localeCompare(String(a.createdTime))).slice(0,8).map(r=>{const f=r.fields;
+  return tuileRef({k:String(f[FRF.code]||"Référence").split("\n")[0],titre:f[FRF.snom]||String(f[FRF.nom]||"").split("\n")[0],lieu:f[FRF.slieu]||String(f[FRF.loc]||"").split("\n")[0],txt:String(f[FRF.prog]||"").split("\n")[0],src:imgDe(f[FRF.photos])})});
+ const t=fic.concat(ref);
+ return `<section class="ol"><h2 class="sec">Projets références</h2><div class="ol-g">${t.join("")||'<div class="empty">Aucun projet en stock.</div>'}</div></section>`}
 function drawOpp(el){
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
   return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
@@ -945,7 +960,8 @@ function drawOpp(el){
  el.innerHTML=`<div class="ph"><h1>Opportunités</h1><button class="btn y" id="op-new">+ Nouvelle opportunité</button></div>
  <section class="ol"><h2 class="sec">Marchés publics</h2>
  ${jours?`<div class="mj-s">${jours2}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
- ${LIGNES.map(([t,ty,v])=>ligne(t,ty,v)).join("")}`;
+ ${LIGNES.map(([t,ty,v])=>ligne(t,ty,v)).join("")}
+ ${ligneRef()}`;
  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
  carrousel(el.querySelector(".mj-s"));
  // téléphone : chaque catégorie défile en bande horizontale, comme les marchés publics
@@ -953,7 +969,7 @@ function drawOpp(el){
  el.querySelectorAll("[data-o]").forEach(b=>{const go=()=>fiche(OP.find(x=>x.id===b.dataset.o),el);b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}});
  $("op-new").onclick=()=>{const s=sheet(`<h2>Nouvelle opportunité</h2>
   <label class="field"><span>La cible (société, lieu, média, événement)</span><input id="n-c" placeholder="Récréalle · Alle-sur-Semois"></label>
-  <label class="field"><span>Type</span><select id="n-t"><option>Client pro</option><option>Partenaire</option><option>Communes</option><option>Événement</option></select></label>
+  <label class="field"><span>Type</span><select id="n-t"><option>Client pro</option><option>Partenaire</option><option>Communes</option><option>Événement</option><option>Projet fictif</option></select></label>
   <label class="field"><span>Pourquoi c'est intéressant, en une phrase</span><textarea id="n-p" rows="3"></textarea></label>
   <div class="row"><button class="btn y" id="n-ok">Créer et rédiger</button></div>`);
   s.querySelector("#n-ok").onclick=async()=>{const c=s.querySelector("#n-c").value.trim();if(!c){toast("Donne un nom à la cible");return}
