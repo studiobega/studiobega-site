@@ -524,7 +524,7 @@ button.card:hover,a.card:hover,.card.hov:hover{border-color:rgba(60,60,67,.3)!im
 .seg button{border-radius:7px!important;padding:5px 14px;font-size:13.5px;font-weight:500;color:var(--ink)!important}
 .seg button[aria-pressed=true]{background:#fff!important;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.04)!important}
 /* champs remplis, anneau de focus jaune */
-input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,.sheet input,.sheet textarea,.sheet select{border:0!important;background:var(--fill2)!important;border-radius:10px!important;padding:9px 12px;outline:none;transition:box-shadow .15s}
+:where(input:not([type=checkbox],[type=radio],[type=range]),textarea,select){border:0!important;background:var(--fill2)!important;border-radius:10px!important;padding:9px 12px;outline:none;transition:box-shadow .15s}
 input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(227,185,21,.45)!important}
 input[type=checkbox],input[type=radio]{accent-color:var(--y)}
 /* feuilles : verre, coins 22 px, poignée, ressort Apple */
@@ -763,6 +763,11 @@ const vigCouleur=c=>[c+"cc",c];
 function sheet(html){$("sheetIn").innerHTML='<button class="x" aria-label="Fermer">×</button>'+html;$("sheet").hidden=false;$("sheetIn").querySelector(".x").onclick=closeSheet;$("sheetIn").scrollTop=0;return $("sheetIn")}
 function closeSheet(){$("sheet").hidden=true}
 $("sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+// iPhone : tirer la feuille vers le bas pour la fermer, comme iOS (seulement quand elle est déjà en haut)
+(()=>{const el=$("sheetIn");let y0=null,dy=0;
+ el.addEventListener("touchstart",e=>{if(el.scrollTop>0||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
+ el.addEventListener("touchmove",e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0&&el.scrollTop<=0){el.style.transition="none";el.style.transform=`translateY(${dy}px)`}},{passive:true});
+ el.addEventListener("touchend",()=>{if(y0===null)return;el.style.transition="transform .3s cubic-bezier(.32,.72,0,1)";if(dy>110){el.style.transform="translateY(100%)";setTimeout(()=>{closeSheet();el.style.transform="";el.style.transition=""},250)}else el.style.transform="";y0=null},{passive:true})})();
 
 function fail(e){$("gate").hidden=false;$("spin").hidden=true;$("gmsg").textContent=e==="cle"?"Ce lien n'ouvre plus l'app. Demande un nouveau lien.":"Connexion impossible pour le moment. Réessaie dans un instant."}
 function claude(prompt){try{navigator.clipboard.writeText(prompt)}catch(_){}window.open("https://claude.ai/new?q="+encodeURIComponent(prompt),"_blank")}
@@ -818,7 +823,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-06d";
+const VERSION="2026-12-06e";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

@@ -95,6 +95,34 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 .publications-t .ac{font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.publications-t .ac.vide{color:var(--faint)}
 .publications-t .mt{font-size:12.5px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:700px){.publications-g{grid-template-columns:1fr 1fr!important;gap:14px 10px!important}.publications-t .im{aspect-ratio:1/1}.publications-t .sj{font-size:14px}.publications-t .ac{font-size:12.5px;-webkit-line-clamp:2}.publications-t .mt{font-size:11px}.publications-t .ft{flex-wrap:wrap;gap:4px}.publications-t .bd{padding:10px 10px 12px}}
+.pub-cta{display:none}
+.publications-det .tt{background:transparent!important;padding-left:0!important}.publications-det .tt:focus{box-shadow:none!important}
+.publications-ph .ac{display:flex!important;flex-direction:row!important}
+/* iPhone : feuille plein écran, ordre logique (titre, visuel, étapes), une seule action principale épinglée en bas */
+@media (max-width:700px){
+ .sheet>div:has(.publications-det){height:calc(100dvh - 10px - env(safe-area-inset-top));max-height:none;padding:30px 16px 0!important}
+ .publications-det{display:flex;flex-direction:column;gap:0;margin-top:0}
+ .publications-main{display:contents}
+ .publications-main>:is(.tt,.row,label){order:0}
+ .publications-apercu{order:1;margin:4px 0 8px;align-self:stretch;position:static}
+ .publications-et{order:2;padding:16px 0}
+ .publications-apercu>.seg{display:none!important}
+ .publications-ph{border:0;border-radius:14px;max-width:none;margin:0;background:none}
+ .publications-ph>:is(.sb,.rn,.hb){display:none}
+ .publications-ph>div[style]{min-height:0!important}
+ .publications-ph :is(.au,.tx,.more,.ac),.publications-ph>div>div[style*="gap:16px"]{display:none!important}
+ .publications-ph .vi{border-radius:14px;aspect-ratio:4/5!important;max-height:52vh;width:100%}
+ .publications-det .tt{font-size:22px;padding-right:40px}
+ .publications-main>.row{flex-wrap:wrap}
+ .publications-main>.row .seg{margin-left:0!important;width:100%}
+ .publications-main>.row .seg button{flex:1}
+ .publications-det .row .btn{flex:1 1 auto;justify-content:center}
+ .publications-et>h3{font-size:17px}
+ .pub-cta{display:block;order:9;position:sticky;bottom:0;margin:8px -16px 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.85));backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-top:.5px solid rgba(60,60,67,.18)}
+ .pub-cta .btn{width:100%;min-height:50px;justify-content:center;font-size:17px}
+ .publications-et:last-of-type{padding-bottom:24px}
+}
 `;document.head.appendChild(s)}
 
 function visuel(r,pp){const m=(r.fields[F.media]||[])[0];if(m&&urlMedia(m)&&!(estVideo(m)&&!(m.thumbnails&&m.thumbnails.large)))return urlMedia(m);
@@ -111,7 +139,7 @@ function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r),gq=gestion(r);
 /* ---------- la fiche d'un post ---------- */
 function telephone(r){const R=S.reseau,tM=txt(r,F.meta),tL=txt(r,F.li);const texte=R==="LinkedIn"?tL||tM:tM||tL;
  const m=(r.fields[F.media]||[]);const src=urlMedia(m[0]);const ratio=R==="Facebook"?"1 / 1":"4 / 5";
- const vi=`<div class="vi" style="aspect-ratio:${ratio}">${src?`<img src="${esc(src)}" alt="">`:"Pas encore de photo"}${estVideo(m[0])?'<span class="pill" style="position:absolute;left:8px;bottom:8px;background:#fff">Vidéo</span>':""}${m.length>1?`<span class="pill" style="position:absolute;right:8px;top:8px;background:#fff">1/${m.length}</span>`:""}</div>`;
+ const vi=`<div class="vi" style="aspect-ratio:${ratio}">${src?`<img src="${esc(src)}" alt="">`:"Pas encore de photo"}${estVideo(m[0])?'<span class="pill" style="position:absolute;left:8px;bottom:8px;background:#fff">Vidéo</span>':""}</div>`;
  const long=texte.length>140||texte.split("\n").length>3;
  const tx=texte?`<div class="tx${long?" clamp":""}">${R==="Instagram"?"<b>Benjamin Gaspard </b>":""}${esc(texte)}</div>${long?'<button class="more" data-more>… voir plus</button>':""}`:`<div class="tx" style="color:#6B6B6B">Le texte apparaîtra ici.</div>`;
  const au=`<div class="au"><span class="av">BG</span><div><b>Benjamin Gaspard et Studio BEGA</b>${R==="Instagram"?"":`<small>${R==="LinkedIn"?"Architecte de lieux · Studio BEGA":"À l'instant"}</small>`}</div></div>`;
@@ -125,7 +153,7 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
  const cls=texteOk?"ok":aTexte?"prop":"",eti=texteOk?'<em style="color:var(--green)">Validé</em>':aTexte?'<em style="color:#C9784A">Proposition</em>':"";
  const bloquant=[];if(!texteOk)bloquant.push("valider le texte");if(!photoOk)bloquant.push("valider la photo");if(!canaux.length)bloquant.push("choisir un canal");if(S.quand==="date"&&!S.dateChoisie)bloquant.push("choisir une date");
  const e=etat(r),g=gestion(r);const dis=publie?" disabled":"";
- const et=(n,t,ok,mot,body)=>`<section class="publications-et"><h3><span class="no${ok?" ok":""}">${ok?"✓":n}</span>${t}${ok&&mot?`<small>${mot}</small>`:""}</h3>${body}</section>`;
+ const et=(n,t,ok,mot,body)=>`<section class="publications-et" data-et="${n}"><h3><span class="no${ok?" ok":""}">${ok?"✓":n}</span>${t}${ok&&mot?`<small>${mot}</small>`:""}</h3>${body}</section>`;
  const airt=`https://airtable.com/${B.BASE}/${T}/${r.id}`;
  let dep;
  if(publie)dep=`<div style="font-size:14.5px"><b>Publié le ${esc(dateLongue(date))}</b>${txt(r,F.detail)?`<div class="hint" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}${txt(r,F.lien)?`<a class="btn" style="margin-top:10px" href="${esc(txt(r,F.lien))}" target="_blank" rel="noopener">Voir le post</a>`:""}</div>`;
@@ -134,7 +162,13 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
   ${S.quand==="date"?`<label class="f">Date de publication<input type="date" data-dc min="${B.iso()}" value="${esc(S.dateChoisie)}" style="max-width:220px;min-height:44px"></label>`:""}
   <div class="row" style="margin-top:14px"><button class="btn y" data-act="finaliser"${bloquant.length?" disabled style=\"opacity:.45\"":""}>${S.quand==="date"?"Finaliser et programmer":"Finaliser et publier"}</button></div>
   ${bloquant.length?`<div class="hint">Avant de finaliser : ${esc(bloquant.join(", "))}.</div>`:""}`;
- return `<div class="publications-det"><div>
+ let cta="";if(!publie&&!prog){
+  if(!texteOk)cta=aTexte&&!crochets?`<button class="btn y" data-act="texteOk">Valider le texte</button>`:`<button class="btn y" data-go-et="2">Écrire le texte</button>`;
+  else if(!photoOk)cta=medias.length?`<button class="btn y" data-act="photoOk">Valider la photo</button>`:`<a class="btn y" href="${airt}" target="_blank" rel="noopener">Ajouter une photo</a>`;
+  else if(!canaux.length)cta=`<button class="btn y" data-go-et="1">Choisir un canal</button>`;
+  else if(S.quand==="date"&&!S.dateChoisie)cta=`<button class="btn y" data-go-et="4">Choisir une date</button>`;
+  else cta=`<button class="btn y" data-act="finaliser">${S.quand==="date"?"Finaliser et programmer":"Finaliser et publier"}</button>`}
+ return `<div class="publications-det"><div class="publications-main">
   <label class="sr" style="position:absolute;left:-9999px" for="pub-tt">Titre de travail</label><input id="pub-tt" class="tt" data-f="${F.titre}" value="${esc(txt(r,F.titre))}"${dis}>
   <div class="row" style="margin:6px 0 14px"><span class="pill ${e.p}">${esc(e.nom)}</span>${sel(f[F.serie])?`<span class="pill">${esc(sel(f[F.serie]))}</span>`:""}${sel(f[F.format])?`<span class="pill">${esc(sel(f[F.format]))}</span>`:""}
    <div class="seg" aria-label="Gestionnaire" style="margin-left:auto">${Object.keys(GEST).map(n=>`<button data-gest="${n}" aria-pressed="${g===n}" style="min-height:36px${g===n?";color:"+GEST[n].c+";font-weight:700":""}">${n}</button>`).join("")}</div></div>
@@ -147,10 +181,10 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
    :`<label class="f" style="margin-top:14px">Ce qu'il faut changer<textarea rows="2" data-prompt placeholder="Plus court, commence par le pont, enlève la dernière phrase">${esc(S.prompt)}</textarea></label>
     <div class="row"><button class="btn" data-act="retouche"${S.prompt.trim()?"":" disabled style=\"opacity:.45\""}>Demander la retouche</button><button class="btn${texteOk?"":" y"}" data-act="texteOk"${!aTexte||crochets?" disabled style=\"opacity:.45\"":""}>${texteOk?"Retirer la validation":"Valider le texte"}</button></div>
     ${crochets?'<div class="hint">Il reste des passages entre crochets à écrire.</div>':""}`}`)}
-  ${et(3,"La photo",photoOk,"Validée",`${medias.length?`<div class="thumbs">${medias.map((m,i)=>`<img src="${esc(urlMedia(m)||"")}" alt="${esc(m.filename||"Média "+(i+1))}" style="outline:2px solid ${photoOk?"#A9BFA0":"#E7B98F"}">`).join("")}</div>`:'<div class="hint" style="margin:0">Pas encore de photo ni de vidéo sur cette publication.</div>'}
+  ${et(3,"La photo",photoOk,"Validée",`<div class="hint" style="margin:0">${medias.length?(medias.length>1?"Le visuel retenu est dans l'aperçu ("+medias.length+" médias joints, le premier part).":"Le visuel est dans l'aperçu."):"Pas encore de photo ni de vidéo sur cette publication."}</div>
    ${publie?"":`<div class="row"><a class="btn" href="${airt}" target="_blank" rel="noopener">Ajouter ou changer les photos</a>${txt(r,F.kdrive)?`<a class="btn" href="${esc(txt(r,F.kdrive))}" target="_blank" rel="noopener">Photos kDrive</a>`:""}<button class="btn${photoOk?"":" y"}" data-act="photoOk"${medias.length?"":" disabled style=\"opacity:.45\""}>${photoOk?"Retirer la validation":"Valider la photo"}</button></div>`}`)}
   ${et(4,"Le départ",prog||publie,publie?"Publié":"Programmé",dep)}
- </div><div class="publications-apercu"><div class="seg" style="display:flex" role="tablist" aria-label="Aperçu sur iPhone">${RESEAUX.map(n=>`<button style="flex:1;min-height:40px" data-res="${n}" aria-pressed="${S.reseau===n}">${n}</button>`).join("")}</div>${telephone(r)}</div></div>`}
+ </div><div class="publications-apercu"><div class="seg" style="display:flex" role="tablist" aria-label="Aperçu sur iPhone">${RESEAUX.map(n=>`<button style="flex:1;min-height:40px" data-res="${n}" aria-pressed="${S.reseau===n}">${n}</button>`).join("")}</div>${telephone(r)}</div>${cta?`<div class="pub-cta">${cta}</div>`:""}</div>`}
 
 B.page("publications",{charger:async(el,B)=>{css();
  if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Publications</h1></div><div class="publications-g">${'<div class="sk" style="height:440px;border-radius:12px"></div>'.repeat(6)}</div>`;
@@ -212,6 +246,7 @@ B.page("publications",{charger:async(el,B)=>{css();
    texteOk:()=>maj(r,{[F.texteOk]:!(r.fields[F.texteOk]===true)},r.fields[F.texteOk]===true?"Validation du texte retirée":"Texte validé"),
    photoOk:()=>maj(r,{[F.photoOk]:!(r.fields[F.photoOk]===true)},r.fields[F.photoOk]===true?"Validation de la photo retirée":"Photo validée")};
   s.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{if(!b.disabled)A[b.dataset.act]()});
+  s.querySelectorAll("[data-go-et]").forEach(b=>b.onclick=()=>{const t=s.querySelector(`[data-et="${b.dataset.goEt}"]`);if(!t)return;t.scrollIntoView({behavior:"smooth",block:"start"});const f=t.querySelector("textarea,input");if(f)setTimeout(()=>f.focus({preventScroll:true}),350)});
  }
  dessiner();
  if(S.ouvert&&!document.getElementById("sheet").hidden&&pubs.find(x=>x.id===S.ouvert))ouvrir(S.ouvert,true);
