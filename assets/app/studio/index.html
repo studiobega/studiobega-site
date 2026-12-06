@@ -15,7 +15,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&display=swap" rel="stylesheet">
 <style>
 /* App studio BEGA — palette « paysage » BEGA (fond #F2F2EF, encre #151613, jaune #E3B915 en accent), matières à la Apple :
    verre dépoli, ombres douces, vignettes. Aucune surface noire. Le code des pages vit dans p/*.js (voir l'API BEGA plus bas). */
@@ -27,7 +27,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;background:var(--bg)}
-body{margin:0;color:var(--ink);font:15.5px/1.5 "Schibsted Grotesk",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh;
+body{margin:0;color:var(--ink);font:15.5px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;min-height:100vh;
  background:radial-gradient(900px 520px at 88% -8%,rgba(227,185,21,.16),transparent 60%),radial-gradient(800px 600px at -10% 105%,rgba(111,133,119,.16),transparent 60%),radial-gradient(700px 500px at 40% 60%,rgba(201,214,230,.18),transparent 70%),var(--bg);background-attachment:fixed}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -488,6 +488,69 @@ nav.tabs{left:12px;right:12px;border-radius:999px!important;padding:5px!importan
 nav.tabs button{min-height:56px;border-radius:999px;transition:background .25s var(--ease),box-shadow .25s var(--ease)}
 nav.tabs button[aria-current=page]{background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 0 0 .5px rgba(21,22,19,.08),0 2px 8px rgba(21,22,19,.08)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){nav.tabs{background:rgba(255,255,255,.94)!important}}
+
+/* ===== Codes Apple (6 déc. 2026) : police système SF, échelle typo iOS/macOS, filets 0,5 px, commandes Apple (segmentés, boutons capsule, champs remplis),
+   verre liquide pour la coque (menu latéral flottant, barre du bas, feuilles, toast). Page blanche, jaune BEGA seul accent, aucune surface noire. ===== */
+:root{--ink:#1D1D1F;--mut:rgba(60,60,67,.62);--faint:rgba(60,60,67,.32);--line:rgba(60,60,67,.16);--soft:rgba(118,118,128,.08);
+ --fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.08);--sep:rgba(60,60,67,.18);--r:14px;
+ --glass:linear-gradient(180deg,rgba(255,255,255,.62),rgba(255,255,255,.40));
+ --glass-sh:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 1px rgba(255,255,255,.4),0 0 0 .5px rgba(0,0,0,.08),0 10px 32px rgba(0,0,0,.10);
+ --spring:cubic-bezier(.32,.72,0,1)}
+body{font-size:15px;letter-spacing:-.01em;font-feature-settings:"kern"}
+h1,h2,h3,h4,.ph h1{letter-spacing:-.022em}
+.ph h1{font-size:clamp(28px,3.4vw,34px);font-weight:700;line-height:1.1}
+.ph .sub,.au-d{color:var(--mut);font-size:15px}
+h2.sec{font-size:20px;font-weight:600;letter-spacing:-.018em}
+/* menu latéral : panneau de verre flottant, comme macOS */
+aside{inset:10px auto 10px 10px!important;height:auto;width:calc(var(--side) - 14px)!important;border-radius:22px;border:1px solid rgba(255,255,255,.7)!important;
+ background:var(--glass)!important;backdrop-filter:blur(24px) saturate(1.8)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;box-shadow:var(--glass-sh)!important}
+.nav{border-radius:9px!important;padding:6px 10px;font-size:14.5px;color:var(--ink)!important;font-weight:500}
+.nav[aria-current=page]{background:var(--fill)!important;font-weight:600}
+.nav:hover{background:var(--fill2)!important}
+.navsep{font-size:12px!important;font-weight:600!important;color:var(--faint)!important;padding:16px 10px 4px}
+/* cartes : coins continus, filet 0,5 px */
+.card,.kpi,.task{border-radius:var(--r)!important;border:.5px solid var(--sep)!important}
+button.card:hover,a.card:hover,.card.hov:hover{border-color:rgba(60,60,67,.3)!important}
+/* boutons capsule : gris rempli, principal en jaune BEGA */
+.btn{border:0!important;border-radius:999px!important;background:var(--fill)!important;padding:8px 16px;font-size:15px;font-weight:600;min-height:34px;transition:transform .2s var(--spring),background .2s}
+.btn:hover{background:rgba(118,118,128,.18)!important}
+.btn.y{background:var(--y)!important;color:#1D1D1F;box-shadow:none!important}
+.arrow{border:0!important;background:var(--fill)!important}
+.chip{background:var(--fill);font-size:14px}.chip:hover{background:rgba(118,118,128,.18)}
+.chip[aria-pressed=true]{box-shadow:none}
+.pill{background:var(--fill2)}
+/* contrôle segmenté iOS */
+.seg{background:var(--fill)!important;border-radius:9px!important;padding:2px!important;gap:0!important}
+.seg button{border-radius:7px!important;padding:5px 14px;font-size:13.5px;font-weight:500;color:var(--ink)!important}
+.seg button[aria-pressed=true]{background:#fff!important;font-weight:600;box-shadow:0 3px 8px rgba(0,0,0,.12),0 3px 1px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.04)!important}
+/* champs remplis, anneau de focus jaune */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,.sheet input,.sheet textarea,.sheet select{border:0!important;background:var(--fill2)!important;border-radius:10px!important;padding:9px 12px;outline:none;transition:box-shadow .15s}
+input:focus,textarea:focus,select:focus{box-shadow:0 0 0 3px rgba(227,185,21,.45)!important}
+input[type=checkbox],input[type=radio]{accent-color:var(--y)}
+/* feuilles : verre, coins 22 px, poignée, ressort Apple */
+.sheet{background:rgba(0,0,0,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.sheet>div{background:rgba(255,255,255,.88)!important;backdrop-filter:blur(30px) saturate(1.8);-webkit-backdrop-filter:blur(30px) saturate(1.8);border-radius:22px 22px 0 0!important;
+ box-shadow:0 -1px 0 rgba(255,255,255,.9) inset,0 0 0 .5px rgba(0,0,0,.08),0 -10px 40px rgba(0,0,0,.12)!important;animation:up .45s var(--spring)!important;padding-top:28px!important;position:relative}
+.sheet>div:before{content:"";position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(60,60,67,.3)}
+.sheet .x{background:var(--fill)!important;color:var(--mut);width:30px;height:30px;font-size:16px}
+.sheet h2{font-size:22px;font-weight:700}
+@media (min-width:821px){.sheet{align-items:center!important}.sheet>div{border-radius:22px!important;max-height:84vh}.sheet>div:before{display:none}}
+/* toast : capsule de verre */
+#toast{border-radius:999px!important;background:var(--glass)!important;backdrop-filter:blur(24px) saturate(1.8)!important;-webkit-backdrop-filter:blur(24px) saturate(1.8)!important;box-shadow:var(--glass-sh)!important;font-weight:500}
+/* toucher : léger enfoncement, comme iOS */
+.btn:active,.chip:active,.seg button:active,.nav:active,button.card:active,a.card:active,nav.tabs button:active{transform:scale(.97)}
+/* arrivée de page en douceur */
+#pages>section:not([hidden]){animation:pgin .35s var(--spring)}
+@keyframes pgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+::selection{background:rgba(227,185,21,.35)}
+/* téléphone : grand titre iOS, corps 17 px */
+@media (max-width:820px){
+ body{font-size:16px}
+ .ph h1{font-size:34px!important;font-weight:700;letter-spacing:-.025em}
+ aside{display:none}
+ .btn{min-height:44px;padding:10px 18px}.seg button{min-height:32px}
+}
 </style>
 </head>
 <body>
@@ -755,7 +818,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-06c";
+const VERSION="2026-12-06d";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
