@@ -98,6 +98,67 @@ function css(){if(document.getElementById("css-planification"))return;const s=do
 #p-planification .pf-dl{list-style:none;padding:0;margin:12px 0 0}#p-planification .pf-dl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}#p-planification .pf-dl span{color:var(--mut)}
 @media (max-width:640px){#p-planification .pf-hd small,#p-planification .pf-blk small{display:none}#p-planification .pf-blk{padding:4px 3px;min-height:30px}#p-planification .pf-blk b{font-size:9.5px;-webkit-line-clamp:1;word-break:break-all}#p-planification .pf-wkn{font-size:10.5px;padding-left:6px}#p-planification .pf-hd{font-size:10.5px}#p-planification .pf-who .nm{display:none}#p-planification .pf-who .ini{display:inline}#p-planification .pf-g{--pf-who:46px!important}#p-planification .pf-who{padding:6px 6px;gap:5px}
 }
+
+/* ===== planning à la Apple ===== */
+#p-planification .pf-qui{margin:0 0 16px}
+#p-planification .pf-qui .seg button,#p-planification .pf-fi .seg button{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+#p-planification .pf-qui i,.pf-fi .seg i,.pf-fi .pf-kv b i{width:8px;height:8px;border-radius:50%;display:inline-block}
+#p-planification .pf-pile{gap:18px}
+#p-planification .pf-wcard{border:.5px solid var(--sep);border-radius:16px;overflow:hidden;background:#fff}
+#p-planification .pf-wt{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px 10px}
+#p-planification .pf-wt h2{margin:0;font-size:17px;font-weight:600;letter-spacing:-.02em}
+#p-planification .pf-wl,#p-planification .pf-load{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
+#p-planification .pf-wn{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-weight:500}#p-planification .pf-wn i{width:8px;height:8px;border-radius:50%}
+#p-planification .pf-jg{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-variant-numeric:tabular-nums}
+#p-planification .pf-jg i{position:relative;width:70px;height:5px;border-radius:3px;background:var(--fill);overflow:hidden}#p-planification .pf-jg u{position:absolute;inset:0 auto 0 0;border-radius:3px}
+#p-planification .pf-jg small{color:var(--faint);font-weight:500;margin-left:-5px}
+#p-planification .pf-cal{display:grid;grid-auto-rows:minmax(46px,auto);row-gap:0;position:relative}
+#p-planification .pf-ch0{border-bottom:.5px solid var(--sep)}
+#p-planification .pf-ch{display:flex;align-items:center;justify-content:center;gap:6px;padding:4px 0 8px;font-size:12.5px;color:var(--mut);border-bottom:.5px solid var(--sep);text-transform:capitalize}
+#p-planification .pf-ch b{font-size:15px;font-weight:600;color:var(--ink);width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+#p-planification .pf-ch.auj b{background:var(--y)}#p-planification .pf-ch.passe,#p-planification .pf-ch.passe b{color:var(--faint)}
+#p-planification .pf-cw{grid-column:1;display:flex;align-items:center;gap:8px;padding:0 12px 0 16px;font-size:13.5px;font-weight:600;border-top:.5px solid var(--sep)}
+#p-planification .pf-cw i{width:8px;height:8px;border-radius:50%;flex:none}
+#p-planification .pf-cc{border-top:.5px solid var(--sep);border-left:.5px solid var(--sep)}
+#p-planification .pf-cc.pm{border-left:.5px dashed rgba(60,60,67,.1)}
+#p-planification .pf-cc.passe{background:rgba(118,118,128,.06)}#p-planification .pf-cc.auj{background:rgba(227,185,21,.06)}#p-planification .pf-cc.sur{background:rgba(194,65,12,.06)}
+#p-planification .pf-ev{position:relative;z-index:1;margin:4px 3px;border:0;border-radius:8px;padding:5px 9px;text-align:left;font:inherit;cursor:pointer;min-width:0;overflow:hidden;
+ background:color-mix(in srgb,var(--bc) 16%,#fff);box-shadow:inset 3px 0 0 var(--bc);transition:transform .15s var(--spring,ease),filter .15s}
+#p-planification .pf-ev:hover{filter:brightness(.97)}#p-planification .pf-ev:active{transform:scale(.98)}
+#p-planification .pf-ev b{display:block;font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-planification .pf-ev small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-planification .pf-ev.dep b:after{content:" ●";color:var(--bc)}
+/* iPhone */
+#p-planification .pf-strip{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(6px + env(safe-area-inset-top)) 16px 10px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-bottom:.5px solid var(--sep)}
+#p-planification .pf-sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}#p-planification .pf-sh b{font-size:17px;font-weight:600}
+#p-planification .pf-sn{display:flex;gap:4px}#p-planification .pf-sn button{border:0;background:var(--fill2);border-radius:999px;min-width:36px;height:32px;padding:0 12px;font-size:15px;font-weight:600}
+#p-planification .pf-sn button:disabled{opacity:.3}
+#p-planification .pf-days{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#p-planification .pf-day{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0;font:inherit}
+#p-planification .pf-day span{font-size:11.5px;color:var(--mut);text-transform:uppercase;font-weight:600}
+#p-planification .pf-day b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:500}
+#p-planification .pf-day.auj b{color:#9A7A00;font-weight:700}#p-planification .pf-day.on b{background:var(--y);color:#1D1D1F;font-weight:700}
+#p-planification .pf-day:disabled{opacity:.3}
+#p-planification .pf-day em{display:flex;gap:3px;height:6px}#p-planification .pf-day em i{width:5px;height:5px;border-radius:50%}
+#p-planification .pf-load{margin-top:8px;justify-content:space-between;flex-wrap:nowrap}#p-planification .pf-lp{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}#p-planification .pf-load .pf-jg i{width:42px}
+#p-planification .pf-dt{font-size:22px;font-weight:700;letter-spacing:-.02em;margin:18px 0 10px}
+#p-planification .pf-ag section{margin-bottom:20px}#p-planification .pf-ag header{font-size:13px;font-weight:600;color:var(--mut);padding:0 4px 7px}
+.pf-gl{background:var(--fill2);border-radius:14px;overflow:hidden}.pf-gl>*+*{box-shadow:inset 0 .5px 0 var(--sep)}
+#p-planification .pf-row{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:11px 14px;text-align:left;font:inherit;min-height:56px}
+#p-planification .pf-row:active,.pf-kv:is(button):active{background:rgba(118,118,128,.12)}
+#p-planification .pf-row>i{width:4px;align-self:stretch;border-radius:2px;flex:none}
+#p-planification .pf-row span{flex:1;min-width:0}#p-planification .pf-row b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-planification .pf-row small{display:block;font-size:13px;color:var(--mut)}
+#p-planification .pf-row em{font-style:normal;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}#p-planification .pf-row em.sur{color:${RED};font-weight:600}
+.pf-vide{padding:14px;color:var(--faint);font-size:15px}
+/* fiche */
+.pf-fi h2{margin-bottom:14px}.pf-fh{font-size:13px;font-weight:600;color:var(--mut);margin:20px 4px 8px}
+.pf-kv{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;border:0;background:none;font:inherit;padding:11px 14px;min-height:46px;text-align:left;font-size:15px}
+.pf-kv>span{color:var(--mut)}.pf-kv b{font-weight:600;display:inline-flex;align-items:center;gap:6px;text-align:right}
+button.pf-kv>span{color:var(--ink)}.pf-kv em{font-style:normal;font-size:13px;font-weight:600}.pf-kv em.li{color:#3A5A42}.pf-kv em.oc{color:var(--faint)}
+.pf-opts{max-height:46vh;overflow:auto}
+@media (max-width:699px){#p-planification .pf-desk{display:none!important}#p-planification .ph .pf-bar{width:100%}#p-planification .ph .pf-bar>.seg{width:100%}#p-planification .ph .pf-bar>.seg button{flex:1}
+ #p-planification .pf-qui .seg{width:100%}#p-planification .pf-qui .seg button{flex:1}}
 `;document.head.appendChild(s)}
 
 /* ---------- données ---------- */
@@ -151,16 +212,12 @@ function draw(){css();const el=EL;K=calc();const{blocs,enRetard,semaines,auj}=K;
  const sansHeures=ET.filter(e=>e.heures===null).length;
  const vis=semaines.slice(0,S.nbSem);
  let h=`<div class="ph"><h1>Planning</h1><div class="pf-bar"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
- ${S.vue==="planning"?`<div class="seg" role="group" aria-label="Semaines affichées">${[2,4,8].map(n=>`<button data-sem="${n}" aria-pressed="${S.nbSem===n}">${n} sem.</button>`).join("")}</div>
- <div class="seg pf-nav" role="group" aria-label="Se déplacer"><button data-dec="-1" aria-label="Semaine précédente"${S.dec<=0?" disabled":""}>‹</button><button data-dec="0" aria-pressed="${S.dec===0}">Cette semaine</button><button data-dec="1" aria-label="Semaine suivante">›</button></div>`:""}</div></div>`;
+ ${S.vue==="planning"?`<div class="seg pf-desk" role="group" aria-label="Semaines affichées">${[2,4,8].map(n=>`<button data-sem="${n}" aria-pressed="${S.nbSem===n}">${n} sem.</button>`).join("")}</div>
+ <div class="seg pf-nav pf-desk" role="group" aria-label="Se déplacer"><button data-dec="-1" aria-label="Semaine précédente"${S.dec<=0?" disabled":""}>‹</button><button data-dec="0" aria-pressed="${S.dec===0}">Cette semaine</button><button data-dec="1" aria-label="Semaine suivante">›</button></div>`:""}</div></div>`;
  if(S.vue==="planning"){
-  const bc=blocs.find(b=>b.cle===S.choisi);
-  if(bc)h+=`<div class="card pf-sel"><div style="font-size:14px"><b>${B.esc(bc.nom||bc.code)} · ${B.esc(bc.phase)} · ${QUI[bc.qui].nom}</b><div class="meta">Touche une demi-journée en jaune, entre le ${dateCourte(bc.debut)} et le ${dateCourte(bc.fin).replace(/\.$/,"")}. Chez l'autre = lui confier 4 h.</div></div>
-  <div class="row" style="margin:0">${bc.deplace?`<button class="btn" data-auto>Remettre en automatique</button>`:""}<button class="btn" data-annul>Annuler</button></div></div>`;
   if(!blocs.length)h+=`<div class="card empty">Aucune étape engagée n'a à la fois des heures et des dates. Renseigne-les dans « Heures par étape » et dans « Planning projet ».</div>`;
-  else h+=ligneTemps(S.nbSem,auj);
+  else h+=qui()+(window.innerWidth<700?agenda(auj):vueSemaines(S.nbSem,auj));
   if(enRetard.length)h+=`<div class="pf-late"><b>Échéance dépassée, à replanifier</b> · ${enRetard.map(e=>B.esc((e.nom||e.code)+" "+e.phase)).join(", ")} · <button class="pf-lk" data-go="planning">ouvrir le planning projet</button></div>`;
-  h+=`<p class="pf-note">Glisser un bloc = le déplacer entre ses dates · le poser chez l'autre = lui confier 4 h</p>`;
  }else h+=dictee()+heures();
  el.innerHTML=h;bind();
 }
@@ -201,6 +258,76 @@ function cellule(j,demi,q){const slot=j+"|"+demi,liste=K.parSlot[q+slot]||[],sur
  return `<div class="pf-c ${demi==="AM"?"am":"pm"}${sur?" sur":""}" data-slot="${slot}" data-q="${q}">${liste.map(b=>{
   const actif=S.choisi===b.cle||S.tire===b.cle;
   return `<button class="pf-blk${sur?" sur":""}" draggable="true" data-cle="${b.cle}" data-code="${B.esc(b.code)}" aria-pressed="${actif}" style="--bc:${b.couleur}" title="${B.esc((b.nom||b.code)+" · "+b.code+" · "+b.phase+" · "+QUI[b.qui].nom+" · "+(demi==="AM"?"matin":"après-midi")+(b.deplace?" · placé à la main":"")+" · bloc de "+HB+" h"+(b.heures?" sur "+b.heures+" h pour l'étape":"")+" · à faire entre le "+dateCourte(b.debut)+" et le "+dateCourte(b.fin))}"><b>${B.esc(b.nom||b.code)}${b.deplace?`<span aria-hidden="true" style="color:${b.couleur}"> ●</span>`:""}</b><small>${B.esc(PH_COURT[b.phase]||b.phase||"")}<span class="hh">${b.phase?" · ":""}${HB} h</span></small></button>`}).join("")}</div>`}
+/* ===== Planning à la Apple (6 déc. 2026) =====
+   Mac/iPad : une carte par semaine, comme une vue semaine de Calendrier ; les demi-journées qui se suivent pour la même étape
+   se fondent en une seule barre (comme Float / Notion Calendar), une ligne par personne, des sous-lignes si ça se chevauche.
+   iPhone : bande des jours de la semaine (comme Calendrier), puis l'agenda du jour choisi, matin et après-midi.
+   Toucher une barre ouvre sa fiche : détails et « déplacer un bloc de 4 h » vers une demi-journée libre, chez soi ou chez l'autre. */
+const SLOTS=j=>[j+"|AM",j+"|PM"];
+function joursSemaine(l){const d=jour(l),f=new Date(d);f.setDate(f.getDate()+4);return ouvrables(iso(d),iso(f))}
+const montre=q=>!S.qui||S.qui===q;
+function qui(){return `<div class="pf-qui"><div class="seg" role="group" aria-label="Qui">${[["","Tous"],["B","Benjamin"],["H","Héloïse"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${(S.qui||"")===k}">${k?`<i style="background:${QUI[k].c}"></i>`:""}${l}</button>`).join("")}</div></div>`}
+// barres : demi-journées consécutives d'une même étape chez une même personne
+function barres(jours,q){const idx={};jours.forEach((j,i)=>{idx[j+"|AM"]=2*i;idx[j+"|PM"]=2*i+1});
+ const L=K.blocs.filter(b=>b.qui===q&&idx[b.slot]!=null).map(b=>({b,i:idx[b.slot]})).sort((x,y)=>x.b.recId.localeCompare(y.b.recId)||x.i-y.i);
+ const out=[];L.forEach(({b,i})=>{const last=out[out.length-1];
+  if(last&&last.recId===b.recId&&last.z===i-1){last.z=i;last.blocs.push(b);last.dep=last.dep||b.deplace}
+  else out.push({recId:b.recId,q,a:i,z:i,blocs:[b],nom:b.nom||b.code,phase:b.phase,dep:b.deplace,c:b.couleur})});
+ // sous-lignes : chaque barre prend la première ligne libre
+ const lanes=[];out.sort((x,y)=>x.a-y.a||y.z-x.z).forEach(r=>{let k=lanes.findIndex(z=>z<r.a);if(k<0){k=lanes.length;lanes.push(-1)}lanes[k]=r.z;r.lane=k});
+ return{bars:out,n:Math.max(1,lanes.length)}}
+function heuresSem(jours,q){let h=0;jours.forEach(j=>SLOTS(j).forEach(s=>{h+=(K.parSlot[q+s]||[]).length*HB}));return h}
+function jauge(v,cap,c){return `<span class="pf-jg"><i><u style="width:${Math.min(100,v/cap*100)}%;background:${v>cap?RED:c}"></u></i>${v}<small>/${cap} h</small></span>`}
+const PH=ph=>PH_COURT[ph]||ph||"";
+function vueSemaines(nb,auj){const we=[0,6].includes(jour(auj).getDay());const l0=jour(lundi(auj));l0.setDate(l0.getDate()+(S.dec+(we?1:0))*7);
+ let h=`<div class="pf-pile">`;
+ for(let w=0;w<nb;w++){const d=new Date(l0);d.setDate(d.getDate()+w*7);const l=iso(d),jours=joursSemaine(l),cap=jours.length*8;
+  const titre=l===lundi(auj)?"Cette semaine":w===0&&we&&S.dec===0?"Semaine qui vient":"Semaine du "+d.toLocaleDateString("fr-BE",{day:"numeric",month:"long"});
+  h+=`<section class="pf-wcard"><header class="pf-wt"><h2>${titre}</h2><div class="pf-wl">${["B","H"].filter(montre).map(q=>`<span class="pf-lp"><span class="pf-wn"><i style="background:${QUI[q].c}"></i>${QUI[q].nom}</span>${jauge(heuresSem(jours,q),cap,QUI[q].c)}</span>`).join("")}</div></header>
+  <div class="pf-cal" style="grid-template-columns:92px repeat(${jours.length*2},minmax(0,1fr))"><div class="pf-ch0"></div>`;
+  jours.forEach(j=>{const dj=jour(j);h+=`<div class="pf-ch${j===auj?" auj":""}${j<auj?" passe":""}" style="grid-column:span 2"><span>${dj.toLocaleDateString("fr-BE",{weekday:"short"}).replace(".","")}</span><b>${dj.getDate()}</b></div>`});
+  let row=2;
+  ["B","H"].filter(montre).forEach(q=>{const{bars,n}=barres(jours,q);
+   h+=`<div class="pf-cw" style="grid-row:${row}/span ${n}"><i style="background:${QUI[q].c}"></i>${QUI[q].nom}</div>`;
+   jours.forEach((j,i)=>["AM","PM"].forEach((dm,k)=>{const c=2+2*i+k,sur=(K.parSlot[q+j+"|"+dm]||[]).length>1;
+    h+=`<div class="pf-cc ${dm==="AM"?"am":"pm"}${j<auj?" passe":""}${j===auj?" auj":""}${sur?" sur":""}" style="grid-row:${row}/span ${n};grid-column:${c}"></div>`}));
+   bars.forEach(r=>{h+=`<button class="pf-ev${r.dep?" dep":""}" data-bar="${r.blocs.map(b=>b.cle).join(",")}" style="--bc:${r.c};grid-row:${row+r.lane};grid-column:${2+r.a}/${3+r.z}" title="${B.esc(r.nom+" · "+r.phase+" · "+QUI[q].nom+" · "+r.blocs.length*HB+" h")}"><b>${B.esc(r.nom)}</b><small>${B.esc(PH(r.phase))} · ${r.blocs.length*HB} h</small></button>`});
+   row+=n});
+  h+=`</div></section>`}
+ return h+`</div>`}
+// iPhone : bande de la semaine + agenda du jour
+function agenda(auj){if(!S.jour||S.jour<auj){const d=jour(auj),w=d.getDay();if(w===6)d.setDate(d.getDate()+2);if(w===0)d.setDate(d.getDate()+1);S.jour=iso(d)}
+ const l=lundi(S.jour),jours=joursSemaine(l),cap=jours.length*8,dj=jour(S.jour);
+ const mois=dj.toLocaleDateString("fr-BE",{month:"long",year:"numeric"});
+ let h=`<div class="pf-strip"><div class="pf-sh"><b>${mois.charAt(0).toUpperCase()+mois.slice(1)}</b><div class="pf-sn"><button data-wk="-1" aria-label="Semaine précédente"${l<=lundi(auj)?" disabled":""}>‹</button>${l!==lundi(auj)?`<button data-wk="0">Aujourd'hui</button>`:""}<button data-wk="1" aria-label="Semaine suivante">›</button></div></div>
+ <div class="pf-days">${jours.map(j=>{const d=jour(j),dots=["B","H"].filter(q=>montre(q)&&SLOTS(j).some(s=>(K.parSlot[q+s]||[]).length)).map(q=>`<i style="background:${QUI[q].c}"></i>`).join("");
+  return `<button class="pf-day${j===S.jour?" on":""}${j===auj?" auj":""}" data-jour="${j}"${j<auj?" disabled":""}><span>${d.toLocaleDateString("fr-BE",{weekday:"short"}).replace(".","")}</span><b>${d.getDate()}</b><em>${dots}</em></button>`}).join("")}</div>
+ <div class="pf-load">${["B","H"].filter(montre).map(q=>`<span class="pf-lp"><span class="pf-wn"><i style="background:${QUI[q].c}"></i>${QUI[q].nom}</span>${jauge(heuresSem(jours,q),cap,QUI[q].c)}</span>`).join("")}</div></div>
+ <h2 class="pf-dt">${dj.toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"long"}).replace(/^./,c=>c.toUpperCase())}</h2>
+ <div class="pf-ag">`;
+ [["AM","Matin"],["PM","Après-midi"]].forEach(([dm,lab])=>{const L=[];["B","H"].filter(montre).forEach(q=>(K.parSlot[q+S.jour+"|"+dm]||[]).forEach(b=>L.push(b)));
+  h+=`<section><header>${lab}</header><div class="pf-gl">${L.length?L.map(b=>{const sur=(K.parSlot[b.qui+b.slot]||[]).length>1;
+   return `<button class="pf-row" data-bar="${b.cle}"><i style="background:${b.couleur}"></i><span><b>${B.esc(b.nom||b.code)}</b><small>${B.esc(PH(b.phase))} · ${QUI[b.qui].nom}${b.deplace?" · placé à la main":""}</small></span><em${sur?' class="sur"':""}>${sur?"2 en même temps":"4 h"}</em></button>`}).join(""):`<div class="pf-vide">Libre</div>`}</div></section>`});
+ return h+`</div>`}
+// fiche d'une barre : détails + déplacer un bloc de 4 h
+function ficheBarre(cles){const L=cles.split(",").map(c=>K.blocs.find(b=>b.cle===c)).filter(Boolean);if(!L.length)return;const b=L[L.length-1],e=ET.find(x=>x.id===b.recId);if(!e)return;
+ const auj=K.auj;let vers=S.vers||b.qui;
+ const quand=sl=>dateCourte(sl.slice(0,10)).replace(/\.$/,"")+(sl.endsWith("AM")?" · matin":" · après-midi");
+ const rend=()=>{const jours=ouvrables(b.debut>auj?b.debut:auj,b.fin);
+  const opts=[];jours.forEach(j=>SLOTS(j).forEach(sl=>{if(vers===b.qui&&sl===b.slot)return;const n=(K.parSlot[vers+sl]||[]).length;opts.push([sl,n])}));
+  const s=B.sheet(`<div class="pf-fi"><div class="meta">${B.esc([e.code,e.phase].filter(Boolean).join(" · "))}</div><h2>${B.esc(e.nom||e.code)}</h2>
+  <div class="pf-gl"><div class="pf-kv"><span>Personne</span><b><i style="background:${QUI[b.qui].c}"></i>${QUI[b.qui].nom}</b></div>
+   <div class="pf-kv"><span>${L.length>1?"Cette série":"Ce bloc"}</span><b>${L.length>1?L.length+" demi-journées · "+L.length*HB+" h":quand(b.slot)+" · 4 h"}</b></div>
+   <div class="pf-kv"><span>L'étape</span><b>${e.heures||"?"} h · du ${dateCourte(b.debut).replace(/\.$/,"")} au ${dateCourte(b.fin).replace(/\.$/,"")}</b></div>
+   <div class="pf-kv"><span>Part Héloïse</span><b>${e.part} %</b></div></div>
+  <h3 class="pf-fh">Déplacer 4 h${L.length>1?" de cette série":""}</h3>
+  <div class="seg" style="display:flex;margin-bottom:10px">${["B","H"].map(q=>`<button style="flex:1" data-vers="${q}" aria-pressed="${vers===q}"><i style="background:${QUI[q].c}"></i>${q===b.qui?"Chez ":"Confier à "}${QUI[q].nom}</button>`).join("")}</div>
+  <div class="pf-gl pf-opts">${opts.map(([sl,n])=>`<button class="pf-kv" data-vers-slot="${sl}"><span>${quand(sl)}</span><em class="${n?"oc":"li"}">${n?"occupé":"libre"}</em></button>`).join("")||`<div class="pf-vide">Aucune demi-journée possible dans les dates de l'étape.</div>`}</div>
+  ${L.some(x=>x.deplace)?`<button class="btn" data-auto-b style="margin-top:14px;width:100%">Remettre en automatique</button>`:""}</div>`);
+  s.querySelectorAll("[data-vers]").forEach(x=>x.onclick=()=>{vers=x.dataset.vers;rend()});
+  s.querySelectorAll("[data-vers-slot]").forEach(x=>x.onclick=()=>{B.closeSheet();deplacer(b,x.dataset.versSlot,vers)});
+  const au=s.querySelector("[data-auto-b]");if(au)au.onclick=()=>{B.closeSheet();deplacer(L.find(x=>x.deplace),null)}};
+ rend()}
 // dicter les heures : on parle (micro du clavier de la tablette), Claude répartit, on vérifie, on applique tout d'un coup
 function dictee(){return `<div class="card pf-dic"><b>Compléter à la voix</b><div class="meta">Touche le champ, puis le micro du clavier. Par exemple : « Evens avant-projet 40 heures, moitié Héloïse ; Monfort exécution 24 heures, tout Benjamin ».</div>
  <textarea id="pf-dt" rows="3" placeholder="Dis les étapes, les heures et qui les fait"></textarea><div class="row"><button class="btn y" id="pf-dgo">Proposer avec Claude</button></div><div id="pf-dres"></div></div>`}
@@ -239,6 +366,16 @@ function bind(){const el=EL;
   pile.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
   pile.addEventListener("touchend",e=>{if(x0==null||S.tire)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>70)pas(dx<0?1:-1)},{passive:true})}
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>B.go(b.dataset.go));
+ el.querySelectorAll("[data-qui]").forEach(b=>b.onclick=()=>{S.qui=b.dataset.qui||null;draw()});
+ el.querySelectorAll("[data-bar]").forEach(b=>b.onclick=()=>ficheBarre(b.dataset.bar));
+ el.querySelectorAll("[data-jour]").forEach(b=>b.onclick=()=>{S.jour=b.dataset.jour;draw()});
+ const semPas=v=>{if(v===0){S.jour=null;draw();return}const d=jour(S.jour);d.setDate(d.getDate()+7*v);const l=iso(d);if(lundi(l)<lundi(K.auj))return;S.jour=l<K.auj?K.auj:l;draw()};
+ el.querySelectorAll("[data-wk]").forEach(b=>b.onclick=()=>semPas(+b.dataset.wk));
+ // iPhone : glisser l'agenda = jour suivant / précédent
+ const ag=el.querySelector(".pf-ag"),st=el.querySelector(".pf-days");
+ const jourPas=v=>{const d=jour(S.jour);do{d.setDate(d.getDate()+v)}while([0,6].includes(d.getDay()));const j=iso(d);if(j<K.auj)return;S.jour=j;draw()};
+ [[ag,jourPas],[st,semPas]].forEach(([z,f])=>{if(!z)return;let x0=null;z.addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+  z.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>60)f(dx<0?1:-1)},{passive:true})});
  const an=el.querySelector("[data-annul]");if(an)an.onclick=()=>{S.choisi=null;draw()};
  const au=el.querySelector("[data-auto]");if(au)au.onclick=()=>{const b=K.blocs.find(x=>x.cle===S.choisi);if(b)deplacer(b,null)};
  // survol d'un dossier : les autres s'estompent
