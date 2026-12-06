@@ -83,6 +83,11 @@ jobs:
         run: |
           if [ -n "$T" ]; then printf "<?php return ['t'=>'%s'];\n" "$T" > dist/app/studio/cle-api.php; else echo "::warning::Pas de secret AIRTABLE_APP_TOKEN : l'app studio passe par Make"; fi
 
+      - name: Schéma Airtable pour Claude dans l'app studio (servi derrière la clé)
+        env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+        run: python3 schema_app.py || echo "::warning::Schéma de l'app non écrit (Claude dans l'app travaille sans)"
+
       - name: Déposer chez Infomaniak (SFTP)
         env:
           FTP_USER: ${{ secrets.FTP_USER }}

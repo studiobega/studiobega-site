@@ -558,6 +558,45 @@ input[type=checkbox],input[type=radio]{accent-color:var(--y)}
  aside{display:none}
  .btn{min-height:44px;padding:10px 18px}.seg button{min-height:32px}
 }
+
+/* ===== 6 déc. 2026 (soir) — barre du bas : des pages pleines de 5 icônes, jamais une icône rognée ===== */
+@media (max-width:820px){
+ nav.tabs{display:flex!important;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 5px;overscroll-behavior-x:contain;scrollbar-width:none}
+ nav.tabs button{flex:0 0 20%!important;width:auto!important;scroll-snap-align:none!important;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;padding:0 1px;font-size:10px!important;letter-spacing:-.015em}
+ nav.tabs button:nth-child(5n+1){scroll-snap-align:start!important}
+ nav.tabs button:last-child{scroll-snap-align:end!important}
+ #tdots{position:fixed;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:5px;z-index:11;pointer-events:none}
+ #tdots i{width:4px;height:4px;border-radius:50%;background:rgba(60,60,67,.25);transition:background .2s}#tdots i.on{background:var(--ink)}
+ .mundo{right:auto!important;left:16px}
+}
+@media (min-width:821px){#tdots{display:none}}
+/* mêmes commandes partout : chips et boutons des pages alignés sur .chip et .btn */
+.pl-chip{border:0!important;background:var(--fill)!important;font-size:14px!important}
+.contacts-add{border:0!important;border-radius:999px!important;background:var(--fill)!important}
+/* téléphone : une rangée de filtres glisse sur une ligne, elle ne casse jamais en deux */
+@media (max-width:820px){#pages .row:has(>.chip),#pages .row:has(>.pl-chip){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#pages .row:has(>.chip)::-webkit-scrollbar{display:none}#pages .row>.chip,#pages .row>.pl-chip{flex:none}}
+
+/* ===== Claude, partout : bouton flottant, connaît la page ouverte ===== */
+#ia-fab{position:fixed;right:22px;bottom:22px;z-index:12;height:48px;min-width:48px;padding:0 16px 0 14px;border:0;border-radius:999px;display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;color:var(--ink);
+ background:var(--glass);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--glass-sh);transition:transform .2s var(--spring)}
+#ia-fab svg{width:20px;height:20px;stroke:#C9A10F;fill:none;stroke-width:1.6;stroke-linecap:round}
+#ia-fab kbd{font:inherit;font-size:12px;color:var(--mut);font-weight:500}
+#ia-fab:active{transform:scale(.94)}
+@media (max-width:820px){#ia-fab{right:16px;bottom:calc(84px + env(safe-area-inset-bottom));width:48px;padding:0;justify-content:center}#ia-fab span,#ia-fab kbd{display:none}}
+.ia-ctx{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mut);background:var(--fill2);border-radius:999px;padding:4px 11px;margin:6px 0 12px}
+.ia-in{display:flex;gap:8px;align-items:flex-end}
+.ia-in textarea{flex:1;min-height:52px;max-height:40vh;resize:none;font-size:16px!important;line-height:1.45}
+.ia-mic{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:var(--fill);display:grid;place-items:center}
+.ia-mic svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:1.5}
+.ia-mic.on{background:var(--y);animation:iaP 1.2s ease-in-out infinite}
+@keyframes iaP{50%{box-shadow:0 0 0 8px rgba(227,185,21,.22)}}
+.ia-sug{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-top:12px}.ia-sug::-webkit-scrollbar{display:none}.ia-sug .chip{flex:none;white-space:nowrap}
+.ia-out{margin-top:16px}
+.ia-msg{background:var(--fill2);border-radius:14px;padding:13px 15px;font-size:15px;line-height:1.5;white-space:pre-line}
+.ia-act{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.ia-a{display:flex;gap:10px;align-items:flex-start;border:.5px solid var(--sep);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4}
+.ia-a b{flex:none;font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--fill)}.ia-a b.c{background:var(--ys)}.ia-a b.s{background:#FDE7DC;color:#C2410C}
+.ia-a small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px;word-break:break-word}
 </style>
 </head>
 <body>
@@ -572,6 +611,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--y)}
  <div id="pages"></div>
 </main>
 <nav class="tabs" aria-label="Navigation" id="tabs"></nav>
+<div id="tdots" aria-hidden="true"></div>
+<button id="ia-fab" aria-label="Demander à Claude (⌘K)"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg><span>Claude</span><kbd>⌘K</kbd></button>
 <button class="mundo" id="mundo" hidden><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Revenir en arrière</button>
 <div id="sheet" class="sheet" hidden><div id="sheetIn"></div></div>
 <div id="toast" role="status"><span id="toastTx"></span><button id="toastBt" hidden>Annuler</button></div>
@@ -814,6 +855,14 @@ function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!=
  const COURT={aujourdhui:"Café",daily:"Quotidien",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
+// barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
+const PAR=5;
+function tabsPage(id){const t=$("tabs");if(!t)return;const B=[...t.children],i=B.findIndex(b=>b.dataset.p===id);if(i<0||t.scrollWidth<=t.clientWidth)return;
+ const d=Math.floor(i/PAR)*PAR,left=d+PAR>=B.length?t.scrollWidth:B[d].offsetLeft-5;t.scrollTo({left,behavior:"smooth"})}
+function tabsDots(){const t=$("tabs"),D=$("tdots");if(!t||!D)return;const n=Math.ceil(t.children.length/PAR);if(n<2){D.innerHTML="";return}
+ const max=t.scrollWidth-t.clientWidth,k=max<=0?0:Math.round(t.scrollLeft/max*(n-1));
+ if(D.children.length!==n)D.innerHTML="<i></i>".repeat(n);[...D.children].forEach((x,j)=>x.classList.toggle("on",j===k))}
+$("tabs").addEventListener("scroll",tabsDots,{passive:true});addEventListener("resize",tabsDots);
 function plus(){const s=sheet(`<h2>Toutes les pages</h2><div class="grid" style="--min:150px;margin-top:16px">${PAGES.filter(p=>!p.cache).map(p=>`<button class="card" data-go="${p.id}" style="display:flex;gap:12px;align-items:center;padding:12px">${vig(p.g,{taille:38})}<b style="font-size:14.5px">${esc(p.titre)}</b></button>`).join("")}</div>`);
  s.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.go)})}
 function sect(id){let s=$("p-"+id);if(!s){s=document.createElement("section");s.id="p-"+id;s.hidden=true;$("pages").appendChild(s)}return s}
@@ -822,7 +871,7 @@ function chargerScript(id){return charge[id]||(charge[id]=new Promise((ok,ko)=>{
 async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;
  PAGES.forEach(x=>{const s=$("p-"+x.id);if(s)s.hidden=x.id!==id});
  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-current",b.dataset.p===(p.parent||id)?"page":"false"));
- {const t=$("tabs"),b=t&&t.querySelector(`[data-p="${p.parent||id}"]`);if(b&&t.scrollWidth>t.clientWidth)t.scrollTo({left:b.offsetLeft-(t.clientWidth-b.offsetWidth)/2,behavior:"smooth"})}
+ tabsPage(p.parent||id);
  try{localStorage.setItem("bega_studio_p",id)}catch(_){}
  closeSheet();window.scrollTo(0,0);const el=sect(id);
  if(el.dataset.ok)return;
@@ -1190,8 +1239,86 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
   try{const r=await creer(T.textes,{[FTx.nom]:`Réflexion · ${d.getDate()} ${Ms[d.getMonth()]} ${d.getFullYear()} · ${n.slice(0,50)}`,[FTx.texte]:n,[FTx.vert]:[v]},{label:"Réflexion notée"});TX.push(r);re()}catch(_){toast("Pas pu noter")}};
 }
 
+/* ---------- Claude, depuis n'importe quelle page (bouton flottant, ⌘K) ----------
+   Claude reçoit : la page ouverte, ce qu'elle affiche, le schéma des tables de la page et les lignes visibles.
+   Il répond par une réponse, un plan d'écritures dans Airtable (montré, appliqué d'un geste, annulable en un coup),
+   ou une demande de modification de l'app (rangée dans « À faire », catégorie Logiciels & IA, avec tout le contexte). */
+const CTX={aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],opportunites:["marches","projets"],agenda:["events"],
+ planification:["etapes","echeancier","projets"],publications:["publications"],studio:["etapes","textes"],activite:["factures","echeancier","projets"],tresorerie:["factures","charges"],contacts:["contacts"]};
+const SUG={aujourdhui:["Ajoute une tâche pour demain","Qu'est-ce qui presse ?"],daily:["Marque … comme fait","Décale … à lundi"],opportunites:["Note un avis sur ce marché","Crée un prospect"],
+ agenda:["Ajoute un événement","Qui y va ?"],planification:["Décale l'étape … d'une semaine"],publications:["Prépare un post sur …"],studio:["Ajoute une piste"],activite:["Résume le mois"],tresorerie:["Ajoute une charge"],contacts:["Ajoute un contact"]};
+let SCH=null;
+async function schema(){if(SCH)return SCH;try{const r=await fetch(RELAIS+"?"+new URLSearchParams({k:K,a:"schema"}));SCH=r.ok?await r.json():{}}catch(_){SCH={}}return SCH}
+function pageTexte(){const el=$("p-"+courante);return el?el.innerText.replace(/\n{2,}/g,"\n").trim().slice(0,5000):""}
+async function lignes(tid,sc,txt){const p=sc&&sc.p;if(!p)return"";
+ let L=[];try{L=await lire(tid,{"fields[]":[p],maxRecords:600})}catch(_){return""}
+ const nom=r=>String(sel(r.fields[p])||"").trim();const vu=L.filter(r=>{const n=nom(r);return n.length>2&&txt.includes(n)});
+ return (vu.length?vu:L.slice(0,40)).slice(0,120).map(r=>r.id+" | "+nom(r)).join("\n")}
+async function contexte(){const pg=PAGES.find(x=>x.id===courante)||{},txt=pageTexte(),sc=await schema(),tabs=(CTX[courante]||[]).map(k=>T[k]).filter(Boolean);
+ let s="";for(const t of tabs){const d=sc[t];if(!d)continue;
+  s+=`\n### Table « ${d.n} » (${t})\nChamps inscriptibles : ${d.f.map(f=>`${f[0]}=${f[1]} [${f[2]}${Array.isArray(f[3])?": "+f[3].join(" / "):f[3]?" → "+f[3]:""}]`).join(" ; ")}\nLignes affichées (id | nom) :\n${await lignes(t,d,txt)}\n`}
+ return {pg,txt,s,tabs}}
+function iaPrompt(q,c){return `Tu es Claude, intégré à l'app studio de BEGA (Studio BEGA, architecte Benjamin Gaspard, Hotton). Tu tutoies. Réponses directes, sans inflation.
+Utilisateur : ${MOI()||"Benjamin"}. Aujourd'hui : ${fDay(iso())} (${iso()}).
+Page ouverte : « ${c.pg.titre||courante} » (id ${courante}).
+Ce que la page affiche :
+"""
+${c.txt}
+"""
+${c.s||"(pas de schéma disponible)"}
+Demande : « ${q} »
+
+Réponds UNIQUEMENT par un objet JSON, sans texte autour :
+{"type":"reponse"|"contenu"|"app","message":"1 à 3 phrases","actions":[{"op":"creer"|"modifier"|"supprimer","table":"tbl…","id":"rec… (modifier/supprimer)","fields":{"fld…":valeur},"label":"courte description lisible"}]}
+- "contenu" : la demande ajoute ou change des données → actions sur les tables ci-dessus uniquement, champs par leur id fld…, valeurs prêtes pour Airtable (dates AAAA-MM-JJ, choix par leur nom exact, liens = ["rec…"], cases = true/false). Ne touche qu'à ce qui est demandé.
+- "app" : la demande change l'app elle-même (mise en page, nouvelle vue, bouton, comportement) → actions vide ; message = la demande reformulée clairement pour le développeur.
+- "reponse" : question ou lecture → actions vide.
+Si l'identification d'une ligne est ambiguë, type "reponse" et pose la question.`}
+function iaJSON(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)return{type:"reponse",message:t,actions:[]};
+ try{const j=JSON.parse(t.slice(a,b+1));j.actions=Array.isArray(j.actions)?j.actions:[];return j}catch(_){return{type:"reponse",message:t,actions:[]}}}
+function iaValide(j,c){const sc=SCH||{};return j.actions.filter(x=>{if(!x||!c.tabs.includes(x.table))return false;if(x.op!=="creer"&&!/^rec[A-Za-z0-9]{14}$/.test(x.id||""))return false;
+ if(x.op==="supprimer")return true;const ok=new Set(((sc[x.table]||{}).f||[]).map(f=>f[0]));x.fields=x.fields||{};Object.keys(x.fields).forEach(k=>{if(ok.size&&!ok.has(k))delete x.fields[k]});return Object.keys(x.fields).length>0})}
+async function iaAppliquer(acts){let n=0;
+ for(const x of acts){if(x.op==="creer")await creer(x.table,x.fields,{label:x.label,silence:1});else if(x.op==="modifier")await ecrire(x.table,x.id,x.fields,{label:x.label,silence:1});else await supprimer(x.table,x.id,{label:x.label,silence:1});n++}
+ grouper(n,acts.length>1?"Claude · "+acts.length+" changements":acts[0].label||"Claude");return n}
+async function iaDemandeApp(q,j){const pg=PAGES.find(x=>x.id===courante)||{},moi=MOI();
+ return creer(T.afaire,{[FAf.nom]:"App studio · "+(pg.titre||courante)+" · "+String(j.message||q).slice(0,80),[FAf.note]:`Demande : ${q}\n\nCompris : ${j.message||""}\n\nPage : ${pg.titre||courante} (${courante})\nDe : ${moi||"Benjamin"} · ${fDay(iso())}`,
+  fldSfXJXSxyP2axVQ:"Logiciels & IA",[moi==="Héloïse"?FAf.helo:FAf.ben]:true},{label:"Demande d'app notée"})}
+let REC=null;
+function iaOuvrir(){const pg=PAGES.find(x=>x.id===courante)||{};
+ const s=sheet(`<h2>Claude</h2><div class="ia-ctx"><svg viewBox="0 0 24 24" width="14" height="14" style="stroke:currentColor;fill:none;stroke-width:1.4">${G[pg.g]||G.plus}</svg>${esc(pg.titre||"")}</div>
+ <div class="ia-in"><textarea id="ia-q" rows="2" placeholder="Ajouter, modifier, demander… ou changer l'app"></textarea><button class="ia-mic" id="ia-mic" aria-label="Dicter"><svg viewBox="0 0 24 24">${G.micro}</svg></button></div>
+ <div class="row"><button class="btn y" id="ia-go">Envoyer</button><span class="meta">Entrée pour envoyer</span></div>
+ <div class="ia-sug">${(SUG[courante]||[]).map(x=>`<button class="chip">${esc(x)}</button>`).join("")}</div><div class="ia-out" id="ia-out"></div>`);
+ const q=s.querySelector("#ia-q"),out=s.querySelector("#ia-out"),go_=s.querySelector("#ia-go"),mic=s.querySelector("#ia-mic");
+ q.oninput=()=>{q.style.height="auto";q.style.height=q.scrollHeight+"px"};
+ q.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();envoyer()}};go_.onclick=envoyer;
+ s.querySelectorAll(".ia-sug .chip").forEach(b=>b.onclick=()=>{q.value=b.textContent.replace("…","").trim()+" ";q.focus()});
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ mic.onclick=()=>{if(!SR){q.focus();toast("Utilise le micro du clavier");return}
+  if(REC){REC.stop();return}const r=REC=new SR();r.lang="fr-BE";r.interimResults=true;r.continuous=false;const base=q.value?q.value.trim()+" ":"";mic.classList.add("on");
+  r.onresult=e=>{q.value=base+[...e.results].map(x=>x[0].transcript).join("");q.oninput()};
+  r.onend=()=>{REC=null;mic.classList.remove("on");if(q.value.trim())envoyer()};r.onerror=()=>{REC=null;mic.classList.remove("on")};r.start()};
+ async function envoyer(){const d=q.value.trim();if(!d||go_.disabled)return;go_.disabled=true;go_.textContent="Claude lit la page…";out.innerHTML="";
+  try{const c=await contexte();go_.textContent="Claude réfléchit…";const j=iaJSON(await ia(iaPrompt(d,c)));
+   if(j.type==="app"){await iaDemandeApp(d,j);out.innerHTML=`<div class="ia-msg">${esc(j.message||"")}</div><div class="meta" style="margin-top:8px">Rangé dans À faire · Logiciels & IA, avec la page et ta demande.</div>`}
+   else{const A=j.type==="contenu"?iaValide(j,c):[];
+    out.innerHTML=`<div class="ia-msg">${esc(j.message||"")}</div>`+(A.length?`<div class="ia-act">${A.map(x=>{const sc=(SCH[x.table]||{f:[]}),nm=k=>(sc.f.find(f=>f[0]===k)||[k,k])[1];
+     return `<div class="ia-a"><b class="${x.op==="creer"?"c":x.op==="supprimer"?"s":""}">${x.op==="creer"?"Ajout":x.op==="supprimer"?"Suppression":"Modif"}</b><div>${esc(x.label||sc.n||"")}<small>${esc(Object.keys(x.fields||{}).map(k=>nm(k)+" : "+(Array.isArray(x.fields[k])?x.fields[k].join(", "):x.fields[k])).join(" · "))}</small></div></div>`}).join("")}</div>
+     <div class="row"><button class="btn y" id="ia-ok">Appliquer</button><button class="btn ghost" id="ia-no">Laisser</button></div>`:"");
+    if(A.length){out.querySelector("#ia-no").onclick=()=>{out.innerHTML="";q.focus()};
+     out.querySelector("#ia-ok").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="J'écris…";
+      try{const n=await iaAppliquer(A);c.tabs.forEach(vider);closeSheet();toast(n>1?n+" changements faits":"Fait",true);recharger()}catch(_){b.disabled=false;b.textContent="Appliquer";toast("Airtable a refusé, rien n'est perdu")}}}}
+   q.value="";q.oninput()}
+  catch(_){out.innerHTML=`<div class="ia-msg">Claude ne répond pas pour le moment. Réessaie dans un instant.</div>`}
+  go_.disabled=false;go_.textContent="Envoyer"}
+ setTimeout(()=>q.focus(),300)}
+$("ia-fab").onclick=iaOuvrir;
+document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();$("sheet").hidden?iaOuvrir():closeSheet()}});
+BEGA.claudeIci=iaOuvrir;
+
 /* ---------- démarrage ---------- */
-nav();
+nav();tabsDots();
 let start="aujourdhui";try{start=localStorage.getItem("bega_studio_p")||"aujourdhui"}catch(_){}
 if(start==="veille")start="aujourdhui";
 if(u.searchParams.get("p"))start=u.searchParams.get("p");
