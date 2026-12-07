@@ -54,7 +54,7 @@ for p in P:
 from PIL import Image, ImageOps
 FALLBACK = {  # images test du mockup, utilisées seulement si Airtable n'a pas de photo
     'P79': ['6bf52fbbb6c5bd363811c13f9982db33'], 'P98': ['6c72dd911871c2dab9dc1c02ea7ac5d3'],
-    'REF.17': ['a105e3318e80effe4ed8582fbc8fba86'],
+    'OP17': ['a105e3318e80effe4ed8582fbc8fba86'],
 }
 def save(img, dst, w, q=82):
     img = ImageOps.exif_transpose(img).convert('RGB')
@@ -244,7 +244,7 @@ def pic(code, k=0):
     q = next((p for p in P if p['code'] == code and PICS.get(p['id'])), None)
     return abs_(PICS[q['id']][min(k, len(PICS[q['id']]) - 1)][0]) if q else ''
 def lines(*xs): return ''.join(f'<p>{e(x)}</p>' for x in xs)
-IMG_COL = pic('REF.04')
+IMG_COL = pic('OP04')
 # le schéma de l'ancien accueil (lire → la clé → le projet), gardé tel quel
 shutil.copy(DATA / 'adobe' / 'schema-lire.png', IMG / 'schema-lire.png'); IMG_BANDEAU = '/img/schema-lire.png'
 # « lire un lieu » : Benjamin sur place, la photo entière, en grand

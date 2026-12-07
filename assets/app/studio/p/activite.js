@@ -223,7 +223,7 @@ function calculer(R){
  const tailles=Object.keys(tl).sort().map(k=>Object.assign({k:k.replace(/^\d · /,"")},tl[k],{items:tl[k].items.sort((a,b)=>b.v-a.v)}));
  // commercial
  let won=0,lost=0,wonV=0,lostV=0,pendN=0,pendV=0,wonPos=0;const byClient={};
- R.proj.forEach(r=>{const f=r.fields,code=str(f[FP.code]);if(!code||code.indexOf("REF")===0)return;const st=B.sel(f[FP.statut]),v=num(f[FP.mission]);
+ R.proj.forEach(r=>{const f=r.fields,code=str(f[FP.code]);if(!code||code.indexOf("OP")===0||code.indexOf("REF")===0)return;const st=B.sel(f[FP.statut]),v=num(f[FP.mission]);
   if(SIGNED.indexOf(st)>=0){won++;wonV+=v;if(v>0)wonPos++;const cl=(f[FP.client]||[]).map(id=>cName[id]||"").join(", ");const c=cl.split(",")[0].trim()||code;if(v>0)byClient[c]=(byClient[c]||0)+v}
   else if(st==="Abandonné"){lost++;lostV+=v}else if((st==="Prospect"||st==="Offre en cours")&&v>0){pendN++;pendV+=v}});
  const clients=Object.keys(byClient).map(k=>({k,v:byClient[k]})).sort((a,b)=>b.v-a.v),ctot=clients.reduce((a,c)=>a+c.v,0)||1,top3=clients.slice(0,3);

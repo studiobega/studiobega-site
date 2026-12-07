@@ -1038,7 +1038,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
 const TOP="tbl6uPh1Xi9D6fFSA";
 const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",notes:"fld5Qj8jEsOSqpdiv"};
 let MA=[],DAYS=[],di=0,OP=[],TXO=[],REFS=[];
-// Projets références : les dernières lignes REF de Projets
+// Opportunités : les dernières lignes OP de Projets (ex-REF, renommées le 07/12/2026)
 const FRF={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",snom:"fldstrWEqDYt1clsy",slieu:"fldY8WTSf8S7rSLpS",loc:"fld85JRQb7iTxo0Jv",prog:"fldewSEHLOjqMniXn",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy"};
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
 const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
@@ -1059,16 +1059,16 @@ function etatOpp(r){const f=r.fields,st=sel(f[FO.statut]),m=mailDe(r);
  if(!campagne(r)&&!f[FO.email])return{t:f[FO.tel]?"Mail à trouver · on peut appeler":"Contact à trouver",c:"r"};
  return{t:campagne(r)?"Modèle prêt":"Prête à partir",c:"y"}}
 BEGA.page("opportunites",{charger:async(el)=>{
- [REFS,MA,OP,TXO]=await Promise.all([lire(T.projets,{filterByFormula:`LEFT({${FRF.code}},3)='REF'`}).catch(()=>[]),lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),
+ [REFS,MA,OP,TXO]=await Promise.all([lire(T.projets,{filterByFormula:`OR(LEFT({${FRF.code}},2)='OP',LEFT({${FRF.code}},3)='REF')`}).catch(()=>[]),lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),
   lire(TOP,{filterByFormula:`{${FO.statut}}!='Classé'`}),lire(T.textes,{})]);
  DAYS=[...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse();if(di>=DAYS.length)di=0;drawOpp(el)}});
 const imgDe=a=>Array.isArray(a)&&a[0]?((a[0].thumbnails&&a[0].thumbnails.large&&a[0].thumbnails.large.url)||a[0].url):"";
 const PIN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>';
 function tuileRef(o){return `<div class="card ob ref"${o.id?` data-o="${o.id}" role="button" tabindex="0"`:""}>${o.src?`<div class="ref-i" style="background-image:url('${esc(o.src)}')"></div>`:`<div class="ref-i ref-l">${PIN}<span>${esc(o.lieu||"Lieu à préciser")}</span></div>`}
   <div class="ob-k">${esc(o.k)}${o.lieu&&o.src?" · "+esc(o.lieu):""}</div><h3>${esc(o.titre)}</h3>${o.txt?`<p class="ob-p">${esc(o.txt)}</p>`:""}</div>`}
-function ligneRef(){ // les dernières références de Projets (REF.…), la plus récente à gauche ; on fait défiler vers la gauche pour remonter le temps
+function ligneRef(){ // les dernières opportunités de Projets (OPNN), la plus récente à gauche ; on fait défiler vers la gauche pour remonter le temps
  const ref=REFS.slice().sort((a,b)=>String(b.createdTime).localeCompare(String(a.createdTime))).map(r=>{const f=r.fields;
-  return tuileRef({k:String(f[FRF.code]||"Référence").split("\n")[0],titre:f[FRF.snom]||String(f[FRF.nom]||"").split("\n")[0],lieu:f[FRF.slieu]||String(f[FRF.loc]||"").split("\n")[0],txt:String(f[FRF.prog]||"").split("\n")[0],src:imgDe(f[FRF.photos])})});
+  return tuileRef({k:String(f[FRF.code]||"Opportunité").split("\n")[0],titre:f[FRF.snom]||String(f[FRF.nom]||"").split("\n")[0],lieu:f[FRF.slieu]||String(f[FRF.loc]||"").split("\n")[0],txt:String(f[FRF.prog]||"").split("\n")[0],src:imgDe(f[FRF.photos])})});
  return `<section class="ol"><h2 class="sec">Projets à développer</h2><div class="ol-g ol-h">${ref.join("")||'<div class="empty">Aucun projet à développer.</div>'}</div></section>`}
 function drawOpp(el){
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
