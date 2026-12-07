@@ -96,9 +96,8 @@ B.page("contacts",{charger:async(el,B)=>{css();
  const types=[...new Set(all.map(typeOf).filter(t=>t&&t.trim()))];if(!types.includes(T_BUREAU))types.push(T_BUREAU);if(!types.includes(T_CHANTIER))types.push(T_CHANTIER);types.sort(tri);
 
  el.innerHTML=`<div class="ph"><h1>Contacts</h1></div>
-  <div class="contacts-top"><label class="contacts-q"><input type="search" placeholder="Chercher" aria-label="Chercher un contact" value="${esc(S.q)}"></label>
-  <button class="contacts-add" aria-label="Ajouter un contact" title="Ajouter un contact">+</button></div>
-  <div class="contacts-chips" role="group" aria-label="Filtrer par type">${chips.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.filtre===c}">${esc(c)}</button>`).join("")}</div>
+  <div class="contacts-top"><label class="contacts-q"><input type="search" placeholder="Chercher" aria-label="Chercher un contact" value="${esc(S.q)}"></label></div>
+  <div class="contacts-chips tris" role="group" aria-label="Filtrer par type">${chips.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.filtre===c}">${esc(c)}</button>`).join("")}</div>
   <div class="contacts-res"></div>`;
  const res=el.querySelector(".contacts-res");
 
@@ -155,7 +154,7 @@ B.page("contacts",{charger:async(el,B)=>{css();
  }
  el.querySelectorAll(".contacts-chips .chip").forEach(b=>b.onclick=()=>{S.filtre=b.dataset.c;el.querySelectorAll(".contacts-chips .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));dessiner()});
  const inp=el.querySelector(".contacts-q input");inp.oninput=()=>{S.q=inp.value;dessiner()};
- el.querySelector(".contacts-add").onclick=nouveau;
+ 
  dessiner();
 }});
 })();

@@ -250,7 +250,7 @@ let K=null;
 function draw(){css();const el=EL;K=calc();const{blocs,enRetard,semaines,auj}=K;
  const sansHeures=ET.filter(e=>e.heures===null).length;
  const vis=semaines.slice(0,S.nbSem);
- let h=`<div class="ph"><h1>Planning</h1><div class="pf-bar"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
+ let h=`<div class="ph"><h1>Planning</h1><div class="pf-bar tris"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
  ${S.vue==="planning"?`<div class="seg pf-cv" role="group" aria-label="Affichage">${[["jour","Jour"],["semaine","Semaine"],["mois","Mois"],["annee","Année"]].map(([k,l])=>`<button data-cal="${k}" aria-pressed="${S.cal===k}">${l}</button>`).join("")}</div><button class="btn pf-auj" data-today>Aujourd'hui</button>`:""}</div></div>`;
  if(S.vue==="planning"){
   if(!blocs.length)h+=`<div class="card empty">Aucune étape engagée n'a à la fois des heures et des dates. Renseigne-les dans « Heures par étape » et dans « Planning projet ».</div>`;

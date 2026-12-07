@@ -97,7 +97,7 @@ function render(){if(!S||!EL)return;UI.vue="projet";
  const mine=all.filter(match);
  const nobody=all.filter(t=>!t.fait&&t.pour&&t.nom.trim()&&!t.h&&!t.b).length;
  let h=`<div class="ph qph"><h1>Au quotidien</h1>
- <div class="dl-bar qbar">
+ <div class="dl-bar qbar tris">
   <div class="seg" role="group" aria-label="Vue">${[["projet","Par projet"],["planning","Échéancier"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
   <div class="seg" role="group" aria-label="Dossiers">${[["c","En cours"],["p","Potentiels"]].map(([k,l])=>`<button data-act="dos" data-v="${k}" aria-pressed="${UI.dos===k}">${l} <span class="dl-n">${S.projets.filter(d=>actif(d)&&(k==="p")===isPot(d)).length}</span></button>`).join("")}</div>
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
@@ -125,7 +125,7 @@ function row(t,o){o=o||{};const T=today(),done=t.fait,late=!done&&t.pour&&t.pour
 const who=(t,k)=>{const on=k==="h"?t.h:t.b;return`<button class="dl-p ${k}" data-act="who" data-k="${k}" aria-pressed="${on}" aria-label="${k==="h"?"Héloïse":"Benjamin"}" title="${k==="h"?"Héloïse":"Benjamin"}">${k.toUpperCase()}</button>`};
 function listHTML(tasks,add,o){const key=t=>t.pour||"9999-12-31";
  const rows=tasks.filter(visible).sort((a,b)=>key(a).localeCompare(key(b)));
- return `<ul class="dl-ul">${rows.map(t=>row(t,o)).join("")}</ul>${add?addRow(add):""}`}
+ return `<ul class="dl-ul">${rows.map(t=>row(t,o)).join("")}</ul>`}
 const addRow=a=>`<div class="dl-add"><span>+</span><input type="text" placeholder="Nouvelle tâche" enterkeyhint="done" data-add="${esc(a.key)}" data-proj="${esc(a.proj||"")}" data-bloc="${esc(a.bloc||"")}" aria-label="Nouvelle tâche${a.name?" pour "+esc(a.name):""}"></div>`;
 
 /* vue par projet */

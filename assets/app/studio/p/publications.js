@@ -238,11 +238,11 @@ B.page("publications",{charger:async(el,B)=>{css();
   const avecTexte=pubs.filter(r=>texteDe(r).trim()&&(!S.qui||gestion(r)===S.qui)); // sans texte = pas de tuile
   const nonPub=avecTexte.filter(r=>sel(r.fields[F.statut])!=="Publié").sort(ordre);
   const publies=avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié").sort((a,b)=>(b.fields[F.date]||"").localeCompare(a.fields[F.date]||""));
-  el.innerHTML=`<div class="ph"><h1>Publications</h1><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div class="seg" role="group" aria-label="Qui">${[["","Tous"],["Héloïse","Héloïse"],["Benjamin","Benjamin"]].map(([k,l])=>`<button data-qp="${k}" aria-pressed="${(S.qui||"")===k}" style="min-height:40px">${k?`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${GEST[k].c};margin-right:6px"></i>`:""}${l}</button>`).join("")}</div><button class="btn" data-nouv style="min-height:44px">+ Nouvelle publication</button></div></div>
+  el.innerHTML=`<div class="ph"><h1>Publications</h1><div class="tris"><div class="seg" role="group" aria-label="Qui">${[["","Tous"],["Héloïse","Héloïse"],["Benjamin","Benjamin"]].map(([k,l])=>`<button data-qp="${k}" aria-pressed="${(S.qui||"")===k}" style="min-height:40px">${k?`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${GEST[k].c};margin-right:6px"></i>`:""}${l}</button>`).join("")}</div></div></div>
   ${nonPub.length?`<div class="publications-g">${nonPub.map(r=>tuile(r,pp)).join("")}</div>`:`<div class="empty">Aucune publication proposée.</div>`}
   ${publies.length?`<details class="publications-pub"${S.publies?" open":""}><summary>Publiées · ${publies.length}</summary><div class="publications-g">${publies.map(r=>tuile(r,pp)).join("")}</div></details>`:""}`;
   el.querySelectorAll(".publications-t").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-del]");if(x){e.stopPropagation();suppr(x.dataset.del);return}ouvrir(b.dataset.id)});
-  el.querySelector("[data-nouv]").onclick=nouvelle;
+  
   el.querySelectorAll("[data-qp]").forEach(b=>b.onclick=()=>{S.qui=b.dataset.qp||null;try{localStorage.setItem("bega_pub_qui",S.qui||"")}catch(_){}dessiner()});
   const d=el.querySelector(".publications-pub");if(d)d.ontoggle=()=>{S.publies=d.open};
  }

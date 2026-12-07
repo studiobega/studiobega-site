@@ -435,7 +435,7 @@ function drawRec(el){
  let h=`<div class="tr-r tr-h"><span></span><span>charge</span><span>rythme</span><span class="n">mensuel</span><span class="n">par trimestre</span><span class="n">annuel</span><span></span></div>`;
  for(const [fq,lab] of GRP){
   const list=rows.filter(r=>r.freq===fq).sort((a,b)=>Number(counted.has(b.id))-Number(counted.has(a.id))||b.per-a.per);
-  h+=`<div class="tr-g"><span>${lab}</span><button type="button" class="tr-add" data-add="${fq}">+ ajouter</button></div>`;
+  h+=`<div class="tr-g"><span>${lab}</span></div>`;
   for(const r of list){const on=counted.has(r.id),c=fq==="Mensuel"?"m":fq==="Trimestriel"?"q":"a";
    h+=`<div class="tr-r${on?"":" off"}" data-id="${r.id}">
     <button type="button" class="tr-ck" role="switch" aria-checked="${r.active}" aria-label="Compter ${esc(r.name)}" data-k="${r.id}:act"></button>
