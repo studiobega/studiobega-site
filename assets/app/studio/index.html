@@ -794,12 +794,12 @@ async function ecrire(t,id,fields,opt){ // opt : {label, prev (anciennes valeurs
  opt=opt||{};let prev=opt.prev;
  if(!prev){try{const r=await unRec(t,id);prev={};Object.keys(fields).forEach(k=>prev[k]=r&&r.fields[k]!==undefined?r.fields[k]:null)}catch(_){prev=null}}
  else{prev=Object.assign({},prev);Object.keys(fields).forEach(k=>{if(prev[k]===undefined)prev[k]=null})}
- const j=await brut(t,"PATCH",{records:[{id,fields}],typecast:true});
+ const j=await brut(t,"PATCH",{records:[{id,fields}],typecast:true,returnFieldsByFieldId:true});
  if(prev){PILE.push({k:"maj",t,id,prev:norm(prev),label:opt.label||"Modification"});garder()}
  if(!opt.silence)toast(opt.label||"Enregistré",!!prev);return j;
 }
 async function creer(t,fields,opt){opt=opt||{};
- const j=await brut(t,"POST",{records:[{fields}],typecast:true});const rec=j.records&&j.records[0];
+ const j=await brut(t,"POST",{records:[{fields}],typecast:true,returnFieldsByFieldId:true});const rec=j.records&&j.records[0];
  if(rec){PILE.push({k:"cree",t,id:rec.id,label:opt.label||"Création"});garder()}
  if(!opt.silence)toast(opt.label||"Ajouté",!!rec);return rec;
 }
@@ -959,7 +959,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-07c";
+const VERSION="2026-12-07d";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
