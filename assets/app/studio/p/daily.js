@@ -125,8 +125,9 @@ function row(t,o){o=o||{};const T=today(),done=t.fait,late=!done&&t.pour&&t.pour
 const who=(t,k)=>{const on=k==="h"?t.h:t.b;return`<button class="dl-p ${k}" data-act="who" data-k="${k}" aria-pressed="${on}" aria-label="${k==="h"?"Héloïse":"Benjamin"}" title="${k==="h"?"Héloïse":"Benjamin"}">${k.toUpperCase()}</button>`};
 function listHTML(tasks,add,o){const key=t=>t.pour||"9999-12-31";
  const rows=tasks.filter(visible).sort((a,b)=>key(a).localeCompare(key(b)));
- return `<ul class="dl-ul">${rows.map(t=>row(t,o)).join("")}</ul>`}
-const addRow=a=>`<div class="dl-add"><span>+</span><input type="text" placeholder="Nouvelle tâche" enterkeyhint="done" data-add="${esc(a.key)}" data-proj="${esc(a.proj||"")}" data-bloc="${esc(a.bloc||"")}" aria-label="Nouvelle tâche${a.name?" pour "+esc(a.name):""}"></div>`;
+ return `<ul class="dl-ul">${rows.map(t=>row(t,o)).join("")}</ul>${add?addRow(add):""}`}
+// le petit + discret au bas de chaque liste : on écrit, Entrée, la tâche est créée dans ce dossier
+const addRow=a=>`<div class="dl-add"><span aria-hidden="true">+</span><input type="text" placeholder="Ajouter une tâche" enterkeyhint="done" data-add="${esc(a.key)}" data-proj="${esc(a.proj||"")}" data-bloc="${esc(a.bloc||"")}" aria-label="Nouvelle tâche${a.name?" pour "+esc(a.name):""}"></div>`;
 
 /* vue par projet */
 function byProject(all){const T=today();
@@ -210,7 +211,8 @@ async function maj(t,ch,label,redraw){const fields={},prev={},old={};
 async function ajouter(inp){const text=inp.value.trim();if(!text||inp.dataset.busy)return;inp.dataset.busy=1;inp.value="";
  const f={[A.tache]:text,[A.pour]:plusDays(7)};
  if(inp.dataset.proj)f[A.dossier]=[inp.dataset.proj];if(inp.dataset.bloc)f[A.bloc]=inp.dataset.bloc;
- if(UI.qui==="b")f[A.ben]=true;if(UI.qui==="h")f[A.helo]=true;
+ let qui=UI.qui;if(qui!=="b"&&qui!=="h"){let m="";try{m=localStorage.getItem("bega_moi")||""}catch(_){}qui=m==="Héloïse"?"h":m==="Benjamin"?"b":""}
+ if(qui==="b")f[A.ben]=true;if(qui==="h")f[A.helo]=true;
  const key=inp.dataset.add;
  try{const r=await B.creer(TA,f,{label:"Tâche ajoutée : "+short(text)});if(r){S.tasks.push(task(r));render();const n=EL.querySelector(`[data-add="${CSS.escape(key)}"]`);if(n)n.focus({preventScroll:true})}}
  catch(_){inp.value=text;B.toast("La tâche n'a pas été ajoutée. Vérifie la connexion puis réessaie.")}
@@ -450,7 +452,7 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-more svg{width:20px;height:20px;fill:var(--mut)}
 @media (hover:hover){#p-daily .dl-date button.empty,#p-daily .dl-note.empty,#p-daily .dl-del{opacity:0;transition:opacity .15s}
  #p-daily .dl-t:hover .dl-date button.empty,#p-daily .dl-t:focus-within .dl-date button.empty,#p-daily .dl-t:hover .dl-note.empty,#p-daily .dl-t:focus-within .dl-note.empty,#p-daily .dl-t:hover .dl-del,#p-daily .dl-t:focus-within .dl-del,#p-daily .dl-del.c{opacity:1}}
-#p-daily .dl-add{display:flex;gap:10px;align-items:center;padding:6px 14px 6px 118px}
+#p-daily .dl-add{display:flex;gap:10px;align-items:center;padding:6px 14px 6px 118px;opacity:0;transition:opacity .15s}#p-daily .dl-blk:hover .dl-add,#p-daily .dl-sub:hover .dl-add,#p-daily .dl-add:focus-within{opacity:1}@media (hover:none){#p-daily .dl-add{opacity:.6}#p-daily .dl-add:focus-within{opacity:1}}
 #p-daily .dl-add span{color:var(--faint);font-size:18px;width:20px;text-align:center}
 #p-daily .dl-add input{flex:1;border:0;background:none;padding:8px 0;font-size:15px;outline:none}
 #p-daily .dl-add input::placeholder{color:var(--faint)}
