@@ -1013,7 +1013,10 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
   lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"AND({fldCitVqT92WWqy9D}!='Classé',{fldCitVqT92WWqy9D}!='Envoyé',OR({fldqYJS21llsX9K4F}!='',{fldEu011KrscxjUsC}))","sort[0][field]":"fldEu011KrscxjUsC","sort[0][direction]":"desc"}).catch(()=>[]),
   lire(T.events,{filterByFormula:`IS_AFTER({${FEv.date}},TODAY())`,"sort[0][field]":FEv.date,maxRecords:5}).catch(()=>[])]);
  // les phrases clés : ce qui est tombé, sinon ce qu'on peut aller chercher
- const lignes=ma.length?[`${ma.length} marché${ma.length>1?"s":""} pour BEGA.`,"À regarder ce matin."]:["Rien n'est tombé tout seul.",op.length?`${op.length} fiche${op.length>1?"s":""} prête${op.length>1?"s":""} à partir.`:"Le bon moment pour créer une opportunité.","On va le chercher."];
+ // de bonne humeur, toujours : une phrase du jour qui tourne, puis ce qui est prêt
+ const BH=["Belle journée pour lire un lieu.","Le café est chaud, les idées aussi.","Un lieu nous attend quelque part.","On avance, un projet après l'autre.","Aujourd'hui, on dessine ce qui compte.","Il y a de la lumière sur les versants.","Chaque lieu a son histoire. On l'écoute.","Bonne énergie au studio ce matin.","Une bonne idée peut tomber à tout moment.","On fait de beaux lieux, et ça se voit."],
+  jour=Math.floor(Date.now()/864e5),bh=BH[jour%BH.length];
+ const lignes=[bh,ma.length?`${ma.length} marché${ma.length>1?"s":""} à regarder pour BEGA.`:op.length?`${op.length} fiche${op.length>1?"s":""} prête${op.length>1?"s":""} à partir.`:"La page est blanche : place aux idées."];
  const mini=r=>{const f=r.fields;return `<button class="au-mi" data-go="opportunites"><span>${esc(sel(f.fldfLPjafIQOkO1Q0)||"")}</span><b>${esc(f.fldsRrBQR5NK92xOX)}</b><i>${esc(String(f.fldezhpL23xb2tqGH||"").slice(0,60))}</i></button>`};
  const mma=r=>`<button class="au-mi" data-go="opportunites"><span>Marché public</span><b>${esc(r.fields[FMa.nom])}</b><i>${esc(r.fields[FMa.lieu]||"")}</i></button>`;
  const e0=ev[0];
@@ -1023,8 +1026,8 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  const dO=x=>`<button class="au-t${x.u?" urg":""}" data-go="opportunites"><span>${esc(x.k)}${x.u?" · urgent":""}</span><b>${esc(x.n)}</b><p>${esc(String(x.p).slice(0,110))}</p></button>`;
  const dE=r=>{const f=r.fields,x=dd(f[FEv.date]);return `<button class="au-t ev" data-go="agenda"><div class="au-ti" data-og="${esc(f[FEv.lien]||"")}"></div><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}${sel(f[FEv.src])?" · "+esc(sel(f[FEv.src])):""}</span><b>${esc(f[FEv.nom])}</b></button>`};
  $("au-n").innerHTML=`<div class="au-mot">${lignes.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
- <section class="au-l"><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div><div class="au-5">${O.map(dO).join("")||'<div class="empty">Aucune fiche pour l\'instant.</div>'}</div></section>
- <section class="au-l"><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div><div class="au-5">${ev.map(dE).join("")||'<div class="empty">Rien d\'annoncé.</div>'}</div></section>`;
+ <section class="au-l"><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div><div class="au-5">${O.map(dO).join("")||'<div class="empty">Place libre pour la prochaine belle idée.</div>'}</div></section>
+ <section class="au-l"><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div><div class="au-5">${ev.map(dE).join("")||'<div class="empty">Calme dans le coin : on en profite pour avancer.</div>'}</div></section>`;
  if(innerWidth<760)el.querySelectorAll(".au-5").forEach(x=>carrousel(x,240));
  try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}
  el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
@@ -1324,13 +1327,13 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
 const CTX={aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],opportunites:["opps","marches","projets"],agenda:["events"],
  planification:["etapes","echeancier","projets"],publications:["publications"],studio:["etapes","textes"],activite:["factures","echeancier","projets"],tresorerie:["factures","charges"],contacts:["contacts"]};
 let SCH=null;
-async function schema(){if(SCH)return SCH;try{const r=await fetch(RELAIS+"?"+new URLSearchParams({k:K,a:"schema"}));SCH=r.ok?await r.json():{}}catch(_){SCH={}}return SCH}
+async function schema(){if(SCH&&Object.keys(SCH).length)return SCH;for(let i=0;i<2;i++){try{const r=await fetch(RELAIS+"?"+new URLSearchParams({k:K,a:"schema",v:Date.now()}),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Object.keys(j).length){SCH=j;return SCH}}}catch(_){}}SCH={};SCH[T.afaire]={n:"À faire",p:FAf.nom,f:[[FAf.nom,"À faire","singleLineText"],[FAf.dossier,"Dossier","multipleRecordLinks",T.projets],[FAf.ben,"Benjamin","checkbox"],[FAf.helo,"Héloïse","checkbox"],[FAf.pour,"Pour le","date"],[FAf.fait,"Fait","checkbox"],[FAf.note,"Note","multilineText"],[FAf.ev,"Événement","checkbox"]]};SCH[T.projets]={n:"Projets",p:"fldMRMwE81dQc1pdc",f:[]};return SCH}
 function pageTexte(){const el=$("p-"+courante);return el?el.innerText.replace(/\n{2,}/g,"\n").trim().slice(0,5000):""}
 async function lignes(tid,sc,txt){const p=sc&&sc.p;if(!p)return"";
  let L=[];try{L=await lire(tid,{"fields[]":[p],maxRecords:600})}catch(_){return""}
  const nom=r=>String(sel(r.fields[p])||"").trim();const vu=L.filter(r=>{const n=nom(r);return n.length>2&&txt.includes(n)});
  return (vu.length?vu:L.slice(0,40)).slice(0,120).map(r=>r.id+" | "+nom(r)).join("\n")}
-async function contexte(){const pg=PAGES.find(x=>x.id===courante)||{},txt=pageTexte(),sc=await schema(),tabs=(CTX[courante]||[]).map(k=>T[k]).filter(Boolean);
+async function contexte(){const pg=PAGES.find(x=>x.id===courante)||{},txt=pageTexte(),sc=await schema(),tabs=[...new Set([...(CTX[courante]||[]),"afaire","projets","events"])].map(k=>T[k]).filter(Boolean);
  let s="";for(const t of tabs){const d=sc[t];if(!d)continue;
   s+=`\n### Table « ${d.n} » (${t})\nChamps inscriptibles : ${d.f.map(f=>`${f[0]}=${f[1]} [${f[2]}${Array.isArray(f[3])?": "+f[3].join(" / "):f[3]?" → "+f[3]:""}]`).join(" ; ")}\nLignes affichées (id | nom) :\n${await lignes(t,d,txt)}\n`}
  return {pg,txt,s,tabs}}
