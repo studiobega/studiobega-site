@@ -218,12 +218,12 @@ function calculer(R){
   let v=num(f[FE.net]);if(!v)v=num(f[FE.mt])-num(f[FE.st2]);const h=num(f[FE.h]);if(!tm[k])tm[k]={ca:0,h:0,hCa:0};tm[k].ca+=v;if(h>0){tm[k].h+=h;tm[k].hCa+=v}});
  const types=Object.keys(tm).map(k=>Object.assign({k},tm[k])).filter(x=>x.ca>0).sort((a,b)=>b.ca-a.ca);
  // tailles de mission
- const tl={};R.proj.forEach(r=>{const f=r.fields,k=str(f[FP.taille]),st=B.sel(f[FP.statut]);if(!k||st==="Abandonné"||st==="Référence")return;
+ const tl={};R.proj.forEach(r=>{const f=r.fields,k=str(f[FP.taille]),st=B.sel(f[FP.statut]);if(!k||st==="Abandonné"||st==="Opportunité")return;
   if(!tl[k])tl[k]={n:0,v:0,items:[]};const v=num(f[FP.mission]);tl[k].n++;tl[k].v+=v;if(v>0)tl[k].items.push({id:r.id,code:str(f[FP.code]),v})});
  const tailles=Object.keys(tl).sort().map(k=>Object.assign({k:k.replace(/^\d · /,"")},tl[k],{items:tl[k].items.sort((a,b)=>b.v-a.v)}));
  // commercial
  let won=0,lost=0,wonV=0,lostV=0,pendN=0,pendV=0,wonPos=0;const byClient={};
- R.proj.forEach(r=>{const f=r.fields,code=str(f[FP.code]);if(!code||code.indexOf("OP")===0||code.indexOf("REF")===0)return;const st=B.sel(f[FP.statut]),v=num(f[FP.mission]);
+ R.proj.forEach(r=>{const f=r.fields,code=str(f[FP.code]);if(!code||code.indexOf("OP")===0)return;const st=B.sel(f[FP.statut]),v=num(f[FP.mission]);
   if(SIGNED.indexOf(st)>=0){won++;wonV+=v;if(v>0)wonPos++;const cl=(f[FP.client]||[]).map(id=>cName[id]||"").join(", ");const c=cl.split(",")[0].trim()||code;if(v>0)byClient[c]=(byClient[c]||0)+v}
   else if(st==="Abandonné"){lost++;lostV+=v}else if((st==="Prospect"||st==="Offre en cours")&&v>0){pendN++;pendV+=v}});
  const clients=Object.keys(byClient).map(k=>({k,v:byClient[k]})).sort((a,b)=>b.v-a.v),ctot=clients.reduce((a,c)=>a+c.v,0)||1,top3=clients.slice(0,3);

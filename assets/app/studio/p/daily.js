@@ -6,7 +6,7 @@ const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",statut:"fldDuGuSnzx4mA
 const E={libelle:"fldrNinhECDGM0KHT",projet:"fldNGhqrruUTWZql9",phase:"fldu2O54lh2K2Orf1",ordre:"fldlG9MaypH8ZFcBm",date:"fldBzltthHgeZYkhO",debut:"fldYwKp31C38VRtDX",fin:"fldHQLP0nTNqlW1U7",montant:"fld0QWi6revjgpkrL",statut:"fldOEtsAuyBwFTPdX",facture:"fldPQp2KhodaevwsZ"};
 const A={tache:"fld0lz2Vof4I5RR5Q",dossier:"fldaKecye4WvUyMWs",ben:"fldnMIofUvLenDhLW",helo:"fldvmpGdCvCplx92p",pour:"fld6lczkAXxaWDJUB",fait:"fldhCQKDuj3Wt8FOC",note:"fldLlBod3wrSVFqBO",bloc:"fldSfXJXSxyP2axVQ"};
 const ADMIN_BLOCS=["Logiciels & IA","Gestion & compta","Vie du studio"];
-const HIDDEN=["Terminé","Abandonné","Référence"];
+const HIDDEN=["Terminé","Abandonné","Opportunité"];
 const PHASE={"Relevé":["REL","Relevé"],"Faisabilité":["FAIS","Faisabilité"],"Esquisse":["ESQ","Esquisse"],"Avant-projet":["AVP","Avant-projet"],"Permis d'urbanisme":["PU","Permis d'urbanisme"],"Dossier d'exécution":["EXE","Exécution"],"Suivi de chantier":["CH","Chantier"],"Réception":["REC","Réception"]};
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
 const CH=KC.heloise,CB=KC.benjamin,CR=KC.alerte,CG=KC.facture,CM=KC.tva;
