@@ -134,11 +134,14 @@ function byProject(all){const T=today();
  const ds=S.projets.filter(d=>actif(d)&&(UI.dos==="p")===isPot(d))
   .sort((a,b)=>{const ka=codeKey(a.code),kb=codeKey(b.code);return(ka[0]-kb[0])||(ka[1]-kb[1])||a.code.localeCompare(b.code)});
  const forP=id=>all.filter(t=>t.dossier.includes(id)&&match(t));
- const shown=UI.qui==="a"?ds:ds.filter(d=>forP(d.id).some(t=>!t.fait));
+ // un dossier « vit » s'il a une tâche ouverte, ou une étape engagée en cours (ou qui démarre dans la semaine) : il s'affiche ouvert, avec son +
+ const wk=plusDays(7),vit=d=>forP(d.id).some(t=>!t.fait)||S.etapes.some(e=>e.projet.includes(d.id)&&["Engagé","À facturer"].includes(e.statut)&&(e.debut||e.date||"9999")<=wk&&(e.fin||e.date||"0000")>=T);
+ const mien=d=>UI.qui==="h"?/^h/i.test(d.gest):UI.qui==="b"?/^b/i.test(d.gest):true;
+ const shown=UI.qui==="a"?ds:ds.filter(d=>forP(d.id).some(t=>!t.fait)||(mien(d)&&vit(d)));
  let h="";
  if(!ds.length)h+=`<p class="empty">${UI.dos==="p"?"Aucun dossier potentiel.":"Aucun dossier en cours dans Projets."}</p>`;
  else if(!shown.length)h+=`<p class="empty">Aucune tâche ouverte pour ${UI.qui==="h"?"Héloïse":"Benjamin"} dans les dossiers.</p>`;
- const busy=shown.filter(d=>forP(d.id).some(t=>visible(t))),calm=shown.filter(d=>!busy.includes(d));
+ const busy=shown.filter(d=>forP(d.id).some(t=>visible(t))||vit(d)),calm=ds.filter(d=>!busy.includes(d));
  const blk=d=>{const ph=phasesOf(d.id),et=etatOf(d,ph),tk=forP(d.id),title=titleOf(d),gc=gestColor(d.gest);
   const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche<span>ce que voit le client</span></button>`;
   return block("p:"+d.id,title,
