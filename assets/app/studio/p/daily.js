@@ -116,11 +116,11 @@ function row(t,o){o=o||{};const T=today(),done=t.fait,late=!done&&t.pour&&t.pour
  const ctx=o.context?`<div class="dl-ctx">${esc(o.context)}</div>`:"";
  return `<li class="dl-t${done?" done":""}" data-id="${t.id}">
   <div class="dl-who">${who(t,"h")}${who(t,"b")}</div>
-  <button class="dl-chk" data-act="fait" role="checkbox" aria-checked="${done}" aria-label="${done?"Remettre à faire":"Marquer comme faite"}"><span>${done?'<svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>':""}</span></button>
-  <div class="dl-txt"><textarea class="dl-ta dl-nom" rows="1" data-f="nom" aria-label="Tâche">${esc(t.nom)}</textarea>${ctx}</div>
+  <button class="dl-chk" data-act="fait" role="checkbox" aria-checked="${done}" aria-label="${done?"Remettre à faire":"Marquer comme faite"}" title="${done?"Fait · toucher pour remettre à faire":"Marquer comme faite"}"><span><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span></button>
+  <div class="dl-txt"><textarea class="dl-ta dl-nom" rows="1" data-f="nom" aria-label="Tâche">${esc(t.nom)}</textarea>${done?`<span class="dl-ok">Fait</span>`:""}${ctx}</div>
   <div class="dl-date"><button data-act="date" class="${late?"late":t.pour?"set":"empty"}" aria-label="${t.pour?"Échéance : "+sd(t.pour)+(late?", en retard":""):"Ajouter une échéance"}">${t.pour?esc(sd(t.pour)):"échéance"}</button></div>
   <div class="dl-note${t.note.trim()?"":" empty"}"><textarea class="dl-ta" rows="1" data-f="note" placeholder="remarque" aria-label="Remarque">${esc(t.note)}</textarea></div>
-  <div class="dl-end"><button class="dl-del" data-act="del" aria-label="Supprimer la tâche">${confirmDel===t.id?"sûr ?":"×"}</button><button class="dl-more" data-act="edit" aria-label="Modifier la tâche"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg></button></div>
+  <div class="dl-end"><button class="dl-del" data-act="del" aria-label="Supprimer la tâche" title="Supprimer (annulable)"><svg viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.9 12.2h9.2L17.5 7M10.2 10.5v5.6M13.8 10.5v5.6"/></svg></button><button class="dl-more" data-act="edit" aria-label="Modifier la tâche"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg></button></div>
  </li>`}
 const who=(t,k)=>{const on=k==="h"?t.h:t.b;return`<button class="dl-p ${k}" data-act="who" data-k="${k}" aria-pressed="${on}" aria-label="${k==="h"?"Héloïse":"Benjamin"}" title="${k==="h"?"Héloïse":"Benjamin"}">${k.toUpperCase()}</button>`};
 function listHTML(tasks,add,o){const key=t=>t.pour||"9999-12-31";
@@ -249,7 +249,7 @@ function wire(el){
   else if(act==="redo"&&t){maj(t,{fait:false},"Remise à faire : "+short(t.nom))}
   else if(act==="who"&&t){const k=b.dataset.k;maj(t,{[k]:!t[k]},(t[k]?"Retirée à ":"Confiée à ")+(k==="h"?"Héloïse":"Benjamin")+" : "+short(t.nom))}
   else if(act==="edit"&&t)editSheet(t);
-  else if(act==="del"&&t){if(confirmDel!==t.id){confirmDel=t.id;b.textContent="sûr ?";b.classList.add("c");return}suppr(t)}
+  else if(act==="del"&&t){const li2=b.closest(".dl-t");if(li2){li2.classList.add("out");setTimeout(()=>suppr(t),180)}else suppr(t)}
   else if(act==="date"&&t){const box=b.parentNode,inp=document.createElement("input");inp.type="date";inp.value=t.pour;inp.className="dl-din";inp.setAttribute("aria-label","Échéance");
    box.replaceChildren(inp);inp.focus();try{inp.showPicker()}catch(_){}
    let doneD=false;const fin=()=>{if(doneD)return;doneD=true;const v=inp.value;if(v&&v!==t.pour)maj(t,{pour:v},"Échéance de « "+short(t.nom)+" » : "+sd(v));else render()};
@@ -428,9 +428,9 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-p{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--faint);font-size:11.5px;font-weight:700;padding:0;transition:all .15s}
 #p-daily .dl-p.h[aria-pressed=true]{background:${CH};border-color:${CH};color:#fff}#p-daily .dl-p.b[aria-pressed=true]{background:${CB};border-color:${CB};color:#fff}
 #p-daily .dl-chk{grid-area:chk;width:30px;height:30px;border:0;background:none;padding:0;display:grid;place-items:center}
-#p-daily .dl-chk span{width:21px;height:21px;border-radius:50%;border:1.6px solid #9a9c94;display:grid;place-items:center;transition:all .2s}
-#p-daily .dl-chk:hover span{border-color:${CG};background:rgba(77,101,83,.08)}
-#p-daily .dl-chk svg{width:14px;height:14px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#p-daily .dl-chk span{width:24px;height:24px;border-radius:7px;border:1.6px solid #b9bbb3;display:grid;place-items:center;transition:all .2s;background:#fff}
+#p-daily .dl-chk:hover span{border-color:${CG};background:rgba(77,101,83,.1)}#p-daily .dl-chk:hover svg{stroke:${CG}}
+#p-daily .dl-chk svg{width:15px;height:15px;stroke:#c9cbc3;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s}#p-daily .dl-t.done .dl-chk svg{stroke:#fff}#p-daily .dl-ok{display:inline-block;margin-top:3px;font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:${CG}}#p-daily .dl-t.out{opacity:0;transform:translateX(16px);transition:all .18s}
 #p-daily .dl-t.done .dl-chk span{background:${CG};border-color:${CG};animation:dlpop .3s var(--ease)}
 @keyframes dlpop{50%{transform:scale(1.2)}}
 #p-daily .dl-txt{grid-area:txt;padding-top:3px}
@@ -446,7 +446,7 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-din{width:100%;border:1px solid var(--line);border-radius:8px;padding:3px 5px;font-size:13.5px;background:#fff}
 #p-daily .dl-note{grid-area:note;padding-top:4px}#p-daily .dl-note .dl-ta:not(:focus){max-height:8.6em;overflow-y:auto}#p-daily .dl-note .dl-ta{font-size:13.5px;color:var(--mut)}
 #p-daily .dl-end{grid-area:end;text-align:right}
-#p-daily .dl-del{border:0;background:none;color:var(--faint);font-size:18px;line-height:1;padding:4px 6px;border-radius:8px}
+#p-daily .dl-del{border:0;background:none;padding:0;width:32px;height:32px;display:inline-grid;place-items:center;border-radius:8px}#p-daily .dl-del svg{width:18px;height:18px;fill:none;stroke:#9a9c94;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}#p-daily .dl-del:hover{background:rgba(194,65,12,.08)}#p-daily .dl-del:hover svg{stroke:${CR}}
 #p-daily .dl-del.c{color:var(--red);font-size:13px;font-weight:700}
 #p-daily .dl-more{display:none;border:0;background:none;padding:0;width:40px;height:40px;place-items:center}
 #p-daily .dl-more svg{width:20px;height:20px;fill:var(--mut)}
@@ -542,7 +542,7 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
  #p-daily .dl-who{gap:6px;padding:0}
  #p-daily .dl-date{display:flex;align-items:center;justify-content:flex-end}#p-daily .dl-date button{min-height:40px;padding:0 8px}
  #p-daily .dl-note.empty{display:none}
- #p-daily .dl-del{display:none}#p-daily .dl-more{display:grid}
+ #p-daily .dl-more{display:grid}#p-daily .dl-end{display:flex;flex-direction:column;align-items:center}#p-daily .dl-del{width:40px;height:36px}
  #p-daily .dl-add{padding:4px 12px 4px 16px}#p-daily .dl-add input{min-height:40px}
  #p-daily .dl-r{flex-wrap:wrap}#p-daily .dl-r .btn{margin-left:42px;min-height:40px}
  #p-daily .dl-bar .seg button{min-height:40px}
