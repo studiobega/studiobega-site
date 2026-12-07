@@ -477,6 +477,10 @@ h2.sec{margin:22px 0 10px}
 /* Opportunités sur téléphone : bandes horizontales par catégorie */
 .ol-g.ol-h{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .ol-g.ol-h>.ob{flex:none;width:var(--cw,280px);scroll-snap-align:start}
+.ol-g.ol-h{align-items:flex-start}
+.crs:not(.fin)>.ol-h{-webkit-mask-image:linear-gradient(to right,#000 0,#000 62%,rgba(0,0,0,.35) 84%,transparent 100%);mask-image:linear-gradient(to right,#000 0,#000 62%,rgba(0,0,0,.35) 84%,transparent 100%)}
+.crs:not(.deb):not(.fin)>.ol-h{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 62%,rgba(0,0,0,.35) 84%,transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 6%,#000 62%,rgba(0,0,0,.35) 84%,transparent 100%)}
+.crs:not(.deb).fin>.ol-h{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 6%);mask-image:linear-gradient(to right,transparent 0,#000 6%)}
 
 /* barre du bas : toutes les pages, glisser au doigt ; une demi-page visible au bord pour dire qu'il y en a d'autres */
 .tabs{display:flex!important;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:0 6px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent)}
@@ -772,7 +776,7 @@ function carrousel(sc,min=290){if(!sc||sc.dataset.crs)return;sc.dataset.crs=1;sc
  const mk=(c,t,l)=>{const b=document.createElement("button");b.type="button";b.className="crs-a "+c;b.textContent=t;b.setAttribute("aria-label",l);w.appendChild(b);return b};
  const g=mk("g","‹","Voir à gauche"),d=mk("d","›","Voir à droite");
  const tail=()=>{const W=sc.clientWidth,k=Math.max(1,Math.floor(W/min));sc.style.setProperty("--cw",Math.floor((W-14*k)/(k+.5))+"px")};
- const maj=()=>{g.classList.toggle("off",sc.scrollLeft<4);d.classList.toggle("off",sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4);w.classList.toggle("fin",sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4)};
+ const maj=()=>{g.classList.toggle("off",sc.scrollLeft<4);d.classList.toggle("off",sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4);w.classList.toggle("fin",sc.scrollLeft+sc.clientWidth>=sc.scrollWidth-4);w.classList.toggle("deb",sc.scrollLeft<4)};
  g.onclick=()=>sc.scrollBy({left:-sc.clientWidth*.75,behavior:"smooth"});d.onclick=()=>sc.scrollBy({left:sc.clientWidth*.75,behavior:"smooth"});
  sc.addEventListener("scroll",maj,{passive:true});if(window.ResizeObserver)new ResizeObserver(()=>{tail();maj()}).observe(sc);tail();requestAnimationFrame(maj);
  sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button)return;CRS.sc=sc;CRS.x=e.clientX;CRS.sl=sc.scrollLeft;CRS.moved=false});
@@ -1119,7 +1123,8 @@ function drawOpp(el){
  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
  carrousel(el.querySelector(".mj-s"));
  // téléphone : chaque catégorie défile en bande horizontale, comme les marchés publics
- if(innerWidth<760)el.querySelectorAll(".ol-g").forEach(x=>{if(x.querySelector(".ob")){x.classList.add("ol-h");carrousel(x,240)}});
+ // chaque thématique tient sur une seule ligne (téléphone, iPad, écran) : ce qui dépasse s'efface en fondu, on fait défiler
+ el.querySelectorAll(".ol-g").forEach(x=>{if(x.querySelector(".ob")){x.classList.add("ol-h");carrousel(x,innerWidth<760?240:290)}});
  el.querySelectorAll("[data-o]").forEach(b=>{const go=()=>fiche(OP.find(x=>x.id===b.dataset.o),el);b.onclick=go;b.onkeydown=e=>{if(e.key==="Enter")go()}});
 }
 const VOIX=`Tu écris pour Studio BEGA (Benjamin Gaspard, architecte à Hotton, province de Luxembourg ; « Architecture & stratégie de lieu »). Preuves réelles : Bouillon, La Roche-en-Ardenne, le cinéma Le Plaza à Hotton, le Centre culturel de Hotton. Ton : le voisin qui a l'œil. Première phrase ancrée dans une observation réelle sur la cible, jamais une formule. Court, chaleureux, concret. Jamais de prix ni d'honoraires : on propose de se rencontrer. Pas de tirets. Ne jamais écrire « chez BEGA » : BEGA est sujet. Rien qu'on n'a pas encore. Pas de « je reviens vers vous ». Remercier. Signer « Benjamin Gaspard / Architecte, fondateur de Studio BEGA ». N'invente aucun fait ni aucun nom : si une info manque, écris autour.`;
