@@ -781,7 +781,12 @@ function carrousel(sc,min=290){if(!sc||sc.dataset.crs)return;sc.dataset.crs=1;sc
  sc.addEventListener("scroll",maj,{passive:true});if(window.ResizeObserver)new ResizeObserver(()=>{tail();maj()}).observe(sc);tail();requestAnimationFrame(maj);
  sc.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button)return;CRS.sc=sc;CRS.x=e.clientX;CRS.sl=sc.scrollLeft;CRS.moved=false});
  sc.addEventListener("click",e=>{if(CRS.moved){e.stopPropagation();e.preventDefault();CRS.moved=false}},true);
- sc.addEventListener("dragstart",e=>e.preventDefault())}
+ sc.addEventListener("dragstart",e=>e.preventDefault());
+ // souris : la molette (verticale) fait défiler la ligne à l'horizontale tant qu'il reste des tuiles ; au bout, la page reprend la main
+ sc.addEventListener("wheel",e=>{if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const max=sc.scrollWidth-sc.clientWidth;if(max<4)return;
+  const dy=e.deltaMode===1?e.deltaY*32:e.deltaMode===2?e.deltaY*sc.clientWidth:e.deltaY;
+  if((dy>0&&sc.scrollLeft>=max-2)||(dy<0&&sc.scrollLeft<=2))return;
+  e.preventDefault();sc.style.scrollSnapType="none";sc.scrollLeft+=dy;clearTimeout(sc._ws);sc._ws=setTimeout(()=>{sc.style.scrollSnapType=""},180)},{passive:false})}
 // qui ouvre l'app : Benjamin ou Héloïse (gardé sur cet appareil)
 const MOI=()=>{try{return localStorage.getItem("bega_moi")||""}catch(_){return""}};
 async function ia(prompt){const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"claude",p:prompt})});if(!r.ok)throw"err";const j=await r.json();return String(j.texte||"").trim()}
