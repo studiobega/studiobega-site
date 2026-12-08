@@ -664,6 +664,9 @@ aside .undo{display:none!important}
 @keyframes iaT{40%{opacity:.75;transform:translateY(-3px)}}
 #ia-pop .ia-msg{background:none;padding:2px 6px 4px}
 #ia-pop .row{margin-top:10px}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 40px);z-index:90;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 2px 12px rgba(0,0,0,.08);display:grid;place-items:center;opacity:0;transform:translate(-50%,0);transition:opacity .2s;pointer-events:none}
+#ptr.on{opacity:1}#ptr i{width:15px;height:15px;border:2px solid #DADAD5;border-top-color:var(--ink);border-radius:50%}
+#ptr.pret i{border-top-color:var(--y)}#ptr.tourne{transition:transform .25s,opacity .2s}#ptr.tourne i{animation:s .7s linear infinite;border-top-color:var(--y)}
 </style>
 </head>
 <body>
@@ -957,7 +960,7 @@ $("tabs").addEventListener("scroll",tabsDots,{passive:true});addEventListener("r
 function plus(){const s=sheet(`<h2>Toutes les pages</h2><div class="grid" style="--min:150px;margin-top:16px">${PAGES.filter(p=>!p.cache).map(p=>`<button class="card" data-go="${p.id}" style="display:flex;gap:12px;align-items:center;padding:12px">${vig(p.g,{taille:38})}<b style="font-size:14.5px">${esc(p.titre)}</b></button>`).join("")}</div>`);
  s.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.go)})}
 function sect(id){let s=$("p-"+id);if(!s){s=document.createElement("section");s.id="p-"+id;s.hidden=true;$("pages").appendChild(s)}return s}
-const charge={};
+const charge={},VU={};
 function chargerScript(id){return charge[id]||(charge[id]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="p/"+id+".js?v="+VERSION;s.onload=ok;s.onerror=ko;document.head.appendChild(s)}))}
 async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;
  PAGES.forEach(x=>{const s=$("p-"+x.id);if(s)s.hidden=x.id!==id});
@@ -965,12 +968,12 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  tabsPage(p.parent||id);
  try{localStorage.setItem("bega_studio_p",id)}catch(_){}
  closeSheet();closePanel();if(!$("ia-pop").dataset.busy)popFermer();window.scrollTo(0,0);const el=sect(id);
- if(el.dataset.ok)return;
+ if(el.dataset.ok){if(Date.now()-(VU[id]||0)>9e4)recharger();return}
  $("gate").hidden=false;$("spin").hidden=false;$("gmsg").textContent="Chargement…";
- try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;if(courante===id){$("gate").hidden=true;el.hidden=false}}
+ try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
-async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA)}catch(e){console.error(e)}}
-const VERSION="2026-12-08e";
+async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
+const VERSION="2026-12-08f";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1487,6 +1490,32 @@ FAB.addEventListener("click",()=>{if(Date.now()-doigt<900)return;if(VX){voixFini
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();POP.querySelector("#ia-q")?popFermer():iaTexte()}
  else if(e.key==="Escape"&&!POP.hidden)popFermer()});
 BEGA.claudeIci=()=>iaTexte();
+
+/* ---------- rafraîchir : tirer vers le bas, retour dans l'app, page revisitée (pas de passage périodique) ---------- */
+const PTR=document.createElement("div");PTR.id="ptr";PTR.innerHTML="<i></i>";document.body.appendChild(PTR);
+let rafEnCours=false;
+function occupe(){const a=document.activeElement;return !$("sheet").hidden||!$("pan").hidden||!POP.hidden||!!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))}
+async function nouvelleVersion(){try{const t=await(await fetch("./?r="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VERSION="([^"]+)"/);return !!(m&&m[1]!==VERSION)}catch(_){return false}}
+async function rafraichir(force){if(rafEnCours||(!force&&occupe()))return;rafEnCours=true;
+ PTR.classList.add("on","tourne");if(!PTR.style.transform)PTR.style.transform="translate(-50%,58px)";
+ try{if(await nouvelleVersion()){location.reload();return}
+  Object.keys(CACHE).forEach(k=>delete CACHE[k]);
+  PAGES.forEach(x=>{const s=$("p-"+x.id);if(s&&x.id!==courante)delete s.dataset.ok});
+  await recharger()}
+ finally{rafEnCours=false;PTR.classList.remove("on","pret");setTimeout(()=>{PTR.classList.remove("tourne");PTR.style.transform=""},250)}}
+BEGA.rafraichir=()=>rafraichir(true);
+let parti=0;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)parti=Date.now();else if(parti&&Date.now()-parti>3e4)rafraichir()});
+addEventListener("pageshow",e=>{if(e.persisted)rafraichir()});
+addEventListener("focus",()=>{if(Date.now()-(VU[courante]||Date.now())>6e4)rafraichir()});
+let y0=null,x0=0,dy=0;
+addEventListener("touchstart",e=>{y0=null;if(rafEnCours||window.scrollY>2||e.touches.length>1||occupe())return;
+ for(let n=e.target;n&&n!==document.body;n=n.parentElement)if(n.scrollTop>0)return;
+ y0=e.touches[0].clientY;x0=e.touches[0].clientX;dy=0},{passive:true});
+addEventListener("touchmove",e=>{if(y0===null)return;const t=e.touches[0];dy=t.clientY-y0;
+ if(dy<0||Math.abs(t.clientX-x0)>dy){y0=null;PTR.classList.remove("on","pret");PTR.style.transform="";return}
+ if(dy>12){PTR.classList.add("on");PTR.style.transform=`translate(-50%,${Math.min(dy*.55,70)}px) rotate(${dy*2.2}deg)`;PTR.classList.toggle("pret",dy>85)}},{passive:true});
+addEventListener("touchend",()=>{if(y0===null)return;y0=null;if(dy>85)rafraichir(true);else{PTR.classList.remove("on","pret");PTR.style.transform=""}});
 
 /* ---------- démarrage ---------- */
 nav();tabsDots();
