@@ -66,7 +66,8 @@ function render(){if(!EL)return;
  const T=B.iso(),act=R.filter(r=>!r.desist);
  const nb=f=>act.filter(f).length;
  const kp=[[act.length,"entreprises"],[nb(r=>r.visite&&r.visite>T),"visites programmées"],[nb(r=>r.rvis||r.rdep),"reports demandés"],[nb(r=>r.offre),"offres remises"]];
- const ord=[...R].sort((a,b)=>(a.desist-b.desist)||((b.journal.length>0)-(a.journal.length>0))||(!!b.visite-!!a.visite)||a.ent.localeCompare(b.ent));
+
+ const ord=ordre(R);
  let h=`<div class="so-hd"><button class="so-back" data-sa="back" aria-label="Retour au quotidien"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="so-t"><h1>Soumission</h1><div class="so-st">${esc(D.titre)} · état au ${esc(B.fDay(T))}</div></div>
   <span class="so-sp"></span>
@@ -89,16 +90,17 @@ function render(){if(!EL)return;
  h+=`<p class="so-ft">Rempli à partir des mails (benjamin@ et contact@). Une réponse qui change les règles du marché part vers toutes les entreprises.</p>`;
  EL.innerHTML=h}
 
+const ordre=L=>[...L].sort((a,b)=>(a.desist-b.desist)||((b.source!=="Liste commune")-(a.source!=="Liste commune"))||(!!b.visite-!!a.visite)||a.ent.localeCompare(b.ent));
 /* ---------- exports ---------- */
-const txt=([k,t])=>!t||k==="non"?"—":k==="ok"?"✓ "+t:k==="prog"?"prévu "+t:t;
+const txt=([k,t])=>!t?"—":k==="non"?t:k==="ok"?"✓ "+t:k==="prog"?"prévu "+t:t;
 function csv(){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
  const rows=[["Jalon","Qui","État","Détail"]].concat(J.map(j=>{const e=jEtat(j);return[j.nom,j.qui,txt(e),j.detail]}));
  rows.push([],["Entreprise","Contact",...COLS,"Remarque","Dernier échange"]);
- R.forEach(r=>rows.push([r.ent,r.contact,...cases(r).map(txt),r.rem,r.dernier]));
+ ordre(R).forEach(r=>rows.push([r.ent,r.contact,...cases(r).map(txt),r.rem,r.dernier]));
  const blob=new Blob(["﻿"+rows.map(x=>x.map(q).join(";")).join("\r\n")],{type:"text/csv;charset=utf-8"});
  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=`${D.titre} - Soumissionnaires ${B.iso()}.csv`.replace(/[^\p{L}\p{N} ._-]/gu,"");document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function pdf(){const E=R.filter(r=>!r.desist),rp=reports(R);
- const pc=([k,t])=>`<span class="c ${k}"><i></i>${t&&k!=="non"?esc(t):"—"}</span>`;
+function pdf(){const E=ordre(R.filter(r=>!r.desist));
+ const pc=([k,t])=>`<span class="c ${k}"><i></i>${t?esc(t):"—"}</span>`;
  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(D.titre)} - Suivi des soumissionnaires</title><style>
  @page{size:A4 landscape;margin:13mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:9pt/1.4 Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#151613;margin:0}
  .lg{font-weight:700;font-size:16pt;letter-spacing:.02em}.lg i{display:inline-block;width:7pt;height:7pt;border-radius:50%;background:#E3B915;margin-left:2pt}
@@ -119,7 +121,7 @@ function pdf(){const E=R.filter(r=>!r.desist),rp=reports(R);
  <script>onload=()=>setTimeout(()=>print(),250)<\/script></body></html>`;
  const w=window.open("","_blank");if(!w){B.toast("Autorise les fenêtres pour exporter le PDF.");return}w.document.open();w.document.write(html);w.document.close()}
 // mail au maître d'ouvrage : l'état en texte, prêt dans Mail (adresse = ligne « Maître d'ouvrage · … » › Email)
-function mail(){const E=R.filter(r=>!r.desist),to=MO&&MO.email||"",rp=reports(R);
+function mail(){const E=ordre(R.filter(r=>!r.desist)),to=MO&&MO.email||"",rp=reports(R);
  const L=["Bonjour,","",`Voici où en est le marché ${D.nom||D.titre} au ${B.fDay(B.iso())}.`,"","Le marché"];
  J.forEach(j=>L.push("  "+j.nom+" : "+txt(jEtat(j))+(j.detail?" ("+j.detail+")":"")));
  L.push("","Les entreprises");
