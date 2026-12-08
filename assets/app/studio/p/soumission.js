@@ -45,8 +45,8 @@ async function charger(el){EL=el;css();
 function cases(r){const T=B.iso(),c=r.journal.length>0&&r.source!=="Liste commune";
  if(r.desist)return COLS.map((_,i)=>i?["non",""]:["non","désistée"]);
  // contact : par où et quand (Mail · 7 déc., Via la Commune · 8 déc.)
- const voie=r.source==="Liste commune"?"Via la Commune":r.source==="Téléphone"?"Téléphone":r.source==="Plateforme"?"Plateforme":"Mail";
- const contact=[voie==="Via la Commune"?"non":"ok",voie+(r.premier?" · "+sd(r.premier):"")];
+ const voie=r.source==="Liste commune"?"Commune":r.source==="Téléphone"?"Téléphone":r.source==="Plateforme"?"Plateforme":"Mail";
+ const contact=[voie==="Commune"?"non":"ok",voie+(r.premier?" · "+sd(r.premier):"")];
  const maint=/maintenues/i.test(r.rvis);
  const visite=r.visite?(r.visite>T?["prog",sd(r.visite)]:["ok",sd(r.visite)]):maint?["att","à choisir"]:c?["att","à fixer"]:["non",""];
  const rv=!r.rvis?["non",""]:/maintenues/i.test(r.rvis)?["info","dates maintenues"]:/nouvelle/i.test(r.rvis)?["ok","nouvelle date"]:["att","sans réponse"];
@@ -164,7 +164,7 @@ function css(){if(document.getElementById("css-soum"))return;const s=document.cr
 #p-soumission .so-a li{display:flex;gap:7px;align-items:baseline;font-size:13.5px;line-height:1.35;text-align:left}
 #p-soumission .so-q{font-style:normal;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:20px;color:var(--c);border:.5px solid var(--c);flex:none;white-space:nowrap}
 #p-soumission .so-tb{border:.5px solid rgba(60,60,67,.18);border-radius:14px;background:#fff;overflow:hidden}
-#p-soumission .so-r{display:grid;grid-template-columns:minmax(170px,1.4fr) repeat(6,minmax(96px,1fr));gap:14px;align-items:start;width:100%;padding:12px 16px;background:none;border:0;text-align:left;font:inherit;color:inherit}
+#p-soumission .so-r{display:grid;grid-template-columns:minmax(170px,1.4fr) minmax(140px,1.1fr) repeat(5,minmax(90px,1fr));gap:14px;align-items:start;width:100%;padding:12px 16px;background:none;border:0;text-align:left;font:inherit;color:inherit}
 #p-soumission .so-h{font-size:11.5px;color:var(--mut,#6B6E66);font-weight:600;border-bottom:.5px solid rgba(60,60,67,.14);padding-top:9px;padding-bottom:9px}
 #p-soumission .so-row{border-bottom:.5px solid rgba(60,60,67,.1)}#p-soumission .so-row:last-child{border-bottom:0}
 #p-soumission .so-row>.so-r{cursor:pointer}#p-soumission .so-row>.so-r:hover{background:#FAFAF7}
