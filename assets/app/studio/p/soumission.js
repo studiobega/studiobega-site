@@ -1,6 +1,6 @@
 /* Soumission — suivi d'un marché public de travaux (ex. 26.60 Plaza), pleine largeur. Une photo de la situation à l'instant T.
    En haut : les jalons du marché (table Jalons de marché) : publication, métré, formulaire, attestation, PSS, forum, visites, dépôt.
-   Dessous : une ligne par entreprise (table Soumissionnaires), une colonne par sujet : contact, documents demandés, visite,
+   Dessous : une ligne par entreprise (table Soumissionnaires), une colonne par sujet : contact, visite,
    report de visite, report de dépôt, attestation, offre. Tout se lit dans des colonnes ; « Remarque » reste rare.
    La ligne « Maître d'ouvrage · … » n'est pas une entreprise : elle donne l'adresse du bouton Mail.
    Ouverte depuis « Au quotidien » (bouton Soumission du dossier) : BEGA.soumId = id du dossier.
@@ -9,13 +9,13 @@
 const TS="tblMhMVgXk3M5lbtN",TJ="tblaZhvbEoi59ZELC",TP="tbl8SvCW4xtd7LtuT";
 const F={ent:"fldMLLdxABygl8q1b",dos:"flds3YTrMBZo5uxpy",contact:"fldU9bjZq2do3pdqF",email:"fldyQGJzhYR4MmjIa",tel:"fld1OOrp3Nso8aUvH",source:"fldovtUmooZjaY3Dz",premier:"fldj59ElB8ePdOkcu",
  visite:"fldUe5jSu3kwGRYqU",attest:"fld1APYi26eI6XQXv",offre:"fldiwJkHQyqjj91kQ",montant:"fldmK39N4Z5JR00vL",desist:"fldOM1xZCqI1O3HLR",rem:"fldPGdT76EC6NtOrv",journal:"fldkNeyoT3ACJar58",dernier:"fldyYyDefZpPKzFmN",
- docs:"fldecE73nKHr8wGAS",rvis:"fldMjj0W0lUTO2yj8",rdep:"fldfGylvQ86fP5DmU"};
+ rvis:"fldMjj0W0lUTO2yj8",rdep:"fldfGylvQ86fP5DmU"};
 const FJ={nom:"fldyvJMWvF8n1y0Zx",dos:"fldU7uEFVYmt35uRH",qui:"fld9Xy39BSRJylaFo",fait:"fldbg9xzKE1MiN7QG",prevu:"fldd1AIdFlfA7FhoR",detail:"fldTtIyMkB87fIW3Y",ordre:"fld2eOgHhJVsLO2Rr"};
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
 const QUI={Commune:KC.tva,BEGA:KC.engage,Entreprises:KC.heloise};
 // état d'une case : ok (fait), prog (programmé), att (à faire / attendu), info (demandé, réponse donnée), non (rien)
 const ST={ok:["#4D6553","fait"],prog:["#5E7F9A","programmé"],att:["#C2410C","attendu / à faire"],info:["#8E6FA6","demandé, réponse donnée"],non:["#DADBD5","—"]};
-const COLS=["Contact","Documents","Visite","Report visite","Report dépôt","Attestation","Offre"];
+const COLS=["Contact","Visite","Report visite","Report dépôt","Attestation","Offre"];
 const esc=B.esc,sel=B.sel;
 const str=v=>v==null?"":Array.isArray(v)?v.map(sel).join(", "):typeof v==="object"?sel(v):String(v);
 const lignes=t=>String(t||"").split(/\n+/).map(x=>x.trim()).filter(Boolean);
@@ -25,7 +25,7 @@ let EL=null,D=null,R=[],J=[],MO=null,OUV=new Set();
 function rec(r){const f=r.fields;
  return{id:r.id,ent:str(f[F.ent]),contact:str(f[F.contact]),email:str(f[F.email]),tel:str(f[F.tel]),source:str(f[F.source]),premier:str(f[F.premier]).slice(0,10),
   visite:str(f[F.visite]).slice(0,10),attest:f[F.attest]===true,offre:str(f[F.offre]).slice(0,10),montant:typeof f[F.montant]==="number"?f[F.montant]:null,desist:f[F.desist]===true,
-  rem:lignes(f[F.rem]).join(" · "),journal:lignes(f[F.journal]),dernier:str(f[F.dernier]).slice(0,10),docs:(f[F.docs]||[]).map(sel),rvis:str(f[F.rvis]),rdep:str(f[F.rdep]),
+  rem:lignes(f[F.rem]).join(" · "),journal:lignes(f[F.journal]),dernier:str(f[F.dernier]).slice(0,10),rvis:str(f[F.rvis]),rdep:str(f[F.rdep]),
   mo:/^ma[iî]tre d'ouvrage/i.test(str(f[F.ent]))}}
 function jal(r){const f=r.fields;return{nom:str(f[FJ.nom]),qui:str(f[FJ.qui]),fait:str(f[FJ.fait]).slice(0,10),prevu:str(f[FJ.prevu]).slice(0,10),detail:str(f[FJ.detail]),ordre:typeof f[FJ.ordre]==="number"?f[FJ.ordre]:99}}
 const jEtat=j=>j.fait?["ok",sd(j.fait)]:j.prevu?["prog",sd(j.prevu)]:["att","attendu"];
@@ -45,19 +45,13 @@ async function charger(el){EL=el;css();
 function cases(r){const T=B.iso(),c=r.journal.length>0;
  if(r.desist)return COLS.map((_,i)=>i?["non",""]:["non","désistée"]);
  const contact=c?["ok",r.premier?sd(r.premier):"oui"]:["non",r.source==="Liste commune"?"via la Commune":"pas encore"];
- let docs=["non",""];
- if(r.docs.length){const L=r.docs.map(d=>[d,J.find(j=>j.nom.toLowerCase()===d.toLowerCase())]);
-  const reste=L.filter(([,j])=>!j||!j.fait);
-  if(!reste.length)docs=["ok",r.docs.length>1?"tout reçu":r.docs[0]+" reçu"];
-  else{const dates=reste.map(([,j])=>j&&j.prevu).filter(Boolean).sort();
-   docs=[reste.every(([,j])=>j&&j.prevu)?"prog":"att",reste.map(([d])=>({"Attestation de visite":"attestation","Formulaire d'offre":"formulaire",Forum:"forum","Métré":"métré"})[d]||d).join(", ").replace(/^./,c=>c.toUpperCase())+(dates.length===reste.length?" · "+sd(dates[0]):"")]}}
  const maint=/maintenues/i.test(r.rvis);
  const visite=r.visite?(r.visite>T?["prog",sd(r.visite)]:["ok",sd(r.visite)]):maint?["att","à choisir"]:c?["att","à fixer"]:["non",""];
  const rv=!r.rvis?["non",""]:/maintenues/i.test(r.rvis)?["info","dates maintenues"]:/nouvelle/i.test(r.rvis)?["ok","nouvelle date"]:["att","sans réponse"];
  const rd=!r.rdep?["non",""]:/accord/i.test(r.rdep)?["ok","accordé"]:/refus/i.test(r.rdep)?["info","refusé"]:["att","à la Commune"];
  const attest=r.attest?["ok","signée"]:r.visite&&r.visite<=T?["att","à recevoir"]:["non",""];
  const offre=r.offre?["ok",sd(r.offre)+(r.montant!=null?" · "+B.eur(r.montant):"")]:["non",""];
- return[contact,docs,visite,rv,rd,attest,offre]}
+ return[contact,visite,rv,rd,attest,offre]}
 const cell=([k,t])=>`<span class="so-cl so-${k}"><i></i>${t?esc(t):"—"}</span>`;
 const chip=w=>w?`<i class="so-q" style="--c:${QUI[w]||"#8C8F86"}">${esc(w)}</i>`:"";
 const court=n=>n.replace(/\s*\(.*\)$/,"").replace(/\s+(SA|SRL|SPRL|Construct|Construction|Luc et Fils)$/i,"");
@@ -168,7 +162,7 @@ function css(){if(document.getElementById("css-soum"))return;const s=document.cr
 #p-soumission .so-a li{display:flex;gap:7px;align-items:baseline;font-size:13.5px;line-height:1.35;text-align:left}
 #p-soumission .so-q{font-style:normal;font-size:10.5px;font-weight:600;padding:1px 7px;border-radius:20px;color:var(--c);border:.5px solid var(--c);flex:none;white-space:nowrap}
 #p-soumission .so-tb{border:.5px solid rgba(60,60,67,.18);border-radius:14px;background:#fff;overflow:hidden}
-#p-soumission .so-r{display:grid;grid-template-columns:minmax(170px,1.4fr) repeat(7,minmax(88px,1fr));gap:14px;align-items:start;width:100%;padding:12px 16px;background:none;border:0;text-align:left;font:inherit;color:inherit}
+#p-soumission .so-r{display:grid;grid-template-columns:minmax(170px,1.4fr) repeat(6,minmax(96px,1fr));gap:14px;align-items:start;width:100%;padding:12px 16px;background:none;border:0;text-align:left;font:inherit;color:inherit}
 #p-soumission .so-h{font-size:11.5px;color:var(--mut,#6B6E66);font-weight:600;border-bottom:.5px solid rgba(60,60,67,.14);padding-top:9px;padding-bottom:9px}
 #p-soumission .so-row{border-bottom:.5px solid rgba(60,60,67,.1)}#p-soumission .so-row:last-child{border-bottom:0}
 #p-soumission .so-row>.so-r{cursor:pointer}#p-soumission .so-row>.so-r:hover{background:#FAFAF7}
