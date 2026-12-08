@@ -79,7 +79,7 @@ function render(){if(!EL)return;
  <div class="so-tb"><div class="so-r so-h"><span>Entreprise</span>${COLS.map(c=>`<span>${c}</span>`).join("")}</div>`+
   ord.map(r=>{const o=OUV.has(r.id),cs=cases(r);
    return `<div class="so-row${r.desist?" off":""}${o?" open":""}"><button class="so-r" data-sa="row" data-id="${r.id}" aria-expanded="${o}">
-    <span class="so-e"><b>${esc(r.ent)}</b>${r.contact?`<small>${esc(r.contact)}</small>`:""}${r.rem?`<small class="so-rem">${esc(r.rem)}</small>`:""}</span>
+    <span class="so-e"><b>${esc(r.ent)}</b>${r.contact?`<small>${esc(r.contact)}</small>`:""}${r.rem?`<small class="so-rem">${esc(r.rem)}</small>`:""}${r.email?"":`<small class="so-nm">adresse mail manquante</small>`}</span>
     ${cs.map((x,i)=>`<span data-l="${COLS[i]}">${cell(x)}</span>`).join("")}</button>
     ${o?`<div class="so-x"><div class="so-j">${r.journal.length?r.journal.map(l=>{const m=l.match(/^(\d\d\/\d\d)\s*·\s*(←|→)\s*(?:·\s*)?(.*)$/);return m?`<p><span>${m[1]}</span><i class="${m[2]==="←"?"in":"out"}">${m[2]==="←"?"reçu":"envoyé"}</i>${esc(m[3])}</p>`:`<p>${esc(l)}</p>`}).join(""):`<p class="so-mut">Aucun échange direct avec BEGA.</p>`}</div>
      <div class="so-ct">${r.email?`<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>`:""}${r.tel?`<a href="tel:${esc(r.tel.replace(/\s/g,""))}">${esc(r.tel)}</a>`:""}
@@ -99,7 +99,7 @@ function csv(){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';
 function pdf(){const E=R.filter(r=>!r.desist),rp=reports(R);
  const pc=([k,t])=>`<span class="c ${k}"><i></i>${t&&k!=="non"?esc(t):"—"}</span>`;
  const html=`<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(D.titre)} - Suivi des soumissionnaires</title><style>
- @page{size:A4 landscape;margin:13mm}body{font:9pt/1.4 Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#151613;margin:0}
+ @page{size:A4 landscape;margin:13mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:9pt/1.4 Poppins,-apple-system,Helvetica,Arial,sans-serif;color:#151613;margin:0}
  .lg{font-weight:700;font-size:16pt;letter-spacing:.02em}.lg i{display:inline-block;width:7pt;height:7pt;border-radius:50%;background:#E3B915;margin-left:2pt}
  h1{font-size:15pt;margin:12pt 0 2pt;font-weight:600}.st{color:#6B6E66;margin-bottom:10pt}h2{font-size:10pt;margin:12pt 0 5pt}
  table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600;font-size:8pt;color:#6B6E66;border-bottom:.6pt solid #BDBFB8;padding:4pt 5pt}
@@ -203,6 +203,7 @@ function css(){if(document.getElementById("css-soum"))return;const s=document.cr
 #p-soumission .so-rp div{display:flex;gap:6px;align-items:baseline}#p-soumission .so-rp em{font-style:normal;color:var(--mut,#6B6E66)}
 #p-soumission .so-rp b{font-weight:600}
 #p-soumission .so-rem{color:#8E6FA6!important}
+#p-soumission .so-nm{color:#C2410C!important}
 #p-soumission .so-ft{color:var(--mut,#6B6E66);font-size:12px;margin:14px 2px 0}
 @media (max-width:820px){
  #p-soumission .so-hd{flex-wrap:wrap}#p-soumission .so-t{flex:1;min-width:0}#p-soumission .so-sp{display:none}
