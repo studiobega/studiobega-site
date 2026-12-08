@@ -42,9 +42,11 @@ async function charger(el){EL=el;css();
  render()}
 
 /* ---------- les cases d'une entreprise ---------- */
-function cases(r){const T=B.iso(),c=r.journal.length>0;
+function cases(r){const T=B.iso(),c=r.journal.length>0&&r.source!=="Liste commune";
  if(r.desist)return COLS.map((_,i)=>i?["non",""]:["non","désistée"]);
- const contact=c?["ok",r.premier?sd(r.premier):"oui"]:["non",r.source==="Liste commune"?"via la Commune":"pas encore"];
+ // contact : par où et quand (Mail · 7 déc., Via la Commune · 8 déc.)
+ const voie=r.source==="Liste commune"?"Via la Commune":r.source==="Téléphone"?"Téléphone":r.source==="Plateforme"?"Plateforme":"Mail";
+ const contact=[voie==="Via la Commune"?"non":"ok",voie+(r.premier?" · "+sd(r.premier):"")];
  const maint=/maintenues/i.test(r.rvis);
  const visite=r.visite?(r.visite>T?["prog",sd(r.visite)]:["ok",sd(r.visite)]):maint?["att","à choisir"]:c?["att","à fixer"]:["non",""];
  const rv=!r.rvis?["non",""]:/maintenues/i.test(r.rvis)?["info","dates maintenues"]:/nouvelle/i.test(r.rvis)?["ok","nouvelle date"]:["att","sans réponse"];
@@ -168,7 +170,7 @@ function css(){if(document.getElementById("css-soum"))return;const s=document.cr
 #p-soumission .so-row>.so-r{cursor:pointer}#p-soumission .so-row>.so-r:hover{background:#FAFAF7}
 #p-soumission .so-row.open>.so-r{background:#FAFAF7}
 #p-soumission .so-row.off{opacity:.5}
-#p-soumission .so-e b{display:block;font-size:14.5px;font-weight:600}#p-soumission .so-e small{color:var(--mut,#6B6E66);font-size:12px}
+#p-soumission .so-e b{display:block;font-size:14.5px;font-weight:600}#p-soumission .so-e small{display:block;color:var(--mut,#6B6E66);font-size:12px}
 #p-soumission .so-et{font-style:normal;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;white-space:nowrap}
 #p-soumission .so-et::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
 #p-soumission .so-d{font-size:13px}#p-soumission em{font-style:normal;color:var(--mut,#9A9C95)}
@@ -184,10 +186,10 @@ function css(){if(document.getElementById("css-soum"))return;const s=document.cr
 #p-soumission .so-tg{align-self:flex-start;padding:7px 11px;border-radius:9px;border:.5px solid rgba(60,60,67,.25);background:#fff;font-size:12.5px;font-weight:600}
 #p-soumission .so-tg[aria-pressed=true]{border-color:#4D6553;color:#4D6553}
 #p-soumission .so-mut{color:var(--mut,#6B6E66)}
-#p-soumission .so-cl{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;line-height:1.35}
+#p-soumission .so-cl{display:inline-flex;align-items:baseline;gap:6px;font-size:13px;line-height:1.35;white-space:nowrap}
 #p-soumission .so-cl>i{width:9px;height:9px;border-radius:50%;flex:none;transform:translateY(1px)}
 #p-soumission .so-ok>i{background:#4D6553}#p-soumission .so-prog>i{background:#5E7F9A}#p-soumission .so-att>i{background:#C2410C}#p-soumission .so-att{color:#C2410C;font-weight:500}
-#p-soumission .so-non>i{background:#DADBD5}#p-soumission .so-non{color:#9A9C95}
+#p-soumission .so-non>i{background:#DADBD5}#p-soumission .so-non{color:#6B6E66}
 #p-soumission .so-lg{display:flex;gap:16px;margin:0 2px 8px;color:var(--mut,#6B6E66)}#p-soumission .so-lg .so-cl{font-size:12px;color:var(--mut,#6B6E66);font-weight:400}
 #p-soumission .so-aw{display:flex;gap:7px;align-items:baseline;font-size:13px;line-height:1.35;margin-bottom:3px;text-align:left}
 #p-soumission .so-okt{font-size:12.5px}
