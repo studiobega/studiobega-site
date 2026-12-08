@@ -62,7 +62,7 @@ const cell=([k,t])=>`<span class="so-cl so-${k}"><i></i>${t?esc(t):"—"}</span>
 const chip=w=>w?`<i class="so-q" style="--c:${QUI[w]||"#8C8F86"}">${esc(w)}</i>`:"";
 const court=n=>n.replace(/\s*\(.*\)$/,"").replace(/\s+(SA|SRL|SPRL|Construct|Construction|Luc et Fils)$/i,"");
 function reports(E){const v=E.filter(r=>r.rvis),d=E.filter(r=>r.rdep);const L=[];
- if(v.length)L.push(["Report de visite",v.map(r=>court(r.ent)).join(", "),v.every(r=>/maintenues/i.test(r.rvis))?"dates maintenues par BEGA":"à trancher"]);
+ if(v.length)L.push(["Report de visite",v.map(r=>court(r.ent)).join(", "),v.every(r=>/maintenues/i.test(r.rvis))?"dates maintenues par BEGA pour le moment":"à trancher"]);
  if(d.length)L.push(["Report de dépôt",d.map(r=>court(r.ent)).join(", "),d.every(r=>/Commune/i.test(r.rdep))?"décision de la Commune":d.map(r=>r.rdep.replace(/^Demandé · /,"")).join(", ")]);
  return L}
 
