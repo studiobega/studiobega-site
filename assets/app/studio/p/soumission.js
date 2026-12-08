@@ -48,8 +48,9 @@ function cases(r){const T=B.iso(),c=r.journal.length>0&&r.source!=="Liste commun
  const voie=r.source==="Liste commune"?"Commune":r.source==="Téléphone"?"Téléphone":r.source==="Plateforme"?"Plateforme":"Mail";
  const contact=[voie==="Commune"?"non":"ok",voie+(r.premier?" · "+sd(r.premier):"")];
  const maint=/maintenues/i.test(r.rvis);
- const visite=r.visite?(r.visite>T?["prog",sd(r.visite)]:["ok",sd(r.visite)]):maint?["att","à choisir"]:c?["att","à fixer"]:["non",""];
- const rv=!r.rvis?["non",""]:/maintenues/i.test(r.rvis)?["info","dates maintenues"]:/nouvelle/i.test(r.rvis)?["ok","nouvelle date"]:["att","sans réponse"];
+ const prop=/proposer/i.test(r.rvis);
+ const visite=r.visite?(r.visite>T?["prog",sd(r.visite)]:["ok",sd(r.visite)]):prop?["att","BEGA propose une date"]:maint?["att","à choisir"]:c?["att","à fixer"]:["non",""];
+ const rv=!r.rvis?["non",""]:/maintenues/i.test(r.rvis)?["info","dates maintenues"]:/proposer/i.test(r.rvis)?["att","nouvelle date à proposer"]:/nouvelle/i.test(r.rvis)?["ok","nouvelle date"]:["att","sans réponse"];
  const rd=!r.rdep?["non",""]:/accord/i.test(r.rdep)?["ok","accordé"]:/refus/i.test(r.rdep)?["info","refusé"]:["att","à la Commune"];
  const attest=r.attest?["ok","signée"]:r.visite&&r.visite<=T?["att","à recevoir"]:["non",""];
  const offre=r.offre?["ok",sd(r.offre)+(r.montant!=null?" · "+B.eur(r.montant):"")]:["non",""];
