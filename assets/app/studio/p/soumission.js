@@ -75,8 +75,7 @@ function render(){if(!EL)return;
   <button class="so-ex" data-sa="csv"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 14.5h16M10 4v16"/></svg><span>Excel</span></button></div>
  <div class="so-k">${kp.map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join("")}</div>`;
  if(J.length)h+=`<h2 class="so-h2">Le marché</h2><div class="so-js">${J.map(j=>{const e=jEtat(j);return `<div class="so-jl jst-${e[0]}"><div class="so-jt">${esc(j.nom)}</div>${cell(e)}<div class="so-jd">${chip(j.qui)}${j.detail?`<span>${esc(j.detail)}</span>`:""}</div></div>`}).join("")}</div>`;
- const rp=reports(R);
- if(rp.length)h+=`<div class="so-rp">${rp.map(([t,q,s])=>`<div><b>${esc(t)}</b><span>${esc(q)}</span><em>${esc(s)}</em></div>`).join("")}</div>`;
+
  h+=`<h2 class="so-h2">Les entreprises</h2><div class="so-lg">${["ok","prog","att","info"].map(k=>`<span class="so-cl so-${k}"><i></i>${ST[k][1]}</span>`).join("")}</div>
  <div class="so-tb"><div class="so-r so-h"><span>Entreprise</span>${COLS.map(c=>`<span>${c}</span>`).join("")}</div>`+
   ord.map(r=>{const o=OUV.has(r.id),cs=cases(r);
@@ -113,7 +112,6 @@ function pdf(){const E=R.filter(r=>!r.desist),rp=reports(R);
  .ft{margin-top:12pt;color:#6B6E66;font-size:8pt;border-top:.4pt solid #DEDFDA;padding-top:6pt}</style></head><body>
  <div class="lg">BEGA<i></i></div><h1>Suivi des soumissionnaires</h1><div class="st">${esc(D.nom||D.titre)}${D.code?" · dossier "+esc(D.code):""} · état au ${esc(B.fDay(B.iso()))}</div>
  ${J.length?`<h2>Le marché</h2><table><thead><tr>${J.map(j=>`<th>${esc(j.nom)}</th>`).join("")}</tr></thead><tbody><tr>${J.map(j=>`<td>${pc(jEtat(j))}<small>${esc(j.qui)}${j.detail?" · "+esc(j.detail):""}</small></td>`).join("")}</tr></tbody></table>`:""}
- ${rp.length?`<div class="rp">${rp.map(([t,q,s])=>`<div><b>${esc(t)}</b> · ${esc(q)} <em>· ${esc(s)}</em></div>`).join("")}</div>`:""}
  <h2>Les entreprises</h2><div class="leg">${["ok","prog","att","info"].map(k=>`<span class="c ${k}"><i></i>${ST[k][1]}</span>`).join("")}</div>
  <table><thead><tr><th>Entreprise</th>${COLS.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>
  ${E.map(r=>`<tr><td><b>${esc(r.ent)}</b>${r.contact?`<small>${esc(r.contact)}</small>`:""}</td>${cases(r).map(x=>`<td>${pc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>
@@ -124,7 +122,6 @@ function pdf(){const E=R.filter(r=>!r.desist),rp=reports(R);
 function mail(){const E=R.filter(r=>!r.desist),to=MO&&MO.email||"",rp=reports(R);
  const L=["Bonjour,","",`Voici où en est le marché ${D.nom||D.titre} au ${B.fDay(B.iso())}.`,"","Le marché"];
  J.forEach(j=>L.push("  "+j.nom+" : "+txt(jEtat(j))+(j.detail?" ("+j.detail+")":"")));
- if(rp.length){L.push("");rp.forEach(([t,q,s])=>L.push(t+" : "+q+", "+s))}
  L.push("","Les entreprises");
  E.forEach(r=>{const cs=cases(r);L.push("  "+r.ent+" : "+COLS.map((c,i)=>[c,cs[i]]).filter(([,x])=>x[0]!=="non").map(([c,x])=>c.toLowerCase()+" "+txt(x)).join(", ")||"  "+r.ent+" : pas de contact direct")});
  L.push("","Cordialement,","","Benjamin Gaspard","Architecte des lieux","Studio BEGA - 43, rue Simon – 6990 Hotton","0474 63 43 09","studiobega.be");
