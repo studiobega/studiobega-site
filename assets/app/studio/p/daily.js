@@ -40,16 +40,20 @@ function task(r){const f=r.fields;return{id:r.id,raw:Object.assign({},f),created
 async function charger(el){
  EL=el;justDone=new Set();confirmDel=null;
  if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Au quotidien</h1></div><div class="sk" style="height:220px"></div><div class="sk" style="height:220px;margin-top:14px"></div>`;
- const [pr,et,ta]=await Promise.all([
+ const [pr,et,ta,so]=await Promise.all([
   B.lire(TP,flds(P)).catch(()=>B.lire(TP,{})),
   B.lire(TE,flds(E)).catch(()=>B.lire(TE,{})),
-  B.lire(TA,{},{frais:1})]);
+  B.lire(TA,{},{frais:1}),
+  B.lire("tblMhMVgXk3M5lbtN",{"fields[]":["flds3YTrMBZo5uxpy","fldPGdT76EC6NtOrv","fldMLLdxABygl8q1b"]}).catch(()=>[])]);
  const projets=pr.map(r=>{const f=r.fields,ph=f[P.photos];return{id:r.id,code:str(f[P.code]).trim(),nom:str(f[P.nom]).trim(),statut:str(f[P.statut]),dossier:str(f[P.dossier]).trim(),
   archive:f[P.archive]===true,suivi:str(f[P.suivi]),depuis:str(f[P.depuis]).slice(0,10),gest:str(f[P.gest]),
   photo:ph&&ph[0]?(ph[0].thumbnails&&ph[0].thumbnails.large?ph[0].thumbnails.large.url:ph[0].url):""}});
  const etapes=et.map(r=>{const f=r.fields;return{projet:f[E.projet]||[],libelle:str(f[E.libelle]),phase:str(f[E.phase]),ordre:typeof f[E.ordre]==="number"?f[E.ordre]:Number.MAX_SAFE_INTEGER,
   date:str(f[E.date]).slice(0,10),debut:str(f[E.debut]).slice(0,10),fin:str(f[E.fin]).slice(0,10),montant:typeof f[E.montant]==="number"?f[E.montant]:0,statut:str(f[E.statut]),num:str(f[E.facture]).trim()}});
- S={projets,etapes,tasks:ta.map(task)};
+ // marchés publics : les dossiers qui ont des soumissionnaires (table Soumissionnaires) ont leur bouton « Soumission »
+ const soum={};so.forEach(r=>{const f=r.fields,at=String(f.fldPGdT76EC6NtOrv||"").split(/\n+/).filter(x=>x.trim()).length,commun=/^toutes/i.test(String(f.fldMLLdxABygl8q1b||""));
+  (f.flds3YTrMBZo5uxpy||[]).forEach(id=>{const o=soum[id]||(soum[id]={n:0,att:0});if(!commun)o.n++;o.att+=at})});
+ S={projets,etapes,tasks:ta.map(task),soum};
  css();render();
 }
 
@@ -143,7 +147,7 @@ function byProject(all){const T=today();
  else if(!shown.length)h+=`<p class="empty">Aucune tâche ouverte pour ${UI.qui==="h"?"Héloïse":"Benjamin"} dans les dossiers.</p>`;
  const busy=shown.filter(d=>forP(d.id).some(t=>visible(t))||vit(d)),calm=ds.filter(d=>!busy.includes(d));
  const blk=d=>{const ph=phasesOf(d.id),et=etatOf(d,ph),tk=forP(d.id),title=titleOf(d),gc=gestColor(d.gest);
-  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche<span>ce que voit le client</span></button>`;
+  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche<span>ce que voit le client</span></button>${S.soum[d.id]?`<button class="dl-fiche" data-act="soum" data-pid="${d.id}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Soumission<span>${S.soum[d.id].n} entreprise${S.soum[d.id].n>1?"s":""}${S.soum[d.id].att?" · "+S.soum[d.id].att+" en attente":""}</span></button>`:""}`;
   return block("p:"+d.id,title,
    [d.gest?`<span class="dl-g" style="--gc:${gc||"#8C8F86"}">${esc(d.gest)}</span>`:"",d.statut?`<span>${esc(d.statut)}</span>`:""].filter(Boolean).join(""),side,tk,{key:"p:"+d.id,proj:d.id,name:title},gc)};
  h+=busy.map(blk).join("");
@@ -244,6 +248,7 @@ function wire(el){
   if(act==="vue"){if(b.dataset.v==="planning"){BEGA.go("planning");return}UI.vue="projet";save();render()}
   else if(act==="qui"){UI.qui=b.dataset.v;save();render()}
   else if(act==="dos"){UI.dos=b.dataset.v;save();render()}
+  else if(act==="soum"){B.soumId=b.dataset.pid;try{localStorage.setItem("bega_soum",b.dataset.pid)}catch(_){}const sp=document.getElementById("p-soumission");if(sp)delete sp.dataset.ok;B.go("soumission")}
   else if(act==="fiche"){const id=b.dataset.pid;if(FICHE===id&&!document.getElementById("pan").hidden){B.closePanel();return}ouvrirFiche(id)}
   else if(act==="fold"){const k=b.dataset.k;if(innerWidth<700&&!k.startsWith("bk:"))tog("ouverts","m:"+k);else tog("plies",k);render()}
   else if(act==="open"){tog("ouverts",b.dataset.k);render()}
@@ -477,6 +482,7 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-fiche{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:9px 12px;border:.5px solid rgba(60,60,67,.2);border-radius:10px;background:#fff;font-size:13.5px;font-weight:600;text-align:left;transition:background .15s,border-color .15s}
 #p-daily .dl-fiche svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.4;flex:none}
 #p-daily .dl-fiche span{font-weight:400;color:var(--mut);font-size:12.5px;margin-left:auto}
+#p-daily .dl-fiche+.dl-fiche{margin-top:8px}
 #p-daily .dl-fiche:hover{background:#FAFAF7}
 #p-daily .dl-fiche[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 2px rgba(227,185,21,.35)}
 #p-daily .dl-blk.sel{border-color:var(--y)!important;box-shadow:0 0 0 2px rgba(227,185,21,.3)!important}
