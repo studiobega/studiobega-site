@@ -51,8 +51,8 @@ async function charger(el){
  const etapes=et.map(r=>{const f=r.fields;return{projet:f[E.projet]||[],libelle:str(f[E.libelle]),phase:str(f[E.phase]),ordre:typeof f[E.ordre]==="number"?f[E.ordre]:Number.MAX_SAFE_INTEGER,
   date:str(f[E.date]).slice(0,10),debut:str(f[E.debut]).slice(0,10),fin:str(f[E.fin]).slice(0,10),montant:typeof f[E.montant]==="number"?f[E.montant]:0,statut:str(f[E.statut]),num:str(f[E.facture]).trim()}});
  // marchés publics : les dossiers qui ont des soumissionnaires (table Soumissionnaires) ont leur bouton « Soumission »
- const soum={};so.forEach(r=>{const f=r.fields,at=String(f.fldPGdT76EC6NtOrv||"").split(/\n+/).filter(x=>x.trim()).length,commun=/^toutes/i.test(String(f.fldMLLdxABygl8q1b||""));
-  (f.flds3YTrMBZo5uxpy||[]).forEach(id=>{const o=soum[id]||(soum[id]={n:0,att:0});if(!commun)o.n++;o.att+=at})});
+ const soum={};so.forEach(r=>{const f=r.fields,at=String(f.fldPGdT76EC6NtOrv||"").split(/\n+/).filter(x=>x.trim()).length,commun=/^(toutes|ma[iî]tre d)/i.test(String(f.fldMLLdxABygl8q1b||""));
+  (f.flds3YTrMBZo5uxpy||[]).forEach(id=>{const o=soum[id]||(soum[id]={n:0,att:0});if(!commun)o.n++;o.att+=0})});
  S={projets,etapes,tasks:ta.map(task),soum};
  css();render();
 }
@@ -147,7 +147,7 @@ function byProject(all){const T=today();
  else if(!shown.length)h+=`<p class="empty">Aucune tâche ouverte pour ${UI.qui==="h"?"Héloïse":"Benjamin"} dans les dossiers.</p>`;
  const busy=shown.filter(d=>forP(d.id).some(t=>visible(t))||vit(d)),calm=ds.filter(d=>!busy.includes(d));
  const blk=d=>{const ph=phasesOf(d.id),et=etatOf(d,ph),tk=forP(d.id),title=titleOf(d),gc=gestColor(d.gest);
-  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche<span>ce que voit le client</span></button>${S.soum[d.id]?`<button class="dl-fiche" data-act="soum" data-pid="${d.id}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Soumission<span>${S.soum[d.id].n} entreprise${S.soum[d.id].n>1?"s":""}${S.soum[d.id].att?" · "+S.soum[d.id].att+" en attente":""}</span></button>`:""}`;
+  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche<span>ce que voit le client</span></button>${S.soum[d.id]?`<button class="dl-fiche" data-act="soum" data-pid="${d.id}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Soumission<span>${S.soum[d.id].n} entreprise${S.soum[d.id].n>1?"s":""}</span></button>`:""}`;
   return block("p:"+d.id,title,
    [d.gest?`<span class="dl-g" style="--gc:${gc||"#8C8F86"}">${esc(d.gest)}</span>`:"",d.statut?`<span>${esc(d.statut)}</span>`:""].filter(Boolean).join(""),side,tk,{key:"p:"+d.id,proj:d.id,name:title},gc)};
  h+=busy.map(blk).join("");
