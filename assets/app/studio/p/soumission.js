@@ -3,7 +3,7 @@
    Dessous : une ligne par entreprise (table Soumissionnaires), une colonne par sujet : contact, visite,
    report de visite, report de dépôt, attestation, offre. Tout se lit dans des colonnes ; « Remarque » reste rare.
    La ligne « Maître d'ouvrage · … » n'est pas une entreprise : elle donne l'adresse du bouton Mail.
-   Ouverte depuis « Au quotidien » (bouton Soumission du dossier) : BEGA.soumId = id du dossier.
+   Ouverte depuis « Projets » (bouton Soumission du dossier) : BEGA.soumId = id du dossier.
    Exports : Mail (état en texte, prêt dans Mail), PDF BEGA, Excel (CSV). */
 (()=>{const B=window.BEGA;
 const TS="tblMhMVgXk3M5lbtN",TJ="tblaZhvbEoi59ZELC",TP="tbl8SvCW4xtd7LtuT";
@@ -69,7 +69,7 @@ function render(){if(!EL)return;
  const kp=[[act.length,"entreprises"],[nb(r=>r.visite&&r.visite>T),"visites programmées"],[nb(r=>r.rvis||r.rdep),"reports demandés"],[nb(r=>r.offre),"offres remises"]];
 
  const ord=ordre(R);
- let h=`<div class="so-hd"><button class="so-back" data-sa="back" aria-label="Retour au quotidien"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+ let h=`<div class="so-hd"><button class="so-back" data-sa="back" aria-label="Retour aux projets"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
   <div class="so-t"><h1>Soumission</h1><div class="so-st">${esc(D.titre)} · état au ${esc(B.fDay(T))}</div></div>
   <span class="so-sp"></span>
   <button class="so-ex" data-sa="mail" title="Envoyer l'état au maître d'ouvrage"><svg viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>Mail</span></button>

@@ -11,9 +11,9 @@ const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",statut:"fldDuGuSnzx4mA
 const DAY=864e5,MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
 const C={y:KC.engage,ink:"#151613",red:KC.alerte,green:KC.facture,mauve:KC.tva,lilac:"#B8A3CB",dark:"#8A2A12",grey:"#A3A59E",ben:KC.benjamin,helo:KC.heloise};
-const WORDS=[{w:"En cours",c:C.green},{w:"En attente",c:C.mauve},{w:"En pause",c:C.lilac},{w:"En retard",c:C.red},{w:"Litige",c:C.dark},{w:"Terminé",c:C.grey}];
+const WORDS=[{w:"En cours",c:C.green},{w:"En attente",c:C.mauve},{w:"En retard",c:C.red},{w:"Litige",c:C.dark},{w:"Terminé",c:C.grey}];
 const colorOf=w=>(WORDS.find(x=>x.w===w)||WORDS[5]).c;
-const TABS=[["engage","Engagé"],["offres","Offres"],["tout","Tout"]];
+const TABS=[["engage","En cours"],["offres","Potentiels"],["tout","Tout"]];
 const ZOOMS=[["a","Année",1.6],["t","Trimestre",3],["m","Mois",6]];
 const ROW=38;
 
@@ -43,6 +43,11 @@ let D=null,EL=null,TIP=null;
 function css(){if(document.getElementById("css-planning"))return;const s=document.createElement("style");s.id="css-planning";s.textContent=`
 #p-planning .card{background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid rgba(21,22,19,.09);border-radius:12px;box-shadow:none}
 #p-planning .pl-kpis{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}
+#p-planning .pl-hc{gap:4px!important;padding:0 8px 7px!important}
+#p-planning .pl-ic{height:28px;min-width:28px;padding:0 8px;border:1px solid rgba(21,22,19,.1);border-radius:999px;background:#fff;display:inline-grid;place-items:center;font:inherit;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+#p-planning .pl-ic svg{width:16px;height:16px;fill:none;stroke:var(--ink);stroke-width:1.4}
+#p-planning .pl-ic:hover{background:var(--fill2,#f4f4f1)}
+#p-planning .pl-tdot{width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(227,185,21,.22)}
 #p-planning .pl-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
 #p-planning .pl-bar .sp{flex:1}
 #p-planning .seg button{min-height:36px}
@@ -158,7 +163,7 @@ function vue(){
    else if(pr.statut==="Offre en cours")r={w:"En attente",why:"offre envoyée"};
    else{const late=ph.filter(x=>x.e<today&&!done(x.status)&&x.status!=="Potentiel");
     if(late.length){const l=late[late.length-1];r={w:"En retard",why:l.label+" prévu au "+fmt(l.e)}}
-    else{const nx=ph.find(x=>x.s>today);if(nx){const started=ph.some(x=>x.e<today);r={w:started?"En pause":"En attente",why:nx.label+(started?" reprend le ":" démarre le ")+fmt(nx.s)}}
+    else{const nx=ph.find(x=>x.s>today);if(nx){const started=ph.some(x=>x.e<today);r={w:"En attente",why:nx.label+(started?" reprend le ":" démarre le ")+fmt(nx.s)}}
      else r={w:"Terminé",why:"tout est passé"}}}}
   etats[g]=r});
  const m=new Map();steps.forEach(st=>{if(!m.has(st.group))m.set(st.group,[]);m.get(st.group).push(st)});
@@ -168,7 +173,7 @@ function vue(){
  const counts={};groups.forEach(g=>counts[g.et.w]=(counts[g.et.w]||0)+1);
  const qui=quiLu();
  const parQui=qui==="a"?groups:groups.filter(g=>{const p=D.proj[g.pid];return p&&p.qui&&p.qui[qui]});
- const visible=S.only?parQui.filter(g=>g.et.w===S.only):parQui;
+ const visible=parQui;
  let lo=today-30,hi=today+180;steps.forEach(s=>{if(s.s<lo)lo=s.s;if(s.e>hi)hi=s.e});
  const a=new Date(lo*DAY),b=new Date(hi*DAY);
  const start=Math.round(Date.UTC(a.getUTCFullYear(),a.getUTCMonth(),1)/DAY),end=Math.round(Date.UTC(b.getUTCFullYear(),b.getUTCMonth()+2,1)/DAY);
@@ -193,13 +198,8 @@ function draw(){
  const tot=visible.reduce((t,g)=>t+g.list.filter(x=>x.e>=ex0&&x.e<=ex1).reduce((a,x)=>a+x.amount,0),0);
  const exLab="exercice "+String(y0).slice(2)+"-"+String(y0+1).slice(2);
   const kpi=(v,l,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div></div>`;
- let h=`<div class="ph qph"><h1>Au quotidien</h1><div class="qbar tris"><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Par projet</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div><div class="seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${quiLu()===k}">${k!=="a"?`<i class="dl-dot" style="background:${k==="h"?C.helo:C.ben}"></i>`:""}${l}</button>`).join("")}</div><div class="seg" role="tablist" aria-label="Étapes affichées">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div></div></div>
+ let h=`<div class="ph qph"><h1>Projets</h1><div class="qbar tris"><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Descriptif</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div><div class="seg" role="tablist" aria-label="Dossiers">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div><div class="seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${quiLu()===k}">${k!=="a"?`<i class="dl-dot" style="background:${k==="h"?C.helo:C.ben}"></i>`:""}${l}</button>`).join("")}</div></div></div>
 
- <div class="pl-bar"><span class="sp"></span><div class="seg" role="group" aria-label="Échelle de temps">${ZOOMS.map(([k,l])=>`<button data-zoom="${k}" aria-pressed="${S.zoom===k}">${l}</button>`).join("")}</div>
- <button class="btn" data-plier style="min-height:40px">${visible.length&&visible.every(g=>S.closed[g.name]===undefined?g.et.w==="Terminé":!!S.closed[g.name])?"Tout déplier":"Tout replier"}</button>
- <button class="btn" data-today style="min-height:40px">Aujourd'hui</button></div>
- <div class="pl-chips" role="group" aria-label="Filtrer par état">${WORDS.filter(x=>counts[x.w]).map(x=>{const on=S.only===x.w;
-  return `<button class="pl-chip" data-only="${x.w}" aria-pressed="${on}" style="${on?`background:${x.c};border-color:${x.c}`:S.only?"opacity:.55":""}"><span class="dot" style="background:${on?"#fff":x.c}"></span>${x.w}<span class="n">${counts[x.w]}</span></button>`}).join("")}</div>
  <div class="pl-leg">${[["en cours","Engagé",today,today],["à venir","Engagé",today+1,today+2],["dépassée","Engagé",today-2,today-1],["à facturer","À facturer",0,0],["offre","Potentiel",0,0],["facturé","Facturé",0,0]].map(([l,st,s,e])=>{const y=stepStyle(st,s,e,today);return `<span><i style="background:${y.bg};border:${y.bd}"></i>${l}</span>`}).join("")}
  <span><svg width="22" height="12" style="vertical-align:-2px;margin-right:5px"><path d="M1 2H8V9H16" fill="none" stroke="#A3A59E" stroke-width="1.2"/><path d="M16 5.5L20 9L16 12.5Z" fill="#A3A59E"/></svg>dépend de</span>
  <span><i class="gs" style="background:${C.ben}"></i>Benjamin <i class="gs" style="background:${C.helo};margin-left:8px"></i>Héloïse</span>
@@ -209,7 +209,8 @@ function draw(){
  // Gantt
  const todayX=(today-range.start)*PX;
  let g=`<div class="card pl-card"><div class="pl-scroll" tabindex="0" aria-label="Planning des étapes par dossier"><div class="pl-in" style="width:${LEFT+width}px">`;
- g+=`<div class="pl-r pl-head"><div class="pl-l" style="width:${LEFT}px">${NARROW?"Dossiers":"Dossier et étapes"}</div><div class="pl-t" style="width:${width}px;height:50px">`;
+ const tousF=visible.every(g=>S.closed[g.name]===undefined?g.et.w==="Terminé":!!S.closed[g.name]),zl=(ZOOMS.find(z=>z[0]===S.zoom)||ZOOMS[0])[1];
+ g+=`<div class="pl-r pl-head"><div class="pl-l pl-hc" style="width:${LEFT}px"><button class="pl-ic" data-plier title="${tousF?"Tout déplier":"Tout replier"}" aria-label="${tousF?"Tout déplier":"Tout replier"}"><svg viewBox="0 0 24 24">${tousF?'<path d="M7 9l5 5 5-5"/>':'<path d="M7 15l5-5 5 5"/>'}</svg></button><button class="pl-ic pl-zm" data-zoom title="Changer l'échelle de temps">${zl}</button><button class="pl-ic" data-today title="Revenir à aujourd'hui" aria-label="Aujourd'hui"><i class="pl-tdot"></i></button></div><div class="pl-t" style="width:${width}px;height:50px">`;
  range.months.forEach(m=>{g+=`<div class="pl-m${m.first?" y0":""}" style="left:${(m.day-range.start)*PX}px;width:${m.len*PX}px">${m.first?`<div class="yr">${m.year}</div>`:""}<div class="mo">${m.len*PX>=34?m.label:m.label.slice(0,1).toUpperCase()}</div></div>`});
  g+=`<div style="position:absolute;bottom:-4px;left:${todayX-4}px;width:8px;height:8px;border-radius:50%;background:var(--y);box-shadow:0 0 0 3px rgba(227,185,21,.2)"></div></div></div>`;
  // lignes de mois en fond + aujourd'hui
@@ -257,9 +258,8 @@ function goToday(n){const sc=EL.querySelector(".pl-scroll");if(!sc||!V)return;
 function bindTop(){
  EL.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.first=true;garder();draw()});
  EL.querySelectorAll("[data-plier]").forEach(b=>b.onclick=()=>{const vis=V?V.visible:[],ferme=g=>S.closed[g.name]===undefined?g.et.w==="Terminé":!!S.closed[g.name];const tous=vis.length&&vis.every(ferme);vis.forEach(g=>S.closed[g.name]=!tous);garder();draw()});
- EL.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{S.zoom=b.dataset.zoom;S.first=true;garder();draw()});
+ EL.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{const i=ZOOMS.findIndex(z=>z[0]===S.zoom);S.zoom=ZOOMS[(i+1)%ZOOMS.length][0];S.first=true;garder();draw()});
  EL.querySelectorAll("[data-qui]").forEach(b=>b.onclick=()=>{quiMet(b.dataset.qui);draw()});
- EL.querySelectorAll("[data-only]").forEach(b=>b.onclick=()=>{S.only=S.only===b.dataset.only?null:b.dataset.only;draw()});
  const t=EL.querySelector("[data-today]");if(t)t.onclick=goToday;
 }
 const stepOf=id=>V.steps.find(s=>s.id===id)||D.info[id];
@@ -367,7 +367,7 @@ let RO=null;
 
 B.page("planning",{charger:async(el)=>{
  EL=el;css();if(!RO&&window.ResizeObserver){RO=new ResizeObserver(surLargeur);RO.observe(el)}
- if(!D)el.innerHTML=`<div class="ph qph"><h1>Au quotidien</h1><div class="qbar tris"><div class="seg"><button aria-pressed="false">Par projet</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div></div></div><div class="sk" style="height:420px"></div>`;
+ if(!D)el.innerHTML=`<div class="ph qph"><h1>Projets</h1><div class="qbar tris"><div class="seg"><button onclick="BEGA.go('daily')" aria-pressed="false">Descriptif</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div></div></div><div class="sk" style="height:420px"></div>`;
  await lireTout(true);S.pending={};S.drag=null;draw();
 }});
 })();

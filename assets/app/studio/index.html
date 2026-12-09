@@ -397,7 +397,7 @@ h2.sec{margin:22px 0 10px}
 .tb.revoir{border:2px dashed #E8833A}.tb em{font-style:normal;font-size:12.5px;color:#C2610C;font-weight:600}
 .rx-foc .tb{opacity:.35;transition:opacity .15s}.rx-foc .tb.lie{opacity:1;outline:2px dashed #C9A10F;outline-offset:2px}
 
-/* Au quotidien : même barre, même place, dans les deux vues */
+/* Projets : même barre, même place, dans les deux vues */
 .qph{align-items:center!important;justify-content:space-between!important}.qbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
 .qbar .seg button{min-height:36px;display:inline-flex;align-items:center;gap:6px}.qbar .dl-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
 
@@ -439,7 +439,7 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 .r4>section{position:relative;z-index:1}.org .tb{position:relative;z-index:1}
 .org-c .tb-l{display:flex!important;flex-direction:column}.org-c .tb{width:100%}
 
-/* Au quotidien : chaque dossier se détache (bord plus marqué, colonne du dossier teintée, plus d'air entre les dossiers) */
+/* Projets : chaque dossier se détache (bord plus marqué, colonne du dossier teintée, plus d'air entre les dossiers) */
 #p-daily .dl-blk{margin-bottom:22px!important;border:1px solid rgba(21,22,19,.17)!important;box-shadow:0 1px 2px rgba(20,22,18,.05)}
 #p-daily .dl-side{background:#F6F5F0;border-right:1px solid rgba(21,22,19,.1)}
 #p-daily .dl-hd b{font-size:17px!important;letter-spacing:.005em}
@@ -936,12 +936,12 @@ function claude(prompt){try{navigator.clipboard.writeText(prompt)}catch(_){}wind
 /* ---------- pages : déclarées ici, code dans ce fichier ou dans p/<id>.js ---------- */
 const PAGES=[
  {id:"aujourdhui",titre:"Un petit café",g:"cafe",groupe:""},
- {id:"daily",titre:"Au quotidien",g:"tache",groupe:"",ext:1},
- {id:"planning",titre:"Au quotidien",g:"gantt",groupe:"",ext:1,cache:1,parent:"daily"},
- {id:"constellation",titre:"Au quotidien",g:"gantt",groupe:"",ext:1,cache:1,parent:"daily"},
- {id:"soumission",titre:"Au quotidien",g:"tache",groupe:"",ext:1,cache:1,parent:"daily"},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:""},
  {id:"agenda",titre:"Événementiel",g:"cal",groupe:""},
+ {id:"daily",titre:"Projets",g:"tache",groupe:"Le studio",ext:1},
+ {id:"planning",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
+ {id:"constellation",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
+ {id:"soumission",titre:"Projets",g:"tache",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
@@ -949,12 +949,12 @@ const PAGES=[
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1}
 ];
-const TABS=["aujourdhui","daily","opportunites","planification","plus"];
+const TABS=["aujourdhui","opportunites","agenda","daily","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
-(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav4")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
+(function(){try{const o=JSON.parse(localStorage.getItem("bega_nav5")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
  const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>L.push(p));PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
-function navGarder(){try{localStorage.setItem("bega_nav4",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
+function navGarder(){try{localStorage.setItem("bega_nav5",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
 function navGlisser(){let dragId=null;const L=$("navlist");
  L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
  L.querySelectorAll(".nav,.navsep").forEach(t=>{t.ondragover=e=>{if(!dragId)return;e.preventDefault();L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"));t.classList.add("over")};
@@ -967,7 +967,7 @@ function navGlisser(){let dragId=null;const L=$("navlist");
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
- const COURT={aujourdhui:"Café",daily:"Quotidien",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts"};
+ const COURT={aujourdhui:"Café",daily:"Projets",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
@@ -994,7 +994,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09a";
+const VERSION="2026-12-09b";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

@@ -1,4 +1,4 @@
-/* Constellation — 3e vue de « Au quotidien » (9 déc. 2026).
+/* Constellation — 3e vue de « Projets » (9 déc. 2026).
    Tous les dossiers vivants sur une ligne du temps : une bulle par dossier, au moment où il reste le plus à facturer
    (moyenne des dates prévues des étapes non facturées, pondérée par leur montant).
    Taille = honoraires · vert plein = signé · verre clair = potentiel (densité = chance) · arc jaune = part facturée.
@@ -23,6 +23,8 @@ function css(){if(document.getElementById("css-constel"))return;const s=document
 #p-constellation .cs-stage>svg{display:block;width:100%;height:100%;overflow:visible;touch-action:pan-y}
 #p-constellation .cs-more{position:absolute;right:0;top:4px;font-size:12px;color:var(--mut);background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(21,22,19,.07);border-radius:999px;padding:5px 10px;cursor:pointer}
 #p-constellation .cs-nd{cursor:pointer}
+#p-constellation .cs-set{position:absolute;left:0;top:4px;z-index:3;display:flex;gap:4px}
+#p-constellation .cs-set button{font:inherit;font-size:12px;font-weight:600;color:var(--ink);background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(21,22,19,.1);border-radius:999px;padding:5px 11px;cursor:pointer}
 #p-constellation .cs-nd text{font-size:10.5px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em;pointer-events:none}
 #p-constellation .cs-tip{position:absolute;pointer-events:none;z-index:5;min-width:190px;max-width:250px;padding:10px 13px;border-radius:14px;font-size:12.5px;line-height:1.5;color:var(--ink);
  background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(20px) saturate(1.8);backdrop-filter:blur(20px) saturate(1.8);border:1px solid rgba(21,22,19,.07);opacity:0;transform:translateY(3px);transition:opacity .18s,transform .22s}
@@ -62,20 +64,22 @@ function kpis(L){
 
 function barre(){
  const sg=(lab,items,key,val)=>`<div class="seg" role="group" aria-label="${lab}">${items.map(([v,l])=>`<button data-${key}="${v}" aria-pressed="${String(val)===String(v)}">${l}</button>`).join("")}</div>`;
- return `<div class="qbar tris">${sg("Vue",[["daily","Par projet"],["planning","Échéancier"],["constellation","Constellation"]],"vue","constellation")}${sg("Horizon",[[6,"6 mois"],[12,"12 mois"],[24,"24 mois"]],"h",S.h)}${sg("Dossiers",[["all","Tout"],["sig","Signés"],["pot","Potentiels"]],"f",S.f)}${sg("Montant",[[0,"Brut"],[1,"Pondéré"]],"p",S.p)}</div>`}
+ return `<div class="qbar tris">${sg("Vue",[["daily","Descriptif"],["planning","Échéancier"],["constellation","Constellation"]],"vue","constellation")}${sg("Dossiers",[["sig","En cours"],["pot","Potentiels"],["all","Tout"]],"f",S.f)}</div>`}
+// réglages propres au graphe : dans son coin, pas dans la barre
+const reglages=()=>`<div class="cs-set"><button data-h title="Horizon">${S.h} mois</button><button data-mt title="Montant brut ou pondéré par la chance">${S.p?"Pondéré":"Brut"}</button></div>`;
 
 function draw(){
  const el=EL,L=D.L.filter(p=>S.f==="all"||(S.f==="pot")===p.pot);
- el.innerHTML=`<div class="ph qph"><h1>Au quotidien</h1>${barre()}</div>${kpis(L)}
- <div class="cs-wrap"><div class="cs-stage"><svg aria-label="Constellation des dossiers sur une ligne du temps"></svg><div class="cs-tip" role="status"></div></div>
+ el.innerHTML=`<div class="ph qph"><h1>Projets</h1>${barre()}</div>${kpis(L)}
+ <div class="cs-wrap"><div class="cs-stage">${reglages()}<svg aria-label="Constellation des dossiers sur une ligne du temps"></svg><div class="cs-tip" role="status"></div></div>
  <div class="cs-leg"><span><svg width="12" height="12"><circle cx="6" cy="6" r="5.5" fill="${C.sig}"/></svg>Signé</span>
  <span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="${C.pot}" stroke="${C.potS}" stroke-width=".8"/></svg>Potentiel · densité = chance</span>
  <span><svg width="14" height="14"><circle cx="7" cy="7" r="4.5" fill="${C.sig}"/><path d="M7 1.2A5.8 5.8 0 0 1 12.8 7" fill="none" stroke="${C.y}" stroke-width="1.6" stroke-linecap="round"/></svg>Facturé</span>
  <span>Taille = honoraires · place = là où il reste à facturer</span></div></div>`;
  el.querySelectorAll("[data-vue]").forEach(b=>b.onclick=()=>{if(b.dataset.vue!=="constellation")B.go(b.dataset.vue)});
- el.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{S.h=+b.dataset.h;garder();draw()});
+ el.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{S.h=S.h===6?12:S.h===12?24:6;garder();draw()});
  el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{S.f=b.dataset.f;garder();draw()});
- el.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{S.p=+b.dataset.p;garder();draw()});
+ el.querySelectorAll("[data-mt]").forEach(b=>b.onclick=()=>{S.p=S.p?0:1;garder();draw()});
  if(!L.length){el.querySelector(".cs-stage").innerHTML=`<div class="cs-empty">Aucun dossier vivant avec un échéancier.</div>`;return}
  scene(L);
 }
@@ -146,7 +150,7 @@ let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(E
 
 B.page("constellation",{charger:async(el)=>{
  EL=el;css();
- if(!D)el.innerHTML=`<div class="ph qph"><h1>Au quotidien</h1>${barre()}</div><div class="sk" style="height:420px"></div>`;
+ if(!D)el.innerHTML=`<div class="ph qph"><h1>Projets</h1>${barre()}</div><div class="sk" style="height:420px"></div>`;
  await lireTout(true);N=[];draw();
 }});
 })();

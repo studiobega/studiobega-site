@@ -1,4 +1,4 @@
-/* Au quotidien — les tâches du studio (table À faire), par projet ou par personne.
+/* Projets (ex-Au quotidien) — les tâches du studio (table À faire), par projet ou par personne.
    Porté de l'interface Airtable (kDrive › interface_airtable/daily.tsx). Toute écriture passe par B.ecrire / creer / supprimer (annulable). */
 (()=>{const B=window.BEGA;
 const TA="tbloVXzfGfWUXzs1s",TP="tbl8SvCW4xtd7LtuT",TE="tblG01HrZe3MMSw7N";
@@ -39,7 +39,7 @@ function task(r){const f=r.fields;return{id:r.id,raw:Object.assign({},f),created
  nom:str(f[A.tache]),dossier:f[A.dossier]||[],b:f[A.ben]===true,h:f[A.helo]===true,pour:str(f[A.pour]).slice(0,10),fait:f[A.fait]===true,note:str(f[A.note]),bloc:str(f[A.bloc])}}
 async function charger(el){
  EL=el;justDone=new Set();confirmDel=null;
- if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Au quotidien</h1></div><div class="sk" style="height:220px"></div><div class="sk" style="height:220px;margin-top:14px"></div>`;
+ if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Projets</h1></div><div class="sk" style="height:220px"></div><div class="sk" style="height:220px;margin-top:14px"></div>`;
  const [pr,et,ta,so]=await Promise.all([
   B.lire(TP,flds(P)).catch(()=>B.lire(TP,{})),
   B.lire(TE,flds(E)).catch(()=>B.lire(TE,{})),
@@ -100,9 +100,9 @@ function render(){if(!S||!EL)return;UI.vue="projet";
  const all=S.tasks.filter(t=>t.nom.trim()||t.note.trim());
  const mine=all.filter(match);
  const nobody=all.filter(t=>!t.fait&&t.pour&&t.nom.trim()&&!t.h&&!t.b).length;
- let h=`<div class="ph qph"><h1>Au quotidien</h1>
+ let h=`<div class="ph qph"><h1>Projets</h1>
  <div class="dl-bar qbar tris">
-  <div class="seg" role="group" aria-label="Vue">${[["projet","Par projet"],["planning","Échéancier"],["constellation","Constellation"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Vue">${[["projet","Descriptif"],["planning","Échéancier"],["constellation","Constellation"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
   <div class="seg" role="group" aria-label="Dossiers">${[["c","En cours"],["p","Potentiels"]].map(([k,l])=>`<button data-act="dos" data-v="${k}" aria-pressed="${UI.dos===k}">${l} <span class="dl-n">${S.projets.filter(d=>actif(d)&&(k==="p")===isPot(d)).length}</span></button>`).join("")}</div>
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
