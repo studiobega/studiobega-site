@@ -448,8 +448,8 @@ function ficheBanque(id){const r=D.ref.concat(D.met).find(x=>x.id===id);if(!r)re
 /* ---------- dessin ---------- */
 function barre(){const p=projet(),n=V.vue==="est"&&p?aValider().length:0;
  return`<div class="qbar tris"><div class="seg" role="group" aria-label="Vue">${[["est","Estimatif"],["banque","Banque de prix"]].map(([v,l])=>`<button data-vue="${v}" aria-pressed="${V.vue===v}">${l}</button>`).join("")}</div>
- ${V.vue==="est"?`<div class="seg" role="group" aria-label="Imprimer"><button data-pr="m2" title="Imprimer l'estimatif au m²">Imprimer · m²</button><button data-pr="lots">Lots</button><button data-pr="metre">Détaillé</button></div>
- ${p?`<button class="btn ${n||V.mod?"y":""}" data-val>${n?`Valider pour le dossier · ${n}`:V.mod?"Enregistrer":"Dossier à jour"}</button>`:""}<button class="btn" data-off>Comparer</button>`:""}
+ ${V.vue==="est"?`<div class="seg" role="group" aria-label="Imprimer"><button data-pr="m2" title="Imprimer l'estimatif au m²">Imprimer m²</button><button data-pr="lots">Lots</button><button data-pr="metre">Détaillé</button></div>
+ ${p?`<button class="btn ${n||V.mod?"y":""}" data-val title="Valider les nouvelles données pour le dossier">${n?`Valider · ${n}`:V.mod?"Enregistrer":"Validé"}</button>`:""}<button class="btn" data-off>Comparer</button>`:""}
  ${V.vue==="banque"?`<div class="seg" role="group">${["Tous","Ratios","Postes","Métrés"].map(t=>`<button data-ty="${t}" aria-pressed="${V.type===t}">${t}</button>`).join("")}</div>`:""}</div>`}
 function vueEst(){const c=calc(),dos=`<option value="">Maison type (sans dossier)</option>`+D.proj.map(p=>`<option value="${esc(p.code)}" ${V.dossier===p.code?"selected":""}>${esc(p.code)} ${esc(p.nom||"")}</option>`).join("");
  return`<div class="sm-top"><select data-dos style="max-width:360px">${dos}</select></div>${vueFiche()}${ligne(c)}${vueM2(c)}${vueLots(c)}${vueMetre(c)}`}
