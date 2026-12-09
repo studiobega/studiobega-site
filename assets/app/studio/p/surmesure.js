@@ -425,7 +425,8 @@ async function imprimerCCH(){const c=calc(),p=projet(),today=new Date().toLocale
  const par={};R.forEach(r=>{const f=r.fields;[f[F.code],f[F.nom]].forEach(k=>{if(k&&!par[k])par[k]=f})});
  const gen=R.filter(r=>/^Lot/.test(sel(r.fields[F.type]))).map(r=>({f:r.fields,lots:((String(r.fields[FX.ref]||"").match(/couvre les? lots? BEGA ([0-9A-Z, ]+)/)||[])[1]||"").split(/[, ]+/).filter(Boolean)}));
  const vu=new Set(),deja={},trous=[];let h="",art=0;
- const para=t=>esc(t).split(/\n{2,}/).map(x=>`<p>${x.replace(/\n/g,"<br>")}</p>`).join("");
+ const brk=(a,b)=>a.length<50&&!/[,(]$/.test(a)||/[.:;!?]$/.test(a)||/^[A-ZÉÈÀ0-9 '’()\-–.,/]{4,}$/.test(a)||/^\s*([-–•_·]|\d+[.)] |[A-Z]\. )/.test(b);
+ const para=t=>String(t||"").split(/\n{2,}/).map(x=>{const L=x.split("\n").map(y=>y.trim()).filter(Boolean);let o="";L.forEach((y,i)=>{o+=i===0?esc(y):(brk(L[i-1],y)?"<br>":(/-$/.test(L[i-1])&&!/ -$/.test(L[i-1])?"":" "))+esc(y)});return`<p>${o.replace(/(\S)-(?=[a-zà-ÿ])/g,"$1-")}</p>`}).join("");
  c.lots.forEach(l=>{h+=`<h2 class="lot">Lot ${l.c} · ${esc(l.nom)}</h2>`;
   gen.filter(g=>g.lots.includes(l.c)).forEach(g=>{if(vu.has(g.f[F.nom])){h+=`<p class="rv">Clauses générales : voir « ${esc(g.f[F.nom])} ».</p>`;return}vu.add(g.f[F.nom]);
    h+=`<h3>Clauses générales</h3><div class="tx">${para(g.f[FX.txt])}</div><p class="src">${esc(g.f[FX.ref]||"")}</p>`});
