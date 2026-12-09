@@ -417,37 +417,60 @@ async function imprimer(niv){const c=calc(),p=projet(),today=new Date().toLocale
  <div class="sig"><p>Benjamin Gaspard, architecte</p><div class="s"></div></div>
  <div class="foot">Studio BEGA · 43, rue Simon · 6990 Hotton · studiobega.be</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);w.document.close()}
 
-/* ---------- cahier des charges : suit les lignes du métré ; textes complets dans la banque (Texte CCH), clauses générales par lot (type « Lot (clauses générales) ») ---------- */
-const FX={txt:"fldZOsO8jYeVhFfpb",ref:"fldjGb9TRBAj3AbLY"};
+/* ---------- cahier des charges : arbre de nœuds (table « Cahier des charges »), généré depuis le métré ----------
+   Règle : on prend les nœuds chiffrés du métré, tous leurs ancêtres, et les branches « pour mémoire » de ces ancêtres
+   (généralités, prescriptions communes). Un texte de dossier (Dossier = ce dossier) remplace le nœud de référence indiqué. */
+const TN="tblobvnZ7FIn1d5Fm",N={code:"fld80y0YbaVz7THDp",tit:"fldk8jn3wmIpB3ftH",niv:"fldUlM77cpcyuCYk9",nat:"fldzQwk3cSUz6pPZq",u:"fldcXCO2aYxBGux94",st:"fld9IX15CJV1HehT7",tx:"fldposQw7VttXmrmY",ref:"fldOmPMZuKuf2gC5D",dos:"fld3t6EYLYnpo1wbM",rem:"fldjt2ul1B3rP3tCe"},FART="fldIgkF8eJwIfDyga";
+const cmpCode=(a,b)=>{const x=a.split("."),y=b.split(".");for(let i=0;i<Math.max(x.length,y.length);i++){if(x[i]==null)return-1;if(y[i]==null)return 1;const d=(parseInt(x[i],10)||0)-(parseInt(y[i],10)||0);if(d)return d;if(x[i]!==y[i])return x[i]<y[i]?-1:1}return 0};
+async function arbreCCH(c,p){
+ const [R,BQ]=await Promise.all([B.lire(TN,{"fields[]":Object.values(N)},{frais:true}),B.lire(TB,{"fields[]":[F.code,F.nom,FART],filterByFormula:"LEN(ARRAYJOIN({Article CCH}))>0"},{frais:true})]);
+ const ref=R.filter(r=>!(r.fields[N.dos]||[]).length&&sel(r.fields[N.ref])!=="CCTB marchés publics");
+ const byId={},byCode={};ref.forEach(r=>{const f=r.fields,n={id:r.id,code:f[N.code]||"",tit:f[N.tit]||"",niv:sel(f[N.niv]),nat:sel(f[N.nat]),u:sel(f[N.u]),st:sel(f[N.st])||"Base",tx:f[N.tx]||"",lines:[]};byId[r.id]=n;byCode[n.code]=n});
+ if(p)R.filter(r=>(r.fields[N.dos]||[]).includes(p.id)).forEach(r=>{const t=byId[(r.fields[N.rem]||[])[0]];if(t){if(r.fields[N.tx])t.tx=r.fields[N.tx];if(r.fields[N.tit])t.tit=r.fields[N.tit];t.propre=true}});
+ const art={};BQ.forEach(r=>{const f=r.fields,id=(f[FART]||[])[0];[f[F.code],f[F.nom]].forEach(k=>{if(k&&id&&!art[k])art[k]=id})});
+ const sans=[];c.L.forEach(x=>{const n=byId[art[x.bc]]||byId[art[x.nom]];if(n)n.lines.push(x);else sans.push(x.nom)});
+ const par=code=>code.includes(".")?code.slice(0,code.lastIndexOf(".")):"";
+ const kids={};Object.values(byCode).forEach(n=>{const pc=par(n.code);(kids[pc]=kids[pc]||[]).push(n)});
+ const chiffre=n=>/^(QF|QP|PG)$/.test(n.nat)||(kids[n.code]||[]).some(chiffre);
+ const garde=new Set();const monte=n=>{while(n&&!garde.has(n.code)){garde.add(n.code);n=byCode[par(n.code)]}};
+ Object.values(byCode).filter(n=>n.lines.length).forEach(monte);
+ const pm=n=>{garde.add(n.code);(kids[n.code]||[]).forEach(pm)};
+ [...garde].forEach(code=>(kids[code]||[]).forEach(k=>{if(!garde.has(k.code)&&!chiffre(k)&&k.st==="Base")pm(k)}));
+ const L=[...garde].map(k=>byCode[k]).sort((a,b)=>cmpCode(a.code,b.code));
+ return{L,sans,n:Object.values(byCode).filter(n=>n.lines.length).length}}
 async function imprimerCCH(){const c=calc(),p=projet(),today=new Date().toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"});
  const w=window.open("","_blank");if(!w){B.toast("Autorise les fenêtres pour imprimer");return}w.document.write("<p style='font-family:sans-serif;color:#6B6D66'>Le cahier des charges se prépare…</p>");
- let R=[];try{R=await B.lire(TB,{"fields[]":[F.code,F.nom,F.type,F.lot,F.dossier,FX.txt,FX.ref],filterByFormula:`AND({Texte CCH}!='',LEN(ARRAYJOIN({Dossier}))=0)`})}catch(_){w.close();B.toast("Pas pu lire la banque");return}
- const par={};R.forEach(r=>{const f=r.fields;[f[F.code],f[F.nom]].forEach(k=>{if(k&&!par[k])par[k]=f})});
- const gen=R.filter(r=>/^Lot/.test(sel(r.fields[F.type]))).map(r=>({f:r.fields,lots:((String(r.fields[FX.ref]||"").match(/couvre les? lots? BEGA ([0-9A-Z, ]+)/)||[])[1]||"").split(/[, ]+/).filter(Boolean)}));
- const vu=new Set(),deja={},trous=[];let h="",art=0;
- const brk=(a,b)=>a.length<50&&!/[,(]$/.test(a)||/[.:;!?]$/.test(a)||/^[A-ZÉÈÀ0-9 '’()\-–.,/]{4,}$/.test(a)||/^\s*([-–•_·]|\d+[.)] |[A-Z]\. )/.test(b);
- const para=t=>String(t||"").split(/\n{2,}/).map(x=>{const L=x.split("\n").map(y=>y.trim()).filter(Boolean);let o="";L.forEach((y,i)=>{o+=i===0?esc(y):(brk(L[i-1],y)?"<br>":(/-$/.test(L[i-1])&&!/ -$/.test(L[i-1])?"":" "))+esc(y)});return`<p>${o.replace(/(\S)-(?=[a-zà-ÿ])/g,"$1-")}</p>`}).join("");
- c.lots.forEach(l=>{h+=`<h2 class="lot">Lot ${l.c} · ${esc(l.nom)}</h2>`;
-  gen.filter(g=>g.lots.includes(l.c)).forEach(g=>{if(vu.has(g.f[F.nom])){h+=`<p class="rv">Clauses générales : voir « ${esc(g.f[F.nom])} ».</p>`;return}vu.add(g.f[F.nom]);
-   h+=`<h3>Clauses générales</h3><div class="tx">${para(g.f[FX.txt])}</div><p class="src">${esc(g.f[FX.ref]||"")}</p>`});
-  l.ls.forEach(x=>{art++;const f=par[x.bc]||par[x.nom],q=`${nf(x.q,x.u==="p"||x.u==="fft"?0:1)} ${esc(x.u)}`;
-   h+=`<div class="art"><h3><span>${esc((f&&f[F.code])||x.bc||"")}</span> ${esc(x.nom)}<em>${q}</em></h3>`;
-   if(!f||!f[FX.txt]){trous.push(x.nom);h+=`<p class="trou">Texte à rédiger.</p></div>`;return}
-   const ref=f[FX.ref]||"";if(ref&&deja[ref]){h+=`<p class="rv">Prescriptions : voir l'article ${esc(deja[ref])}.</p></div>`;return}
-   if(ref)deja[ref]=(f[F.code]||x.nom);h+=`<div class="tx">${para(f[FX.txt])}</div><p class="src">${esc(ref)}</p></div>`})});
+ let A;try{A=await arbreCCH(c,p)}catch(e){console.error(e);w.close();B.toast("Pas pu lire le cahier des charges");return}
+ const para=t=>{const brk=(a,b)=>a.length<50&&!/[,(]$/.test(a)||/[.:;!?]$/.test(a)||/^[A-ZÉÈÀ0-9 '’()\-–.,/]{4,}$/.test(a)||/^\s*([-–•_·]|\d+[.)] |[A-Z]\. )/.test(b);
+  return String(t||"").split(/\n{2,}/).map(x=>{const L=x.split("\n").map(y=>y.trim()).filter(Boolean);let o="";L.forEach((y,i)=>{o+=i===0?esc(y):(brk(L[i-1],y)?"<br>":(/-$/.test(L[i-1])?"":" "))+esc(y)});return o?`<p>${o}</p>`:""}).join("")};
+ const ORD=["","PREMIÈRE","DEUXIÈME","TROISIÈME","QUATRIÈME"];
+ const num=n=>{const s=n.code.split(".");if(n.niv==="Article")return"ART. "+s[s.length-1];
+  let k=s.length-1;while(k>0&&NIV[s.slice(0,k).join(".")]!=="Article")k--;return k>0?s.slice(k-1).join("."):s[s.length-1]};
+ const NIV={};A.L.forEach(n=>NIV[n.code]=n.niv);const byNiv=c=>NIV[c];
+ const met=n=>{if(n.nat==="PM")return`<p class="mt">Métré : <span>Pour mémoire</span></p>`;if(!n.lines.length)return"";
+  const one=n.lines.length===1;const tot=n.lines.reduce((a,x)=>a+x.q,0);
+  return`<div class="mt">Métré :${one?` <span>${esc(n.nat)} ${nf(tot,2)} ${esc(n.u||n.lines[0].u)}</span>`:""}</div>${one?"":n.lines.map(x=>`<div class="ml"><span>${esc(x.nom)}</span><span>${esc(n.nat)} ${nf(x.q,2)} ${esc(x.u)}</span></div>`).join("")}`};
+ let h="";A.L.forEach(n=>{const opt=n.st!=="Base"?` <em class="st">${esc(n.st)}</em>`:"";
+  if(n.niv==="Lot")h+=`<h2 class="lot">LOT ${esc(n.code)} · ${esc(n.tit)}</h2>${para(n.tx)}`;
+  else if(n.niv==="Partie")h+=`<h3 class="pa">${ORD[+n.code.split(".").pop()]||""} PARTIE : ${esc(n.tit)}</h3>${para(n.tx)}`;
+  else if(n.niv==="Section")h+=`<h3 class="se">SECTION ${esc(n.code.split(".").pop())}. ${esc(n.tit)}</h3>${para(n.tx)}`;
+  else h+=`<div class="art${n.niv==="Article"?" a":" s"}"><h4><span>${esc(num(n))}</span>${esc(n.tit)}${opt}${n.propre?' <em class="st">texte du dossier</em>':""}</h4><div class="tx">${para(n.tx)}</div>${met(n)}</div>`});
  w.document.open();w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc((V.dossier?V.dossier+"_":"")+"Cahier des charges")}</title>
  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&display=swap" rel="stylesheet">
  <style>@page{size:A4;margin:17mm 18mm 20mm}*{box-sizing:border-box}body{font-family:Poppins,sans-serif;font-weight:300;color:#1A1A1A;font-size:9.5pt;line-height:1.5;margin:0;background:#fff}
  .top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:5mm;margin-bottom:10mm;border-bottom:.5pt solid #D9DAD5}
  .logo{font-weight:500;font-size:18pt}.logo i{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;background:#F5C800;margin-left:1.2mm}.top span{font-size:8pt;color:#6B6D66;text-align:right;line-height:1.6}
- h1{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:500;font-size:24pt;margin:0 0 1mm}.sub{color:#6B6D66;margin:0 0 8mm}
- h2.lot{font-weight:500;font-size:12pt;margin:10mm 0 3mm;padding-bottom:1.5mm;border-bottom:.6pt solid #1A1A1A;break-after:avoid}
- h3{font-weight:500;font-size:10pt;margin:6mm 0 1.5mm;display:flex;gap:3mm;align-items:baseline;break-after:avoid}h3 span{color:#6B6D66;font-weight:400;min-width:16mm}h3 em{margin-left:auto;font-style:normal;font-weight:400;color:#6B6D66;font-size:9pt;white-space:nowrap}
- .tx p{margin:0 0 2mm}.src,.rv{font-size:7.5pt;color:#6B6D66;margin:0 0 2mm}.trou{color:#B07A00;margin:0}.m{color:#6B6D66;font-size:8pt;margin-top:8mm}
+ h1{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:500;font-size:24pt;margin:0 0 1mm}.sub{color:#6B6D66;margin:0 0 6mm}
+ h2.lot{font-weight:500;font-size:13pt;margin:0 0 4mm;padding-bottom:1.5mm;border-bottom:.6pt solid #1A1A1A;break-before:page}h2.lot:first-of-type{break-before:auto}
+ h3{font-weight:500;break-after:avoid}h3.pa{font-size:10.5pt;margin:7mm 0 2mm;letter-spacing:.02em}h3.se{font-size:10pt;margin:6mm 0 2mm;padding-bottom:1mm;border-bottom:.4pt solid #D9DAD5}
+ h4{font-weight:500;font-size:9.5pt;margin:4.5mm 0 1.2mm;display:flex;gap:3mm;align-items:baseline;break-after:avoid}h4 span{color:#6B6D66;font-weight:400;min-width:15mm;white-space:nowrap}.s h4{font-weight:400}
+ .st{font-style:normal;font-size:7.5pt;color:#6B6D66;border:.4pt solid #D9DAD5;border-radius:1mm;padding:0 1.4mm;margin-left:2mm}
+ .tx p,p{margin:0 0 1.8mm}.mt{display:flex;justify-content:space-between;color:#1A1A1A;font-weight:400;margin:1mm 0 0;border-top:.4pt dotted #D9DAD5;padding-top:1mm}.mt span{white-space:nowrap}
+ .ml{display:flex;justify-content:space-between;gap:6mm;font-size:9pt;padding-left:6mm}.ml span:last-child{white-space:nowrap}.m{color:#6B6D66;font-size:8pt}
  .foot{text-align:center;font-size:7pt;color:#6B6D66;margin-top:10mm}@media print{.foot{position:fixed;bottom:0;left:0;right:0;margin:0}}</style></head><body>
  <div class="top"><div class="logo">BEGA<i></i></div><span>Studio BEGA · Hotton<br>${V.dossier?esc(V.dossier)+" · ":""}${today}</span></div>
  <h1>Cahier des charges</h1><p class="sub">${esc([p&&(p.prog||p.nom),p&&p.loc].filter(Boolean).join(" · ")||"Maison type")} · ${esc(c.f.type)} · ${esc(MODES.find(m=>m.id===c.f.mode).court)}</p>
- <p class="m" style="margin-top:0">${art} articles, dans l'ordre du métré. Les quantités sont celles de l'estimatif du ${today}.${trous.length?` ${trous.length} article${trous.length>1?"s":""} encore sans texte.`:""}</p>
+ <p class="m">${A.n} articles chiffrés tirés du métré, avec leurs généralités. Quantités de l'estimatif du ${today}.${A.sans.length?` Sans article : ${A.sans.map(esc).join(", ")}.`:""}</p>
  ${h}<div class="foot">Studio BEGA · 43, rue Simon · 6990 Hotton · studiobega.be</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);w.document.close()}
 
 /* ---------- écrire : Fiche technique + estimatif du dossier ---------- */
