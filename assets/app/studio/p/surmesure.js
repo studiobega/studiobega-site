@@ -14,7 +14,7 @@ const PID="surmesure";
 const TB="tbl7F1lMv0lhqRuZK",TP="tbl8SvCW4xtd7LtuT",FEST="fldh6KZ3de8q4HItm";
 const F={nom:"fldbY0lVFYwjDcVu2",dossier:"fld677RYWwiCMfHK1",type:"fldFZVq9N64ge6CjN",code:"fldf1gf02z2rtXXCN",lot:"fld6oGoM3eqUPyksv",gof:"fldhkLK8yGACIjyad",
  conf:"fldZIQ1xROgzXwwVQ",gamme:"fldxhxvRygdTfPumW",u:"fldCOSsYpqVgmojv5",q:"fldNMkC55UxcZr7Kw",pu:"fldpkFnBrDyO4cV7I",max:"fldt0gSUVWFUwE1tI",date:"fldW7r5e1t4Pmo8fQ",
- src:"fldC8eNhp5b8xha6l",surf:"fldek6MraChd4PrXT",notes:"fldjsknBgkXh9XwpH",opt:"fldBAb5ascwlAydKt",tot:"fldLloUPyYPedRPBS",verif:"fldQhH68gad54OM9w"};
+ src:"fldC8eNhp5b8xha6l",surf:"fldek6MraChd4PrXT",notes:"fldjsknBgkXh9XwpH",opt:"fldBAb5ascwlAydKt",tot:"fldLloUPyYPedRPBS",verif:"fldQhH68gad54OM9w",cc:"fldybTedjRwNDK9EL",ca:"fldG1E6LUDOK7jq8c"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF"};
 const esc=B.esc,sel=B.sel;
 const eur=n=>n==null||isNaN(n)?"—":new Intl.NumberFormat("fr-BE",{maximumFractionDigits:0}).format(Math.round(n))+" €";
@@ -77,17 +77,17 @@ const GAB=[
  ["03.8","03","Isolation entre chevrons","m²","03.02.02",g=>g.T],
  ["03.9","03","Frein-vapeur (étanchéité à l'air)","m²","03.02.03",g=>g.T],
  ["03.10","03","Sous-toiture, contre-lattes et lattes","m²","03.02.04",g=>g.T],
- ["03.11a","03","Couverture en tuiles","m²",62,g=>g.T,0,f=>f.toiture!=="Ardoises"],
+ ["03.11a","03","Couverture en tuiles","m²","03.03.10",g=>g.T,0,f=>f.toiture!=="Ardoises"],
  ["03.11b","03","Couverture en ardoises naturelles","m²","03.03.01",g=>g.T,0,f=>f.toiture==="Ardoises"],
  ["03.12","03","Faîtage","m","03.03.02",g=>g.w*1.15],
  ["03.13","03","Rives","m","03.03.03",g=>4*(g.w/2/Math.cos(35*Math.PI/180)+.4)],
  ["03.14","03","Gouttières en zinc","m","03.03.05",g=>2*g.w*1.15],
  ["03.15","03","Tuyaux de descente en zinc","p","03.03.06",()=>2],
  ["03.16","03","Solins, abergements et traversées de toiture","fft","03.03.07",()=>1],
- ["04.1a","04","Parement de briques","m²",125,g=>g.Fn,0,f=>f.facade==="Brique"],
+ ["04.1a","04","Parement de briques","m²","04.01.10",g=>g.Fn,0,f=>f.facade==="Brique"],
  ["04.1b","04","Bardage bois, posé","m²","Bardage bois, posé",g=>g.Fn,0,f=>f.facade==="Bardage bois"],
  ["04.1c","04","Parement en moellons","m²","04.01.01",g=>g.Fn,0,f=>f.facade==="Pierre"],
- ["04.1d","04","Enduit sur isolant","m²",110,g=>g.Fn,0,f=>f.facade==="Enduit"],
+ ["04.1d","04","Enduit sur isolant","m²","04.01.11",g=>g.Fn,0,f=>f.facade==="Enduit"],
  ["05.1","05","Fenêtres alu (fixes et ouvrantes)","m²","05.01.01",g=>Math.max(0,g.Bw-6.6-2.4)],
  ["05.2","05","Baie coulissante (terrasse)","m²","05.01.02",()=>6.6],
  ["05.3","05","Porte d'entrée","p","05.02.01",()=>1],
@@ -135,21 +135,21 @@ const GAB=[
  ["09.4","09","Tablettes de fenêtre intérieures","m","09.02.04",g=>g.nb*1.3],
  ["10.1","10","Isolation PU projeté 10 cm (rez)","m²","10.01.01",g=>g.E],
  ["10.2","10","Chape sur plancher chauffant (rez)","m²","10.01.02",g=>g.E*.85],
- ["10.3","10","Carrelage de sol du rez, posé","m²",85,g=>g.E*.85],
- ["10.4","10","Revêtement de sol de l'étage, posé","m²",60,g=>g.E*.85*(g.niv-1)-6*g.sdb],
+ ["10.3","10","Carrelage de sol du rez, posé","m²","10.03.01",g=>g.E*.85],
+ ["10.4","10","Revêtement de sol de l'étage, posé","m²","10.03.02",g=>g.E*.85*(g.niv-1)-6*g.sdb],
  ["10.5","10","Chape des salles d'eau","m²","10.02.03",g=>6*g.sdb],
  ["10.6","10","Étanchéité sous carrelage","m²","10.02.04",g=>12*g.sdb],
- ["10.7","10","Faïence murale des salles d'eau, posée","m²",85,g=>14*g.sdb],
+ ["10.7","10","Faïence murale des salles d'eau, posée","m²","10.03.03",g=>14*g.sdb],
  ["10.8","10","Plinthes","m","10.02.02",g=>g.S*.7],
- ["11.1","11","Portes intérieures","p",550,g=>g.ch+g.sdb+3],
- ["11.2","11","Escalier en bois","fft",6500,g=>g.niv-1],
- ["11.3","11","Cuisine équipée, luminaires compris","fft",15000,()=>1],
+ ["11.1","11","Portes intérieures","p","11.01.10",g=>g.ch+g.sdb+3],
+ ["11.2","11","Escalier en bois","fft","11.01.11",g=>g.niv-1],
+ ["11.3","11","Cuisine équipée, luminaires compris","fft","11.02.20",()=>1],
  ["12.1","12","Peinture murs et plafonds","m²","12.01.01",g=>g.Pm*2.6*g.niv+2*g.cl+g.E*g.niv+2*g.cl*(g.niv-1)],
  ["12.2","12","Peinture des boiseries intérieures","p","12.01.02",g=>g.ch+g.sdb+3],
  ["13.1","13","Garde-corps intérieur (trémie d'escalier)","m","13.01.01",g=>g.niv>1?3:0],
  ["14.1","14","Égouttage enterré (EU/EV et EP séparés)","m","14.01.01",()=>30],
  ["14.2","14","Chambres de visite","p","14.01.02",()=>3],
- ["14.3a","14","Raccordement à l'égout public","fft",3500,()=>1,0,f=>f.epuration!=="Microstation"],
+ ["14.3a","14","Raccordement à l'égout public","fft","14.03.10",()=>1,0,f=>f.epuration!=="Microstation"],
  ["14.3b","14","Microstation d'épuration","p","14.02.01",()=>1,0,f=>f.epuration==="Microstation"],
  ["14.3c","14","Massif de dispersion","fft","14.02.02",()=>1,0,f=>f.epuration==="Microstation"],
  ["14.4","14","Citerne eaux pluviales","p","14.02.03",()=>1],
@@ -170,12 +170,13 @@ const GAB=[
  ["15.20","15","Terrasse : dalle béton armé","m²","OPT.04.03",(g,f)=>num(f.terrasse),0,f=>num(f.terrasse)>0,"Terrasse"],
  ["15.21","15","Terrasse : carrelage extérieur","m²","OPT.04.04",(g,f)=>num(f.terrasse),0,f=>num(f.terrasse)>0,"Terrasse"]];
 
-const FICHE0={surface:124,logements:1,niveaux:2,chambres:3,sdb:1,facade:"Brique",toiture:"Tuiles",epuration:"Égout public",carport:0,terrasse:15,pv:0};
+const MODES=["Entreprise générale","Corps de métier","Corps de métier + finitions soi-même"];
+const FICHE0={mode:"Entreprise générale",surface:124,logements:1,niveaux:2,chambres:3,sdb:1,facade:"Brique",toiture:"Tuiles",epuration:"Égout public",carport:0,terrasse:15,pv:0};
 const ETAT0=()=>({v:2,fiche:Object.assign({},FICHE0),m2:{bas:2300,haut:2500,carport:450,terrasse:180},stade:"m2",
  frais:{terrain:0,droits:12.5,notaire:3000,etudes:6000,hon:6,tva:21},q:{},pu:{},devis:{},offre:null,cree:new Date().toISOString(),maj:null});
 
 /* ---------- état ---------- */
-let EL=null,D={ref:[],met:[],proj:[],pu:{},puSrc:{}},V={vue:"est",q:"",type:"Tous",dossier:"",ferme:{},mod:false};
+let EL=null,D={ref:[],met:[],proj:[],pu:{},puSrc:{},co:{}},V={vue:"est",q:"",type:"Tous",dossier:"",ferme:{},mod:false};
 let S=null;
 function cle(){return"bega_sm2_"+(V.dossier||"type")}
 function brouillon(){try{localStorage.setItem(cle(),JSON.stringify(S));localStorage.setItem("bega_sm2_dos",V.dossier)}catch(_){}}
@@ -186,17 +187,19 @@ function charger(){let s=null;try{s=JSON.parse(localStorage.getItem(cle())||"nul
  s.fiche=Object.assign({},FICHE0,s.fiche);s.m2=Object.assign({},ETAT0().m2,s.m2);s.frais=Object.assign({},ETAT0().frais,s.frais);
  ["q","pu","devis"].forEach(k=>s[k]=s[k]||{});if(!Object.keys(s.pu).length)figer(s);S=s}
 /* prix de la banque au moment T, figés dans l'estimatif */
-function puBanque(ref){if(typeof ref==="number")return{pu:ref,src:"À confirmer"};const r=D.pu[ref];return r!=null?{pu:r,src:D.puSrc[ref]||"Banque"}:{pu:0,src:"Introuvable"}}
-function figer(s){GAB.forEach(l=>{const b=puBanque(l[4]);s.pu[l[0]]={v:b.pu,src:b.src,auto:1}})}
+function puBanque(ref){if(typeof ref==="number")return{pu:ref,src:"À confirmer",c:1,a:0};const r=D.pu[ref],co=D.co[ref]||{};return r!=null?{pu:r,src:D.puSrc[ref]||"Banque",c:co.c||1,a:co.a||0}:{pu:0,src:"Introuvable",c:1,a:0}}
+function figer(s){GAB.forEach(l=>{const b=puBanque(l[4]);s.pu[l[0]]={v:b.pu,src:b.src,c:b.c,a:b.a,auto:1}})}
 
 /* ---------- calculs ---------- */
 function lignes(){const f=S.fiche,g=geo(f),n=Math.max(1,Math.round(num(f.logements)||1));
  return GAB.filter(l=>!l[7]||l[7](f)).map(l=>{const k=l[0],auto=Math.max(0,(l[5](g,f)||0)*(l[6]==="ch"?1:n)),qo=S.q[k],q=qo!=null&&qo!==""?num(qo):auto;
-  const pz=S.pu[k]||(()=>{const b=puBanque(l[4]);return{v:b.pu,src:b.src,auto:1}})();
-  return{k,lot:l[1],nom:l[2],u:l[3],q,auto,qMod:qo!=null&&qo!=="",pu:num(pz.v),src:pz.src,puMod:!pz.auto,tot:q*num(pz.v),grp:l[8]||""}}).filter(x=>x.auto>0||x.qMod)}
+  const pz=S.pu[k]||(()=>{const b=puBanque(l[4]);return{v:b.pu,src:b.src,c:b.c,a:b.a,auto:1}})();
+  if(pz.c==null){const b=puBanque(l[4]);pz.c=b.c;pz.a=b.a}
+  const pu=num(pz.v),c=num(pz.c)||1,a=num(pz.a)||c,mi=MODES.indexOf(f.mode),fa=mi===1?c:mi===2?a:1;
+  return{k,lot:l[1],nom:l[2],u:l[3],q,auto,qMod:qo!=null&&qo!=="",pu,puR:pu*fa,src:pz.src,puMod:!pz.auto,tEG:q*pu,tCM:q*pu*c,tAU:q*pu*a,tot:q*pu*fa,grp:l[8]||""}}).filter(x=>x.auto>0||x.qMod)}
 function calc(){const f=S.fiche,n=Math.max(1,Math.round(num(f.logements)||1)),surf=num(f.surface)*n,L=lignes();
- const lots=LOTS.map(([c,nom])=>{const ls=L.filter(x=>x.lot===c),met=ls.reduce((a,x)=>a+x.tot,0),dv=S.devis[c];
-  const dvm=dv&&num(dv.montant)>0?num(dv.montant):null;return{c,nom,ls,met,dv:dvm!=null?dv:null,tot:dvm!=null?dvm:met}}).filter(x=>x.ls.length||x.dv);
+ const lots=LOTS.map(([c,nom])=>{const ls=L.filter(x=>x.lot===c),met=ls.reduce((a,x)=>a+x.tot,0),sm=k=>ls.reduce((a,x)=>a+x[k],0),dv=S.devis[c];
+  const dvm=dv&&num(dv.montant)>0?num(dv.montant):null;return{c,nom,ls,met,eg:sm("tEG"),cm:sm("tCM"),au:sm("tAU"),dv:dvm!=null?dv:null,tot:dvm!=null?dvm:met}}).filter(x=>x.ls.length||x.dv);
  const metre=lots.reduce((a,x)=>a+x.tot,0),annexe=L.filter(x=>x.grp&&!(S.devis[x.lot]&&num(S.devis[x.lot].montant)>0)).reduce((a,x)=>a+x.tot,0),m=S.m2,ext=num(f.carport)*n*num(m.carport)+num(f.terrasse)*n*num(m.terrasse);
  const bas=num(m.bas)*surf+ext,haut=Math.max(num(m.haut),num(m.bas))*surf+ext;
  const fr=S.frais,terr=num(fr.terrain)*(1+num(fr.droits)/100)+(num(fr.terrain)?num(fr.notaire):0);
@@ -303,7 +306,7 @@ function redessinerEchelle(){const box=EL.querySelector("[data-tl]").closest(".s
 function fiche(){const f=S.fiche,i=(k,l,o)=>`<label>${l}<input data-f="${k}" inputmode="decimal" value="${esc(f[k])}"${o||""}></label>`,
  s=(k,l,ops)=>`<label>${l}<select data-f="${k}">${ops.map(o=>`<option ${f[k]===o?"selected":""}>${o}</option>`).join("")}</select></label>`;
  return`<div class="sm-box"><div class="sm-h"><h2>Le projet</h2><small>Maison seule : carport, terrasse et options à part</small></div><div class="sm-fiche">
- ${i("surface","m² bruts par logement")}${i("logements","Logements")}${i("niveaux","Niveaux")}${i("chambres","Chambres")}${i("sdb","Salles de bain")}
+ ${s("mode","Qui exécute",MODES)}${i("surface","m² bruts par logement")}${i("logements","Logements")}${i("niveaux","Niveaux")}${i("chambres","Chambres")}${i("sdb","Salles de bain")}
  ${s("facade","Façade",["Brique","Enduit","Bardage bois","Pierre"])}${s("toiture","Toiture",["Tuiles","Ardoises"])}${s("epuration","Eaux usées",["Égout public","Microstation"])}
  ${i("carport","Carport, m² par logement")}${i("terrasse","Terrasse, m² par logement")}${i("pv","Photovoltaïque, kWc")}</div></div>`}
 
@@ -311,7 +314,7 @@ function fiche(){const f=S.fiche,i=(k,l,o)=>`<label>${l}<input data-f="${k}" inp
 function tri(c){const st=S.stade,k=(id,lab,val,sub)=>`<button class="sm-k ${st===id?"on":""}" data-st="${id}"><small>${lab}</small><b>${val}</b><span class="st">${st===id?"● Stade en cours":"○ passer à ce stade"}</span>${sub?`<small>${sub}</small>`:""}</button>`;
  return`<div class="sm-tri">
  ${k("m2","Au m²",`${eur(c.bas)}${c.haut>c.bas?" – "+eur(c.haut).replace(" €","")+" €":""}`,`${nf(num(S.m2.bas),0)}${num(S.m2.haut)>num(S.m2.bas)?" – "+nf(num(S.m2.haut),0):""} €/m² × ${nf(c.surf,0)} m²`)}
- ${k("lots","Par lot",eur(c.metre),`${c.lots.length} lots${c.nDevis?` · ${c.nDevis} sur devis`:""}`)}
+ ${k("lots","Par lot",eur(c.metre),`${esc(c.f.mode)}${c.nDevis?` · ${c.nDevis} lot${c.nDevis>1?"s":""} sur devis`:""}`)}
  ${k("metre","Métré détaillé",eur(c.metre),`${c.L.length} postes · ${nf(c.m2met,0)} €/m²`)}</div>`}
 
 function stadeM2(c){const f=c.f,m=S.m2,fr=S.frais,n=c.n,O=S.offre,R=c.haut>c.bas,v=(a,b)=>R?`${eur(a)} – ${eur(b)}`:eur(a);
@@ -333,14 +336,15 @@ function stadeM2(c){const f=c.f,m=S.m2,fr=S.frais,n=c.n,O=S.offre,R=c.haut>c.bas
  <div class="sm-tb"><table><thead><tr><th></th><th>Estimatif BEGA</th>${O?`<th>${esc(O.nom||"Offre reçue")} <span class="sm-chip ia">via Claude</span></th>`:""}</tr></thead><tbody>${rows.join("")}</tbody></table></div>
  ${O?`<p class="sm-note">${esc(O.note||"")} <button class="btn" data-offx style="padding:3px 10px;font-size:12px">Retirer la colonne</button></p>`:""}</div>`}
 
-function stadeLots(c){const mx=Math.max(1,...c.lots.map(x=>x.tot));
- return`<div class="sm-box" id="sm-lots"><div class="sm-h"><h2>2 · Par lot</h2><small>Le métré détaillé regroupé ; un devis reçu remplace le montant du lot</small></div>
- <div class="sm-tb"><table><thead><tr><th>Lot</th><th>Métré</th><th class="l">Devis reçu</th><th>Retenu</th><th>€/m²</th><th class="hm">Part</th></tr></thead><tbody>
- ${c.lots.map(l=>{const d=S.devis[l.c]||{};return`<tr><td><span class="c">${l.c}</span> ${esc(l.nom)}</td><td class="v">${eur(l.met)}</td>
+function stadeLots(c){const mx=Math.max(1,...c.lots.map(x=>x.tot)),mi=MODES.indexOf(c.f.mode),th=(i,l)=>`<th style="${mi===i?"color:#151613;font-weight:600":""}">${l}</th>`,td=(i,v)=>`<td class="v" style="${mi===i?"font-weight:600":"color:var(--mut)"}">${eur(v)}</td>`,S3=k=>c.lots.reduce((a,x)=>a+x[k],0);
+ return`<div class="sm-box" id="sm-lots"><div class="sm-h"><h2>2 · Par lot</h2><small>Le métré regroupé, selon qui exécute ; un devis reçu remplace le montant du lot</small></div>
+ <div class="sm-tb"><table><thead><tr><th>Lot</th>${th(0,"Entreprise générale")}${th(1,"Corps de métier")}${th(2,"Finitions soi-même")}<th class="l">Devis reçu</th><th>Retenu</th><th>€/m²</th><th class="hm">Part</th></tr></thead><tbody>
+ ${c.lots.map(l=>{const d=S.devis[l.c]||{};return`<tr><td><span class="c">${l.c}</span> ${esc(l.nom)}</td>${td(0,l.eg)}${td(1,l.cm)}${td(2,l.au)}
   <td><input class="sm-i t" data-dvn="${l.c}" placeholder="Entreprise" value="${esc(d.ent||"")}"> <input class="sm-i w" data-dvm="${l.c}" inputmode="decimal" placeholder="Montant HTVA" value="${esc(d.montant||"")}">${l.dv?` <span class="c">${l.tot>l.met?"+":""}${eur(l.tot-l.met)}</span>`:""}</td>
   <td class="v">${eur(l.tot)}${l.dv?'<span class="sm-chip dv">devis</span>':""}</td><td class="v">${nf(l.tot/c.surf,0)}</td>
   <td class="hm"><span class="sm-bar" style="width:${Math.round(l.tot/mx*90)}px;background:${l.dv?(C.facture||"#4D6553"):"#C8CBC2"}"></span> <span class="c">${nf(l.tot/c.metre*100,0)} %</span></td></tr>`}).join("")}
- <tr class="tot"><td>Total HTVA</td><td class="v">${eur(c.lots.reduce((a,x)=>a+x.met,0))}</td><td></td><td class="v">${eur(c.metre)}</td><td class="v">${nf(c.metre/c.surf,0)}</td><td class="hm"></td></tr></tbody></table></div></div>`}
+ <tr class="tot"><td>Total HTVA</td>${td(0,S3("eg"))}${td(1,S3("cm"))}${td(2,S3("au"))}<td></td><td class="v">${eur(c.metre)}</td><td class="v">${nf(c.metre/c.surf,0)}</td><td class="hm"></td></tr>
+ <tr><td class="c">€/m²</td><td class="v c">${nf(S3("eg")/c.surf,0)}</td><td class="v c">${nf(S3("cm")/c.surf,0)}</td><td class="v c">${nf(S3("au")/c.surf,0)}</td><td colspan="4" class="c">Corps de métier : la coordination se paie en honoraires (+1 % chez BEGA) ou par le client lui-même.</td></tr></tbody></table></div></div>`}
 
 function stadeMetre(c){const ch=x=>x.src==="À confirmer"?'<span class="sm-chip cf">à confirmer</span>':x.puMod?'<span class="sm-chip md">modifié</span>':"";
  let h="";c.lots.forEach(l=>{const fe=V.ferme[l.c];
@@ -349,9 +353,9 @@ function stadeMetre(c){const ch=x=>x.src==="À confirmer"?'<span class="sm-chip 
   l.ls.forEach(x=>{if(x.grp!==g){g=x.grp;if(g)h+=`<tr class="grp"><td colspan="6">${esc(g)}</td></tr>`}
    h+=`<tr class="${l.dv?"off":""}"><td>${esc(x.nom)}${ch(x)}<small>${esc(x.src==="À confirmer"?"Repère à confirmer, pas encore dans la banque":x.src)}</small></td><td class="c">${esc(x.u)}</td>
    <td class="v"><input class="sm-i" data-q="${x.k}" inputmode="decimal" value="${nf(x.q,x.u==="p"||x.u==="fft"?0:1)}" style="${x.qMod?"font-weight:600":"color:var(--mut)"}" title="${x.qMod?"Quantité saisie · potentielle : "+nf(x.auto):"Quantité potentielle, calculée depuis la fiche"}"></td>
-   <td class="v"><input class="sm-i" data-pu="${x.k}" inputmode="decimal" value="${nf(x.pu,2)}"></td><td class="v"></td><td class="v">${eur(x.tot)}</td></tr>`})});
+   <td class="v"><input class="sm-i" data-pu="${x.k}" inputmode="decimal" value="${nf(x.pu,2)}" title="Prix entreprise générale"></td><td class="v c">${x.puR!==x.pu?eur(x.puR):""}</td><td class="v">${eur(x.tot)}</td></tr>`})});
  return`<div class="sm-box" id="sm-metre"><div class="sm-h"><h2>3 · Métré détaillé</h2><small>Quantités potentielles en gris, calculées depuis la fiche ; ce que tu saisis passe en noir</small></div>
- <div class="sm-tb"><table><thead><tr><th class="l">Poste</th><th class="l">U</th><th>Quantité</th><th>PU HTVA</th><th></th><th>Total</th></tr></thead><tbody>${h}
+ <div class="sm-tb"><table><thead><tr><th class="l">Poste</th><th class="l">U</th><th>Quantité</th><th>PU entreprise</th><th>PU retenu</th><th>Total</th></tr></thead><tbody>${h}
  <tr class="tot"><td colspan="5">Total métré HTVA${c.nDevis?" (lots sur devis compris)":""}</td><td class="v">${eur(c.metre)}</td></tr></tbody></table></div>
  <div class="sm-actions" style="margin-top:10px"><button class="btn" data-qraz>Revenir aux quantités potentielles</button><button class="btn" data-puraz>Reprendre les prix de la banque</button><span class="sm-note" style="margin:0">Prix figés le ${fDate(S.cree)} · métré de base : Evens 25.43</span></div></div>`}
 
@@ -452,7 +456,7 @@ B.page(PID,{charger:async(el)=>{EL=el;css();
  D.proj=PR.map(p=>({id:p.id,code:p.fields[P.code]||"",nom:p.fields[P.nom]||"",est:p.fields[FEST]||""})).filter(p=>p.code&&!/^OP/i.test(p.code)).sort((a,b)=>b.code.localeCompare(a.code));
  D.dos={};PR.forEach(p=>D.dos[p.id]=(p.fields[P.code]||"")+" "+(p.fields[P.nom]||""));
  D.ref=R.filter(r=>!(r.fields[F.dossier]||[]).length);D.met=R.filter(r=>(r.fields[F.dossier]||[]).length);
- D.pu={};D.puSrc={};D.ref.forEach(r=>{const f=r.fields,v=num(f[F.pu]);if(f[F.code]){D.pu[f[F.code]]=v;D.puSrc[f[F.code]]=f[F.src]||"Banque"}if(f[F.nom]&&D.pu[f[F.nom]]==null){D.pu[f[F.nom]]=v;D.puSrc[f[F.nom]]=f[F.src]||"Banque"}});
+ D.pu={};D.puSrc={};D.ref.forEach(r=>{const f=r.fields,v=num(f[F.pu]);const co={c:num(f[F.cc])||1,a:num(f[F.ca])||0};if(f[F.code]){D.pu[f[F.code]]=v;D.puSrc[f[F.code]]=f[F.src]||"Banque";D.co[f[F.code]]=co}if(f[F.nom]&&D.pu[f[F.nom]]==null){D.pu[f[F.nom]]=v;D.puSrc[f[F.nom]]=f[F.src]||"Banque";D.co[f[F.nom]]=co}});
  if(!S){try{V.dossier=localStorage.getItem("bega_sm2_dos")||""}catch(_){}if(V.dossier&&!D.proj.some(p=>p.code===V.dossier))V.dossier="";charger()}
  draw()}});
 })();
