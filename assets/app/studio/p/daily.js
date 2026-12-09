@@ -13,7 +13,7 @@ const CH=KC.heloise,CB=KC.benjamin,CR=KC.alerte,CG=KC.facture,CM=KC.tva;
 const esc=B.esc,sel=B.sel;
 
 /* ---------- état de la page (gardé d'un rechargement à l'autre) ---------- */
-const LS="bega_daily_ui";let UI={vue:"projet",qui:"a",dos:"c",plies:[],ouverts:[]};
+const LS="bega_daily_ui";let UI={vue:"projet",qui:"a",mode:"c",plies:[],ouverts:[]};
 try{Object.assign(UI,JSON.parse(localStorage.getItem(LS)||"{}"))}catch(_){}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(UI))}catch(_){}};
 const MOB=()=>innerWidth<700&&!/^bk:/.test("");
@@ -103,12 +103,12 @@ function render(){if(!S||!EL)return;UI.vue="projet";
  let h=`<div class="ph qph"><h1>Projets</h1>
  <div class="dl-bar qbar tris">
   <div class="seg" role="group" aria-label="Vue">${[["projet","Descriptif"],["planning","Échéancier"],["constellation","Constellation"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
-  <div class="seg" role="group" aria-label="Dossiers">${[["c","En cours"],["p","Potentiels"]].map(([k,l])=>`<button data-act="dos" data-v="${k}" aria-pressed="${UI.dos===k}">${l} <span class="dl-n">${S.projets.filter(d=>actif(d)&&(k==="p")===isPot(d)).length}</span></button>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Affichage">${[["c","Condensé"],["d","Détaillé"]].map(([k,l])=>`<button data-act="mode" data-v="${k}" aria-pressed="${UI.mode===k}">${l}</button>`).join("")}</div>
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
  h+=UI.vue==="personne"?byPerson(mine):byProject(all);
  h+=recentHTML(mine);
- if(UI.vue==="projet"&&UI.dos!=="p")h+=archivedHTML();
+ if(UI.vue==="projet")h+=archivedHTML();
  const y=window.scrollY;EL.innerHTML=h;window.scrollTo(0,y);
  fitAll();
 }
@@ -133,39 +133,37 @@ function listHTML(tasks,add,o){const key=t=>t.pour||"9999-12-31";
 // le petit + discret au bas de chaque liste : on écrit, Entrée, la tâche est créée dans ce dossier
 const addRow=a=>`<div class="dl-add"><span aria-hidden="true">+</span><input type="text" placeholder="Ajouter une tâche" enterkeyhint="done" data-add="${esc(a.key)}" data-proj="${esc(a.proj||"")}" data-bloc="${esc(a.bloc||"")}" aria-label="Nouvelle tâche${a.name?" pour "+esc(a.name):""}"></div>`;
 
-/* vue par projet */
+/* vue Descriptif : les dossiers en cours posés comme des fiches sur une table (les potentiels vivent dans Échéancier et Constellation).
+   Condensé : chaque fiche fermée, résumé des tâches ; un clic l'ouvre en pleine largeur. Détaillé : toutes ouvertes.
+   Héloïse / Benjamin : seules ses fiches, ouvertes d'office sur ses tâches. */
 function byProject(all){const T=today();
- const ds=S.projets.filter(d=>actif(d)&&(UI.dos==="p")===isPot(d))
+ const ds=S.projets.filter(d=>actif(d)&&!isPot(d))
   .sort((a,b)=>{const ka=codeKey(a.code),kb=codeKey(b.code);return(ka[0]-kb[0])||(ka[1]-kb[1])||a.code.localeCompare(b.code)});
  const forP=id=>all.filter(t=>t.dossier.includes(id)&&match(t));
- // un dossier « vit » s'il a une tâche ouverte, ou une étape engagée en cours (ou qui démarre dans la semaine) : il s'affiche ouvert, avec son +
  const wk=plusDays(7),vit=d=>forP(d.id).some(t=>!t.fait)||S.etapes.some(e=>e.projet.includes(d.id)&&["Engagé","À facturer"].includes(e.statut)&&(e.debut||e.date||"9999")<=wk&&(e.fin||e.date||"0000")>=T);
  const mien=d=>UI.qui==="h"?/^h/i.test(d.gest):UI.qui==="b"?/^b/i.test(d.gest):true;
  const shown=UI.qui==="a"?ds:ds.filter(d=>forP(d.id).some(t=>!t.fait)||(mien(d)&&vit(d)));
- let h="";
- if(!ds.length)h+=`<p class="empty">${UI.dos==="p"?"Aucun dossier potentiel.":"Aucun dossier en cours dans Projets."}</p>`;
- else if(!shown.length)h+=`<p class="empty">Aucune tâche ouverte pour ${UI.qui==="h"?"Héloïse":"Benjamin"} dans les dossiers.</p>`;
- const busy=shown.filter(d=>forP(d.id).some(t=>visible(t))||vit(d)),calm=ds.filter(d=>!busy.includes(d));
- const blk=d=>{const ph=phasesOf(d.id),et=etatOf(d,ph),tk=forP(d.id),title=titleOf(d),gc=gestColor(d.gest);
-  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche<span>ce que voit le client</span></button>${S.soum[d.id]?`<button class="dl-fiche" data-act="soum" data-pid="${d.id}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Soumission<span>${S.soum[d.id].n} entreprise${S.soum[d.id].n>1?"s":""}</span></button>`:""}`;
-  return block("p:"+d.id,title,
+ if(!ds.length)return`<p class="empty">Aucun dossier en cours.</p>`;
+ if(!shown.length)return`<p class="empty">Aucune tâche ouverte pour ${UI.qui==="h"?"Héloïse":"Benjamin"} dans les dossiers.</p>`;
+ const tile=d=>{const ph=phasesOf(d.id),et=etatOf(d,ph),tk=forP(d.id),title=titleOf(d),gc=gestColor(d.gest);
+  const side=`${etatHTML(et)}${timeline(ph,title)}${billing(billsOf(d.id),"fb:"+d.id)}<div class="dl-btns"><button class="dl-fiche" data-act="fiche" data-pid="${d.id}" aria-pressed="${FICHE===d.id}"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></svg>Fiche</button>${S.soum[d.id]?`<button class="dl-fiche" data-act="soum" data-pid="${d.id}"><svg viewBox="0 0 24 24"><path d="M4 5h16l-6 7.5V19l-4-2v-4.5z"/></svg>Soumission<span>${S.soum[d.id].n}</span></button>`:""}</div>`;
+  return block("t:"+d.id,title,
    [d.gest?`<span class="dl-g" style="--gc:${gc||"#8C8F86"}">${esc(d.gest)}</span>`:"",d.statut?`<span>${esc(d.statut)}</span>`:""].filter(Boolean).join(""),side,tk,{key:"p:"+d.id,proj:d.id,name:title},gc)};
- h+=busy.map(blk).join("");
- if(calm.length){const op=isOpen("calm");
-  h+=`<h2 class="sec dl-bk"><button data-act="open" data-k="calm" aria-expanded="${op}"><svg class="dl-chev${op?"":" r"}" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>Dossiers sans tâche ouverte</button><span class="n">${calm.length}</span><span class="dl-arch-sum">${esc(calm.map(titleOf).slice(0,6).join(" · "))}${calm.length>6?" …":""}</span></h2>`+(op?calm.map(blk).join(""):"")}
- // Administratif : tâches sans dossier, en sous-blocs
- if(UI.dos==="p")return h;
+ let h=`<div class="dl-grid">${shown.map(tile).join("")}`;
+ // Administratif : tâches sans dossier, en sous-blocs, comme une fiche de plus
  const hors=all.filter(t=>!t.dossier.length&&match(t));
  const groups=ADMIN_BLOCS.map(b=>[b,hors.filter(t=>t.bloc===b)]);const div=hors.filter(t=>!ADMIN_BLOCS.includes(t.bloc));if(div.length)groups.push(["Divers",div]);
  const adm=groups.map(([n,l])=>`<div class="dl-sub"><div class="dl-subh">${esc(n)} <span>${l.filter(t=>!t.fait).length}</span></div>${listHTML(l,{key:"a:"+n,bloc:n==="Divers"?"":n,name:"administratif, "+n})}</div>`).join("");
- h+=block("admin","Administratif",`<span>logiciels & IA · gestion & compta · vie du studio</span>`,"",hors,null,"",adm);
- return h}
-function block(k,title,meta,side,tasks,add,gc,custom){const T=today(),fold=isFold(k);
+ h+=block("t:admin","Administratif",`<span>logiciels & IA · gestion & compta · vie du studio</span>`,"",hors,null,"",adm);
+ return h+`</div>`}
+// une fiche est-elle ouverte ? Détaillé : oui ; Héloïse/Benjamin : oui s'il y a ses tâches ; sinon fermée — un clic inverse, gardé sur l'appareil
+function ouverte(k,tasks){const auto=UI.mode==="d"||(UI.qui!=="a"&&tasks.some(t=>!t.fait));return auto?!UI.plies.includes(k):UI.ouverts.includes(k)}
+function block(k,title,meta,side,tasks,add,gc,custom){const T=today(),fold=!ouverte(k,tasks);
  const op=tasks.filter(t=>!t.fait),late=op.filter(t=>t.pour&&t.pour<T).length,next=op.map(t=>t.pour).filter(Boolean).sort()[0];
  const sum=op.length?`${pl(op.length,"tâche")}${next?` · prochaine le ${sd(next)}`:""}`:"aucune tâche";
  return `<section class="card dl-blk${fold?" fold":""}${FICHE&&k==="p:"+FICHE?" sel":""}"${gc?` style="--gc:${gc}"`:""} aria-label="${esc(title)}">${gc?`<div class="dl-band"></div>`:""}
- <div class="dl-side"><button class="dl-hd" data-act="fold" data-k="${esc(k)}" aria-expanded="${!fold}"><div><b>${esc(title).replace(/_/g,"_<wbr>")}</b><div class="dl-meta">${meta}</div></div><svg class="dl-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${side}</div>
- <div class="dl-main">${fold?`<button class="dl-sum${late?" late":""}" data-act="fold" data-k="${esc(k)}">${sum}${late?` · ${late} en retard`:""}</button>`:custom||listHTML(tasks,add)}</div></section>`}
+ <div class="dl-side"><button class="dl-hd" data-act="tile" data-k="${esc(k)}" data-o="${!fold}" aria-expanded="${!fold}"><div><b>${esc(title).replace(/_/g,"_<wbr>")}</b><div class="dl-meta">${meta}</div></div><svg class="dl-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${side}</div>
+ <div class="dl-main">${fold?`<button class="dl-sum${late?" late":""}" data-act="tile" data-k="${esc(k)}" data-o="false">${sum}${late?` · ${late} en retard`:""}</button>`:custom||listHTML(tasks,add)}</div></section>`}
 function etatHTML(e){const c=etatColor(e.w);return`<div class="dl-etat" title="${esc(e.why)}"><i style="background:${c}"></i><b style="color:${c}">${esc(e.w)}</b><span>· ${esc(e.why)}</span></div>`}
 function timeline(ph,title){if(!ph.length)return"";const T=today(),t=dayNum(T);
  return `<button class="dl-tl" data-act="gantt" aria-label="Planning de ${esc(title)} : ouvrir le planning">${ph.map((x,i)=>{
@@ -247,7 +245,8 @@ function wire(el){
   if(act!=="del"&&confirmDel){confirmDel=null;const c=el.querySelector(".dl-del.c");if(c){c.textContent="×";c.classList.remove("c")}}
   if(act==="vue"){if(b.dataset.v==="planning"||b.dataset.v==="constellation"){BEGA.go(b.dataset.v);return}UI.vue="projet";save();render()}
   else if(act==="qui"){UI.qui=b.dataset.v;save();render()}
-  else if(act==="dos"){UI.dos=b.dataset.v;save();render()}
+  else if(act==="mode"){UI.mode=b.dataset.v;UI.plies=UI.plies.filter(k=>!k.startsWith("t:"));UI.ouverts=UI.ouverts.filter(k=>!k.startsWith("t:"));save();render()}
+  else if(act==="tile"){const k=b.dataset.k,o=b.dataset.o==="true";UI.plies=UI.plies.filter(x=>x!==k);UI.ouverts=UI.ouverts.filter(x=>x!==k);if(o)UI.plies.push(k);else UI.ouverts.push(k);save();render()}
   else if(act==="soum"){B.soumId=b.dataset.pid;try{localStorage.setItem("bega_soum",b.dataset.pid)}catch(_){}const sp=document.getElementById("p-soumission");if(sp)delete sp.dataset.ok;B.go("soumission")}
   else if(act==="fiche"){const id=b.dataset.pid;if(FICHE===id&&!document.getElementById("pan").hidden){B.closePanel();return}ouvrirFiche(id)}
   else if(act==="fold"){const k=b.dataset.k;if(innerWidth<700&&!k.startsWith("bk:"))tog("ouverts","m:"+k);else tog("plies",k);render()}
@@ -485,6 +484,14 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-fiche+.dl-fiche{margin-top:8px}
 #p-daily .dl-fiche:hover{background:#FAFAF7}
 #p-daily .dl-fiche[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 2px rgba(227,185,21,.35)}
+#p-daily .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;grid-auto-flow:row dense;align-items:start}
+#p-daily .dl-grid>.dl-blk{margin:0!important;height:100%}
+#p-daily .dl-grid>.dl-blk.fold{grid-template-columns:1fr!important}
+#p-daily .dl-grid>.dl-blk.fold .dl-side{border-right:0!important;border-bottom:1px solid rgba(21,22,19,.08)}
+#p-daily .dl-grid>.dl-blk.fold .dl-sum{padding:12px 16px;height:auto}
+#p-daily .dl-grid>.dl-blk:not(.fold){grid-column:1/-1;height:auto}
+#p-daily .dl-btns{display:flex;gap:8px;margin-top:12px}
+#p-daily .dl-btns .dl-fiche{margin-top:0!important;width:auto;flex:1}
 #p-daily .dl-blk.sel{border-color:var(--y)!important;box-shadow:0 0 0 2px rgba(227,185,21,.3)!important}
 .fi{padding:0 0 30px;font-size:14px}
 .fi-top{display:flex;gap:14px;align-items:center;padding:16px 18px 6px}
