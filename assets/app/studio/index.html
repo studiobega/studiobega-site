@@ -1056,7 +1056,7 @@ async function cmStyle(){ // fond « Encre » : papier blanc, routes en gris, l'
   {id:"forets",type:"fill",source:"o","source-layer":"landcover",filter:["==",["get","class"],"wood"],paint:{"fill-color":"#F1F1EC"}},
   {id:"bati",type:"fill",source:"o","source-layer":"landuse",filter:["in",["get","class"],["literal",["residential","commercial","industrial"]]],paint:{"fill-color":"#EEEEEA"}},
   {id:"eau",type:"fill",source:"o","source-layer":"water",paint:{"fill-color":"#BFD3E0"}},
-  {id:"rivieres",type:"line",source:"o","source-layer":"waterway",paint:{"line-color":"#6F9BBA","line-width":["match",["get","class"],"river",["interpolate",["linear"],["zoom"],9,1.4,13,3],["interpolate",["linear"],["zoom"],9,.5,13,1.1]]}},
+  {id:"rivieres",type:"line",source:"o","source-layer":"waterway",paint:{"line-color":"#6F9BBA","line-width":["interpolate",["linear"],["zoom"],9,["match",["get","class"],"river",1.4,.5],13,["match",["get","class"],"river",3,1.1]]}},
   R("chemins",["path","track"],"#D2D2CD",.5,12),R("petites",["minor","service"],"#B4B4AF",.6,10),
   R("routes",["secondary","tertiary"],"#8C8C87",.9),R("axes",["motorway","trunk","primary"],"#5F5F5A",1.4),
   {id:"lieux",type:"symbol",source:"o","source-layer":"place",filter:["in",["get","class"],["literal",["town","village","city"]]],layout:{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["match",["get","class"],"village",11,13]},paint:{"text-color":"#5A5A56","text-halo-color":"rgba(255,255,255,.95)","text-halo-width":1.5}}]}}
