@@ -412,7 +412,7 @@ h2.sec{margin:22px 0 10px}
 .ac-src{position:absolute;left:10px;top:10px;z-index:1;font-size:12px;font-weight:600;border-radius:6px;padding:3px 9px}
 .ac-d{font-size:13px!important}.ac-d b{font-size:17px;margin-right:2px}
 .ac-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
-/* Café : carte vivante en fond (Hotton au centre, de Barvaux à Marche) — pluie RainViewer, nuages Open-Meteo, trafic TomTom si clé */
+/* Café : carte vivante en fond (Hotton au centre, de Barvaux à Marche) — pluie RainViewer, nuages Open-Meteo */
 #cafe-map{position:fixed;inset:0 0 auto 0;height:82vh;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
 #cafe-map.on{opacity:1}
 #cafe-map .maplibregl-map,#cafe-map canvas{position:absolute!important;inset:0}
@@ -1012,7 +1012,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09s";
+const VERSION="2026-12-09t";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1049,9 +1049,7 @@ function wxIcon(c){const sun='<circle cx="22" cy="20" r="9" fill="#E3B915"/>',cl
  return `<svg viewBox="0 0 60 60" width="64" height="64" aria-hidden="true">${g}</svg>`}
 /* ---------- CAFÉ : la carte vivante en fond ----------
    Fond OpenFreeMap (adouci), pluie observée RainViewer (2 dernières heures en boucle, zoom 7 max : volontairement flou),
-   nuages stylisés : couverture nuageuse Open-Meteo sur une grille autour de Hotton, poussés par le vent réel.
-   Trafic : tuiles TomTom « flow » dès qu'une clé est posée dans TOMTOM. */
-const TOMTOM="";
+   nuages stylisés : couverture nuageuse Open-Meteo sur une grille autour de Hotton, poussés par le vent réel. Pas de trafic (abandonné le 9 déc. 2026). */
 const CM={el:null,map:null,raf:0,on:false,ready:false};
 function chargeLib(){if(window.maplibregl)return Promise.resolve();return new Promise((ok,ko)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css";document.head.appendChild(l);const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
 function cafeMap(show){
@@ -1060,7 +1058,7 @@ function cafeMap(show){
  if(!show){cancelAnimationFrame(CM.raf);CM.raf=0;return}
  if(CM.el){if(CM.ready){cmBoucle();if(Date.now()-(CM.at||0)>10*60e3)cmDonnees()}return}
  CM.el=document.createElement("div");CM.el.id="cafe-map";CM.el.setAttribute("aria-hidden","true");
- CM.el.innerHTML=`<div class="cm-gl"></div><canvas class="cm-nu"></canvas><div class="cm-voile"></div><i class="cm-pt" hidden><b>Hotton</b></i><div class="cm-src"><a href="https://www.rainviewer.com" target="_blank" rel="noopener">Pluie RainViewer</a> · Nuages Open-Meteo${TOMTOM?" · Trafic TomTom":""} · © OpenStreetMap</div>`;
+ CM.el.innerHTML=`<div class="cm-gl"></div><canvas class="cm-nu"></canvas><div class="cm-voile"></div><i class="cm-pt" hidden><b>Hotton</b></i><div class="cm-src"><a href="https://www.rainviewer.com" target="_blank" rel="noopener">Pluie RainViewer</a> · Nuages Open-Meteo · © OpenStreetMap</div>`;
  document.body.prepend(CM.el);
  chargeLib().then(cmInit).catch(()=>{});
 }
@@ -1083,8 +1081,6 @@ async function cmInit(){
   cmCadre();
   // les grands axes, un rien plus marqués : N86, N63, N4, N833…
   
-  if(TOMTOM){m.addSource("cm-trafic",{type:"raster",tiles:[`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${TOMTOM}&tileSize=256`],tileSize:256});
-   m.addLayer({id:"cm-trafic",type:"raster",source:"cm-trafic",paint:{"raster-opacity":.75,"raster-fade-duration":0}})}
   // le point BEGA sur Hotton
   CM.ready=true;if(CM.on)CM.el.classList.add("on");cmDonnees();cmBoucle()});
  window.addEventListener("resize",()=>{if(!CM.map)return;CM.map.resize();cmCadre();cmTaille()});

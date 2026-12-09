@@ -3,7 +3,7 @@
    (moyenne des dates prévues des étapes non facturées, pondérée par leur montant).
    Taille = honoraires · vert plein = signé · verre clair = potentiel (densité = chance) · arc jaune = part facturée.
    Les dossiers terminés (tout facturé, Terminé) et archivés ne sont pas dedans. Numéro de dossier sur chaque bulle,
-   la bulle touchée gonfle (façon Apple Music) et affiche nom + montant, les autres s'écartent ; second toucher = fiche.
+   la bulle touchée gonfle par-dessus les autres et affiche nom + montant ; second toucher = fiche.
    Couleur = phase du dossier (vert de plus en plus profond), potentiels en bleu doux. La scène prend toute la fenêtre. */
 (()=>{const B=window.BEGA;
 const TE="tblG01HrZe3MMSw7N",TP="tbl8SvCW4xtd7LtuT";
@@ -88,55 +88,60 @@ function draw(){
 }
 
 let SEL=null;
+/* Mise en page (refaite le 9 déc. 2026 après « c'est une catastrophe ») :
+   chaque bulle est posée EXACTEMENT à sa date (x), puis empilée au plus près de la ligne médiane sans jamais en toucher une autre
+   (essaim déterministe, les plus grosses d'abord). Si tout ne tient pas en hauteur, toutes les bulles rétrécissent ensemble.
+   Aucun texte hors d'une bulle, aucun trait entre bulles, aucune dérive : la date se lit. Survol / toucher = la bulle gonfle par-dessus. */
+function placer(L,x,AX,r0,rmax,k,mob){const GAP=mob?4:6,top=10,bot=AX-10,mid=(top+bot)/2;
+ for(let f=1,tries=0;tries<14;tries++,f*=.9){const put=[];let ok=true;
+  const ord=[...L].sort((u,v)=>v._r-u._r);
+  for(const p of ord){const r=Math.max(mob?11:13,p._r*f),cx=Math.max(r+6,Math.min(W-6-r,x(p.g)));let y=null;
+   for(let d=0;d<=(bot-top)/2;d+=2){for(const cy of d?[mid-d,mid+d]:[mid]){if(cy-r<top||cy+r>bot)continue;
+     if(put.every(q=>Math.hypot(q.x-cx,q.y-cy)>=q.r+r+GAP)){y=cy;break}}if(y!=null)break}
+   if(y==null){ok=false;break}put.push({p,x:cx,y,r})}
+  if(ok||tries===13){put.forEach(o=>{o.p.r=o.r;o.p.tx=o.x;o.p.ty=o.y});return}}}
 function scene(L0){let L=L0;
  const st=EL.querySelector(".cs-stage"),svg=st.querySelector("svg");
  if(!st.clientWidth){setTimeout(()=>{if(EL.contains(st))scene(L0)},80);return}
- // la scène prend toute la place de la fenêtre : largeur de l'app, hauteur jusqu'à la barre du bas
  const top=st.getBoundingClientRect().top;st.style.height=Math.max(380,Math.round(innerHeight-top-(innerWidth<760?150:96)))+"px";
  W=st.clientWidth;H=st.clientHeight;AX=H-34;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
  const M=18,today=D.today,mob=W<560;X0=today-Math.round(Math.max(3,S.h/4)*30.4);X1=today+Math.round(S.h*30.4);
  const x=d=>M+(d-X0)/(X1-X0)*(W-2*M);
  const loin=L.filter(p=>p.g>X1);L=L.filter(p=>p.g<=X1);
- // taille : on remplit ~30 % de la scène, plus petite bulle lisible (numéro dedans), plus grosse plafonnée
- const r0=mob?13:17,val=p=>S.p&&p.pot?p.t*p.chance:p.t,rmax=Math.min(AX*.2,mob?58:96);
- let lo=0,hi=1;const area=k=>L.reduce((a,p)=>{const r=Math.min(rmax,r0+k*Math.sqrt(val(p)));return a+Math.PI*r*r},0);
- for(let i=0;i<30;i++){const m=(lo+hi)/2;if(area(m)<W*AX*(W<560?.15:.13))lo=m;else hi=m}
- const old={};N.forEach(n=>old[n.id]=n);
- N=L.map(p=>{const z=p.pot?.35+(1-p.chance)*.55:.06*((p.code.charCodeAt(p.code.length-1)%3)),r=Math.min(rmax,r0+lo*Math.sqrt(val(p)))*(1-.22*z),tx=Math.max(M+r,Math.min(W-M-r,x(p.g))),o=old[p.id];
-  const ty=r+14+.5*(AX-2*r-28);
-  return Object.assign(p,{ty,z,r,rr:o?o.rr:0,big:0,tx,out:p.g<X0,x:o?o.x:tx,y:o?o.y:ty,vx:0,vy:0,ph:o?o.ph:Math.random()*6.28})});
- [...N].sort((u,v)=>u.tx-v.tx).forEach((p,i)=>{const h=.5+(((i*.618034+.31)%1)-.5)*.8;p.ty=p.r+52+h*(AX-2*p.r-80);p.tx=Math.max(M+p.r,Math.min(W-M-p.r,p.tx+Math.sin(i*2.4)*16));if(!old[p.id])p.y=p.ty});
- if(!Object.keys(old).length){N.forEach(p=>p.rr=p.r);for(let i=0;i<260;i++)step(0,true);N.forEach(p=>p.rr=0)}
+ const r0=mob?12:15,val=p=>S.p&&p.pot?p.t*p.chance:p.t,rmax=Math.min(AX*.17,mob?46:72);
+ const vmax=Math.max(1,...L.map(val));L.forEach(p=>{p._r=r0+(rmax-r0)*Math.sqrt(val(p)/vmax);p.out=p.g<X0});
+ placer(L,x,AX,r0,rmax,0,mob);
+ N=L.map(p=>Object.assign(p,{x:p.tx,y:p.ty,rr:p.r,rv:0,ph:p.ph??Math.random()*6.28,big:0}));
  N.forEach(p=>p.big=bigR(p,mob));SEL=null;
  const ns="http://www.w3.org/2000/svg",mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const q in a)e.setAttribute(q,a[q]);(p||svg).appendChild(e);return e};
  svg.innerHTML="";
- mk("rect",{x:0,y:0,width:Math.max(0,x(today)),height:H,fill:"#9FB0B4",opacity:.07});
+ mk("rect",{x:0,y:0,width:Math.max(0,x(today)),height:AX,fill:"#9FB0B4",opacity:.07});
  mk("line",{x1:0,x2:W,y1:AX,y2:AX,stroke:"rgba(21,22,19,.08)"});
  const step_=S.h<=6?1:S.h<=12?2:3,d0=new Date(X0*DAY);let m=new Date(Date.UTC(d0.getUTCFullYear(),d0.getUTCMonth()+1,1));
- while(m.getTime()/DAY<X1){const dd=m.getTime()/DAY,xx=x(dd);mk("line",{x1:xx,x2:xx,y1:AX-4,y2:AX,stroke:"rgba(21,22,19,.15)"});
+ while(m.getTime()/DAY<X1){const dd=m.getTime()/DAY,xx=x(dd);mk("line",{x1:xx,x2:xx,y1:0,y2:AX,stroke:"rgba(21,22,19,.035)"});mk("line",{x1:xx,x2:xx,y1:AX-4,y2:AX,stroke:"rgba(21,22,19,.15)"});
   if(m.getUTCMonth()%step_===0&&Math.abs(xx-x(today))>48){const t=mk("text",{x:xx,y:H-11,"text-anchor":"middle","font-size":11,fill:"#A3A59E"});t.textContent=fd(dd)}
   m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1))}
- const span=mk("g",{});LN=mk("g",{"pointer-events":"none"});const G=mk("g",{});
+ const span=mk("g",{"pointer-events":"none"});
  const tx0=x(today);mk("line",{x1:tx0,x2:tx0,y1:0,y2:AX,stroke:C.y,"stroke-width":1.5,"pointer-events":"none"});
+ const G=mk("g",{});
  const lb=mk("g",{transform:`translate(${tx0},${AX+4})`,"pointer-events":"none"});
  mk("rect",{x:-38,y:2,width:76,height:20,rx:10,fill:C.y},lb);const tt=mk("text",{y:16,"text-anchor":"middle","font-size":11.5,"font-weight":600,fill:C.ink},lb);tt.textContent="Aujourd'hui";
  N.forEach(p=>{const g=mk("g",{class:"cs-nd",tabindex:0,role:"button","aria-label":p.code+" · "+p.nom},G);p.el=g;
   const fill=colOf(p),dark=!p.pot;
-  p.c=mk("circle",{r:1,fill,"fill-opacity":p.pot?(.45+.55*p.chance):.96,stroke:p.pot?"rgba(94,127,154,.35)":"rgba(255,255,255,.55)","stroke-width":1},g);
+  p.c=mk("circle",{r:p.r,fill,"fill-opacity":p.pot?(.45+.55*p.chance):.96,stroke:p.pot?"rgba(94,127,154,.35)":"rgba(255,255,255,.55)","stroke-width":1},g);
   p.a=mk("path",{fill:"none",stroke:C.y,"stroke-width":2.4,"stroke-linecap":"round"},g);
-  p.tn=mk("text",{"text-anchor":"middle",fill:"#4A4C46",style:"font-weight:500"},g);p.t1=mk("text",{"text-anchor":"middle",fill:dark?"#fff":"#34483A"},g);p.t2=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.82)":"#5E7F9A"},g);p.t3=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.7)":"#6B6D66"},g);
+  p.t1=mk("text",{"text-anchor":"middle",fill:dark?"#fff":"#34483A"},g);p.t2=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.82)":"#5E7F9A"},g);p.t3=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.7)":"#6B6D66"},g);
   p.lab=-1;
-  const open=()=>{if(SEL===p)return;SEL=p;span.innerHTML="";mk("line",{x1:x(p.s),x2:x(p.e),y1:AX,y2:AX,stroke:fill,"stroke-width":4,"stroke-linecap":"round"},span)};
-  const close=()=>{if(SEL!==p)return;SEL=null;span.innerHTML=""};
+  const open=()=>{if(SEL===p)return;SEL=p;G.appendChild(g);span.innerHTML="";mk("line",{x1:x(p.s),x2:x(p.e),y1:AX,y2:AX,stroke:fill,"stroke-width":4,"stroke-linecap":"round"},span);wake()};
+  const close=()=>{if(SEL!==p)return;SEL=null;span.innerHTML="";wake()};
   const tactile=matchMedia("(hover:none)").matches;
   if(!tactile){g.addEventListener("mouseenter",open);g.addEventListener("mouseleave",close)}
   g.addEventListener("focus",open);g.addEventListener("blur",close);
   g.addEventListener("click",async e=>{e.stopPropagation();if(SEL!==p){open();return}await B.go("daily");if(B.ficheDossier)B.ficheDossier(p.id)})});
- svg.onclick=()=>{SEL=null;span.innerHTML=""};
- st.onmousemove=e=>{const b=st.getBoundingClientRect();PTR.on=true;PTR.x=(e.clientX-b.left)/b.width*W;PTR.y=(e.clientY-b.top)/b.height*H;CAM.tx=((e.clientX-b.left)/b.width-.5)*-16;CAM.ty=((e.clientY-b.top)/b.height-.5)*-10};st.onmouseleave=()=>{CAM.tx=0;CAM.ty=0;PTR.on=false};
+ svg.onclick=()=>{SEL=null;span.innerHTML="";wake()};
  st.querySelectorAll(".cs-more").forEach(x=>x.remove());
  if(loin.length&&S.h<24){const b=document.createElement("button");b.className="cs-more";b.textContent="+"+loin.length+" plus loin →";b.title=loin.map(p=>p.code).join(" · ");b.onclick=()=>{S.h=24;garder();draw()};st.appendChild(b)}
- if(!raf)raf=requestAnimationFrame(loop);
+ wake();
 }
 // texte dans la bulle : numéro seul, ou (bulle ouverte / assez grande) nom + numéro + montant
 function parts(p){const n=(p.nom||p.code).split(/\s+[–—-]\s+/);return [n[0],n.slice(1).join(" – ")]}
@@ -146,8 +151,7 @@ function label(p){const R=p.rr,big=SEL===p,mob=W<560,w=2*R*.8;
  const k=big?2:(R>=(mob?20:26)&&tw(n1,f1b)<=w?1:0);
  if(k===p.lab&&Math.abs(R-(p.lw||0))<2)return;p.lab=k;p.lw=R;
  const T=(e,txt,sz,y)=>{e.textContent=txt;e.setAttribute("font-size",sz);e.setAttribute("y",y)};
- p.tn.textContent="";
- if(k===0){T(p.t1,p.code,mob?9.5:11,4);p.t2.textContent="";p.t3.textContent="";if(!mob)T(p.tn,fit(n1,11.5,132),11.5,R+15);return}   // le nom sous l'étoile
+ if(k===0){T(p.t1,R>=(mob?11:12.5)?p.code:"",mob?9:10.5,4);p.t2.textContent="";p.t3.textContent="";return}   // petite bulle : le numéro seul, le nom au survol
  if(k===1){T(p.t1,fit(n1,f1b,w),f1b,-2);T(p.t2,p.code,fs,12);p.t3.textContent="";return}
  const sub=fit(n2,fs+.5,w*.92),y0=sub?-12:-6;
  T(p.t1,fit(n1,f1,w),f1,y0);T(p.t2,sub,fs+.5,y0+16);
@@ -156,36 +160,19 @@ function label(p){const R=p.rr,big=SEL===p,mob=W<560,w=2*R*.8;
 function bigR(p,mob){const [n1,n2]=parts(p),f1=mob?13:15,fs=mob?10:11;
  const need=Math.max(tw(n1,f1),tw(n2,fs),tw(p.code+" · reste 000 000 €",fs))/1.6+8;return Math.min(mob?92:130,Math.max(p.r*1.35,mob?52:70,need))}
 
-let T0=performance.now(),LN=null;const PTR={x:0,y:0,on:false};const CAM={x:0,y:0,tx:0,ty:0};   // légère caméra : le premier plan bouge plus que le fond (profondeur)
-function step(t,pre){const n=N.length,mid=AX/2,GAP=W<560?16:34;
- for(const p of N){const tr=SEL===p?p.big:p.r;p.rv=(p.rv||0)*.8+(tr-p.rr)*.06;p.rr+=p.rv;   // ressort : la bulle gonfle avec un léger rebond
-  p.vx+=(p.tx-p.x)*.006;p.vy+=(p.ty-p.y)*.002;if(!pre){p.vx+=Math.sin(t*.18+p.ph)*.004*(1+p.z);p.vy+=Math.cos(t*.14+p.ph)*.006*(1+p.z);
-   if(PTR.on){const dx=p.x-PTR.x,dy=p.y-PTR.y,d=Math.hypot(dx,dy);if(d<110&&d>1){const f=(1-d/110)*.05;p.vx+=dx/d*f;p.vy+=dy/d*f}}}}   // le pointeur écarte doucement les étoiles
- for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=N[i],b=N[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=Math.max(a.rr,0)+Math.max(b.rr,0)+GAP;
-  const wa=SEL===a?.15:SEL===b?.85:.5;
-  if(d<m){const o=(m-d)/d*(pre?1:.12),ox=dx*o,oy=dy*o;a.x-=ox*wa;a.y-=oy*wa;b.x+=ox*(1-wa);b.y+=oy*(1-wa)}            // jamais en contact
-  else if(d<m*1.9){const f=(1-(d-m)/(m*.9))*.012,fx=dx/d*f,fy=dy/d*f;a.vx-=fx*wa*2;a.vy-=fy*wa*2;b.vx+=fx*(1-wa)*2;b.vy+=fy*(1-wa)*2}}  // champ d'influence : elles se repoussent doucement à distance
- for(const p of N){p.vx*=.93;p.vy*=.93;p.x+=p.vx;p.y+=p.vy;const r=Math.max(p.rr,4);p.x=Math.max(r+6,Math.min(W-6-r,p.x));p.y=Math.max(r+8,Math.min(AX-r-8,p.y))}}
+let T0=performance.now();
+function wake(){if(!raf)raf=requestAnimationFrame(loop)}
 function loop(now){raf=0;
  if(!EL||EL.hidden||!document.body.contains(EL))return;
- const t=(now-T0)/1000;step(t);
- CAM.x+=(CAM.tx+Math.sin(t*.06)*6-CAM.x)*.02;CAM.y+=(CAM.ty+Math.cos(t*.05)*4-CAM.y)*.02;
- for(const p of N){if(!p.el)continue;const R=Math.max(.1,p.rr);
-  const px=p.x+CAM.x*(1-p.z),py=p.y+CAM.y*(1-p.z);p.el.setAttribute("transform",`translate(${px.toFixed(1)},${py.toFixed(1)})`);p.c.setAttribute("r",R.toFixed(1));
+ const t=(now-T0)/1000;let moving=false;
+ for(const p of N){if(!p.el)continue;const tr=SEL===p?p.big:p.r;p.rv=(p.rv||0)*.78+(tr-p.rr)*.12;p.rr+=p.rv;if(Math.abs(tr-p.rr)>.05||Math.abs(p.rv)>.05)moving=true;
+  const R=Math.max(.1,p.rr),py=p.y+Math.sin(t*.6+p.ph)*1.2;
+  p.el.setAttribute("transform",`translate(${p.x.toFixed(1)},${py.toFixed(1)})`);p.c.setAttribute("r",R.toFixed(1));
   if(!p.pot&&p.f>0){const a=Math.min(.999,p.f/p.t)*2*Math.PI,Ra=R+3.2;p.a.setAttribute("d",`M0 ${(-Ra).toFixed(1)}A${Ra.toFixed(1)} ${Ra.toFixed(1)} 0 ${a>Math.PI?1:0} 1 ${(Math.sin(a)*Ra).toFixed(1)} ${(-Math.cos(a)*Ra).toFixed(1)}`)}
   label(p);
-  p.el.style.opacity=SEL&&SEL!==p?.3:(p.out?.45:1)*(1-.35*p.z);p.el.style.transition="opacity .25s"}
- links();
+  p.el.style.opacity=SEL&&SEL!==p?.28:(p.out?.5:1);p.el.style.transition="opacity .25s"}
  raf=requestAnimationFrame(loop)}
-
-// Le fil de la constellation : chaque étoile se relie à ses 2-3 voisines les plus proches, trait fin qui s'efface avec la distance
-function links(){if(!LN)return;const LK=W<560?95:190,pos=N.map(p=>[p.x+CAM.x*(1-p.z),p.y+CAM.y*(1-p.z)]),seen={};let h="";
- N.forEach((a,i)=>{const near=[];N.forEach((b,j)=>{if(i===j)return;const d=Math.hypot(pos[j][0]-pos[i][0],pos[j][1]-pos[i][1]);if(d<LK)near.push([d,j])});
-  near.sort((u,v)=>u[0]-v[0]).slice(0,3).forEach(([d,j])=>{const k=i<j?i+"-"+j:j+"-"+i;if(seen[k])return;seen[k]=1;const b=N[j];
-   const dim=SEL&&SEL!==a&&SEL!==b?.25:1,o=((1-d/LK)*.4*dim*(1-.3*Math.max(a.z,b.z))).toFixed(3);
-   h+=`<line x1="${pos[i][0].toFixed(1)}" y1="${pos[i][1].toFixed(1)}" x2="${pos[j][0].toFixed(1)}" y2="${pos[j][1].toFixed(1)}" stroke="#6F8577" stroke-width=".8" stroke-opacity="${o}"/>`})});
- LN.innerHTML=h}
-const vis=()=>{if(EL&&!EL.hidden&&!raf&&N.length)raf=requestAnimationFrame(loop)};
+const vis=()=>{if(EL&&!EL.hidden&&N.length)wake()};
 new MutationObserver(vis).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(EL&&!EL.hidden&&D)draw()},150)});
 
