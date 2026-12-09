@@ -940,7 +940,7 @@ const PAGES=[
  {id:"aujourdhui",titre:"Un petit café",g:"cafe",groupe:""},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:""},
  {id:"agenda",titre:"Événementiel",g:"cal",groupe:""},
- {id:"daily",titre:"Projets",g:"tache",groupe:"Le studio",ext:1},
+ {id:"daily",titre:"Projets",g:"projet",groupe:"Le studio",ext:1},
  {id:"planning",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"constellation",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"soumission",titre:"Projets",g:"tache",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
@@ -949,6 +949,7 @@ const PAGES=[
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"activite",titre:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
+ {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1}
 ];
 const TABS=["aujourdhui","opportunites","agenda","daily","plus"];
@@ -969,7 +970,7 @@ function navGlisser(){let dragId=null;const L=$("navlist");
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
- const COURT={aujourdhui:"Café",daily:"Projets",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts"};
+ const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
@@ -984,7 +985,7 @@ function plus(){const s=sheet(`<h2>Toutes les pages</h2><div class="grid" style=
  s.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{closeSheet();go(b.dataset.go)})}
 function sect(id){let s=$("p-"+id);if(!s){s=document.createElement("section");s.id="p-"+id;s.hidden=true;$("pages").appendChild(s)}return s}
 const charge={},VU={};
-function chargerScript(id){return charge[id]||(charge[id]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="p/"+id+".js?v="+VERSION;s.onload=ok;s.onerror=ko;document.head.appendChild(s)}))}
+function chargerScript(id){const pg=PAGES.find(x=>x.id===id);if(pg&&pg.src)id=pg.src;return charge[id]||(charge[id]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="p/"+id+".js?v="+VERSION;s.onload=ok;s.onerror=ko;document.head.appendChild(s)}))}
 let vuMaj=Date.now();
 async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="function"){vuMaj=Date.now();if(await nouvelleVersion()){try{localStorage.setItem("bega_studio_p",id)}catch(_){}location.reload();return}}
  const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;cafeMap(id==="aujourdhui");
@@ -998,7 +999,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09i";
+const VERSION="2026-12-09j";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
