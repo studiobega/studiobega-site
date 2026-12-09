@@ -103,7 +103,9 @@ function scene(L0){let L=L0;
  for(let i=0;i<30;i++){const m=(lo+hi)/2;if(area(m)<W*AX*(W<560?.13:.085))lo=m;else hi=m}
  const old={};N.forEach(n=>old[n.id]=n);
  N=L.map(p=>{const z=p.pot?.35+(1-p.chance)*.55:.06*((p.code.charCodeAt(p.code.length-1)%3)),r=Math.min(rmax,r0+lo*Math.sqrt(val(p)))*(1-.22*z),tx=Math.max(M+r,Math.min(W-M-r,x(p.g))),o=old[p.id];
-  return Object.assign(p,{z,r,rr:o?o.rr:0,big:0,tx,out:p.g<X0,x:o?o.x:tx,y:o?o.y:AX/2+(Math.random()-.5)*AX*.82,vx:0,vy:0,ph:o?o.ph:Math.random()*6.28})});
+  const ty=r+14+.5*(AX-2*r-28);
+  return Object.assign(p,{ty,z,r,rr:o?o.rr:0,big:0,tx,out:p.g<X0,x:o?o.x:tx,y:o?o.y:ty,vx:0,vy:0,ph:o?o.ph:Math.random()*6.28})});
+ [...N].sort((u,v)=>u.tx-v.tx).forEach((p,i)=>{const h=(i*.618034+.31)%1;p.ty=p.r+52+h*(AX-2*p.r-68);if(!old[p.id])p.y=p.ty});
  if(!Object.keys(old).length){N.forEach(p=>p.rr=p.r);for(let i=0;i<260;i++)step(0,true);N.forEach(p=>p.rr=0)}
  N.forEach(p=>p.big=bigR(p,mob));SEL=null;
  const ns="http://www.w3.org/2000/svg",mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const q in a)e.setAttribute(q,a[q]);(p||svg).appendChild(e);return e};
@@ -154,7 +156,7 @@ function bigR(p,mob){const [n1,n2]=parts(p),f1=mob?13:15,fs=mob?10:11;
 let T0=performance.now(),LN=null;const PTR={x:0,y:0,on:false};const CAM={x:0,y:0,tx:0,ty:0};   // légère caméra : le premier plan bouge plus que le fond (profondeur)
 function step(t,pre){const n=N.length,mid=AX/2,GAP=W<560?10:24;
  for(const p of N){const tr=SEL===p?p.big:p.r;p.rv=(p.rv||0)*.8+(tr-p.rr)*.06;p.rr+=p.rv;   // ressort : la bulle gonfle avec un léger rebond
-  p.vx+=(p.tx-p.x)*.006;p.vy+=(mid-p.y)*.0004;if(!pre){p.vx+=Math.sin(t*.18+p.ph)*.004*(1+p.z);p.vy+=Math.cos(t*.14+p.ph)*.006*(1+p.z);
+  p.vx+=(p.tx-p.x)*.006;p.vy+=(p.ty-p.y)*.002;if(!pre){p.vx+=Math.sin(t*.18+p.ph)*.004*(1+p.z);p.vy+=Math.cos(t*.14+p.ph)*.006*(1+p.z);
    if(PTR.on){const dx=p.x-PTR.x,dy=p.y-PTR.y,d=Math.hypot(dx,dy);if(d<110&&d>1){const f=(1-d/110)*.05;p.vx+=dx/d*f;p.vy+=dy/d*f}}}}   // le pointeur écarte doucement les étoiles
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=N[i],b=N[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=Math.max(a.rr,0)+Math.max(b.rr,0)+GAP;
   const wa=SEL===a?.15:SEL===b?.85:.5;
