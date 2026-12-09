@@ -553,7 +553,9 @@ redir = ['RewriteEngine On', 'RewriteCond %{HTTPS} off', 'RewriteRule ^ https://
          'ErrorDocument 404 /index.html', 'AddDefaultCharset UTF-8',
          # les pages se revérifient à chaque visite ; style, script et images versionnés restent en cache
          '<IfModule mod_headers.c>', '<FilesMatch "\\.(html|json)$">', 'Header set Cache-Control "no-cache"', '</FilesMatch>',
-         '<FilesMatch "\\.(css|js)$">', 'Header set Cache-Control "public, max-age=31536000"', '</FilesMatch>', '</IfModule>']
+         '<FilesMatch "\\.(css|js)$">', 'Header set Cache-Control "public, max-age=31536000"', '</FilesMatch>',
+         # les service workers des apps (sw.js) : jamais en cache, sinon une app installée (Safari sur Mac) reste sur une vieille version
+         '<FilesMatch "^sw\\.js$">', 'Header set Cache-Control "no-cache"', '</FilesMatch>', '</IfModule>']
 R = lambda src, dst: redir.append(f'RewriteRule ^{src}/?$ {dst} [R=301,L,NE]')
 old = json.load(open(DATA / 'old_slugs.json')) if (DATA / 'old_slugs.json').exists() else {}
 # anciennes adresses Adobe → la page du projet (Google y transfère son référencement), sinon la fiche dans sa galerie
