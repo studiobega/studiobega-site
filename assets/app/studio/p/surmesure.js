@@ -442,7 +442,7 @@ async function imprimerCCH(){const c=calc(),p=projet(),today=new Date().toLocale
  const w=window.open("","_blank");if(!w){B.toast("Autorise les fenêtres pour imprimer");return}w.document.write("<p style='font-family:sans-serif;color:#6B6D66'>Le cahier des charges se prépare…</p>");
  let A;try{A=await arbreCCH(c,p)}catch(e){console.error(e);w.close();B.toast("Pas pu lire le cahier des charges");return}
  const para=t=>{const brk=(a,b)=>a.length<50&&!/[,(]$/.test(a)||/[.:;!?]$/.test(a)||/^[A-ZÉÈÀ0-9 '’()\-–.,/]{4,}$/.test(a)||/^\s*([-–•_·]|\d+[.)] |[A-Z]\. )/.test(b);
-  return String(t||"").split(/\n{2,}/).map(x=>{const L=x.split("\n").map(y=>y.trim()).filter(Boolean);let o="";L.forEach((y,i)=>{o+=i===0?esc(y):(brk(L[i-1],y)?"<br>":(/-$/.test(L[i-1])?"":" "))+esc(y)});return o?`<p>${o}</p>`:""}).join("")};
+  return String(t||"").replace(/[\uF000-\uF8FF]\s*/g,"• ").split(/\n{2,}/).map(x=>{const L=x.split("\n").map(y=>y.trim()).filter(Boolean);let o="";L.forEach((y,i)=>{o+=i===0?esc(y):(brk(L[i-1],y)?"<br>":(/-$/.test(L[i-1])?"":" "))+esc(y)});return o?`<p>${o}</p>`:""}).join("")};
  const ORD=["","PREMIÈRE","DEUXIÈME","TROISIÈME","QUATRIÈME"];
  const num=n=>{const s=n.code.split(".");if(n.niv==="Article")return"ART. "+s[s.length-1];
   let k=s.length-1;while(k>0&&NIV[s.slice(0,k).join(".")]!=="Article")k--;return k>0?s.slice(k-1).join("."):s[s.length-1]};
