@@ -882,6 +882,7 @@ majUndo();
 
 /* ---------- vignettes ---------- */
 const G={ // glyphes (traits)
+ metre:'<path d="M3.5 15.5 15.5 3.5l5 5-12 12z"/><path d="m7 12 2 2M9.5 9.5l1.5 1.5M12 7l2 2M14.5 4.5l1.5 1.5"/>',
  marche:'<path d="M3 9.5 12 4l9 5.5"/><path d="M5 10v8M9.7 10v8M14.3 10v8M19 10v8"/><path d="M3.5 20.5h17"/>',
  europe:'<circle cx="12" cy="4.6" r=".9"/><circle cx="17.2" cy="6.8" r=".9"/><circle cx="19.4" cy="12" r=".9"/><circle cx="17.2" cy="17.2" r=".9"/><circle cx="12" cy="19.4" r=".9"/><circle cx="6.8" cy="17.2" r=".9"/><circle cx="4.6" cy="12" r=".9"/><circle cx="6.8" cy="6.8" r=".9"/>',
  offre:'<rect x="3.5" y="5.5" width="17" height="13" rx="2.5"/><path d="m4 7 8 6 8-6"/>',
@@ -957,6 +958,7 @@ const PAGES=[
  {id:"soumission",titre:"Projets",g:"tache",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
+ {id:"surmesure",titre:"Sur mesure",g:"metre",groupe:"Le studio",ext:1},
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"activite",titre:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
@@ -981,7 +983,7 @@ function navGlisser(){let dragId=null;const L=$("navlist");
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
- const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts"};
+ const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
@@ -1010,7 +1012,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09n";
+const VERSION="2026-12-09s";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
