@@ -938,6 +938,7 @@ const PAGES=[
  {id:"aujourdhui",titre:"Un petit café",g:"cafe",groupe:""},
  {id:"daily",titre:"Au quotidien",g:"tache",groupe:"",ext:1},
  {id:"planning",titre:"Au quotidien",g:"gantt",groupe:"",ext:1,cache:1,parent:"daily"},
+ {id:"constellation",titre:"Au quotidien",g:"gantt",groupe:"",ext:1,cache:1,parent:"daily"},
  {id:"soumission",titre:"Au quotidien",g:"tache",groupe:"",ext:1,cache:1,parent:"daily"},
  {id:"opportunites",titre:"Opportunités",g:"marche",groupe:""},
  {id:"agenda",titre:"Événementiel",g:"cal",groupe:""},
@@ -993,7 +994,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-08g";
+const VERSION="2026-12-09a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1483,7 +1484,7 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
    Claude reçoit : la page ouverte, ce qu'elle affiche, le schéma des tables de la page et les lignes visibles.
    Il répond par une réponse, un plan d'écritures dans Airtable (montré, appliqué d'un geste, annulable en un coup),
    ou une demande de modification de l'app (rangée dans « À faire », catégorie Logiciels & IA, avec tout le contexte). */
-const CTX={soumission:["soumis","projets"],aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],opportunites:["opps","marches","projets"],agenda:["events"],
+const CTX={soumission:["soumis","projets"],aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],constellation:["etapes","projets"],opportunites:["opps","marches","projets"],agenda:["events"],
  planification:["etapes","echeancier","projets"],publications:["publications"],studio:["etapes","textes"],activite:["factures","echeancier","projets"],tresorerie:["factures","charges"],contacts:["contacts"]};
 let SCH=null;
 async function schema(){if(SCH&&Object.keys(SCH).length)return SCH;for(let i=0;i<2;i++){try{const r=await fetch(RELAIS+"?"+new URLSearchParams({k:K,a:"schema",v:Date.now()}),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Object.keys(j).length){SCH=j;return SCH}}}catch(_){}}SCH={};SCH[T.afaire]={n:"À faire",p:FAf.nom,f:[[FAf.nom,"À faire","singleLineText"],[FAf.dossier,"Dossier","multipleRecordLinks",T.projets],[FAf.ben,"Benjamin","checkbox"],[FAf.helo,"Héloïse","checkbox"],[FAf.pour,"Pour le","date"],[FAf.fait,"Fait","checkbox"],[FAf.note,"Note","multilineText"],[FAf.ev,"Événement","checkbox"]]};SCH[T.projets]={n:"Projets",p:"fldMRMwE81dQc1pdc",f:[]};return SCH}

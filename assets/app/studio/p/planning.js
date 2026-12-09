@@ -193,9 +193,10 @@ function draw(){
  const tot=visible.reduce((t,g)=>t+g.list.filter(x=>x.e>=ex0&&x.e<=ex1).reduce((a,x)=>a+x.amount,0),0);
  const exLab="exercice "+String(y0).slice(2)+"-"+String(y0+1).slice(2);
   const kpi=(v,l,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div></div>`;
- let h=`<div class="ph qph"><h1>Au quotidien</h1><div class="qbar tris"><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Par projet</button><button aria-pressed="true">Échéancier</button></div><div class="seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${quiLu()===k}">${k!=="a"?`<i class="dl-dot" style="background:${k==="h"?C.helo:C.ben}"></i>`:""}${l}</button>`).join("")}</div><div class="seg" role="tablist" aria-label="Étapes affichées">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div></div></div>
+ let h=`<div class="ph qph"><h1>Au quotidien</h1><div class="qbar tris"><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Par projet</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div><div class="seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${quiLu()===k}">${k!=="a"?`<i class="dl-dot" style="background:${k==="h"?C.helo:C.ben}"></i>`:""}${l}</button>`).join("")}</div><div class="seg" role="tablist" aria-label="Étapes affichées">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div></div></div>
 
  <div class="pl-bar"><span class="sp"></span><div class="seg" role="group" aria-label="Échelle de temps">${ZOOMS.map(([k,l])=>`<button data-zoom="${k}" aria-pressed="${S.zoom===k}">${l}</button>`).join("")}</div>
+ <button class="btn" data-plier style="min-height:40px">${visible.length&&visible.every(g=>S.closed[g.name]===undefined?g.et.w==="Terminé":!!S.closed[g.name])?"Tout déplier":"Tout replier"}</button>
  <button class="btn" data-today style="min-height:40px">Aujourd'hui</button></div>
  <div class="pl-chips" role="group" aria-label="Filtrer par état">${WORDS.filter(x=>counts[x.w]).map(x=>{const on=S.only===x.w;
   return `<button class="pl-chip" data-only="${x.w}" aria-pressed="${on}" style="${on?`background:${x.c};border-color:${x.c}`:S.only?"opacity:.55":""}"><span class="dot" style="background:${on?"#fff":x.c}"></span>${x.w}<span class="n">${counts[x.w]}</span></button>`}).join("")}</div>
@@ -255,6 +256,7 @@ function goToday(n){const sc=EL.querySelector(".pl-scroll");if(!sc||!V)return;
 /* ---------- interactions ---------- */
 function bindTop(){
  EL.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{S.tab=b.dataset.tab;S.first=true;garder();draw()});
+ EL.querySelectorAll("[data-plier]").forEach(b=>b.onclick=()=>{const vis=V?V.visible:[],ferme=g=>S.closed[g.name]===undefined?g.et.w==="Terminé":!!S.closed[g.name];const tous=vis.length&&vis.every(ferme);vis.forEach(g=>S.closed[g.name]=!tous);garder();draw()});
  EL.querySelectorAll("[data-zoom]").forEach(b=>b.onclick=()=>{S.zoom=b.dataset.zoom;S.first=true;garder();draw()});
  EL.querySelectorAll("[data-qui]").forEach(b=>b.onclick=()=>{quiMet(b.dataset.qui);draw()});
  EL.querySelectorAll("[data-only]").forEach(b=>b.onclick=()=>{S.only=S.only===b.dataset.only?null:b.dataset.only;draw()});
@@ -365,7 +367,7 @@ let RO=null;
 
 B.page("planning",{charger:async(el)=>{
  EL=el;css();if(!RO&&window.ResizeObserver){RO=new ResizeObserver(surLargeur);RO.observe(el)}
- if(!D)el.innerHTML=`<div class="ph qph"><h1>Au quotidien</h1><div class="qbar tris"><div class="seg"><button aria-pressed="false">Par projet</button><button aria-pressed="true">Échéancier</button></div></div></div><div class="sk" style="height:420px"></div>`;
+ if(!D)el.innerHTML=`<div class="ph qph"><h1>Au quotidien</h1><div class="qbar tris"><div class="seg"><button aria-pressed="false">Par projet</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div></div></div><div class="sk" style="height:420px"></div>`;
  await lireTout(true);S.pending={};S.drag=null;draw();
 }});
 })();

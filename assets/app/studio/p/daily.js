@@ -102,7 +102,7 @@ function render(){if(!S||!EL)return;UI.vue="projet";
  const nobody=all.filter(t=>!t.fait&&t.pour&&t.nom.trim()&&!t.h&&!t.b).length;
  let h=`<div class="ph qph"><h1>Au quotidien</h1>
  <div class="dl-bar qbar tris">
-  <div class="seg" role="group" aria-label="Vue">${[["projet","Par projet"],["planning","Échéancier"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Vue">${[["projet","Par projet"],["planning","Échéancier"],["constellation","Constellation"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
   <div class="seg" role="group" aria-label="Dossiers">${[["c","En cours"],["p","Potentiels"]].map(([k,l])=>`<button data-act="dos" data-v="${k}" aria-pressed="${UI.dos===k}">${l} <span class="dl-n">${S.projets.filter(d=>actif(d)&&(k==="p")===isPot(d)).length}</span></button>`).join("")}</div>
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
@@ -245,7 +245,7 @@ function editSheet(t){const s=B.sheet(`<h2>La tâche</h2><div class="meta">${t.d
 function wire(el){
  el.onclick=e=>{const b=e.target.closest("[data-act]");if(!b||!el.contains(b))return;const act=b.dataset.act,li=b.closest("[data-id]"),t=li&&S.tasks.find(x=>x.id===li.dataset.id);
   if(act!=="del"&&confirmDel){confirmDel=null;const c=el.querySelector(".dl-del.c");if(c){c.textContent="×";c.classList.remove("c")}}
-  if(act==="vue"){if(b.dataset.v==="planning"){BEGA.go("planning");return}UI.vue="projet";save();render()}
+  if(act==="vue"){if(b.dataset.v==="planning"||b.dataset.v==="constellation"){BEGA.go(b.dataset.v);return}UI.vue="projet";save();render()}
   else if(act==="qui"){UI.qui=b.dataset.v;save();render()}
   else if(act==="dos"){UI.dos=b.dataset.v;save();render()}
   else if(act==="soum"){B.soumId=b.dataset.pid;try{localStorage.setItem("bega_soum",b.dataset.pid)}catch(_){}const sp=document.getElementById("p-soumission");if(sp)delete sp.dataset.ok;B.go("soumission")}
@@ -557,5 +557,6 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
  #p-daily .dl-bar .seg button{min-height:40px}
 }`;document.head.appendChild(s)}
 
+B.ficheDossier=id=>ouvrirFiche(id);
 B.page("daily",{charger:async(el,Bx)=>{wire(el);await charger(el)}});
 })();
