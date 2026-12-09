@@ -412,6 +412,15 @@ h2.sec{margin:22px 0 10px}
 .ac-src{position:absolute;left:10px;top:10px;z-index:1;font-size:12px;font-weight:600;border-radius:6px;padding:3px 9px}
 .ac-d{font-size:13px!important}.ac-d b{font-size:17px;margin-right:2px}
 .ac-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.ac{cursor:pointer}.ac-b{flex:1}
+.ac-who{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px 13px}
+.duo{display:flex;gap:6px}
+.pp{width:30px;height:30px;border-radius:50%;border:1px solid rgba(21,22,19,.18);background:#fff;color:var(--mut);font-family:inherit;font-weight:600;font-size:13px;line-height:1;cursor:pointer;padding:0;transition:background .2s,color .2s,border-color .2s}
+.pp.b[aria-pressed=true]{background:#C9773A;border-color:#C9773A;color:#fff}
+.pp.h[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.resa{border:1px solid rgba(21,22,19,.14);background:#fff;color:var(--mut);border-radius:999px;padding:5px 11px;font-family:inherit;font-weight:500;font-size:12.5px;line-height:1;cursor:pointer}
+.resa[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.resa[aria-pressed=true]::before{content:"✓ "}
 
 .r4{position:relative;grid-template-columns:minmax(280px,340px) minmax(0,1fr)!important;gap:96px!important}
 .r4 svg.fils{position:absolute;left:0;top:0;pointer-events:none;z-index:0;overflow:visible}.r4 svg.fils g{opacity:.45;transition:opacity .15s}
@@ -1218,10 +1227,12 @@ function drawAgenda(el){
  const L=EV.filter(r=>(evF==="tous"||sel(r.fields[FEv.int])==="Fort")&&(!evS||sel(r.fields[FEv.src])===evS));
  const tile=r=>{const f=r.fields,x=dd(f[FEv.date]),av=days(f[FEv.avant]),fort=sel(f[FEv.int])==="Fort";
   const src=sel(f[FEv.src])||"",[bg,fg]=SRC_C(src),pj=/paperjam/i.test(src);
-  return `<button class="card ac${fort?" fort":""}" data-id="${r.id}"><div class="ac-img" data-og="${esc(f[FEv.lien]||"")}"><div class="ac-logo" style="background:${ORGA(f)[1]}">${esc(ORGA(f)[0])}</div>${src?`<span class="ac-src" style="background:${bg};color:${fg}">${esc(src)}</span>`:""}<span class="ac-d">${x?`<b>${x.getDate()}</b> ${Ms[x.getMonth()]}${x.getFullYear()!==new Date().getFullYear()?" "+x.getFullYear():""}`:"date à préciser"}</span></div>
+  const q=sel(f[FEv.qui])||"",b=/Benjamin|deux/.test(q),h=/Héloïse|deux/.test(q),res=sel(f[FEv.statut])==="Inscrits";
+  return `<div class="card hov ac${fort?" fort":""}" role="button" tabindex="0" data-id="${r.id}"><div class="ac-img" data-og="${esc(f[FEv.lien]||"")}"><div class="ac-logo" style="background:${ORGA(f)[1]}">${esc(ORGA(f)[0])}</div>${src?`<span class="ac-src" style="background:${bg};color:${fg}">${esc(src)}</span>`:""}<span class="ac-d">${x?`<b>${x.getDate()}</b> ${Ms[x.getMonth()]}${x.getFullYear()!==new Date().getFullYear()?" "+x.getFullYear():""}`:"date à préciser"}</span></div>
   <div class="ac-b"><h3>${esc(f[FEv.nom])}</h3>${!pj&&f[FEv.lieu]?`<div class="meta">${esc(f[FEv.lieu])}</div>`:""}
   ${f[FEv.pq]?`<p>${esc(String(f[FEv.pq]).slice(0,150))}</p>`:""}
-  ${av!=null&&av>=0?`<div class="ag-w">Inscription avant le ${fShort(f[FEv.avant])}</div>`:""}</div></button>`};
+  ${av!=null&&av>=0?`<div class="ag-w">Inscription avant le ${fShort(f[FEv.avant])}</div>`:""}</div>
+  <div class="ac-who"><div class="duo" role="group" aria-label="Qui aime bien"><button class="pp b" data-who="b" aria-pressed="${b}" title="Benjamin aime bien">B</button><button class="pp h" data-who="h" aria-pressed="${h}" title="Héloïse aime bien">H</button></div><button class="resa" data-resa aria-pressed="${res}">${res?"Réservé":"Pas réservé"}</button></div></div>`};
  el.innerHTML=`<div class="ph"><h1>Événementiel</h1><div class="tris"><div class="seg" role="group" aria-label="Source">${[["","Toutes"]].concat(sources.map(x=>[x,x])).map(([k,l])=>`<button data-s="${esc(k)}" aria-pressed="${evS===k}">${k?`<i class="ac-dot" style="background:${SRC_C(k)[0]}"></i>`:""}${esc(l)}</button>`).join("")}</div><div class="seg" role="group">${[["tous","Tout"],["fort","Intérêt fort"]].map(([k,l])=>`<button data-f="${k}" aria-pressed="${evF===k}">${l}</button>`).join("")}</div></div></div>
  <h2 class="sec">Les rendez-vous</h2><div class="ac-g">${L.map(tile).join("")||'<div class="empty">Rien à venir pour l\'instant.</div>'}</div>
  <h2 class="sec" style="margin-top:30px">À lire chez Paperjam</h2><div class="ac-g" id="pj"><div class="sk" style="height:220px"></div></div>`;
@@ -1229,14 +1240,22 @@ function drawAgenda(el){
  paperjamNews().then(N=>{$("pj").innerHTML=N.map(a=>`<a class="card ac" href="${esc(a.l)}" target="_blank" rel="noopener"><div class="ac-img">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><div class="ac-b"><h3>${esc(a.t)}</h3>${a.txt?`<p>${esc(a.txt)}</p>`:""}</div></a>`).join("")||'<div class="empty">Rien pour l\'instant.</div>'}).catch(()=>{$("pj").innerHTML='<div class="empty">Paperjam ne répond pas.</div>'});
  el.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{evF=b.dataset.f;drawAgenda(el)});
  el.querySelectorAll(".ph [data-s]").forEach(b=>b.onclick=()=>{evS=b.dataset.s;drawAgenda(el)});
- el.querySelectorAll("button.ac").forEach(b=>b.onclick=()=>{const r=EV.find(x=>x.id===b.dataset.id),f=r.fields;
+ el.querySelectorAll(".ac[data-id] [data-who]").forEach(c=>c.onclick=async e=>{e.stopPropagation();const r=EV.find(x=>x.id===c.closest("[data-id]").dataset.id),f=r.fields,old=sel(f[FEv.qui])||null;
+  const on=c.getAttribute("aria-pressed")!=="true";c.setAttribute("aria-pressed",on);const d=c.parentNode,B=d.querySelector(".b").getAttribute("aria-pressed")==="true",H=d.querySelector(".h").getAttribute("aria-pressed")==="true";
+  const v=B&&H?"Les deux":B?"Benjamin":H?"Héloïse":null;f[FEv.qui]=v;
+  try{await ecrire(T.events,r.id,{[FEv.qui]:v},{prev:{[FEv.qui]:old},silence:true,label:(v?"Intérêt "+v:"Plus d'intérêt")+" · "+String(f[FEv.nom]).slice(0,30)})}catch(_){f[FEv.qui]=old;c.setAttribute("aria-pressed",!on);toast("Pas pu enregistrer")}});
+ el.querySelectorAll(".ac[data-id] [data-resa]").forEach(c=>c.onclick=async e=>{e.stopPropagation();const r=EV.find(x=>x.id===c.closest("[data-id]").dataset.id),f=r.fields,old=sel(f[FEv.statut])||null;
+  const on=old!=="Inscrits",v=on?"Inscrits":"À voir";f[FEv.statut]=v;c.setAttribute("aria-pressed",on);c.textContent=on?"Réservé":"Pas réservé";
+  try{await ecrire(T.events,r.id,{[FEv.statut]:v},{prev:{[FEv.statut]:old},label:(on?"Réservé · ":"Pas réservé · ")+String(f[FEv.nom]).slice(0,36)})}catch(_){f[FEv.statut]=old;c.setAttribute("aria-pressed",!on);c.textContent=on?"Pas réservé":"Réservé";toast("Pas pu enregistrer")}});
+ el.querySelectorAll(".ac[data-id]").forEach(b=>b.onkeydown=e=>{if(e.key==="Enter"&&e.target===b)b.click()});
+ el.querySelectorAll(".ac[data-id]").forEach(b=>b.onclick=()=>{const r=EV.find(x=>x.id===b.dataset.id),f=r.fields;
   const s=sheet(`<div class="meta">${esc(sel(f[FEv.src]))} · intérêt ${esc((sel(f[FEv.int])||"—").toLowerCase())}</div><h2>${esc(f[FEv.nom])}</h2>
   <div class="meta" style="margin-top:6px">${f[FEv.date]?cap(fDay(f[FEv.date])):""}${f[FEv.h]?" · "+esc(f[FEv.h]):""}${f[FEv.lieu]?" · "+esc(f[FEv.lieu]):""}</div>
   ${f[FEv.pq]?`<pre>${esc(f[FEv.pq])}</pre>`:""}
   <div class="row">${["À voir","Inscrits","On passe"].map(x=>`<button class="chip" data-s="${x}" aria-pressed="${sel(f[FEv.statut])===x}">${x}</button>`).join("")}</div>
   <div class="row">${f[FEv.lien]?`<a class="btn" href="${esc(f[FEv.lien])}" target="_blank" rel="noopener">La page de l'événement ↗</a>`:""}<button class="btn" id="toopp">En faire une opportunité</button></div>`);
   s.querySelector("#toopp").onclick=async()=>{try{await creer(TOP,{[FO.cible]:f[FEv.nom],[FO.type]:"Événement",[FO.statut]:"Idée",[FO.pq]:f[FEv.pq]||null,[FO.lien]:f[FEv.lien]||null,[FO.pour]:f[FEv.avant]||null,[FO.notes]:f[FEv.interv]?"Texte : Mail · conférence":null},{label:"Opportunité « "+String(f[FEv.nom]).slice(0,30)+" » créée"});closeSheet()}catch(_){toast("Pas pu créer")}};
-  s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const old=sel(f[FEv.statut])||null;f[FEv.statut]=c.dataset.s;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c));
+  s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const old=sel(f[FEv.statut])||null;f[FEv.statut]=c.dataset.s;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c));const rp=el.querySelector(`.ac[data-id="${r.id}"] [data-resa]`);if(rp){const on=c.dataset.s==="Inscrits";rp.setAttribute("aria-pressed",on);rp.textContent=on?"Réservé":"Pas réservé"}
    try{await ecrire(T.events,r.id,{[FEv.statut]:c.dataset.s},{prev:{[FEv.statut]:old},label:c.dataset.s+" · "+String(f[FEv.nom]).slice(0,36)})}catch(_){f[FEv.statut]=old;toast("Pas pu enregistrer")}});
  });
 }
