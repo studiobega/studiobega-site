@@ -311,7 +311,7 @@ h2.sec{margin:22px 0 10px}
 .au-evi{aspect-ratio:21/9;background:#EEEEEA;position:relative}.au-evi img{width:100%;height:100%;object-fit:cover;display:block}
 .au-ev b{padding:11px 14px 2px;font-size:15px}.au-ev i{font-style:normal;padding:0 14px 12px;font-size:13px;color:var(--mut)}
 .ol{margin-bottom:34px}.ol-h{display:flex;align-items:center;gap:16px}.ol-h .dayhead{margin:0}
-.ob.chaud{box-shadow:inset 0 0 0 1.5px #F5C800}.ob-pas{font-weight:600;margin:2px 0 4px}
+.ob.chaud{box-shadow:inset 0 0 0 1.5px #F5C800}.ob-pas{font-weight:600;margin:2px 0 4px}.ob.attend .ob-pas{font-weight:500;color:#6b6b6b}
 .ref-i{height:170px;margin:-18px -18px 6px;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0;background:#eef0ec center/cover no-repeat}
 .ref-l{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:13px}
 .ol-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:14px}
@@ -1166,7 +1166,7 @@ const TOP="tbl6uPh1Xi9D6fFSA";
 const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",notes:"fld5Qj8jEsOSqpdiv"};
 let MA=[],DAYS=[],di=0,OP=[],TXO=[],OPDOS=[];
 // Opportunités : les dernières lignes OP de Projets
-const FOPD={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",snom:"fldstrWEqDYt1clsy",slieu:"fldY8WTSf8S7rSLpS",loc:"fld85JRQb7iTxo0Jv",prog:"fldewSEHLOjqMniXn",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy",statut:"fldDuGuSnzx4mA6XM",prio:"fldt50P3NMyjLofl0",chance:"fldPEBZJ7kuD66dnz",com:"fldLE7wvVk8ZgFruH",gps:"fldLF1aL42GcrsSJV",prec:"fld5ZV52GcQslDkQI"};
+const FOPD={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",snom:"fldstrWEqDYt1clsy",slieu:"fldY8WTSf8S7rSLpS",loc:"fld85JRQb7iTxo0Jv",prog:"fldewSEHLOjqMniXn",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy",statut:"fldDuGuSnzx4mA6XM",prio:"fldt50P3NMyjLofl0",chance:"fldPEBZJ7kuD66dnz",com:"fldLE7wvVk8ZgFruH",gps:"fldLF1aL42GcrsSJV",prec:"fld5ZV52GcQslDkQI",suivi:"fldU0dvyoiviStlW6",depuis:"fldxQWajI0Le7fbNy"};
 let PDOS=[]; // les potentiels (P) : « À remettre offre »
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
 const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
@@ -1206,17 +1206,22 @@ async function geoLoc(q){const k="bega-geo:"+q;try{const c=localStorage.getItem(
    try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}return v}}catch(_){}}
  return null}
 function orthoAsync(el){el.querySelectorAll("[data-geo]").forEach(async d=>{const v=await geoLoc(d.dataset.geo);if(v){d.classList.remove("ref-l");d.innerHTML="";d.style.backgroundImage=`url('${ortho(v.lat,v.lon,v.r)}')`}})}
-function tuileOP(o){const img=o.src||o.ortho;return `<div class="card ob ref${o.chaud?" chaud":""}"${o.id?` data-o="${o.id}" role="button" tabindex="0"`:""}>${img?`<div class="ref-i" style="background-image:url('${esc(img)}')"></div>`:`<div class="ref-i ref-l"${o.lieu?` data-geo="${esc(o.lieu)}"`:""}>${PIN}<span>${esc(o.lieu||"Lieu à préciser")}</span></div>`}
-  <div class="ob-k">${esc(o.k)}${o.lieu&&img?" · "+esc(o.lieu):""}</div><h3>${esc(o.titre)}</h3>${o.pas?`<p class="ob-pas">${esc(o.pas)}</p>`:""}${o.txt?`<p class="ob-p">${esc(o.txt)}</p>`:""}</div>`}
+function tuileOP(o){const img=o.src||o.ortho;return `<div class="card ob ref${o.chaud?" chaud":""}${o.attend?" attend":""}"${o.id?` data-o="${o.id}" role="button" tabindex="0"`:""}>${img?`<div class="ref-i" style="background-image:url('${esc(img)}')"></div>`:`<div class="ref-i ref-l"${o.lieu?` data-geo="${esc(o.lieu)}"`:""}>${PIN}<span>${esc(o.lieu||"Lieu à préciser")}</span></div>`}
+  <div class="ob-k">${esc(o.k)}${o.lieu&&img?" · "+esc(o.lieu):""}</div><h3>${esc(o.titre)}</h3>${o.pas?`<p class="ob-pas">${esc(o.pas)}${o.relance?' <span class="pill r">relancer ?</span>':""}</p>`:""}${o.txt?`<p class="ob-p">${esc(o.txt)}</p>`:""}</div>`}
 function ligneOP(){ // les dernières opportunités de Projets (OPNN), la plus récente à gauche ; on fait défiler vers la gauche pour remonter le temps
  const ref=OPDOS.slice().sort((a,b)=>String(b.createdTime).localeCompare(String(a.createdTime))).map(r=>{const f=r.fields;
   return tuileOP({k:String(f[FOPD.code]||"Opportunité").split("\n")[0],titre:f[FOPD.snom]||String(f[FOPD.nom]||"").split("\n")[0],lieu:f[FOPD.slieu]||String(f[FOPD.loc]||"").split("\n")[0],txt:String(f[FOPD.prog]||"").split("\n")[0],src:imgDe(f[FOPD.photos]),ortho:orthoDe(f)})});
  return `<section class="ol"><h2 class="sec">Projets à développer</h2><div class="ol-g">${ref.join("")||'<div class="empty">Aucun projet à développer.</div>'}</div></section>`}
-// les potentiels : d'abord les dossiers chauds (Priorité 1, 2, 3…), puis tous les autres P par chance de signer
+// les potentiels : d'abord ceux qui t'attendent (à toi), puis ceux qu'on attend (le plus ancien d'abord, pour savoir qui relancer), puis les autres P par chance de signer
+// « On attend » = Suivi En attente (posé chaque matin d'après les mails) ; sinon la balle est chez nous. Suivi · depuis = la date du dernier mail.
 function ligneP(){const pr=r=>{const v=r.fields[FOPD.prio];return typeof v==="number"?v:1e6};
- const L=PDOS.slice().sort((a,b)=>pr(a)-pr(b)||(b.fields[FOPD.chance]||0)-(a.fields[FOPD.chance]||0)).map(r=>{const f=r.fields,chaud=typeof f[FOPD.prio]==="number";
+ const att=r=>sel(r.fields[FOPD.suivi])==="En attente",dep=r=>String(r.fields[FOPD.depuis]||"").slice(0,10);
+ const rang=r=>typeof r.fields[FOPD.prio]!=="number"?2:att(r)?1:0;
+ const L=PDOS.slice().sort((a,b)=>rang(a)-rang(b)||(rang(a)===1?dep(a).localeCompare(dep(b)):0)||pr(a)-pr(b)||(b.fields[FOPD.chance]||0)-(a.fields[FOPD.chance]||0)).map(r=>{const f=r.fields,chaud=typeof f[FOPD.prio]==="number";
+  const a=att(r),d=dep(r),n=d?-days(d):null,com=String(f[FOPD.com]||"").split("\n")[0];
+  const pas=!chaud?"":a?`On attend${d?" · depuis le "+fShort(d)+(n>0?" · "+n+" j":""):""}`:`À toi${d?" · depuis le "+fShort(d):""}`;
   return tuileOP({k:String(f[FOPD.code]||"P").split("\n")[0]+(chaud?"":(f[FOPD.chance]?" · "+Math.round(f[FOPD.chance]*100)+" %":"")),titre:String(f[FOPD.nom]||"").split("\n")[0],lieu:String(f[FOPD.loc]||"").split("\n")[0],
-   pas:chaud?String(f[FOPD.com]||"").split("\n")[0]:"",txt:chaud?"":String(f[FOPD.prog]||"").split("\n")[0].slice(0,110),src:imgDe(f[FOPD.photos]),ortho:orthoDe(f),chaud})});
+   pas,relance:chaud&&a&&n>=10,txt:chaud?com:String(f[FOPD.prog]||"").split("\n")[0].slice(0,110),src:imgDe(f[FOPD.photos]),ortho:orthoDe(f),chaud:chaud&&!a,attend:chaud&&a})});
  return `<section class="ol"><h2 class="sec">À remettre offre</h2><div class="ol-g">${L.join("")||'<div class="empty">Aucun potentiel en cours.</div>'}</div></section>`}
 function drawOpp(el){
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
