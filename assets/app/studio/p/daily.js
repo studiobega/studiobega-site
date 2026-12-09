@@ -156,8 +156,8 @@ function byProject(all){const T=today();
  const adm=groups.map(([n,l])=>`<div class="dl-sub"><div class="dl-subh">${esc(n)} <span>${l.filter(t=>!t.fait).length}</span></div>${listHTML(l,{key:"a:"+n,bloc:n==="Divers"?"":n,name:"administratif, "+n})}</div>`).join("");
  h+=block("t:admin","Administratif",`<span>logiciels & IA · gestion & compta · vie du studio</span>`,"",hors,null,"",adm);
  return h+`</div>`}
-// une fiche est-elle ouverte ? Détaillé : oui ; Héloïse/Benjamin : oui s'il y a ses tâches ; sinon fermée — un clic inverse, gardé sur l'appareil
-function ouverte(k,tasks){const auto=UI.mode==="d"||(UI.qui!=="a"&&tasks.some(t=>!t.fait));return auto?!UI.plies.includes(k):UI.ouverts.includes(k)}
+// une fiche est-elle ouverte ? Condensé : fermée (Héloïse/Benjamin ne fait que filtrer) ; Détaillé : ouverte — un clic inverse, gardé sur l'appareil
+function ouverte(k,tasks){const auto=UI.mode==="d";return auto?!UI.plies.includes(k):UI.ouverts.includes(k)}
 function block(k,title,meta,side,tasks,add,gc,custom){const T=today(),fold=!ouverte(k,tasks);
  const op=tasks.filter(t=>!t.fait),late=op.filter(t=>t.pour&&t.pour<T).length,next=op.map(t=>t.pour).filter(Boolean).sort()[0];
  const sum=op.length?`${pl(op.length,"tâche")}${next?` · prochaine le ${sd(next)}`:""}`:"aucune tâche";
