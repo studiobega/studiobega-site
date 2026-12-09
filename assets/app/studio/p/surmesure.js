@@ -1,10 +1,10 @@
 /* Sur mesure — estimatif par habitation (refonte du 9 déc. 2026, retours de Benjamin).
    Ordre de la page : 1. Le projet (caractéristiques, lues dans la Fiche technique du dossier, sinon pré-remplies depuis le
-   programme et à confirmer) · 2. une ligne des prix au m² (finitions soi-même → corps de métier → entreprise générale) où l'on
-   clique le mode de réalisation · 3. Au m² (fourchette autour du total) · 4. Par lot · 5. Métré détaillé · 6. Imprimer.
+   programme et à confirmer) · 2. type de projet (promotion, résidence principale, rénovation lourde) × mode de réalisation
+   (tous corps de métier séparés, gros œuvre fermé + parachèvements séparés, entreprise générale) : on clique le trait · 3. Au m² (fourchette autour du total) · 4. Par lot · 5. Métré détaillé · 6. Imprimer.
    Lots et métré = le même total ; au m² = ce total en fourchette (−5 % / +10 %). Quantités et prix viennent de la maison type
    et de la Banque de prix : on n'y touche pas ici. Le mode de réalisation choisit la colonne de prix (coefficients de la banque) ;
-   en « finitions soi-même », le total se scinde en part entreprise et part faite soi-même.
+   pas d'autoconstruction (BEGA ne chiffre pas quand le client gère lui-même, 9 déc. 2026).
    Données : caractéristiques → Fiche technique (une ligne par rubrique, jamais en double) ; prix figés et mode → champ
    « Estimatif sur mesure » du dossier. Rien d'autre n'est recréé. */
 (()=>{const B=window.BEGA;
@@ -29,9 +29,15 @@ const LOTS=[["00","Installation de chantier"],["01","Terrassements et fondations
  ["10","Chapes et revêtements"],["11","Menuiseries intérieures et cuisine"],["12","Peinture"],["13","Ferronnerie"],["14","Égouttage, épuration, raccordements"],["15","Abords"]];
 
 /* Modes de réalisation, du moins cher au plus cher, et la configuration de la banque qui les chiffre */
-const MODES=[{id:"Finitions soi-même",conf:"Autoconstruction partielle",col:C.potentiel||"#9FB0B4",court:"Finitions soi-même"},
- {id:"Corps de métier",conf:"Gros œuvre fermé + corps de métier séparés",col:C.heloise||"#5E7F9A",court:"Corps de métier séparés"},
- {id:"Entreprise générale",conf:"Entreprise générale, tout fini",col:C.facture||"#4D6553",court:"Entreprise générale"}];
+const MODES=[{id:"Corps de métier",court:"Tous corps de métier séparés",bref:"Corps de métier",col:C.potentiel||"#9FB0B4"},
+ {id:"Gros œuvre fermé",court:"Gros œuvre fermé + parachèvements séparés",bref:"GOF + parachèvements",col:C.heloise||"#5E7F9A"},
+ {id:"Entreprise générale",court:"Entreprise générale",bref:"Entreprise générale",col:C.facture||"#4D6553"}];
+/* Typologies : facteur « à la louche » sur le métré de la maison type (résidence principale = 1). Recoupé le 9 déc. 2026 :
+   promotion ≈ Mormont 1.960–2.130 €/m² clé sur porte ; rénovation lourde ≈ repère BEGA 3.000 €/m². Pas d'autoconstruction. */
+const TYPES=[{id:"Promotion",f:.88,aide:"construction simple, en série",conf:["Promoteur, clé sur porte"]},
+ {id:"Résidence principale",f:1,aide:"maison sur mesure",conf:["Entreprise générale, tout fini","Gros œuvre fermé + corps de métier séparés"]},
+ {id:"Rénovation lourde",f:1.2,aide:"à affiner sur relevé",conf:["Rénovation lourde"]}];
+const RXTYPE=s=>{const t=fold(s);return /renovation|transformation/.test(t)?"Rénovation lourde":/promotion|investissement|locatif|en serie|promoteur/.test(t)?"Promotion":/residence|habitation familiale|maison familiale/.test(t)?"Résidence principale":null};
 
 /* La maison type : géométrie tirée de la fiche. Niveaux : l'emprise (toiture, fondations, dalle) diminue, et on ajoute
    escalier, garde-corps, plancher et chauffage de l'étage. */
@@ -196,11 +202,11 @@ const RX={
  carport:s=>{const t=fold(s);if(/carport|car-port/.test(t)){const m=t.match(/carport[^0-9]{0,20}(\d+[.,]?\d*)\s*m/);return m?num(m[1]):20}return null},
  terrasse:s=>{const m=fold(s).match(/terrasse[^0-9]{0,20}(\d+[.,]?\d*)\s*m/);return m?num(m[1]):null},
  pv:s=>{const m=fold(s).match(/(\d+[.,]?\d*)\s*kwc/);return m?num(m[1]):/photovolta/.test(fold(s))&&!/sans photovolta/.test(fold(s))?5:null}};
-const RXMODE=s=>{const t=fold(s);return /soi-meme|autoconstruction|par le client|en famille/.test(t)?"Finitions soi-même":/corps de metier|lots? separes|par lots/.test(t)?"Corps de métier":/entreprise generale|cle sur porte/.test(t)?"Entreprise générale":null};
+const RXMODE=s=>{const t=fold(s);return /gros oeuvre ferme|gof/.test(t)?"Gros œuvre fermé":/corps de metier|lots? separes|par lots/.test(t)?"Corps de métier":/entreprise generale|cle sur porte/.test(t)?"Entreprise générale":null};
 
 /* ---------- état ---------- */
 let EL=null,S=null,FI={};const D={ref:[],met:[],proj:[],pu:{},puSrc:{},co:{},ft:[]};const V={vue:"est",q:"",type:"Tous",dossier:"",ferme:{},mod:false};
-const ETAT0=()=>({v:3,fiche:{},mode:"",pu:{},cree:new Date().toISOString(),maj:null,offre:null});
+const ETAT0=()=>({v:4,type:"",fiche:{},mode:"",pu:{},cree:new Date().toISOString(),maj:null,offre:null});
 function cle(){return"bega_sm3_"+(V.dossier||"type")}
 function brouillon(){try{localStorage.setItem(cle(),JSON.stringify(S));localStorage.setItem("bega_sm2_dos",V.dossier)}catch(_){}}
 function puBanque(ref){const r=D.pu[ref],co=D.co[ref]||{};return r!=null?{pu:r,src:D.puSrc[ref]||"Banque",c:co.c||1,a:co.a||0}:{pu:0,src:"Introuvable",c:1,a:0}}
@@ -215,23 +221,26 @@ function fiche(){const p=projet(),ft=D.ft,txt=p?[p.prog,p.dprog,p.dbud,p.nom].jo
   if(v==null)v=c.d;FI[c.k]={v,src}});
  let m=S.mode,ms=m?"saisi":"défaut";if(!m){const r=ft.find(r=>sel(r.fields[FT.rub])==="Mode de réalisation"&&RXMODE([r.fields[FT.choix],r.fields[FT.det]].join(" ")));
   if(r){m=RXMODE([r.fields[FT.choix],r.fields[FT.det]].join(" "));ms="fiche"}else{const x=RXMODE(txt);if(x){m=x;ms="programme"}}}
- FI.mode={v:m||"Entreprise générale",src:ms};
+ FI.mode={v:MODES.some(x=>x.id===m)?m:"Entreprise générale",src:MODES.some(x=>x.id===m)?ms:"défaut"};
+ let ty=S.type,ts=ty?"saisi":"défaut";if(!ty){const r=ft.find(r=>sel(r.fields[FT.rub])==="Programme"&&RXTYPE([r.fields[FT.choix],r.fields[FT.det]].join(" ")));
+  if(r){ty=RXTYPE([r.fields[FT.choix],r.fields[FT.det]].join(" "));ts="fiche"}else{const x=RXTYPE(txt);if(x){ty=x;ts="programme"}}}
+ FI.type={v:ty||"Résidence principale",src:ts};
  const o={};Object.keys(FI).forEach(k=>o[k]=FI[k].v);return o}
 function charger(){let s=null;try{s=JSON.parse(localStorage.getItem(cle())||"null")}catch(_){}
  const p=projet();let a=null;if(p&&p.est){try{a=JSON.parse(p.est)}catch(_){}}
  if(a&&(!s||String(a.maj||"")>=String(s.maj||"")))s=a;
- if(!s||s.v!==3){const o=s||{};s=ETAT0();if(o.pu&&Object.keys(o.pu).length)s.pu=o.pu;if(o.offre)s.offre=o.offre;if(o.cree)s.cree=o.cree}
+ if(!s||s.v!==4){const o=s||{};s=ETAT0();if(o.pu&&Object.keys(o.pu).length)s.pu=o.pu;if(o.offre)s.offre=o.offre;if(o.cree)s.cree=o.cree}
  if(!Object.keys(s.pu).length)figer(s);s.fiche=s.fiche||{};S=s;V.mod=false}
 
 /* ---------- calculs ---------- */
-function calc(){const f=fiche(),g=geo(f),n=Math.max(1,Math.round(num(f.logements)||1)),surf=num(f.surface)*n,mi=MODES.findIndex(m=>m.id===f.mode);
+function calc(modeX,typeX){const f=fiche();if(modeX)f.mode=modeX;if(typeX)f.type=typeX;const g=geo(f),n=Math.max(1,Math.round(num(f.logements)||1)),surf=num(f.surface)*n,mi=MODES.findIndex(m=>m.id===f.mode),tf=(TYPES.find(t=>t.id===f.type)||TYPES[1]).f;
  const L=GAB.filter(l=>!l[7]||l[7](f)).map(l=>{const q=Math.max(0,(l[5](g,f)||0)*(l[6]==="ch"?1:n));
   const pz=S.pu[l[0]]||(()=>{const b=puBanque(l[4]);return{v:b.pu,src:b.src,c:b.c,a:b.a}})();
-  const pu=num(pz.v),c=num(pz.c)||1,a=num(pz.a),soi=mi===0&&a>0,fa=mi===2?1:soi?a:c;
+  const pu=num(pz.v)*tf,c=num(pz.c)||1,a=num(pz.a)||c,soi=false,fa=mi===2?1:mi===1?a:c;
   return{k:l[0],lot:l[1],nom:l[2],u:l[3],q,pu:pu*fa,src:pz.src,tot:q*pu*fa,soi,grp:l[8]||""}}).filter(x=>x.q>0);
  const lots=LOTS.map(([c,nom])=>{const ls=L.filter(x=>x.lot===c),t=ls.reduce((a,x)=>a+x.tot,0),soi=ls.filter(x=>x.soi).reduce((a,x)=>a+x.tot,0);return{c,nom,ls,tot:t,soi,ent:t-soi}}).filter(x=>x.ls.length);
  const tot=lots.reduce((a,x)=>a+x.tot,0),soi=lots.reduce((a,x)=>a+x.soi,0),annexe=L.filter(x=>x.grp).reduce((a,x)=>a+x.tot,0);
- return{f,n,surf,L,lots,tot,soi,ent:tot-soi,annexe,m2:surf?(tot-annexe)/surf:0,mi}}
+ return{f,n,surf,L,lots,tot,soi,ent:tot-soi,annexe,m2:surf?(tot-annexe)/surf:0,mi,tf}}
 
 /* ---------- styles ---------- */
 function css(){const o=document.getElementById("css-sm");if(o)o.remove();const s=document.createElement("style");s.id="css-sm";s.textContent=`
@@ -290,29 +299,29 @@ function vueFiche(){const aConf=Object.keys(FI).filter(k=>FI[k].src==="défaut"|
  ${p?`<p class="sm-note" style="margin-top:10px">En orange : lu dans le programme ou valeur type. À valider pour le dossier en bas de page.</p>`:""}</div>`}
 
 /* ---------- 2. la ligne des prix au m² ---------- */
-function gammes(){return MODES.map(m=>{const R=D.ref.filter(r=>sel(r.fields[F.type])==="Ratio au m²"&&sel(r.fields[F.conf])===m.conf&&sel(r.fields[F.gamme])!=="Premium");
- const lo=R.length?Math.min(...R.map(r=>num(r.fields[F.pu]))):0,hi=R.length?Math.max(...R.map(r=>num(r.fields[F.max])||num(r.fields[F.pu]))):0;return Object.assign({},m,{R,lo,hi})}).filter(m=>m.R.length)}
-function ligne(c){const G=gammes();if(!G.length)return"";const all=G.flatMap(g=>[g.lo,g.hi]).concat(c.m2?[c.m2]:[]);
- const X0=Math.floor((Math.min(...all)-100)/100)*100,X1=Math.ceil((Math.max(...all)+100)/100)*100,W=1000,x=v=>(v-X0)/(X1-X0)*W,y=34;
- let s=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(21,22,19,.12)" stroke-width="2"/>`;
- G.forEach(g=>{const on=g.id===c.f.mode,a=x(g.lo),b=Math.max(x(g.hi),a+8);
-  s+=`<g class="seg" data-mode="${esc(g.id)}"><rect x="${a}" y="${y-16}" width="${b-a}" height="32" fill="transparent"/>
-  <line x1="${a}" x2="${b}" y1="${y}" y2="${y}" stroke="${on?"#E3B915":g.col}" stroke-width="${on?9:5}" stroke-linecap="round" opacity="${on?1:.75}"/>
-  <text x="${(a+b)/2}" y="${y-14}" text-anchor="middle" font-size="12.5" font-weight="${on?600:400}" fill="#151613">${esc(g.court)}</text>
-  <text x="${(a+b)/2}" y="${y+24}" text-anchor="middle" font-size="11.5" fill="#8a8c85">${nf(g.lo,0)} – ${nf(g.hi,0)} €</text></g>`});
- if(c.m2)s+=`<circle cx="${x(c.m2)}" cy="${y}" r="6" fill="#151613"/><text x="${x(c.m2)}" y="${y+42}" text-anchor="middle" font-size="11.5" font-weight="600" fill="#151613">ce projet ${nf(c.m2,0)} €/m²</text>`;
- return`<div class="sm-box"><div class="sm-h"><h2>Mode de réalisation</h2><small>Clique sur la ligne · €/m² HTVA, prix de la banque${FI.mode&&FI.mode.src==="défaut"?' · <span style="color:#C2410C">à confirmer</span>':""}</small></div>
- <div class="sm-line" data-line><svg viewBox="-20 0 ${W+40} 84">${s}</svg><div class="sm-tip" data-tip></div></div></div>`}
+function refs(t,m){return D.ref.filter(r=>sel(r.fields[F.type])==="Ratio au m²"&&t.conf.includes(sel(r.fields[F.conf]))&&(m.id!=="Entreprise générale"||!/corps de metier/.test(fold(sel(r.fields[F.conf])))))}
+function ligne(c){const W=1000,LW=180,rows=TYPES.map(t=>({t,seg:MODES.map(m=>{const k=calc(m.id,t.id);return{m,lo:k.m2*BAS,hi:k.m2*HAUT,mid:k.m2}})}));
+ const all=rows.flatMap(r=>r.seg.flatMap(x=>[x.lo,x.hi])),X0=Math.floor((Math.min(...all)-50)/250)*250,X1=Math.ceil((Math.max(...all)+50)/250)*250,x=v=>LW+(v-X0)/(X1-X0)*(W-LW);
+ let s="",y=30;for(let v=X0;v<=X1;v+=250)s+=`<line x1="${x(v)}" x2="${x(v)}" y1="18" y2="${18+rows.length*38}" stroke="rgba(21,22,19,.05)"/>${v%500===0?`<text x="${x(v)}" y="${30+rows.length*38}" text-anchor="middle" font-size="11" fill="#8a8c85">${nf(v,0)}</text>`:""}`;
+ rows.forEach(r=>{const onT=r.t.id===c.f.type;s+=`<text x="0" y="${y+4}" font-size="13" font-weight="${onT?600:400}" fill="#151613">${esc(r.t.id)}</text>`;
+  s+=`<line x1="${LW}" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(21,22,19,.08)" stroke-width="1.5"/>`;
+  r.seg.forEach((g,i)=>{const on=onT&&g.m.id===c.f.mode,a=x(g.lo),b=x(g.hi),yy=y+(i-1)*7;
+   s+=`<g class="seg" data-type="${esc(r.t.id)}" data-mode="${esc(g.m.id)}"><rect x="${a}" y="${yy-6}" width="${b-a}" height="12" fill="transparent"/>
+   <line x1="${a}" x2="${b}" y1="${yy}" y2="${yy}" stroke="${on?"#E3B915":g.m.col}" stroke-width="${on?7:4}" stroke-linecap="round" opacity="${on?1:.8}"/>${on?`<circle cx="${x(g.mid)}" cy="${yy}" r="5" fill="#151613"/>`:""}</g>`});y+=38});
+ const leg=MODES.map(m=>`<span style="white-space:nowrap"><span style="display:inline-block;width:14px;height:4px;border-radius:2px;background:${m.col};vertical-align:middle;margin-right:5px"></span>${esc(m.court)}</span>`).join(" · ");
+ return`<div class="sm-box"><div class="sm-h"><h2>Type de projet et mode de réalisation</h2><small>€/m² HTVA de ce projet · clique un trait${FI.mode.src==="défaut"||FI.type.src==="défaut"?' · <span style="color:#C2410C">à confirmer</span>':""}</small></div>
+ <div class="sm-line" data-line><svg viewBox="0 0 ${W} ${40+rows.length*38}">${s}</svg><div class="sm-tip" data-tip></div></div>
+ <p class="sm-note" style="margin-top:2px">${leg}</p></div>`}
 function lierLigne(){const box=EL.querySelector("[data-line]");if(!box)return;const tip=box.querySelector("[data-tip]");
- box.querySelectorAll(".seg").forEach(g=>{const m=gammes().find(x=>x.id===g.dataset.mode);
-  g.onclick=()=>{S.mode=m.id;touche();draw()};
+ box.querySelectorAll(".seg").forEach(g=>{const m=MODES.find(x=>x.id===g.dataset.mode),t=TYPES.find(x=>x.id===g.dataset.type),k=calc(m.id,t.id),R=refs(t,m);
+  g.onclick=()=>{S.mode=m.id;S.type=t.id;touche();draw()};
   g.onmousemove=e=>{const b=box.getBoundingClientRect();tip.style.display="block";tip.style.left=Math.max(0,Math.min(b.width-290,e.clientX-b.left+12))+"px";tip.style.top=(e.clientY-b.top+14)+"px";
-   tip.innerHTML=`<b>${esc(m.court)}</b>`+m.R.map(r=>`<br>${eur(r.fields[F.pu])}${r.fields[F.max]?" – "+eur(r.fields[F.max]):""} · <span style="opacity:.7">${esc(r.fields[F.src]||r.fields[F.nom])}</span>`).join("")};
+   tip.innerHTML=`<b>${esc(t.id)} · ${esc(m.court)}</b><br>${nf(k.m2*BAS,0)} – ${nf(k.m2*HAUT,0)} €/m² · ${eur(k.tot*BAS)} – ${eur(k.tot*HAUT)}`+(R.length?`<br><span style="opacity:.7">Repères de la banque :</span>`+R.map(r=>`<br>${eur(r.fields[F.pu])}${r.fields[F.max]?" – "+eur(r.fields[F.max]):""} · <span style="opacity:.7">${esc(r.fields[F.src]||r.fields[F.nom])}</span>`).join(""):"")};
   g.onmouseleave=()=>tip.style.display="none"})}
 
 /* ---------- 3. au m² ---------- */
 function vueM2(c){const a=c.tot*BAS,b=c.tot*HAUT,O=S.offre;
- return`<div class="sm-box"><div class="sm-h"><h2>Au m²</h2><small>${nf(c.surf,0)} m² bruts · ${esc(c.f.mode.toLowerCase())}</small></div>
+ return`<div class="sm-box"><div class="sm-h"><h2>Au m²</h2><small>${nf(c.surf,0)} m² bruts · ${esc(c.f.type.toLowerCase())} · ${esc(MODES.find(m=>m.id===c.f.mode).court.toLowerCase())}</small></div>
  <div class="sm-big"><b>${eur(a)} – ${eur(b)}</b><span>HTVA · ${nf(c.m2*BAS,0)} – ${nf(c.m2*HAUT,0)} €/m²${c.n>1?` · ${eur(a/c.n)} – ${eur(b/c.n)} par logement`:""}</span></div>
  ${c.annexe?`<p class="sm-note" style="margin:0">Dont carport et terrasse : ${eur(c.annexe)} (hors prix au m² de la maison).</p>`:""}
  ${c.soi?`<p class="sm-note" style="margin:4px 0 0">Dont fait soi-même (matériaux) : ${eur(c.soi)} · par les entreprises : ${eur(c.ent)}.</p>`:""}
@@ -332,7 +341,7 @@ function vueMetre(c){let h="";c.lots.forEach(l=>{const fe=V.ferme[l.c];
   h+=`<tr class="lot" data-lot="${l.c}"><td colspan="4"><span class="chev">${fe?"▸":"▾"}</span>${l.c} ${esc(l.nom)}</td><td class="v">${eur(l.tot)}</td></tr>`;
   if(fe)return;let g="";l.ls.forEach(x=>{if(x.grp!==g){g=x.grp;if(g)h+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`}
    h+=`<tr><td>${esc(x.nom)}${x.soi?'<span class="sm-chip soi">soi-même</span>':""}</td><td class="c">${esc(x.u)}</td><td class="v">${nf(x.q,x.u==="p"||x.u==="fft"?0:1)}</td><td class="v c">${eur(x.pu)}</td><td class="v">${eur(x.tot)}</td></tr>`})});
- return`<div class="sm-box"><div class="sm-h"><h2>Métré détaillé</h2><small>Quantités de la maison type, prix de la banque · <a href="#" data-tout>${Object.values(V.ferme).some(Boolean)?"tout déplier":"tout replier"}</a></small></div>
+ return`<div class="sm-box"><div class="sm-h"><h2>Métré détaillé</h2><small>Quantités de la maison type, prix de la banque${c.tf!==1?` × ${nf(c.tf,2)} (${esc(c.f.type.toLowerCase())})`:""} · <a href="#" data-tout>${Object.values(V.ferme).some(Boolean)?"tout déplier":"tout replier"}</a></small></div>
  <div class="sm-tb"><table><thead><tr><th class="l">Poste</th><th class="l">U</th><th>Quantité</th><th>PU HTVA</th><th>Total</th></tr></thead><tbody>${h}
  <tr class="tot"><td colspan="4">Total HTVA</td><td class="v">${eur(c.tot)}</td></tr></tbody></table></div>
  <p class="sm-note">Prix figés le ${fDate(S.cree)} · <a href="#" data-puraz>reprendre les prix actuels de la banque</a></p></div>`}
@@ -342,6 +351,7 @@ const PROG=["logements","niveaux","chambres","sdb"];
 function aValider(){const p=projet();if(!p)return[];const f=fiche(),n=Math.max(1,Math.round(num(f.logements)||1)),L=[];
  if(PROG.some(k=>FI[k].src!=="fiche"))L.push({id:"programme",rub:"Programme",txt:`${n} logement${n>1?"s":""} · ${f.chambres} ch. · ${f.sdb} sdb · ${f.niveaux} niveau${f.niveaux>1?"x":""}`,src:PROG.some(k=>FI[k].src==="saisi")?"saisi":"programme"});
  CAR.forEach(c=>{if(PROG.includes(c.k)||FI[c.k].src==="fiche"||(["carport","terrasse","pv"].includes(c.k)&&!num(f[c.k])))return;L.push({id:c.k,rub:c.rub,txt:phrase(c.k,f,n),src:FI[c.k].src})});
+ if(FI.type.src!=="fiche")L.push({id:"type",rub:"Programme",txt:f.type,src:FI.type.src});
  if(FI.mode.src!=="fiche")L.push({id:"mode",rub:"Mode de réalisation",txt:MODES.find(m=>m.id===f.mode).court,src:FI.mode.src});
  return L}
 function vuePrint(){const A=aValider(),p=projet(),src={saisi:"saisi ici",programme:"lu dans le programme","défaut":"valeur type"};
@@ -359,7 +369,7 @@ async function imprimer(niv){const c=calc(),p=projet(),today=new Date().toLocale
  const f=c.f,a=c.tot*BAS,b=c.tot*HAUT;
  const car=[["Programme",`${c.n} logement${c.n>1?"s":""}, ${f.chambres} chambre${f.chambres>1?"s":""}, ${f.sdb} salle${f.sdb>1?"s":""} de bain, ${f.niveaux} niveau${f.niveaux>1?"x":""}`],
   ["Surface",`${c.n>1?c.n+" × ":""}${nf(num(f.surface),0)} m² bruts${c.n>1?" = "+nf(c.surf,0)+" m²":""}`],["Façade",f.facade],["Toiture",f.toiture],["Eaux usées",f.epuration],
-  ["Mode de réalisation",MODES.find(m=>m.id===f.mode).court]].concat(num(f.carport)?[["Carport",nf(num(f.carport)*c.n,0)+" m²"]]:[]).concat(num(f.terrasse)?[["Terrasse",nf(num(f.terrasse)*c.n,0)+" m²"]]:[]).concat(num(f.pv)?[["Photovoltaïque",nf(num(f.pv))+" kWc"]]:[]);
+  ["Type de projet",f.type],["Mode de réalisation",MODES.find(m=>m.id===f.mode).court]].concat(num(f.carport)?[["Carport",nf(num(f.carport)*c.n,0)+" m²"]]:[]).concat(num(f.terrasse)?[["Terrasse",nf(num(f.terrasse)*c.n,0)+" m²"]]:[]).concat(num(f.pv)?[["Photovoltaïque",nf(num(f.pv))+" kWc"]]:[]);
  const lots=`<table class="t"><thead><tr><th>Lot</th>${c.soi?"<th class='v'>Entreprises</th><th class='v'>Soi-même</th>":""}<th class="v">Montant HTVA</th><th class="v">€/m²</th></tr></thead><tbody>${c.lots.map(l=>`<tr><td>${l.c} · ${esc(l.nom)}</td>${c.soi?`<td class="v">${l.ent>0?eur(l.ent):""}</td><td class="v">${l.soi>0?eur(l.soi):""}</td>`:""}<td class="v">${eur(l.tot)}</td><td class="v">${nf(l.tot/c.surf,0)}</td></tr>`).join("")}
   <tr class="tt"><td>Total HTVA</td>${c.soi?`<td class="v">${eur(c.ent)}</td><td class="v">${eur(c.soi)}</td>`:""}<td class="v">${eur(c.tot)}</td><td class="v">${nf(c.tot/c.surf,0)}</td></tr></tbody></table>`;
  const met=`<table class="t"><thead><tr><th>Poste</th><th>U</th><th class="v">Quantité</th><th class="v">PU HTVA</th><th class="v">Total</th></tr></thead><tbody>${c.lots.map(l=>`<tr class="g"><td colspan="4">${l.c} · ${esc(l.nom)}</td><td class="v">${eur(l.tot)}</td></tr>`+l.ls.map(x=>`<tr><td>${esc(x.nom)}${x.soi?" <i>(soi-même)</i>":""}</td><td>${esc(x.u)}</td><td class="v">${nf(x.q,x.u==="p"||x.u==="fft"?0:1)}</td><td class="v">${eur(x.pu)}</td><td class="v">${eur(x.tot)}</td></tr>`).join("")).join("")}
@@ -397,17 +407,18 @@ function phrase(k,f,n){return{logements:null,chambres:null,sdb:null,niveaux:null
  carport:num(f.carport)?`Carport ${nf(num(f.carport),0)} m² par logement`:"Pas de carport",terrasse:num(f.terrasse)?`Terrasse ${nf(num(f.terrasse),0)} m² par logement`:"Pas de terrasse",
  pv:num(f.pv)?`Photovoltaïque ${nf(num(f.pv))} kWc`:"Sans photovoltaïque"}[k]}
 async function confirmer(choix){const p=projet();if(!p)return;const f=fiche(),n=Math.max(1,Math.round(num(f.logements)||1)),b=EL.querySelector("[data-vgo]")||EL.querySelector("[data-val]");if(b){b.disabled=true;b.textContent="J'écris dans le dossier…"}const ok=k=>!choix||choix.includes(k);
- try{let nb=0;const ecr=async(rub,dom,choix,det)=>{const ex=D.ft.find(r=>sel(r.fields[FT.rub])===rub&&(rub!=="Programme"||/logement|chambre/i.test(r.fields[FT.choix]||"")));
+ try{let nb=0;const ecr=async(rub,dom,choix,det,rx)=>{const ex=D.ft.find(r=>sel(r.fields[FT.rub])===rub&&(!rx||rx.test(fold(r.fields[FT.choix]||""))));
    const fl={[FT.choix]:choix,[FT.det]:det||choix,[FT.statut]:"Retenu"};
    if(ex){if((ex.fields[FT.choix]||"")===choix)return;await B.ecrire(TF,ex.id,fl,{silence:true,label:"Fiche technique "+p.code})}
    else await B.creer(TF,Object.assign(fl,{[FT.projet]:[p.id],[FT.dom]:dom,[FT.rub]:rub,[FT.orig]:["Programme"]}),{silence:true,label:"Fiche technique "+p.code});nb++};
   const prog=PROG;
   if(ok("programme")&&prog.some(k=>FI[k].src!=="fiche"))await ecr("Programme","Le projet",`${n} logement${n>1?"s":""} · ${f.chambres} ch. · ${f.sdb} sdb · ${f.niveaux} niveau${f.niveaux>1?"x":""}`,
-   `${n} logement${n>1?"s":""} de ${f.chambres} chambre${f.chambres>1?"s":""} et ${f.sdb} salle${f.sdb>1?"s":""} de bain, sur ${f.niveaux} niveau${f.niveaux>1?"x":""}`);
+   `${n} logement${n>1?"s":""} de ${f.chambres} chambre${f.chambres>1?"s":""} et ${f.sdb} salle${f.sdb>1?"s":""} de bain, sur ${f.niveaux} niveau${f.niveaux>1?"x":""}`,/logement|chambre/);
+  if(ok("type")&&FI.type.src!=="fiche")await ecr("Programme","Le projet",f.type,`Type de projet : ${f.type.toLowerCase()}`,/promotion|residence|renovation/);
   for(const c of CAR){if(!ok(c.k)||prog.includes(c.k)||FI[c.k].src==="fiche"||(["carport","terrasse","pv"].includes(c.k)&&!num(f[c.k])))continue;await ecr(c.rub,c.dom,phrase(c.k,f,n))}
   if(ok("mode")&&FI.mode.src!=="fiche")await ecr("Mode de réalisation","Le projet",MODES.find(m=>m.id===f.mode).court,`Estimatif établi en ${MODES.find(m=>m.id===f.mode).court.toLowerCase()}`);
   S.maj=new Date().toISOString();const t=JSON.stringify(S);await B.ecrire(TP,p.id,{[FEST]:t},{silence:true,label:"Estimatif "+p.code});p.est=t;
-  D.ft=await lireFT(p);(choix||Object.keys(S.fiche)).forEach(k=>{if(k==="programme")PROG.forEach(x=>delete S.fiche[x]);else if(k==="mode")S.mode="";else delete S.fiche[k]});V.val=false;V.mod=false;brouillon();B.toast(nb?`Fiche technique : ${nb} ligne${nb>1?"s":""} écrite${nb>1?"s":""}`:"Estimatif enregistré");draw()}
+  D.ft=await lireFT(p);(choix||Object.keys(S.fiche)).forEach(k=>{if(k==="programme")PROG.forEach(x=>delete S.fiche[x]);else if(k==="mode")S.mode="";else if(k==="type")S.type="";else delete S.fiche[k]});V.val=false;V.mod=false;brouillon();B.toast(nb?`Fiche technique : ${nb} ligne${nb>1?"s":""} écrite${nb>1?"s":""}`:"Estimatif enregistré");draw()}
  catch(e){console.error(e);B.toast("Pas pu écrire dans Airtable");if(b)b.disabled=false}}
 async function lireFT(p){if(!p)return[];try{return await B.lire(TF,{"fields[]":Object.values(FT),filterByFormula:`FIND("${p.code}",ARRAYJOIN({Projet}))`},{frais:true})}catch(_){return[]}}
 async function lireOffre(txt){const b=EL.querySelector("[data-offgo]");b.disabled=true;b.textContent="Claude lit l'offre…";
