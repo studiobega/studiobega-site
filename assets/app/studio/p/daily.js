@@ -107,8 +107,7 @@ function render(){if(!S||!EL)return;UI.vue="projet";
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
  h+=UI.vue==="personne"?byPerson(mine):byProject(all);
- h+=recentHTML(mine);
- if(UI.vue==="projet")h+=archivedHTML();
+ // « Fait récemment » et « Terminés et archivés » ne s'affichent plus (9 déc. 2026)
  const y=window.scrollY;EL.innerHTML=h;window.scrollTo(0,y);
  fitAll();
 }
@@ -157,11 +156,11 @@ function byProject(all){const T=today();
  h+=block("t:admin","Administratif",`<span>logiciels & IA · gestion & compta · vie du studio</span>`,"",hors,null,"",adm);
  return h+`</div>`}
 // une fiche est-elle ouverte ? Condensé : fermée (Héloïse/Benjamin ne fait que filtrer) ; Détaillé : ouverte — un clic inverse, gardé sur l'appareil
-function ouverte(k,tasks){const auto=UI.mode==="d";return auto?!UI.plies.includes(k):UI.ouverts.includes(k)}
+function ouverte(k,tasks){if(k==="t:admin")return true;const auto=UI.mode==="d";return auto?!UI.plies.includes(k):UI.ouverts.includes(k)}
 function block(k,title,meta,side,tasks,add,gc,custom){const T=today(),fold=!ouverte(k,tasks);
  const op=tasks.filter(t=>!t.fait),late=op.filter(t=>t.pour&&t.pour<T).length,next=op.map(t=>t.pour).filter(Boolean).sort()[0];
  const sum=op.length?`${pl(op.length,"tâche")}${next?` · prochaine le ${sd(next)}`:""}`:"aucune tâche";
- return `<section class="card dl-blk${fold?" fold":""}${FICHE&&k==="p:"+FICHE?" sel":""}"${gc?` style="--gc:${gc}"`:""} aria-label="${esc(title)}">${gc?`<div class="dl-band"></div>`:""}
+ return `<section class="card dl-blk${fold?" fold":""}${k==="t:admin"?" dl-admin":""}${FICHE&&k==="p:"+FICHE?" sel":""}"${gc?` style="--gc:${gc}"`:""} aria-label="${esc(title)}">${gc?`<div class="dl-band"></div>`:""}
  <div class="dl-side"><button class="dl-hd" data-act="tile" data-k="${esc(k)}" data-o="${!fold}" aria-expanded="${!fold}"><div><b>${esc(title).replace(/_/g,"_<wbr>")}</b><div class="dl-meta">${meta}</div></div><svg class="dl-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>${side}</div>
  <div class="dl-main">${fold?`<button class="dl-sum${late?" late":""}" data-act="tile" data-k="${esc(k)}" data-o="false">${sum}${late?` · ${late} en retard`:""}</button>`:custom||listHTML(tasks,add)}</div></section>`}
 function etatHTML(e){const c=etatColor(e.w);return`<div class="dl-etat" title="${esc(e.why)}"><i style="background:${c}"></i><b style="color:${c}">${esc(e.w)}</b><span>· ${esc(e.why)}</span></div>`}
@@ -490,6 +489,7 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-grid>.dl-blk.fold .dl-side{border-right:0!important;border-bottom:1px solid rgba(21,22,19,.08)}
 #p-daily .dl-grid>.dl-blk.fold .dl-sum{padding:12px 16px;height:auto}
 #p-daily .dl-grid>.dl-blk:not(.fold){grid-column:1/-1;height:auto}
+#p-daily .dl-grid>.dl-blk.dl-admin{order:9999}
 #p-daily .dl-btns{display:flex;gap:8px;margin-top:12px}
 @media (max-width:700px){#p-daily .dl-grid{gap:10px}#p-daily .dl-grid>.dl-blk.fold .dl-tl,#p-daily .dl-grid>.dl-blk.fold .dl-bill,#p-daily .dl-grid>.dl-blk.fold .dl-btns{display:none}
  #p-daily .dl-grid>.dl-blk.fold .dl-side{padding:12px 14px 10px!important}#p-daily .dl-grid>.dl-blk.fold .dl-etat{margin-top:6px}#p-daily .dl-grid>.dl-blk.fold .dl-sum{padding:9px 14px!important;font-size:13px}}
