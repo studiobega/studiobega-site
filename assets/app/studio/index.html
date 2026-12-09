@@ -417,7 +417,8 @@ h2.sec{margin:22px 0 10px}
 #cafe-map.on{opacity:1}
 #cafe-map .maplibregl-map,#cafe-map canvas{position:absolute!important;inset:0}
 #cafe-map .cm-gl{position:absolute;inset:0}
-#cafe-map .cm-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 48%,rgba(255,255,255,.8) 80%,#fff 100%),linear-gradient(90deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.4) 38%,rgba(255,255,255,0) 62%)}
+#cafe-map .cm-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,0) 48%,rgba(255,255,255,.8) 80%,#fff 100%),linear-gradient(90deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,.55) 45%,rgba(255,255,255,0) 70%)}
+#cafe-map .cm-pt b{position:absolute;left:16px;top:-5px;font-size:12.5px;font-weight:600;font-style:normal;color:#151613;text-shadow:0 0 3px #fff,0 0 3px #fff}
 #cafe-map .cm-pt{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#E3B915;border:2px solid #fff;box-shadow:0 0 0 1px rgba(21,22,19,.12)}
 #cafe-map .cm-src{position:absolute;right:14px;bottom:calc(18vh + 6px);font-size:10.5px;color:rgba(21,22,19,.38);pointer-events:auto}
 #cafe-map .cm-src a{color:inherit;text-decoration:none}
@@ -1045,7 +1046,7 @@ function cafeMap(show){
  if(!show){cancelAnimationFrame(CM.raf);CM.raf=0;return}
  if(CM.el){if(CM.ready){cmBoucle();if(Date.now()-(CM.at||0)>10*60e3)cmDonnees()}return}
  CM.el=document.createElement("div");CM.el.id="cafe-map";CM.el.setAttribute("aria-hidden","true");
- CM.el.innerHTML=`<div class="cm-gl"></div><canvas class="cm-nu"></canvas><div class="cm-voile"></div><i class="cm-pt" hidden></i><div class="cm-src"><a href="https://www.rainviewer.com" target="_blank" rel="noopener">Pluie RainViewer</a> · Nuages Open-Meteo${TOMTOM?" · Trafic TomTom":""} · © OpenStreetMap</div>`;
+ CM.el.innerHTML=`<div class="cm-gl"></div><canvas class="cm-nu"></canvas><div class="cm-voile"></div><i class="cm-pt" hidden><b>Hotton</b></i><div class="cm-src"><a href="https://www.rainviewer.com" target="_blank" rel="noopener">Pluie RainViewer</a> · Nuages Open-Meteo${TOMTOM?" · Trafic TomTom":""} · © OpenStreetMap</div>`;
  document.body.prepend(CM.el);
  chargeLib().then(cmInit).catch(()=>{});
 }
@@ -1058,8 +1059,8 @@ async function cmStyle(){ // fond « Encre » : papier blanc, routes en gris, l'
   {id:"eau",type:"fill",source:"o","source-layer":"water",paint:{"fill-color":"#BFD3E0"}},
   {id:"rivieres",type:"line",source:"o","source-layer":"waterway",paint:{"line-color":"#6F9BBA","line-width":["interpolate",["linear"],["zoom"],9,["match",["get","class"],"river",1.4,.5],13,["match",["get","class"],"river",3,1.1]]}},
   R("chemins",["path","track"],"#D2D2CD",.5,12),R("petites",["minor","service"],"#B4B4AF",.6,10),
-  R("routes",["secondary","tertiary"],"#8C8C87",.9),R("axes",["motorway","trunk","primary"],"#5F5F5A",1.4),
-  {id:"lieux",type:"symbol",source:"o","source-layer":"place",filter:["in",["get","class"],["literal",["town","village","city"]]],layout:{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["match",["get","class"],"village",11,13]},paint:{"text-color":"#5A5A56","text-halo-color":"rgba(255,255,255,.95)","text-halo-width":1.5}}]}}
+  R("routes",["secondary","tertiary"],"#8C8C87",.9),R("axes",["motorway","trunk","primary"],"#7C7C77",1.3),
+  {id:"lieux",type:"symbol",source:"o","source-layer":"place",filter:["all",["in",["get","class"],["literal",["town","village","city"]]],["!=",["get","name"],"Hotton"]],layout:{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["match",["get","class"],"village",11,13]},paint:{"text-color":"#5A5A56","text-halo-color":"rgba(255,255,255,.95)","text-halo-width":1.5}}]}}
 async function cmInit(){
  try{
  const st=await cmStyle();
@@ -1121,7 +1122,7 @@ function cmBoucle(){if(CM.raf)return;const red=matchMedia("(prefers-reduced-moti
    CM.blobs.forEach(b=>{b.x+=v.dx*k*b.s;b.y+=v.dy*k*b.s;b.p+=dt*.0004;
     const pad=b.r;if(b.x<-pad*1.5)b.x=W+pad;if(b.x>W+pad*1.5)b.x=-pad;if(b.y<-pad*1.5)b.y=H+pad;if(b.y>H+pad*1.5)b.y=-pad;
     const ll=m.unproject([b.x,b.y]),c=cmCouv(ll.lng,ll.lat)/100;if(c<.06)return;
-    const a=.09*c*(.75+.25*Math.sin(b.p)),R=b.r*(.7+.5*c),g=cx.createRadialGradient(b.x,b.y,0,b.x,b.y,R);
+    const a=.07*c*(.75+.25*Math.sin(b.p)),R=b.r*(.7+.5*c),g=cx.createRadialGradient(b.x,b.y,0,b.x,b.y,R);
     g.addColorStop(0,`rgba(78,78,74,${a})`);g.addColorStop(.55,`rgba(78,78,74,${a*.5})`);g.addColorStop(1,"rgba(78,78,74,0)");
     cx.fillStyle=g;cx.beginPath();cx.arc(b.x,b.y,R,0,6.283);cx.fill()})}
   CM.raf=requestAnimationFrame(pas)};
