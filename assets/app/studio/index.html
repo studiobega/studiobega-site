@@ -461,6 +461,9 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 /* un petit café : dalles au même calibre, 5 par ligne */
 .au{max-width:1180px!important}.au-l{margin-top:26px}
 .au-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.au-src{font-size:12.5px;color:var(--mut)}.au-t.ev b{-webkit-line-clamp:3}
+.ar{max-width:720px;margin:0 auto}.ar-i{width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;margin:6px 0 14px}.ar-m{font-size:12.5px;color:var(--mut)}.ar h2{font-size:22px;line-height:1.25;margin:6px 0 14px}
+.ar-b p{font-size:16px;line-height:1.65;margin:0 0 14px;color:#2c2e29}.ar-b .ar-c{font-weight:500;color:var(--ink)}.ar-n{font-size:13px;color:var(--mut)}
 .au-t{display:flex;flex-direction:column;gap:5px;text-align:left;height:200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
 .au-t:hover{border-color:rgba(21,22,19,.28)}.au-t span{font-size:12px;color:var(--mut)}.au-t b{font-size:15px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .au-t p{margin:0;font-size:13px;line-height:1.45;color:#4a4c45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -999,7 +1002,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09j";
+const VERSION="2026-12-09k";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1130,6 +1133,40 @@ function cmBoucle(){if(CM.raf)return;const red=matchMedia("(prefers-reduced-moti
  CM.raf=requestAnimationFrame(pas)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(CM.raf);CM.raf=0}else if(CM.on&&CM.ready)cmBoucle()});
 
+/* ---------- L'ACTU (Café) : flux L'Avenir et RTBF, gardés seulement s'ils touchent au métier ; l'article se lit dans l'app ---------- */
+const ACTU_SRC=[["L'Avenir · Luxembourg","https://www.lavenir.net/arc/outboundfeeds/rss/section/regions/luxembourg/?outputType=xml",0],
+ ["L'Avenir · Belgique","https://www.lavenir.net/arc/outboundfeeds/rss/section/actu/belgique/?outputType=xml",0],
+ ["L'Avenir · Monde","https://www.lavenir.net/arc/outboundfeeds/rss/section/actu/monde/?outputType=xml",0],
+ ["RTBF","https://rss.rtbf.be/article/rss/highlight_rtbf_info.xml",1],["RTBF","https://rss.rtbf.be/article/rss/rtbfinfo_homepage.xml",1]];
+// gardé seulement si le titre ou le chapeau touche au métier (CORE) ; bonus si décision publique (SEC), si c'est chez nous (LOC), si c'est dans le titre
+const ACTU_CORE=/architect|urbanis|am[ée]nag|permis|\bcodt\b|plan de secteur|patrimoine|r[ée]nov|logement|immobili|construction|construire|chantier|b[âa]timent|revitalis|centre-ville|c[œo]ur de village|espace public|paysag|lotissement|promoteur|foncier|artificialis|isolation|\bpeb\b|zone inondable|natura 2000|touris|g[îi]tes?\b|h[ée]bergement|camping|mus[ée]e|friche|r[ée]affect|reconversion|d[ée]moli|appartements|travers[ée]e|fusion|d[ée]m[ée]nage|m[ée]tamorphose|r[ée]am[ée]nag|mobilit|data center|[ée]olien|refus[ée]|recours|autoris/i;
+const ACTU_SEC=/gouvernement|r[ée]gion wallonne|\bspw\b|parlement|ministre|budget|r[ée]forme|subside|subvention|coll[èe]ge|conseil communal|commune|province|bourgmestre|[ée]chevin|intercommunale|id[ée]lux|europe|investiss|projet/i;
+const ACTU_LOC=/hotton|durbuy|marche|la roche|rendeux|[ée]rez[ée]e|bastogne|tenneville|sainte-ode|nassogne|tellin|wellin|saint-hubert|houffalize|manhay|vielsalm|gouvy|bouillon|paliseul|bertrix|libin|libramont|vresse|barvaux|melreux|ourthe|semois|famenne|ardenne|arlon|martelange|neufch[âa]teau/i;
+const ACTU_MOINS=/accident|collision|incendie|meurtre|tu[ée]e? |d[ée]c[èe]s|d[ée]c[ée]d|\bmort|bless[ée]|tribunal|proc[èe]s|condamn|prison|cambriol|\bvol |agression|viol|d[ée]tenu|enqu[êe]te|polic|football|match|basket|cyclis|sport|joueur|entra[îi]neur|loterie|horoscope|recette|no[ëe]l|f[êe]te|concert|festival|m[ée]t[ée]o|verglas|cyberattaque|brocante|parrain|\bP1\b|week-end|que faire|cross|asbl|chauffeur|camionnette|\bbus\b|mariage/i;
+const quand=d=>{if(!d)return"";const h=(Date.now()-d)/36e5;return h<1?"à l'instant":h<24&&new Date(d).getDate()===new Date().getDate()?"aujourd'hui":h<48?"hier":fShort(iso(new Date(d)))};
+async function actu(){
+ try{const c=JSON.parse(localStorage.getItem("bega_actu")||"null");if(c&&Date.now()-c.at<36e5*2)return c.L}catch(_){}
+ const all=[],vu=new Set();
+ await Promise.all(ACTU_SRC.map(async([src,u,bonus])=>{try{const x=new DOMParser().parseFromString(await web(u),"text/xml");
+  x.querySelectorAll("item").forEach(it=>{const g=n=>(it.getElementsByTagName(n)[0]||{}).textContent||"";
+   const t=g("title").trim(),l=g("link").trim(),ds=new DOMParser().parseFromString(g("description"),"text/html").body.textContent.trim();
+   const enc=it.getElementsByTagName("enclosure")[0]||it.getElementsByTagNameNS("*","content")[0];const d=Date.parse(g("pubDate"))||0;
+   const cle=t.toLowerCase().slice(0,32);if(!t||!l||vu.has(cle))return;vu.add(cle);
+   if(Date.now()-d>48*36e5)return;const txt=t+" "+ds;if(ACTU_MOINS.test(t)||!ACTU_CORE.test(txt))return;
+   let sc=3+bonus+(ACTU_SEC.test(txt)?1:0)+(ACTU_LOC.test(txt)?2:0)+(ACTU_CORE.test(t)?2:0);if(ACTU_MOINS.test(ds))sc-=3;
+   if(sc>=5)all.push({t,l,ds,src,d,sc,img:enc?enc.getAttribute("url"):""})})}catch(_){}}));
+ const L=all.sort((a,b)=>b.sc-a.sc||b.d-a.d).slice(0,10).sort((a,b)=>b.d-a.d);
+ try{localStorage.setItem("bega_actu",JSON.stringify({at:Date.now(),L}))}catch(_){}
+ return L}
+async function lireArticle(a){
+ const s=sheet(`<div class="ar">${a.img?`<img class="ar-i" src="${esc(a.img)}" alt="">`:""}<div class="ar-m">${esc(a.src)} · ${esc(quand(a.d))}</div><h2>${esc(a.t)}</h2><div class="ar-b"><p class="ar-c">${esc(a.ds)}</p><div class="sk" style="height:160px"></div></div></div>`);
+ try{const h=await web(a.l),d=new DOMParser().parseFromString(h,"text/html");let ps=[];
+  d.querySelectorAll('script[type="application/ld+json"]').forEach(sc=>{if(ps.length)return;try{const j=JSON.parse(sc.textContent),L=[].concat(j["@graph"]||j);L.forEach(o=>{if(!ps.length&&o&&o.articleBody)ps=String(o.articleBody).split(/\n+/)})}catch(_){}});
+  if(!ps.length){const r=d.querySelector("article")||d.body;ps=[...r.querySelectorAll("p")].map(p=>p.textContent)}
+  ps=ps.map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x.length>50&&!/abonn|cookies|newsletter|publicit|tous droits|©/i.test(x));
+  const b=s.querySelector(".ar-b");if(!b)return;
+  b.innerHTML=ps.length?ps.map(x=>`<p>${esc(x)}</p>`).join(""):`<p class="ar-c">${esc(a.ds)}</p><p class="ar-n">La suite n'a pas pu être lue ici.</p>`}
+ catch(_){const b=s.querySelector(".ar-b");if(b)b.innerHTML=`<p class="ar-c">${esc(a.ds)}</p><p class="ar-n">L'article n'a pas pu être chargé.</p>`}}
 BEGA.page("aujourdhui",{charger:async(el)=>{
  const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
  const moi=MOI();
@@ -1144,29 +1181,17 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
   $("au-tl").textContent=WMO(w.current.weather_code)+" · "+Math.round(w.daily.temperature_2m_min[0])+"° / "+Math.round(w.daily.temperature_2m_max[0])+"°"}).catch(()=>{});
  ourthe().then(o=>{if(!o||!o.length)return;const L=o[o.length-1],a=o.find(p=>p.t>=L.t-864e5)||o[0],dc=Math.round((L.h-a.h)*100);
   $("au-o").textContent=L.h.toFixed(2).replace(".",",")+" m";$("au-ol").textContent="l'Ourthe à Hotton · "+(dc===0?"stable":(dc>0?"+":"−")+Math.abs(dc)+" cm en 24 h")}).catch(()=>{});
- const [ma,op,ev]=await Promise.all([
-  lire(T.marches,{filterByFormula:`AND(IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-2,'days')),{${FMa.int}}='Fort')`}).catch(()=>[]),
-  lire("tbl6uPh1Xi9D6fFSA",{filterByFormula:"AND({fldCitVqT92WWqy9D}!='Classé',{fldCitVqT92WWqy9D}!='Envoyé',OR({fldqYJS21llsX9K4F}!='',{fldEu011KrscxjUsC}))","sort[0][field]":"fldEu011KrscxjUsC","sort[0][direction]":"desc"}).catch(()=>[]),
-  lire(T.events,{filterByFormula:`IS_AFTER({${FEv.date}},TODAY())`,"sort[0][field]":FEv.date,maxRecords:5}).catch(()=>[])]);
- // les phrases clés : ce qui est tombé, sinon ce qu'on peut aller chercher
- // de bonne humeur, toujours : une phrase du jour qui tourne, puis ce qui est prêt
+ // de bonne humeur, toujours : une phrase du jour qui tourne
  const BH=["Belle journée pour lire un lieu.","Le café est chaud, les idées aussi.","Un lieu nous attend quelque part.","On avance, un projet après l'autre.","Aujourd'hui, on dessine ce qui compte.","Il y a de la lumière sur les versants.","Chaque lieu a son histoire. On l'écoute.","Bonne énergie au studio ce matin.","Une bonne idée peut tomber à tout moment.","On fait de beaux lieux, et ça se voit."],
   jour=Math.floor(Date.now()/864e5),bh=BH[jour%BH.length];
- const lignes=[bh,ma.length?`${ma.length} marché${ma.length>1?"s":""} à regarder pour BEGA.`:op.length?`${op.length} fiche${op.length>1?"s":""} prête${op.length>1?"s":""} à partir.`:"La page est blanche : place aux idées."];
- const mini=r=>{const f=r.fields;return `<button class="au-mi" data-go="opportunites"><span>${esc(sel(f.fldfLPjafIQOkO1Q0)||"")}</span><b>${esc(f.fldsRrBQR5NK92xOX)}</b><i>${esc(String(f.fldezhpL23xb2tqGH||"").slice(0,60))}</i></button>`};
- const mma=r=>`<button class="au-mi" data-go="opportunites"><span>Marché public</span><b>${esc(r.fields[FMa.nom])}</b><i>${esc(r.fields[FMa.lieu]||"")}</i></button>`;
- const e0=ev[0];
- // deux lignes de 5 dalles au même calibre : ce qu'on peut aller chercher, puis ce qui se passe dans le coin
- const O=[...ma.map(r=>({k:"Marché public",n:r.fields[FMa.nom],p:[r.fields[FMa.lieu],r.fields[FMa.lim]?"remise le "+fShort(r.fields[FMa.lim]):""].filter(Boolean).join(" · ")})),
-  ...op.map(r=>({k:sel(r.fields.fldfLPjafIQOkO1Q0)||"",n:r.fields.fldsRrBQR5NK92xOX,p:r.fields.fldOuZa0m6u3hIPmb||r.fields.fldezhpL23xb2tqGH||"",u:!!r.fields.fldEu011KrscxjUsC}))].slice(0,5);
- const dO=x=>`<button class="au-t${x.u?" urg":""}" data-go="opportunites"><span>${esc(x.k)}${x.u?" · urgent":""}</span><b>${esc(x.n)}</b><p>${esc(String(x.p).slice(0,110))}</p></button>`;
- const dE=r=>{const f=r.fields,x=dd(f[FEv.date]);return `<button class="au-t ev" data-go="agenda"><div class="au-ti" data-og="${esc(f[FEv.lien]||"")}"></div><span>${x?x.getDate()+" "+Ms[x.getMonth()]:""}${sel(f[FEv.src])?" · "+esc(sel(f[FEv.src])):""}</span><b>${esc(f[FEv.nom])}</b></button>`};
- $("au-n").innerHTML=`<div class="au-mot">${lignes.map(l=>`<div>${esc(l)}</div>`).join("")}</div>
- <section class="au-l"><div class="au-sh"><b>Opportunités</b><button class="lnk" data-go="opportunites">Tout voir</button></div><div class="au-5">${O.map(dO).join("")||'<div class="empty">Place libre pour la prochaine belle idée.</div>'}</div></section>
- <section class="au-l"><div class="au-sh"><b>Dans le coin</b><button class="lnk" data-go="agenda">Événementiel</button></div><div class="au-5">${ev.map(dE).join("")||'<div class="empty">Calme dans le coin : on en profite pour avancer.</div>'}</div></section>`;
- if(innerWidth<760)el.querySelectorAll(".au-5").forEach(x=>carrousel(x,240));
- try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}
- el.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go));
+ // l'actu du jour et de la veille qui touche au métier (territoire, logement, décisions publiques) — plus d'opportunités ni d'événements ici
+ $("au-n").innerHTML=`<div class="au-mot"><div>${esc(bh)}</div></div>
+ <section class="au-l"><div class="au-sh"><b>L'actu</b><span class="au-src">L'Avenir · RTBF</span></div><div class="au-5" id="au-actu"><div class="sk" style="height:200px;grid-column:1/-1"></div></div></section>`;
+ actu().then(L=>{const x=$("au-actu");if(!x)return;
+  x.innerHTML=L.length?L.map((a,k)=>`<button class="au-t ev" data-a="${k}"><div class="au-ti">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><span>${esc(a.src)} · ${esc(quand(a.d))}</span><b>${esc(a.t)}</b></button>`).join(""):'<div class="empty">Rien de marquant pour le métier aujourd\'hui.</div>';
+  x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>lireArticle(L[+b.dataset.a]));
+  if(innerWidth<760)carrousel(x,240);
+  try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}).catch(()=>{const x=$("au-actu");if(x)x.innerHTML='<div class="empty">L\'actu ne répond pas pour le moment.</div>'});
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;if(b.querySelector("img"))return;const img=await ogImage(u);if(img){b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`);try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}});
 }});
 
