@@ -100,10 +100,10 @@ function scene(L0){let L=L0;
  // taille : on remplit ~30 % de la scène, plus petite bulle lisible (numéro dedans), plus grosse plafonnée
  const r0=mob?13:17,val=p=>S.p&&p.pot?p.t*p.chance:p.t,rmax=Math.min(AX*.2,mob?58:96);
  let lo=0,hi=1;const area=k=>L.reduce((a,p)=>{const r=Math.min(rmax,r0+k*Math.sqrt(val(p)));return a+Math.PI*r*r},0);
- for(let i=0;i<30;i++){const m=(lo+hi)/2;if(area(m)<W*AX*(W<560?.2:.15))lo=m;else hi=m}
+ for(let i=0;i<30;i++){const m=(lo+hi)/2;if(area(m)<W*AX*(W<560?.13:.085))lo=m;else hi=m}
  const old={};N.forEach(n=>old[n.id]=n);
  N=L.map(p=>{const z=p.pot?.35+(1-p.chance)*.55:.06*((p.code.charCodeAt(p.code.length-1)%3)),r=Math.min(rmax,r0+lo*Math.sqrt(val(p)))*(1-.22*z),tx=Math.max(M+r,Math.min(W-M-r,x(p.g))),o=old[p.id];
-  return Object.assign(p,{z,r,rr:o?o.rr:0,big:0,tx,out:p.g<X0,x:o?o.x:tx,y:o?o.y:AX/2+(Math.random()-.5)*AX*.7,vx:0,vy:0,ph:o?o.ph:Math.random()*6.28})});
+  return Object.assign(p,{z,r,rr:o?o.rr:0,big:0,tx,out:p.g<X0,x:o?o.x:tx,y:o?o.y:AX/2+(Math.random()-.5)*AX*.82,vx:0,vy:0,ph:o?o.ph:Math.random()*6.28})});
  if(!Object.keys(old).length){N.forEach(p=>p.rr=p.r);for(let i=0;i<260;i++)step(0,true);N.forEach(p=>p.rr=0)}
  N.forEach(p=>p.big=bigR(p,mob));SEL=null;
  const ns="http://www.w3.org/2000/svg",mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const q in a)e.setAttribute(q,a[q]);(p||svg).appendChild(e);return e};
@@ -114,7 +114,7 @@ function scene(L0){let L=L0;
  while(m.getTime()/DAY<X1){const dd=m.getTime()/DAY,xx=x(dd);mk("line",{x1:xx,x2:xx,y1:AX-4,y2:AX,stroke:"rgba(21,22,19,.15)"});
   if(m.getUTCMonth()%step_===0&&Math.abs(xx-x(today))>48){const t=mk("text",{x:xx,y:H-11,"text-anchor":"middle","font-size":11,fill:"#A3A59E"});t.textContent=fd(dd)}
   m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1))}
- const span=mk("g",{}),G=mk("g",{});
+ const span=mk("g",{});LN=mk("g",{"pointer-events":"none"});const G=mk("g",{});
  const tx0=x(today);mk("line",{x1:tx0,x2:tx0,y1:0,y2:AX,stroke:C.y,"stroke-width":1.5,"pointer-events":"none"});
  const lb=mk("g",{transform:`translate(${tx0},${AX+4})`,"pointer-events":"none"});
  mk("rect",{x:-38,y:2,width:76,height:20,rx:10,fill:C.y},lb);const tt=mk("text",{y:16,"text-anchor":"middle","font-size":11.5,"font-weight":600,fill:C.ink},lb);tt.textContent="Aujourd'hui";
@@ -131,7 +131,7 @@ function scene(L0){let L=L0;
   g.addEventListener("focus",open);g.addEventListener("blur",close);
   g.addEventListener("click",async e=>{e.stopPropagation();if(SEL!==p){open();return}await B.go("daily");if(B.ficheDossier)B.ficheDossier(p.id)})});
  svg.onclick=()=>{SEL=null;span.innerHTML=""};
- st.onmousemove=e=>{const b=st.getBoundingClientRect();CAM.tx=((e.clientX-b.left)/b.width-.5)*-16;CAM.ty=((e.clientY-b.top)/b.height-.5)*-10};st.onmouseleave=()=>{CAM.tx=0;CAM.ty=0};
+ st.onmousemove=e=>{const b=st.getBoundingClientRect();PTR.on=true;PTR.x=(e.clientX-b.left)/b.width*W;PTR.y=(e.clientY-b.top)/b.height*H;CAM.tx=((e.clientX-b.left)/b.width-.5)*-16;CAM.ty=((e.clientY-b.top)/b.height-.5)*-10};st.onmouseleave=()=>{CAM.tx=0;CAM.ty=0;PTR.on=false};
  st.querySelectorAll(".cs-more").forEach(x=>x.remove());
  if(loin.length&&S.h<24){const b=document.createElement("button");b.className="cs-more";b.textContent="+"+loin.length+" plus loin →";b.title=loin.map(p=>p.code).join(" · ");b.onclick=()=>{S.h=24;garder();draw()};st.appendChild(b)}
  if(!raf)raf=requestAnimationFrame(loop);
@@ -151,26 +151,35 @@ function label(p){const R=p.rr,big=SEL===p,mob=W<560,w=2*R*.8;
 function bigR(p,mob){const [n1,n2]=parts(p),f1=mob?13:15,fs=mob?10:11;
  const need=Math.max(tw(n1,f1),tw(n2,fs),tw(p.code+" · reste 000 000 €",fs))/1.6+8;return Math.min(mob?92:130,Math.max(p.r*1.35,mob?52:70,need))}
 
-let T0=performance.now();const CAM={x:0,y:0,tx:0,ty:0};   // légère caméra : le premier plan bouge plus que le fond (profondeur)
+let T0=performance.now(),LN=null;const PTR={x:0,y:0,on:false};const CAM={x:0,y:0,tx:0,ty:0};   // légère caméra : le premier plan bouge plus que le fond (profondeur)
 function step(t,pre){const n=N.length,mid=AX/2,GAP=W<560?10:24;
- for(const p of N){const tr=SEL===p?p.big:p.r;p.rv=(p.rv||0)*.72+(tr-p.rr)*.18;p.rr+=p.rv;   // ressort : la bulle gonfle avec un léger rebond
-  p.vx+=(p.tx-p.x)*.025;p.vy+=(mid-p.y)*.0012;if(!pre){p.vx+=Math.sin(t*.4+p.ph)*.02*(1+p.z);p.vy+=Math.cos(t*.33+p.ph)*.028*(1+p.z)}}
+ for(const p of N){const tr=SEL===p?p.big:p.r;p.rv=(p.rv||0)*.8+(tr-p.rr)*.06;p.rr+=p.rv;   // ressort : la bulle gonfle avec un léger rebond
+  p.vx+=(p.tx-p.x)*.006;p.vy+=(mid-p.y)*.0004;if(!pre){p.vx+=Math.sin(t*.18+p.ph)*.004*(1+p.z);p.vy+=Math.cos(t*.14+p.ph)*.006*(1+p.z);
+   if(PTR.on){const dx=p.x-PTR.x,dy=p.y-PTR.y,d=Math.hypot(dx,dy);if(d<110&&d>1){const f=(1-d/110)*.05;p.vx+=dx/d*f;p.vy+=dy/d*f}}}}   // le pointeur écarte doucement les étoiles
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=N[i],b=N[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.01,m=Math.max(a.rr,0)+Math.max(b.rr,0)+GAP;
   const wa=SEL===a?.15:SEL===b?.85:.5;
-  if(d<m){const o=(m-d)/d,ox=dx*o,oy=dy*o;a.x-=ox*wa;a.y-=oy*wa;b.x+=ox*(1-wa);b.y+=oy*(1-wa)}            // jamais en contact
-  else if(d<m*1.9){const f=(1-(d-m)/(m*.9))*.06,fx=dx/d*f,fy=dy/d*f;a.vx-=fx*wa*2;a.vy-=fy*wa*2;b.vx+=fx*(1-wa)*2;b.vy+=fy*(1-wa)*2}}  // champ d'influence : elles se repoussent doucement à distance
- for(const p of N){p.vx*=.84;p.vy*=.84;p.x+=p.vx;p.y+=p.vy;const r=Math.max(p.rr,4);p.x=Math.max(r+6,Math.min(W-6-r,p.x));p.y=Math.max(r+8,Math.min(AX-r-8,p.y))}}
+  if(d<m){const o=(m-d)/d*(pre?1:.12),ox=dx*o,oy=dy*o;a.x-=ox*wa;a.y-=oy*wa;b.x+=ox*(1-wa);b.y+=oy*(1-wa)}            // jamais en contact
+  else if(d<m*1.9){const f=(1-(d-m)/(m*.9))*.012,fx=dx/d*f,fy=dy/d*f;a.vx-=fx*wa*2;a.vy-=fy*wa*2;b.vx+=fx*(1-wa)*2;b.vy+=fy*(1-wa)*2}}  // champ d'influence : elles se repoussent doucement à distance
+ for(const p of N){p.vx*=.93;p.vy*=.93;p.x+=p.vx;p.y+=p.vy;const r=Math.max(p.rr,4);p.x=Math.max(r+6,Math.min(W-6-r,p.x));p.y=Math.max(r+8,Math.min(AX-r-8,p.y))}}
 function loop(now){raf=0;
  if(!EL||EL.hidden||!document.body.contains(EL))return;
  const t=(now-T0)/1000;step(t);
- CAM.x+=(CAM.tx+Math.sin(t*.12)*5-CAM.x)*.05;CAM.y+=(CAM.ty+Math.cos(t*.1)*3-CAM.y)*.05;
+ CAM.x+=(CAM.tx+Math.sin(t*.06)*6-CAM.x)*.02;CAM.y+=(CAM.ty+Math.cos(t*.05)*4-CAM.y)*.02;
  for(const p of N){if(!p.el)continue;const R=Math.max(.1,p.rr);
   const px=p.x+CAM.x*(1-p.z),py=p.y+CAM.y*(1-p.z);p.el.setAttribute("transform",`translate(${px.toFixed(1)},${py.toFixed(1)})`);p.c.setAttribute("r",R.toFixed(1));
   if(!p.pot&&p.f>0){const a=Math.min(.999,p.f/p.t)*2*Math.PI,Ra=R+3.2;p.a.setAttribute("d",`M0 ${(-Ra).toFixed(1)}A${Ra.toFixed(1)} ${Ra.toFixed(1)} 0 ${a>Math.PI?1:0} 1 ${(Math.sin(a)*Ra).toFixed(1)} ${(-Math.cos(a)*Ra).toFixed(1)}`)}
   label(p);
   p.el.style.opacity=SEL&&SEL!==p?.3:(p.out?.45:1)*(1-.35*p.z);p.el.style.transition="opacity .25s"}
+ links();
  raf=requestAnimationFrame(loop)}
 
+// Le fil de la constellation : chaque étoile se relie à ses 2-3 voisines les plus proches, trait fin qui s'efface avec la distance
+function links(){if(!LN)return;const LK=W<560?95:190,pos=N.map(p=>[p.x+CAM.x*(1-p.z),p.y+CAM.y*(1-p.z)]),seen={};let h="";
+ N.forEach((a,i)=>{const near=[];N.forEach((b,j)=>{if(i===j)return;const d=Math.hypot(pos[j][0]-pos[i][0],pos[j][1]-pos[i][1]);if(d<LK)near.push([d,j])});
+  near.sort((u,v)=>u[0]-v[0]).slice(0,3).forEach(([d,j])=>{const k=i<j?i+"-"+j:j+"-"+i;if(seen[k])return;seen[k]=1;const b=N[j];
+   const dim=SEL&&SEL!==a&&SEL!==b?.25:1,o=((1-d/LK)*.4*dim*(1-.3*Math.max(a.z,b.z))).toFixed(3);
+   h+=`<line x1="${pos[i][0].toFixed(1)}" y1="${pos[i][1].toFixed(1)}" x2="${pos[j][0].toFixed(1)}" y2="${pos[j][1].toFixed(1)}" stroke="#6F8577" stroke-width=".8" stroke-opacity="${o}"/>`})});
+ LN.innerHTML=h}
 const vis=()=>{if(EL&&!EL.hidden&&!raf&&N.length)raf=requestAnimationFrame(loop)};
 new MutationObserver(vis).observe(document.body,{subtree:true,attributes:true,attributeFilter:["hidden"]});
 let rt=0;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(EL&&!EL.hidden&&D)draw()},150)});
