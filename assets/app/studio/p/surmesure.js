@@ -296,7 +296,7 @@ function vueFiche(){const aConf=Object.keys(FI).filter(k=>FI[k].src==="défaut"|
  const p=projet();
  return`<div class="sm-box"><div class="sm-h"><h2>Le projet</h2><small>${p?esc(p.prog||p.nom||""):"Maison type, sans dossier"}</small></div>
  <div class="sm-fiche">${CAR.map(champ).join("")}</div>
- ${p?`<p class="sm-note" style="margin-top:10px">En orange : lu dans le programme ou valeur type. À valider pour le dossier en bas de page.</p>`:""}</div>`}
+ ${p?`<p class="sm-note" style="margin-top:10px">En orange : lu dans le programme ou valeur type. À valider avec « Valider pour le dossier », dans la barre du bas.</p>`:""}</div>`}
 
 /* ---------- 2. la ligne des prix au m² ---------- */
 function refs(t,m){return D.ref.filter(r=>sel(r.fields[F.type])==="Ratio au m²"&&t.conf.includes(sel(r.fields[F.conf]))&&(m.id!=="Entreprise générale"||!/corps de metier/.test(fold(sel(r.fields[F.conf])))))}
@@ -354,16 +354,15 @@ function aValider(){const p=projet();if(!p)return[];const f=fiche(),n=Math.max(1
  if(FI.type.src!=="fiche")L.push({id:"type",rub:"Programme",txt:f.type,src:FI.type.src});
  if(FI.mode.src!=="fiche")L.push({id:"mode",rub:"Mode de réalisation",txt:MODES.find(m=>m.id===f.mode).court,src:FI.mode.src});
  return L}
-function vuePrint(){const A=aValider(),p=projet(),src={saisi:"saisi ici",programme:"lu dans le programme","défaut":"valeur type"};
- return`<div class="sm-box"><div class="sm-print" style="justify-content:space-between">
- <div class="sm-print"><span class="sm-note" style="margin:0">Imprimer</span><button class="btn y" data-pr="m2">Au m²</button><button class="btn y" data-pr="lots">Par lot</button><button class="btn y" data-pr="metre">Détaillé</button></div>
- ${p?`<button class="btn ${A.length||V.mod?"y":""}" data-val>${A.length?`Valider pour le dossier · ${A.length}`:V.mod?"Enregistrer l'estimatif":"Dossier à jour"}</button>`:""}</div>
- ${V.val&&A.length?`<div style="margin-top:12px;border-top:1px solid rgba(21,22,19,.07);padding-top:10px"><p class="sm-note" style="margin:0 0 8px">Coche ce qui vaut pour le dossier ${esc(p.code)} : chaque ligne entre dans sa Fiche technique.</p>
- ${A.map(a=>`<label style="display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:14px;cursor:pointer"><input type="checkbox" data-vk="${a.id}" ${a.src==="défaut"?"":"checked"} style="accent-color:#E3B915;width:16px;height:16px"><span><span class="c">${esc(a.rub)}</span> · ${esc(a.txt)} <span class="sm-note">${src[a.src]||""}</span></span></label>`).join("")}
- <div class="sm-actions" style="margin-top:8px"><button class="btn y" data-vgo>Valider la sélection</button><button class="btn" data-vx>Annuler</button></div></div>`:""}
- <details style="margin-top:12px"><summary class="sm-note" style="cursor:pointer">Comparer à une offre reçue</summary>
- <textarea class="sm-ta" data-offt placeholder="Colle ici l'offre reçue (promoteur, terrain, entreprise)…" style="margin-top:8px"></textarea>
- <div class="sm-actions" style="margin-top:8px"><button class="btn" data-offgo>Lire avec Claude</button></div></details></div>`}
+function feuilleValider(){const A=aValider(),p=projet(),src={saisi:"saisi ici",programme:"lu dans le programme","défaut":"valeur type"};
+ if(!A.length){if(V.mod)confirmer([]);else B.toast("Le dossier est à jour");return}
+ const el=B.sheet(`<h2 style="margin:0 0 4px">Valider pour le dossier ${esc(p.code)}</h2><p class="sm-note" style="margin:0 0 10px">Coche ce qui vaut pour le dossier : chaque ligne entre dans sa Fiche technique.</p>
+ ${A.map(a=>`<label style="display:flex;gap:10px;align-items:baseline;padding:6px 0;font-size:14.5px;cursor:pointer"><input type="checkbox" data-vk="${a.id}" ${a.src==="défaut"?"":"checked"} style="accent-color:#E3B915;width:17px;height:17px"><span><span style="color:var(--mut)">${esc(a.rub)}</span> · ${esc(a.txt)} <span class="sm-note">${src[a.src]||""}</span></span></label>`).join("")}
+ <div class="sm-actions" style="margin-top:12px"><button class="btn y" data-vgo>Valider la sélection</button></div>`);
+ el.querySelector("[data-vgo]").onclick=()=>{const k=[...el.querySelectorAll("[data-vk]:checked")].map(x=>x.dataset.vk);B.closeSheet();confirmer(k)}}
+function feuilleOffre(){const el=B.sheet(`<h2 style="margin:0 0 4px">Comparer à une offre reçue</h2><p class="sm-note" style="margin:0 0 10px">Promoteur, terrain, entreprise : colle le texte, Claude en tire le prix et ce qui manque.</p>
+ <textarea class="sm-ta" data-offt placeholder="Colle ici l'offre reçue…"></textarea><div class="sm-actions" style="margin-top:10px"><button class="btn y" data-offgo>Lire avec Claude</button></div>`);
+ el.querySelector("[data-offgo]").onclick=()=>{const t=el.querySelector("[data-offt]").value.trim();if(t){B.closeSheet();lireOffre(t)}}}
 async function imprimer(niv){const c=calc(),p=projet(),today=new Date().toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"});
  let client="";if(p&&p.client){try{const r=await B.lire(TC,{"fields[]":["fldU1i1GYRrQMYd0k"],filterByFormula:`RECORD_ID()='${p.client}'`});client=(r[0]&&r[0].fields.fldU1i1GYRrQMYd0k)||""}catch(_){}}
  const f=c.f,a=c.tot*BAS,b=c.tot*HAUT;
@@ -406,7 +405,7 @@ function phrase(k,f,n){return{logements:null,chambres:null,sdb:null,niveaux:null
  toiture:`Couverture en ${f.toiture.toLowerCase()}`,epuration:f.epuration==="Microstation"?"Microstation d'épuration":"Raccordement à l'égout public",
  carport:num(f.carport)?`Carport ${nf(num(f.carport),0)} m² par logement`:"Pas de carport",terrasse:num(f.terrasse)?`Terrasse ${nf(num(f.terrasse),0)} m² par logement`:"Pas de terrasse",
  pv:num(f.pv)?`Photovoltaïque ${nf(num(f.pv))} kWc`:"Sans photovoltaïque"}[k]}
-async function confirmer(choix){const p=projet();if(!p)return;const f=fiche(),n=Math.max(1,Math.round(num(f.logements)||1)),b=EL.querySelector("[data-vgo]")||EL.querySelector("[data-val]");if(b){b.disabled=true;b.textContent="J'écris dans le dossier…"}const ok=k=>!choix||choix.includes(k);
+async function confirmer(choix){const p=projet();if(!p)return;const f=fiche(),n=Math.max(1,Math.round(num(f.logements)||1));B.toast("J'écris dans le dossier…");const ok=k=>!choix||choix.includes(k);
  try{let nb=0;const ecr=async(rub,dom,choix,det,rx)=>{const ex=D.ft.find(r=>sel(r.fields[FT.rub])===rub&&(!rx||rx.test(fold(r.fields[FT.choix]||""))));
    const fl={[FT.choix]:choix,[FT.det]:det||choix,[FT.statut]:"Retenu"};
    if(ex){if((ex.fields[FT.choix]||"")===choix)return;await B.ecrire(TF,ex.id,fl,{silence:true,label:"Fiche technique "+p.code})}
@@ -419,14 +418,14 @@ async function confirmer(choix){const p=projet();if(!p)return;const f=fiche(),n=
   if(ok("mode")&&FI.mode.src!=="fiche")await ecr("Mode de réalisation","Le projet",MODES.find(m=>m.id===f.mode).court,`Estimatif établi en ${MODES.find(m=>m.id===f.mode).court.toLowerCase()}`);
   S.maj=new Date().toISOString();const t=JSON.stringify(S);await B.ecrire(TP,p.id,{[FEST]:t},{silence:true,label:"Estimatif "+p.code});p.est=t;
   D.ft=await lireFT(p);(choix||Object.keys(S.fiche)).forEach(k=>{if(k==="programme")PROG.forEach(x=>delete S.fiche[x]);else if(k==="mode")S.mode="";else if(k==="type")S.type="";else delete S.fiche[k]});V.val=false;V.mod=false;brouillon();B.toast(nb?`Fiche technique : ${nb} ligne${nb>1?"s":""} écrite${nb>1?"s":""}`:"Estimatif enregistré");draw()}
- catch(e){console.error(e);B.toast("Pas pu écrire dans Airtable");if(b)b.disabled=false}}
+ catch(e){console.error(e);B.toast("Pas pu écrire dans Airtable")}}
 async function lireFT(p){if(!p)return[];try{return await B.lire(TF,{"fields[]":Object.values(FT),filterByFormula:`FIND("${p.code}",ARRAYJOIN({Projet}))`},{frais:true})}catch(_){return[]}}
-async function lireOffre(txt){const b=EL.querySelector("[data-offgo]");b.disabled=true;b.textContent="Claude lit l'offre…";
+async function lireOffre(txt){B.toast("Claude lit l'offre…");
  try{const r=await B.ia(`Tu lis une offre de prix pour une ou plusieurs habitations neuves (Belgique). Réponds UNIQUEMENT par un objet JSON :
 {"nom":"qui propose, court","prix":prix total HTVA en euros (nombre),"tva":taux de TVA en %,"surface":m² bruts totaux (nombre ou null),"logements":nombre,"inclus":"ce que le prix comprend, 12 mots max","note":"ce qui manque ou reste flou, 25 mots max"}
 Si le prix est donné TVAC, ramène-le HTVA. Offre :\n"""${txt.slice(0,9000)}"""`);
   const j=JSON.parse(r.slice(r.indexOf("{"),r.lastIndexOf("}")+1));j.m2=j.surface?num(j.prix)/num(j.surface):null;S.offre=j;touche();draw();B.toast("Offre ajoutée")}
- catch(_){B.toast("Claude n'a pas pu lire l'offre");b.disabled=false;b.textContent="Lire avec Claude"}}
+ catch(_){B.toast("Claude n'a pas pu lire l'offre")}}
 
 /* ---------- banque de prix (onglet) ---------- */
 function vueBanque(){const q=fold(V.q);
@@ -447,10 +446,13 @@ function ficheBanque(id){const r=D.ref.concat(D.met).find(x=>x.id===id);if(!r)re
  ${l("Daté du",fDate(f[F.date])+(f[F.verif]?' <span class="sm-old">À vérifier</span>':""))}${l("Source",esc(f[F.src]))}${l("Notes",esc(f[F.notes]))}`,{titre:f[F.nom]})}
 
 /* ---------- dessin ---------- */
-function barre(){return`<div class="qbar tris"><div class="seg" role="group" aria-label="Vue">${[["est","Estimatif"],["banque","Banque de prix"]].map(([v,l])=>`<button data-vue="${v}" aria-pressed="${V.vue===v}">${l}</button>`).join("")}</div>
+function barre(){const p=projet(),n=V.vue==="est"&&p?aValider().length:0;
+ return`<div class="qbar tris"><div class="seg" role="group" aria-label="Vue">${[["est","Estimatif"],["banque","Banque de prix"]].map(([v,l])=>`<button data-vue="${v}" aria-pressed="${V.vue===v}">${l}</button>`).join("")}</div>
+ ${V.vue==="est"?`<div class="seg" role="group" aria-label="Imprimer"><button data-pr="m2" title="Imprimer l'estimatif au m²">Imprimer · m²</button><button data-pr="lots">Lots</button><button data-pr="metre">Détaillé</button></div>
+ ${p?`<button class="btn ${n||V.mod?"y":""}" data-val>${n?`Valider pour le dossier · ${n}`:V.mod?"Enregistrer":"Dossier à jour"}</button>`:""}<button class="btn" data-off>Comparer</button>`:""}
  ${V.vue==="banque"?`<div class="seg" role="group">${["Tous","Ratios","Postes","Métrés"].map(t=>`<button data-ty="${t}" aria-pressed="${V.type===t}">${t}</button>`).join("")}</div>`:""}</div>`}
 function vueEst(){const c=calc(),dos=`<option value="">Maison type (sans dossier)</option>`+D.proj.map(p=>`<option value="${esc(p.code)}" ${V.dossier===p.code?"selected":""}>${esc(p.code)} ${esc(p.nom||"")}</option>`).join("");
- return`<div class="sm-top"><select data-dos style="max-width:360px">${dos}</select></div>${vueFiche()}${ligne(c)}${vueM2(c)}${vueLots(c)}${vueMetre(c)}${vuePrint()}`}
+ return`<div class="sm-top"><select data-dos style="max-width:360px">${dos}</select></div>${vueFiche()}${ligne(c)}${vueM2(c)}${vueLots(c)}${vueMetre(c)}`}
 function draw(){const el=EL,y=window.scrollY;
  el.innerHTML=`<div class="ph"><div><h1>Sur mesure</h1><div class="sub">${V.vue==="est"?"Estimatif par habitation":"Les prix de BEGA, datés"}</div></div></div>${V.vue==="est"?vueEst():vueBanque()}${barre()}`;
  window.scrollTo(0,y);
@@ -462,14 +464,12 @@ function draw(){const el=EL,y=window.scrollY;
  lierLigne();
  const dsel=el.querySelector("[data-dos]");dsel.onchange=async()=>{V.dossier=dsel.value;D.ft=await lireFT(projet());charger();brouillon();draw()};
  el.querySelectorAll("[data-f]").forEach(i=>i.addEventListener("change",()=>{const c=CAR.find(x=>x.k===i.dataset.f);S.fiche[c.k]=Array.isArray(c.t)?i.value:num(i.value);touche();draw()}));
- const vb=el.querySelector("[data-val]");if(vb)vb.onclick=()=>{if(aValider().length){V.val=!V.val;draw()}else if(V.mod)confirmer([])};
- const vg=el.querySelector("[data-vgo]");if(vg)vg.onclick=()=>confirmer([...el.querySelectorAll("[data-vk]:checked")].map(x=>x.dataset.vk));
- const vx=el.querySelector("[data-vx]");if(vx)vx.onclick=()=>{V.val=false;draw()};
+ const vb=el.querySelector("[data-val]");if(vb)vb.onclick=feuilleValider;
+ const of=el.querySelector("[data-off]");if(of)of.onclick=feuilleOffre;
  el.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>imprimer(b.dataset.pr));
  el.querySelectorAll("tr.lot[data-lot]").forEach(t=>t.onclick=()=>{V.ferme[t.dataset.lot]=!V.ferme[t.dataset.lot];draw()});
  const tt=el.querySelector("[data-tout]");if(tt)tt.onclick=e=>{e.preventDefault();const open=Object.values(V.ferme).some(Boolean);V.ferme={};if(!open)LOTS.forEach(([c])=>V.ferme[c]=true);draw()};
  const pr=el.querySelector("[data-puraz]");if(pr)pr.onclick=e=>{e.preventDefault();figer(S);S.cree=new Date().toISOString();touche();draw();B.toast("Prix repris de la banque")};
- const og=el.querySelector("[data-offgo]");if(og)og.onclick=()=>{const t=el.querySelector("[data-offt]").value.trim();if(t)lireOffre(t)};
  const ox=el.querySelector("[data-offx]");if(ox)ox.onclick=e=>{e.preventDefault();S.offre=null;touche();draw()}}
 
 B.page(PID,{charger:async(el)=>{EL=el;css();
