@@ -24,7 +24,7 @@ const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase(
 const fDate=d=>d?new Date(d).toLocaleDateString("fr-BE",{day:"2-digit",month:"2-digit",year:"numeric"}):"—";
 const BAS=.95,HAUT=1.10; // fourchette au m² autour du total (un prix au m² varie de 10 à 15 %, on penche vers le haut)
 
-const LOTS=[["00","Installation de chantier"],["01","Terrassements et fondations"],["02","Gros œuvre"],["03","Charpente et couverture"],["04","Façades"],
+const LOTS=[["00","Installation de chantier"],["0D","Démolitions et reprises"],["01","Terrassements et fondations"],["02","Gros œuvre"],["03","Charpente et couverture"],["04","Façades"],
  ["05","Menuiseries extérieures"],["06","Sanitaire et ventilation"],["07","Chauffage"],["08","Électricité et photovoltaïque"],["09","Plafonnage et cloisons"],
  ["10","Chapes et revêtements"],["11","Menuiseries intérieures et cuisine"],["12","Peinture"],["13","Ferronnerie"],["14","Égouttage, épuration, raccordements"],["15","Abords"]];
 
@@ -33,10 +33,11 @@ const MODES=[{id:"Corps de métier",court:"Tous corps de métier séparés",bref
  {id:"Gros œuvre fermé",court:"Gros œuvre fermé + parachèvements séparés",bref:"GOF + parachèvements",col:C.heloise||"#5E7F9A"},
  {id:"Entreprise générale",court:"Entreprise générale",bref:"Entreprise générale",col:C.facture||"#4D6553"}];
 /* Typologies : facteur « à la louche » sur le métré de la maison type (résidence principale = 1). Recoupé le 9 déc. 2026 :
-   promotion ≈ Mormont 1.960–2.130 €/m² clé sur porte ; rénovation lourde ≈ repère BEGA 3.000 €/m². Pas d'autoconstruction. */
+   promotion = prix de gros, tout est impacté (≈ Mormont 1.960–2.130 €/m²) ; rénovation lourde = prix unitaires un peu plus hauts
+   (× 1,05) + le lot 0D démolitions et reprises (curage, déblais, percements, ragréages), ≈ repère BEGA 3.000 €/m². Pas d'autoconstruction. */
 const TYPES=[{id:"Promotion",f:.88,aide:"construction simple, en série",conf:["Promoteur, clé sur porte"]},
  {id:"Résidence principale",f:1,aide:"maison sur mesure",conf:["Entreprise générale, tout fini","Gros œuvre fermé + corps de métier séparés"]},
- {id:"Rénovation lourde",f:1.2,aide:"à affiner sur relevé",conf:["Rénovation lourde"]}];
+ {id:"Rénovation lourde",f:1.05,aide:"prix un peu plus hauts + démolitions et reprises",conf:["Rénovation lourde"]}];
 const RXTYPE=s=>{const t=fold(s);return /renovation|transformation/.test(t)?"Rénovation lourde":/promotion|investissement|locatif|en serie|promoteur/.test(t)?"Promotion":/residence|habitation familiale|maison familiale/.test(t)?"Résidence principale":null};
 
 /* La maison type : géométrie tirée de la fiche. Niveaux : l'emprise (toiture, fondations, dalle) diminue, et on ajoute
@@ -52,6 +53,15 @@ const GAB=[
  ["00.4","00","Échafaudages","fft","00.01.04",()=>1],
  ["00.5","00","Gestion des déchets (conteneurs triés)","fft","00.02.01",()=>1],
  ["00.6","00","Nettoyage de fin de chantier","fft","00.02.02",()=>1],
+ ["0D.1","0D","Curage intérieur complet","m²","0D.01.01",g=>g.S,0,f=>f.type==="Rénovation lourde"],
+ ["0D.2","0D","Démolition de cloisons et maçonneries intérieures","m²","0D.01.02",g=>g.cl*g.niv*.6,0,f=>f.type==="Rénovation lourde"],
+ ["0D.3","0D","Évacuation des déblais","m³","0D.01.03",g=>g.S*.3,0,f=>f.type==="Rénovation lourde"],
+ ["0D.4","0D","Désamiantage, provision","fft","0D.01.04",()=>1,0,f=>f.type==="Rénovation lourde"],
+ ["0D.5","0D","Percements dans murs porteurs","p","0D.02.01",()=>3,0,f=>f.type==="Rénovation lourde"],
+ ["0D.6","0D","Reprises de maçonnerie et rebouchages","fft","0D.02.02",()=>1,0,f=>f.type==="Rénovation lourde"],
+ ["0D.7","0D","Ragréage et redressage des murs","m²","0D.02.03",g=>g.Pm*2.6*g.niv+2*g.cl,0,f=>f.type==="Rénovation lourde"],
+ ["0D.8","0D","Ragréage et mise à niveau des sols","m²","0D.02.04",g=>g.S,0,f=>f.type==="Rénovation lourde"],
+ ["0D.9","0D","Traitement de l'humidité ascensionnelle","m","0D.02.05",g=>g.Pm,0,f=>f.type==="Rénovation lourde"],
  ["01.1","01","Décapage et mise en dépôt de la terre arable","m²","01.01.01",g=>g.E*1.8],
  ["01.2","01","Déblais généraux (plate-forme)","m³","01.01.02",g=>g.E*.3],
  ["01.3","01","Fouilles en rigole pour semelles","m³","01.01.03",g=>g.Pm*1.1*.6*.8],
@@ -340,7 +350,7 @@ function vueLots(c){const mx=Math.max(1,...c.lots.map(x=>x.tot)),soi=c.soi>0;
 function vueMetre(c){let h="";c.lots.forEach(l=>{const fe=V.ferme[l.c];
   h+=`<tr class="lot" data-lot="${l.c}"><td colspan="4"><span class="chev">${fe?"▸":"▾"}</span>${l.c} ${esc(l.nom)}</td><td class="v">${eur(l.tot)}</td></tr>`;
   if(fe)return;let g="";l.ls.forEach(x=>{if(x.grp!==g){g=x.grp;if(g)h+=`<tr class="grp"><td colspan="5">${esc(g)}</td></tr>`}
-   h+=`<tr><td>${esc(x.nom)}${x.soi?'<span class="sm-chip soi">soi-même</span>':""}</td><td class="c">${esc(x.u)}</td><td class="v">${nf(x.q,x.u==="p"||x.u==="fft"?0:1)}</td><td class="v c">${eur(x.pu)}</td><td class="v">${eur(x.tot)}</td></tr>`})});
+   h+=`<tr><td>${esc(x.nom)}${/confirmer/i.test(x.src)?'<span class="sm-chip cf">à confirmer</span>':""}</td><td class="c">${esc(x.u)}</td><td class="v">${nf(x.q,x.u==="p"||x.u==="fft"?0:1)}</td><td class="v c">${eur(x.pu)}</td><td class="v">${eur(x.tot)}</td></tr>`})});
  return`<div class="sm-box"><div class="sm-h"><h2>Métré détaillé</h2><small>Quantités de la maison type, prix de la banque${c.tf!==1?` × ${nf(c.tf,2)} (${esc(c.f.type.toLowerCase())})`:""} · <a href="#" data-tout>${Object.values(V.ferme).some(Boolean)?"tout déplier":"tout replier"}</a></small></div>
  <div class="sm-tb"><table><thead><tr><th class="l">Poste</th><th class="l">U</th><th>Quantité</th><th>PU HTVA</th><th>Total</th></tr></thead><tbody>${h}
  <tr class="tot"><td colspan="4">Total HTVA</td><td class="v">${eur(c.tot)}</td></tr></tbody></table></div>
