@@ -287,8 +287,7 @@ function vueFiche(){const aConf=Object.keys(FI).filter(k=>FI[k].src==="défaut"|
  const p=projet();
  return`<div class="sm-box"><div class="sm-h"><h2>Le projet</h2><small>${p?esc(p.prog||p.nom||""):"Maison type, sans dossier"}</small></div>
  <div class="sm-fiche">${CAR.map(champ).join("")}</div>
- ${p?`<div class="sm-actions" style="margin-top:12px"><button class="btn ${aConf||V.mod?"y":""}" data-conf>${aConf?`Confirmer dans la fiche technique (${aConf} à confirmer)`:V.mod?"Enregistrer dans le dossier":"Fiche technique à jour"}</button>
- <span class="sm-note" style="margin:0">En orange : lu dans le programme ou valeur type, à confirmer.</span></div>`:""}</div>`}
+ ${p?`<p class="sm-note" style="margin-top:10px">En orange : lu dans le programme ou valeur type. À valider pour le dossier en bas de page.</p>`:""}</div>`}
 
 /* ---------- 2. la ligne des prix au m² ---------- */
 function gammes(){return MODES.map(m=>{const R=D.ref.filter(r=>sel(r.fields[F.type])==="Ratio au m²"&&sel(r.fields[F.conf])===m.conf&&sel(r.fields[F.gamme])!=="Premium");
@@ -338,9 +337,20 @@ function vueMetre(c){let h="";c.lots.forEach(l=>{const fe=V.ferme[l.c];
  <tr class="tot"><td colspan="4">Total HTVA</td><td class="v">${eur(c.tot)}</td></tr></tbody></table></div>
  <p class="sm-note">Prix figés le ${fDate(S.cree)} · <a href="#" data-puraz>reprendre les prix actuels de la banque</a></p></div>`}
 
-/* ---------- 6. imprimer ---------- */
-function vuePrint(){return`<div class="sm-box"><div class="sm-h"><h2>Imprimer</h2><small>Document propre, à envoyer au client ou à la banque</small></div>
- <div class="sm-print"><button class="btn y" data-pr="m2">Estimatif au m²</button><button class="btn y" data-pr="lots">Estimatif par lot</button><button class="btn y" data-pr="metre">Estimatif détaillé</button></div>
+/* ---------- 6. imprimer · valider pour le dossier ---------- */
+const PROG=["logements","niveaux","chambres","sdb"];
+function aValider(){const p=projet();if(!p)return[];const f=fiche(),n=Math.max(1,Math.round(num(f.logements)||1)),L=[];
+ if(PROG.some(k=>FI[k].src!=="fiche"))L.push({id:"programme",rub:"Programme",txt:`${n} logement${n>1?"s":""} · ${f.chambres} ch. · ${f.sdb} sdb · ${f.niveaux} niveau${f.niveaux>1?"x":""}`,src:PROG.some(k=>FI[k].src==="saisi")?"saisi":"programme"});
+ CAR.forEach(c=>{if(PROG.includes(c.k)||FI[c.k].src==="fiche"||(["carport","terrasse","pv"].includes(c.k)&&!num(f[c.k])))return;L.push({id:c.k,rub:c.rub,txt:phrase(c.k,f,n),src:FI[c.k].src})});
+ if(FI.mode.src!=="fiche")L.push({id:"mode",rub:"Mode de réalisation",txt:MODES.find(m=>m.id===f.mode).court,src:FI.mode.src});
+ return L}
+function vuePrint(){const A=aValider(),p=projet(),src={saisi:"saisi ici",programme:"lu dans le programme","défaut":"valeur type"};
+ return`<div class="sm-box"><div class="sm-print" style="justify-content:space-between">
+ <div class="sm-print"><span class="sm-note" style="margin:0">Imprimer</span><button class="btn y" data-pr="m2">Au m²</button><button class="btn y" data-pr="lots">Par lot</button><button class="btn y" data-pr="metre">Détaillé</button></div>
+ ${p?`<button class="btn ${A.length||V.mod?"y":""}" data-val>${A.length?`Valider pour le dossier · ${A.length}`:V.mod?"Enregistrer l'estimatif":"Dossier à jour"}</button>`:""}</div>
+ ${V.val&&A.length?`<div style="margin-top:12px;border-top:1px solid rgba(21,22,19,.07);padding-top:10px"><p class="sm-note" style="margin:0 0 8px">Coche ce qui vaut pour le dossier ${esc(p.code)} : chaque ligne entre dans sa Fiche technique.</p>
+ ${A.map(a=>`<label style="display:flex;gap:10px;align-items:baseline;padding:5px 0;font-size:14px;cursor:pointer"><input type="checkbox" data-vk="${a.id}" ${a.src==="défaut"?"":"checked"} style="accent-color:#E3B915;width:16px;height:16px"><span><span class="c">${esc(a.rub)}</span> · ${esc(a.txt)} <span class="sm-note">${src[a.src]||""}</span></span></label>`).join("")}
+ <div class="sm-actions" style="margin-top:8px"><button class="btn y" data-vgo>Valider la sélection</button><button class="btn" data-vx>Annuler</button></div></div>`:""}
  <details style="margin-top:12px"><summary class="sm-note" style="cursor:pointer">Comparer à une offre reçue</summary>
  <textarea class="sm-ta" data-offt placeholder="Colle ici l'offre reçue (promoteur, terrain, entreprise)…" style="margin-top:8px"></textarea>
  <div class="sm-actions" style="margin-top:8px"><button class="btn" data-offgo>Lire avec Claude</button></div></details></div>`}
@@ -386,19 +396,19 @@ function phrase(k,f,n){return{logements:null,chambres:null,sdb:null,niveaux:null
  toiture:`Couverture en ${f.toiture.toLowerCase()}`,epuration:f.epuration==="Microstation"?"Microstation d'épuration":"Raccordement à l'égout public",
  carport:num(f.carport)?`Carport ${nf(num(f.carport),0)} m² par logement`:"Pas de carport",terrasse:num(f.terrasse)?`Terrasse ${nf(num(f.terrasse),0)} m² par logement`:"Pas de terrasse",
  pv:num(f.pv)?`Photovoltaïque ${nf(num(f.pv))} kWc`:"Sans photovoltaïque"}[k]}
-async function confirmer(){const p=projet();if(!p)return;const f=fiche(),n=Math.max(1,Math.round(num(f.logements)||1)),b=EL.querySelector("[data-conf]");b.disabled=true;b.textContent="J'écris dans la fiche technique…";
+async function confirmer(choix){const p=projet();if(!p)return;const f=fiche(),n=Math.max(1,Math.round(num(f.logements)||1)),b=EL.querySelector("[data-vgo]")||EL.querySelector("[data-val]");if(b){b.disabled=true;b.textContent="J'écris dans le dossier…"}const ok=k=>!choix||choix.includes(k);
  try{let nb=0;const ecr=async(rub,dom,choix,det)=>{const ex=D.ft.find(r=>sel(r.fields[FT.rub])===rub&&(rub!=="Programme"||/logement|chambre/i.test(r.fields[FT.choix]||"")));
    const fl={[FT.choix]:choix,[FT.det]:det||choix,[FT.statut]:"Retenu"};
    if(ex){if((ex.fields[FT.choix]||"")===choix)return;await B.ecrire(TF,ex.id,fl,{silence:true,label:"Fiche technique "+p.code})}
    else await B.creer(TF,Object.assign(fl,{[FT.projet]:[p.id],[FT.dom]:dom,[FT.rub]:rub,[FT.orig]:["Programme"]}),{silence:true,label:"Fiche technique "+p.code});nb++};
-  const prog=["logements","niveaux","chambres","sdb"];
-  if(prog.some(k=>FI[k].src!=="fiche"))await ecr("Programme","Le projet",`${n} logement${n>1?"s":""} · ${f.chambres} ch. · ${f.sdb} sdb · ${f.niveaux} niveau${f.niveaux>1?"x":""}`,
+  const prog=PROG;
+  if(ok("programme")&&prog.some(k=>FI[k].src!=="fiche"))await ecr("Programme","Le projet",`${n} logement${n>1?"s":""} · ${f.chambres} ch. · ${f.sdb} sdb · ${f.niveaux} niveau${f.niveaux>1?"x":""}`,
    `${n} logement${n>1?"s":""} de ${f.chambres} chambre${f.chambres>1?"s":""} et ${f.sdb} salle${f.sdb>1?"s":""} de bain, sur ${f.niveaux} niveau${f.niveaux>1?"x":""}`);
-  for(const c of CAR){if(prog.includes(c.k)||FI[c.k].src==="fiche"||(["carport","terrasse","pv"].includes(c.k)&&!num(f[c.k])))continue;await ecr(c.rub,c.dom,phrase(c.k,f,n))}
-  if(FI.mode.src!=="fiche")await ecr("Mode de réalisation","Le projet",MODES.find(m=>m.id===f.mode).court,`Estimatif établi en ${MODES.find(m=>m.id===f.mode).court.toLowerCase()}`);
+  for(const c of CAR){if(!ok(c.k)||prog.includes(c.k)||FI[c.k].src==="fiche"||(["carport","terrasse","pv"].includes(c.k)&&!num(f[c.k])))continue;await ecr(c.rub,c.dom,phrase(c.k,f,n))}
+  if(ok("mode")&&FI.mode.src!=="fiche")await ecr("Mode de réalisation","Le projet",MODES.find(m=>m.id===f.mode).court,`Estimatif établi en ${MODES.find(m=>m.id===f.mode).court.toLowerCase()}`);
   S.maj=new Date().toISOString();const t=JSON.stringify(S);await B.ecrire(TP,p.id,{[FEST]:t},{silence:true,label:"Estimatif "+p.code});p.est=t;
-  D.ft=await lireFT(p);S.fiche={};V.mod=false;brouillon();B.toast(nb?`Fiche technique : ${nb} ligne${nb>1?"s":""} écrite${nb>1?"s":""}`:"Estimatif enregistré");draw()}
- catch(e){console.error(e);B.toast("Pas pu écrire dans Airtable");b.disabled=false}}
+  D.ft=await lireFT(p);(choix||Object.keys(S.fiche)).forEach(k=>{if(k==="programme")PROG.forEach(x=>delete S.fiche[x]);else if(k==="mode")S.mode="";else delete S.fiche[k]});V.val=false;V.mod=false;brouillon();B.toast(nb?`Fiche technique : ${nb} ligne${nb>1?"s":""} écrite${nb>1?"s":""}`:"Estimatif enregistré");draw()}
+ catch(e){console.error(e);B.toast("Pas pu écrire dans Airtable");if(b)b.disabled=false}}
 async function lireFT(p){if(!p)return[];try{return await B.lire(TF,{"fields[]":Object.values(FT),filterByFormula:`FIND("${p.code}",ARRAYJOIN({Projet}))`},{frais:true})}catch(_){return[]}}
 async function lireOffre(txt){const b=EL.querySelector("[data-offgo]");b.disabled=true;b.textContent="Claude lit l'offre…";
  try{const r=await B.ia(`Tu lis une offre de prix pour une ou plusieurs habitations neuves (Belgique). Réponds UNIQUEMENT par un objet JSON :
@@ -441,7 +451,9 @@ function draw(){const el=EL,y=window.scrollY;
  lierLigne();
  const dsel=el.querySelector("[data-dos]");dsel.onchange=async()=>{V.dossier=dsel.value;D.ft=await lireFT(projet());charger();brouillon();draw()};
  el.querySelectorAll("[data-f]").forEach(i=>i.addEventListener("change",()=>{const c=CAR.find(x=>x.k===i.dataset.f);S.fiche[c.k]=Array.isArray(c.t)?i.value:num(i.value);touche();draw()}));
- const cf=el.querySelector("[data-conf]");if(cf)cf.onclick=confirmer;
+ const vb=el.querySelector("[data-val]");if(vb)vb.onclick=()=>{if(aValider().length){V.val=!V.val;draw()}else if(V.mod)confirmer([])};
+ const vg=el.querySelector("[data-vgo]");if(vg)vg.onclick=()=>confirmer([...el.querySelectorAll("[data-vk]:checked")].map(x=>x.dataset.vk));
+ const vx=el.querySelector("[data-vx]");if(vx)vx.onclick=()=>{V.val=false;draw()};
  el.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>imprimer(b.dataset.pr));
  el.querySelectorAll("tr.lot[data-lot]").forEach(t=>t.onclick=()=>{V.ferme[t.dataset.lot]=!V.ferme[t.dataset.lot];draw()});
  const tt=el.querySelector("[data-tout]");if(tt)tt.onclick=e=>{e.preventDefault();const open=Object.values(V.ferme).some(Boolean);V.ferme={};if(!open)LOTS.forEach(([c])=>V.ferme[c]=true);draw()};
