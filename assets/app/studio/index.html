@@ -412,6 +412,17 @@ h2.sec{margin:22px 0 10px}
 .ac-src{position:absolute;left:10px;top:10px;z-index:1;font-size:12px;font-weight:600;border-radius:6px;padding:3px 9px}
 .ac-d{font-size:13px!important}.ac-d b{font-size:17px;margin-right:2px}
 .ac-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+/* Café : carte vivante en fond (Hotton au centre, de Barvaux à Marche) — pluie RainViewer, nuages Open-Meteo, trafic TomTom si clé */
+#cafe-map{position:fixed;inset:0 0 auto 0;height:82vh;z-index:0;pointer-events:none;opacity:0;transition:opacity .9s ease}
+#cafe-map.on{opacity:1}
+#cafe-map .maplibregl-map,#cafe-map canvas{position:absolute!important;inset:0}
+#cafe-map .cm-gl{position:absolute;inset:0;filter:saturate(.55)}
+#cafe-map .cm-voile{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.62) 0%,rgba(255,255,255,.18) 30%,rgba(255,255,255,0) 52%,rgba(255,255,255,.75) 82%,#fff 100%),linear-gradient(90deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 45%)}
+#cafe-map .cm-src{position:absolute;right:14px;bottom:calc(18vh + 6px);font-size:10.5px;color:rgba(21,22,19,.38);pointer-events:auto}
+#cafe-map .cm-src a{color:inherit;text-decoration:none}
+body.cafe main{position:relative;z-index:1}
+body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+@media (max-width:820px){#cafe-map{height:62vh}#cafe-map .cm-src{bottom:calc(10vh + 4px)}}
 .ac{cursor:pointer}.ac-b{flex:1}
 .ac-who{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 15px 13px}
 .duo{display:flex;gap:6px}
@@ -971,7 +982,7 @@ function plus(){const s=sheet(`<h2>Toutes les pages</h2><div class="grid" style=
 function sect(id){let s=$("p-"+id);if(!s){s=document.createElement("section");s.id="p-"+id;s.hidden=true;$("pages").appendChild(s)}return s}
 const charge={},VU={};
 function chargerScript(id){return charge[id]||(charge[id]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="p/"+id+".js?v="+VERSION;s.onload=ok;s.onerror=ko;document.head.appendChild(s)}))}
-async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;
+async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;cafeMap(id==="aujourdhui");
  PAGES.forEach(x=>{const s=$("p-"+x.id);if(s)s.hidden=x.id!==id});
  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-current",b.dataset.p===(p.parent||id)?"page":"false"));
  tabsPage(p.parent||id);
@@ -1017,6 +1028,98 @@ function wxIcon(c){const sun='<circle cx="22" cy="20" r="9" fill="#E3B915"/>',cl
  rain='<path d="M22 44l-3 7M31 44l-3 7M40 44l-3 7" stroke="#5E7F9A" stroke-width="2.6" stroke-linecap="round"/>',snow='<g fill="#9FB0B4"><circle cx="21" cy="48" r="2"/><circle cx="30" cy="51" r="2"/><circle cx="39" cy="48" r="2"/></g>';
  const g=c===0?'<circle cx="30" cy="30" r="12" fill="#E3B915"/>':c<=2?sun+cl:c<=48?cl:c<=67||(c>=80&&c<=82)?cl+rain:c<=77||c<=86?cl+snow:cl+rain;
  return `<svg viewBox="0 0 60 60" width="64" height="64" aria-hidden="true">${g}</svg>`}
+/* ---------- CAFÉ : la carte vivante en fond ----------
+   Fond OpenFreeMap (adouci), pluie observée RainViewer (2 dernières heures en boucle, zoom 7 max : volontairement flou),
+   nuages stylisés : couverture nuageuse Open-Meteo sur une grille autour de Hotton, poussés par le vent réel.
+   Trafic : tuiles TomTom « flow » dès qu'une clé est posée dans TOMTOM. */
+const TOMTOM="";
+const CM={el:null,map:null,raf:0,on:false,ready:false};
+function chargeLib(){if(window.maplibregl)return Promise.resolve();return new Promise((ok,ko)=>{const l=document.createElement("link");l.rel="stylesheet";l.href="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.css";document.head.appendChild(l);const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/maplibre-gl@5/dist/maplibre-gl.js";sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)})}
+function cafeMap(show){
+ document.body.classList.toggle("cafe",!!show);CM.on=!!show;
+ if(CM.el)CM.el.classList.toggle("on",!!show&&CM.ready);
+ if(!show){cancelAnimationFrame(CM.raf);CM.raf=0;return}
+ if(CM.el){if(CM.ready){cmBoucle();if(Date.now()-(CM.at||0)>10*60e3)cmDonnees()}return}
+ CM.el=document.createElement("div");CM.el.id="cafe-map";CM.el.setAttribute("aria-hidden","true");
+ CM.el.innerHTML=`<div class="cm-gl"></div><canvas class="cm-nu"></canvas><div class="cm-voile"></div><div class="cm-src"><a href="https://www.rainviewer.com" target="_blank" rel="noopener">Pluie RainViewer</a> · Nuages Open-Meteo${TOMTOM?" · Trafic TomTom":""} · © OpenStreetMap</div>`;
+ document.body.prepend(CM.el);
+ chargeLib().then(cmInit).catch(()=>{});
+}
+async function cmStyle(){
+ const st=await (await fetch("https://tiles.openfreemap.org/styles/positron")).json();
+ st.layers=st.layers.filter(l=>{const id=l.id||"";
+  if(l.type==="symbol")return /place|town|village|city/.test(id)&&!/country|state|continent/.test(id);
+  return !/poi|aeroway|building/.test(id)});
+ st.layers.forEach(l=>{const id=l.id||"";
+  if(l.type==="background")l.paint={"background-color":"#F3F3EF"};
+  if(/water/.test(id)&&l.type==="fill")l.paint={"fill-color":"#D9E2E6"};
+  if(l.type==="symbol"){l.paint=Object.assign({},l.paint,{"text-color":"#6E6F68","text-halo-color":"rgba(255,255,255,.9)","text-halo-width":1.4})}});
+ return st}
+async function cmInit(){
+ try{
+ const st=await cmStyle();
+ const B=[[5.335,50.215],[5.51,50.36]];
+ const m=CM.map=new maplibregl.Map({container:CM.el.querySelector(".cm-gl"),style:st,bounds:B,fitBoundsOptions:{padding:30},interactive:false,attributionControl:false,fadeDuration:0});
+ m.on("load",()=>{
+  m.setCenter([HOTTON.lon,HOTTON.lat]);
+  // les grands axes, un rien plus marqués : N86, N63, N4, N833…
+  m.addLayer({id:"cm-axes",type:"line",source:"openmaptiles","source-layer":"transportation",filter:["in",["get","class"],["literal",["motorway","trunk","primary"]]],paint:{"line-color":"#C9C7BC","line-width":["interpolate",["linear"],["zoom"],9,1.2,13,3]}});
+  if(TOMTOM){m.addSource("cm-trafic",{type:"raster",tiles:[`https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png?key=${TOMTOM}&tileSize=256`],tileSize:256});
+   m.addLayer({id:"cm-trafic",type:"raster",source:"cm-trafic",paint:{"raster-opacity":.75,"raster-fade-duration":0}})}
+  // le point BEGA sur Hotton
+  m.addSource("cm-h",{type:"geojson",data:{type:"Point",coordinates:[HOTTON.lon,HOTTON.lat]}});
+  m.addLayer({id:"cm-h",type:"circle",source:"cm-h",paint:{"circle-radius":6,"circle-color":"#E3B915","circle-stroke-color":"#fff","circle-stroke-width":2}});
+  CM.ready=true;if(CM.on)CM.el.classList.add("on");cmDonnees();cmBoucle()});
+ window.addEventListener("resize",()=>{if(!CM.map)return;CM.map.resize();CM.map.fitBounds(B,{padding:30,animate:false});CM.map.setCenter([HOTTON.lon,HOTTON.lat]);cmTaille()});
+ }catch(_){}
+}
+/* données : radar + grille nuages/vent, relues toutes les 10 min au plus */
+const CMG={lats:[50.19,50.235,50.28,50.325,50.37],lons:[5.27,5.33,5.39,5.45,5.51,5.57]};
+async function cmDonnees(){CM.at=Date.now();const m=CM.map;if(!m)return;
+ // pluie observée
+ try{const j=await (await fetch("https://api.rainviewer.com/public/weather-maps.json",{cache:"no-store"})).json();
+  const fr=(j.radar&&j.radar.past||[]).slice(-7);
+  (CM.frames||[]).forEach(id=>{if(m.getLayer(id))m.removeLayer(id);if(m.getSource(id))m.removeSource(id)});
+  CM.frames=fr.map((f,i)=>{const id="cm-r"+i;m.addSource(id,{type:"raster",tiles:[j.host+f.path+"/256/{z}/{x}/{y}/2/1_1.png"],tileSize:256,maxzoom:7});
+   m.addLayer({id,type:"raster",source:id,paint:{"raster-opacity":0,"raster-opacity-transition":{duration:700,delay:0},"raster-fade-duration":0,"raster-resampling":"linear"}},"cm-h");return id});
+  CM.fi=0;CM.ft=0}catch(_){}
+ // nuages et vent sur la grille
+ try{const la=[],lo=[];CMG.lats.forEach(a=>CMG.lons.forEach(o=>{la.push(a);lo.push(o)}));
+  const j=await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${la.join(",")}&longitude=${lo.join(",")}&current=cloud_cover,wind_speed_10m,wind_direction_10m&timezone=Europe%2FBrussels`)).json();
+  const A=Array.isArray(j)?j:[j];CM.cc=A.map(x=>x.current?x.current.cloud_cover:0);
+  const ws=A.reduce((s,x)=>s+(x.current?x.current.wind_speed_10m:0),0)/A.length,wd=A.map(x=>x.current?x.current.wind_direction_10m:0);
+  // direction moyenne (vecteurs)
+  let sx=0,sy=0;wd.forEach(d=>{sx+=Math.sin(d*Math.PI/180);sy+=Math.cos(d*Math.PI/180)});const dir=Math.atan2(sx,sy);
+  CM.vent={dx:-Math.sin(dir),dy:Math.cos(dir),v:Math.max(.35,Math.min(2.2,ws/12))}; // vers où ça va (écran : y vers le bas)
+  if(!CM.blobs)cmBlobs()}catch(_){}
+}
+function cmCouv(lon,lat){const c=CM.cc;if(!c)return 0;const nx=CMG.lons.length,ny=CMG.lats.length;
+ const fx=Math.max(0,Math.min(nx-1.001,(lon-CMG.lons[0])/(CMG.lons[nx-1]-CMG.lons[0])*(nx-1))),fy=Math.max(0,Math.min(ny-1.001,(lat-CMG.lats[0])/(CMG.lats[ny-1]-CMG.lats[0])*(ny-1)));
+ const x=Math.floor(fx),y=Math.floor(fy),tx=fx-x,ty=fy-y,g=(i,j)=>c[j*nx+i];
+ return (g(x,y)*(1-tx)+g(x+1,y)*tx)*(1-ty)+(g(x,y+1)*(1-tx)+g(x+1,y+1)*tx)*ty}
+function cmTaille(){const cv=CM.el&&CM.el.querySelector(".cm-nu");if(!cv)return;const r=devicePixelRatio>1?1.5:1;cv.width=CM.el.clientWidth*r;cv.height=CM.el.clientHeight*r;cv.style.width="100%";cv.style.height="100%";CM.r=r}
+function cmBlobs(){cmTaille();const W=CM.el.clientWidth,H=CM.el.clientHeight,n=Math.round(Math.min(70,Math.max(30,W*H/26000)));
+ CM.blobs=Array.from({length:n},()=>({x:Math.random()*W*1.4-W*.2,y:Math.random()*H*1.4-H*.2,r:70+Math.random()*150,s:.6+Math.random()*.8,p:Math.random()*6.28}))}
+function cmBoucle(){if(CM.raf)return;const red=matchMedia("(prefers-reduced-motion: reduce)").matches;let t0=performance.now();
+ const pas=now=>{if(!CM.on){CM.raf=0;return}const dt=Math.min(64,now-t0);t0=now;
+  // pluie : 7 images en boucle, pause sur la dernière
+  const m=CM.map;if(m&&CM.frames&&CM.frames.length){CM.ft+=dt;const last=CM.fi===CM.frames.length-1,dur=last?2600:650;
+   if(CM.ft>dur||CM.ft===dt){CM.ft=0;const prev=CM.fi;CM.fi=red?CM.frames.length-1:(CM.fi+1)%CM.frames.length;
+    CM.frames.forEach((id,i)=>{if(m.getLayer(id))m.setPaintProperty(id,"raster-opacity",i===CM.fi?.5:0)})}}
+  // nuages
+  const cv=CM.el.querySelector(".cm-nu"),cx=cv.getContext("2d"),r=CM.r||1,W=CM.el.clientWidth,H=CM.el.clientHeight;
+  cx.setTransform(r,0,0,r,0,0);cx.clearRect(0,0,W,H);
+  if(CM.blobs&&CM.vent&&m){const v=CM.vent,k=red?0:dt*.018*v.v;
+   CM.blobs.forEach(b=>{b.x+=v.dx*k*b.s;b.y+=v.dy*k*b.s;b.p+=dt*.0004;
+    const pad=b.r;if(b.x<-pad*1.5)b.x=W+pad;if(b.x>W+pad*1.5)b.x=-pad;if(b.y<-pad*1.5)b.y=H+pad;if(b.y>H+pad*1.5)b.y=-pad;
+    const ll=m.unproject([b.x,b.y]),c=cmCouv(ll.lng,ll.lat)/100;if(c<.06)return;
+    const a=.13*c*(.75+.25*Math.sin(b.p)),R=b.r*(.7+.5*c),g=cx.createRadialGradient(b.x,b.y,0,b.x,b.y,R);
+    g.addColorStop(0,`rgba(104,112,124,${a})`);g.addColorStop(.55,`rgba(104,112,124,${a*.55})`);g.addColorStop(1,"rgba(104,112,124,0)");
+    cx.fillStyle=g;cx.beginPath();cx.arc(b.x,b.y,R,0,6.283);cx.fill()})}
+  CM.raf=requestAnimationFrame(pas)};
+ CM.raf=requestAnimationFrame(pas)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){cancelAnimationFrame(CM.raf);CM.raf=0}else if(CM.on&&CM.ready)cmBoucle()});
+
 BEGA.page("aujourdhui",{charger:async(el)=>{
  const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
  const moi=MOI();
