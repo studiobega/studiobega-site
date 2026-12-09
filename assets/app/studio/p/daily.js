@@ -102,7 +102,7 @@ function render(){if(!S||!EL)return;if(PAGE==="taches")return renderTaches();UI.
  const nobody=all.filter(t=>!t.fait&&t.pour&&t.nom.trim()&&!t.h&&!t.b).length;
  let h=`<div class="ph qph"><h1>Projets</h1>
  <div class="dl-bar qbar tris">
-  <div class="seg" role="group" aria-label="Vue">${[["projet","Descriptif"],["planning","Échéancier"],["constellation","Constellation"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
+  <div class="seg" role="group" aria-label="Vue">${[["projet","Descriptif"],["planning","Échéancier"],["flux","Flux"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
   <div class="seg" role="group" aria-label="Affichage">${[["c","Condensé"],["d","Détaillé"]].map(([k,l])=>`<button data-act="mode" data-v="${k}" aria-pressed="${UI.mode===k}">${l}</button>`).join("")}</div>
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
@@ -140,7 +140,7 @@ function listHTML(tasks,add,o){const key=t=>t.pour||"9999-12-31";
 // le petit + discret au bas de chaque liste : on écrit, Entrée, la tâche est créée dans ce dossier
 const addRow=a=>`<div class="dl-add"><span aria-hidden="true">+</span><input type="text" placeholder="Ajouter une tâche" enterkeyhint="done" data-add="${esc(a.key)}" data-proj="${esc(a.proj||"")}" data-bloc="${esc(a.bloc||"")}" aria-label="Nouvelle tâche${a.name?" pour "+esc(a.name):""}"></div>`;
 
-/* vue Descriptif : les dossiers en cours posés comme des fiches sur une table (les potentiels vivent dans Échéancier et Constellation).
+/* vue Descriptif : les dossiers en cours posés comme des fiches sur une table (les potentiels vivent dans Échéancier et Flux).
    Condensé : chaque fiche fermée, résumé des tâches ; un clic l'ouvre en pleine largeur. Détaillé : toutes ouvertes.
    Héloïse / Benjamin : seules ses fiches, ouvertes d'office sur ses tâches. */
 function byProject(all){const T=today();
@@ -245,7 +245,7 @@ function editSheet(t){const s=B.sheet(`<h2>La tâche</h2><div class="meta">${t.d
 function wire(el){const ici=()=>{EL=el;PAGE=el.id==="p-taches"?"taches":"daily"};
  el.onclick=e=>{ici();const b=e.target.closest("[data-act]");if(!b||!el.contains(b))return;const act=b.dataset.act,li=b.closest("[data-id]"),t=li&&S.tasks.find(x=>x.id===li.dataset.id);
   if(act!=="del"&&confirmDel){confirmDel=null;const c=el.querySelector(".dl-del.c");if(c){c.textContent="×";c.classList.remove("c")}}
-  if(act==="vue"){if(b.dataset.v==="planning"||b.dataset.v==="constellation"){BEGA.go(b.dataset.v);return}UI.vue="projet";save();render()}
+  if(act==="vue"){if(b.dataset.v==="planning"||b.dataset.v==="flux"){BEGA.go(b.dataset.v);return}UI.vue="projet";save();render()}
   else if(act==="qui"){UI.qui=b.dataset.v;save();render()}
   else if(act==="mode"){UI.mode=b.dataset.v;UI.plies=UI.plies.filter(k=>!k.startsWith("t:"));UI.ouverts=UI.ouverts.filter(k=>!k.startsWith("t:"));save();render()}
   else if(act==="tile"){const k=b.dataset.k,o=b.dataset.o==="true";UI.plies=UI.plies.filter(x=>x!==k);UI.ouverts=UI.ouverts.filter(x=>x!==k);if(o)UI.plies.push(k);else UI.ouverts.push(k);save();render()}

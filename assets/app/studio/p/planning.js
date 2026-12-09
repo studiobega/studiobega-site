@@ -198,7 +198,7 @@ function draw(){
  const tot=visible.reduce((t,g)=>t+g.list.filter(x=>x.e>=ex0&&x.e<=ex1).reduce((a,x)=>a+x.amount,0),0);
  const exLab="exercice "+String(y0).slice(2)+"-"+String(y0+1).slice(2);
   const kpi=(v,l,c)=>`<div class="kpi"><div><b${c?` style="color:${c}"`:""}>${v}</b><span>${l}</span></div></div>`;
- let h=`<div class="ph qph"><h1>Projets</h1><div class="qbar tris"><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Descriptif</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div><div class="seg" role="tablist" aria-label="Dossiers">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div><div class="seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${quiLu()===k}">${k!=="a"?`<i class="dl-dot" style="background:${k==="h"?C.helo:C.ben}"></i>`:""}${l}</button>`).join("")}</div></div></div>
+ let h=`<div class="ph qph"><h1>Projets</h1><div class="qbar tris"><div class="seg" role="group" aria-label="Vue"><button onclick="BEGA.go('daily')" aria-pressed="false">Descriptif</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('flux')" aria-pressed="false">Flux</button></div><div class="seg" role="tablist" aria-label="Dossiers">${TABS.map(([k,l])=>`<button data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join("")}</div><div class="seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-qui="${k}" aria-pressed="${quiLu()===k}">${k!=="a"?`<i class="dl-dot" style="background:${k==="h"?C.helo:C.ben}"></i>`:""}${l}</button>`).join("")}</div></div></div>
 
  <div class="pl-leg">${[["en cours","Engagé",today,today],["à venir","Engagé",today+1,today+2],["dépassée","Engagé",today-2,today-1],["à facturer","À facturer",0,0],["offre","Potentiel",0,0],["facturé","Facturé",0,0]].map(([l,st,s,e])=>{const y=stepStyle(st,s,e,today);return `<span><i style="background:${y.bg};border:${y.bd}"></i>${l}</span>`}).join("")}
  <span><svg width="22" height="12" style="vertical-align:-2px;margin-right:5px"><path d="M1 2H8V9H16" fill="none" stroke="#A3A59E" stroke-width="1.2"/><path d="M16 5.5L20 9L16 12.5Z" fill="#A3A59E"/></svg>dépend de</span>
@@ -367,7 +367,7 @@ let RO=null;
 
 B.page("planning",{charger:async(el)=>{
  EL=el;css();if(!RO&&window.ResizeObserver){RO=new ResizeObserver(surLargeur);RO.observe(el)}
- if(!D)el.innerHTML=`<div class="ph qph"><h1>Projets</h1><div class="qbar tris"><div class="seg"><button onclick="BEGA.go('daily')" aria-pressed="false">Descriptif</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('constellation')" aria-pressed="false">Constellation</button></div></div></div><div class="sk" style="height:420px"></div>`;
+ if(!D)el.innerHTML=`<div class="ph qph"><h1>Projets</h1><div class="qbar tris"><div class="seg"><button onclick="BEGA.go('daily')" aria-pressed="false">Descriptif</button><button aria-pressed="true">Échéancier</button><button onclick="BEGA.go('flux')" aria-pressed="false">Flux</button></div></div></div><div class="sk" style="height:420px"></div>`;
  await lireTout(true);S.pending={};S.drag=null;draw();
 }});
 })();

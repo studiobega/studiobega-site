@@ -954,7 +954,7 @@ const PAGES=[
  {id:"agenda",titre:"Événementiel",g:"cal",groupe:""},
  {id:"daily",titre:"Projets",g:"projet",groupe:"Le studio",ext:1},
  {id:"planning",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
- {id:"constellation",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
+ {id:"flux",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"soumission",titre:"Projets",g:"tache",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
@@ -1012,7 +1012,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09sm13";
+const VERSION="2026-12-09fx1";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1530,7 +1530,7 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
    Claude reçoit : la page ouverte, ce qu'elle affiche, le schéma des tables de la page et les lignes visibles.
    Il répond par une réponse, un plan d'écritures dans Airtable (montré, appliqué d'un geste, annulable en un coup),
    ou une demande de modification de l'app (rangée dans « À faire », catégorie Logiciels & IA, avec tout le contexte). */
-const CTX={soumission:["soumis","projets"],aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],constellation:["etapes","projets"],opportunites:["opps","marches","projets"],agenda:["events"],
+const CTX={soumission:["soumis","projets"],aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],flux:["etapes","projets"],opportunites:["opps","marches","projets"],agenda:["events"],
  planification:["etapes","echeancier","projets"],publications:["publications"],studio:["etapes","textes"],activite:["factures","echeancier","projets"],tresorerie:["factures","charges"],contacts:["contacts"],
  taches:["afaire","projets"],surmesure:["tbl7F1lMv0lhqRuZK","projets"]};
 let SCH=null;
@@ -1584,9 +1584,9 @@ function codeOk(f,src){try{if(/\.js$/.test(f)){new Function(src);return true}
  const L=[...src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(x=>x.trim()&&!/^\s*\{/.test(x));L.forEach(x=>new Function(x));return L.length>0}catch(_){return false}}
 const verNeuve=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"c"+Date.now().toString(36).slice(-5)};
 async function pousser(f,src,sha,msg){
- if(f==="index.html")src=src.replace(/const VERSION="[^"]+"/,`const VERSION="${verNeuve()}"`);
+ if(f==="index.html")src=src.replace(/const VERSION="2026-12-09fx1"]+"/,`const VERSION="2026-12-09fx1"`);
  const r=await gh("PUT",f,{message:msg,content:b64e(src),sha,branch:"main"});const nsha=r&&r.content&&r.content.sha;
- if(f!=="index.html"){const ix=await gh("GET","index.html");const s=b64d(ix.content).replace(/const VERSION="[^"]+"/,`const VERSION="${verNeuve()}"`);await gh("PUT","index.html",{message:msg+" · version",content:b64e(s),sha:ix.sha,branch:"main"})}
+ if(f!=="index.html"){const ix=await gh("GET","index.html");const s=b64d(ix.content).replace(/const VERSION="2026-12-09fx1"]+"/,`const VERSION="2026-12-09fx1"`);await gh("PUT","index.html",{message:msg+" · version",content:b64e(s),sha:ix.sha,branch:"main"})}
  return nsha}
 function attendreVersion(){let n=0;const t=setInterval(async()=>{n++;if(await nouvelleVersion()){clearInterval(t);location.reload()}else if(n>24)clearInterval(t)},10000)}
 async function iaLook(q,j,out){const pg=PAGES.find(x=>x.id===courante)||{},f=pg.ext?(pg.src||courante)+".js":"index.html",fp=pg.ext?"p/"+f:f;
@@ -1712,7 +1712,7 @@ BEGA.claudeIci=()=>iaTexte();
 const PTR=document.createElement("div");PTR.id="ptr";PTR.innerHTML="<i></i>";document.body.appendChild(PTR);
 let rafEnCours=false;
 function occupe(){const a=document.activeElement;return !$("sheet").hidden||!$("pan").hidden||!POP.hidden||!!(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))}
-async function nouvelleVersion(){try{const t=await(await fetch("./?r="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VERSION="([^"]+)"/);return !!(m&&m[1]!==VERSION)}catch(_){return false}}
+async function nouvelleVersion(){try{const t=await(await fetch("./?r="+Date.now(),{cache:"no-store"})).text();const m=t.match(/const VERSION="2026-12-09fx1"]+)"/);return !!(m&&m[1]!==VERSION)}catch(_){return false}}
 async function rafraichir(force){if(rafEnCours||(!force&&occupe()))return;rafEnCours=true;
  PTR.classList.add("on","tourne");if(!PTR.style.transform)PTR.style.transform="translate(-50%,58px)";
  try{if(await nouvelleVersion()){location.reload();return}
