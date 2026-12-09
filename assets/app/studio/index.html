@@ -1002,7 +1002,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09k";
+const VERSION="2026-12-09l";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1164,6 +1164,7 @@ async function lireArticle(a){
   d.querySelectorAll('script[type="application/ld+json"]').forEach(sc=>{if(ps.length)return;try{const j=JSON.parse(sc.textContent),L=[].concat(j["@graph"]||j);L.forEach(o=>{if(!ps.length&&o&&o.articleBody)ps=String(o.articleBody).split(/\n+/)})}catch(_){}});
   if(!ps.length){const r=d.querySelector("article")||d.body;ps=[...r.querySelectorAll("p")].map(p=>p.textContent)}
   ps=ps.map(x=>x.replace(/\s+/g," ").trim()).filter(x=>x.length>50&&!/abonn|cookies|newsletter|publicit|tous droits|©/i.test(x));
+  if(ps.length===1&&ps[0].length>600){const ph=ps[0].split(/(?<=[.!?»"])\s+(?=[A-ZÀ-Ý«"])/),g=[];for(let i=0;i<ph.length;i+=3)g.push(ph.slice(i,i+3).join(" "));ps=g}
   const b=s.querySelector(".ar-b");if(!b)return;
   b.innerHTML=ps.length?ps.map(x=>`<p>${esc(x)}</p>`).join(""):`<p class="ar-c">${esc(a.ds)}</p><p class="ar-n">La suite n'a pas pu être lue ici.</p>`}
  catch(_){const b=s.querySelector(".ar-b");if(b)b.innerHTML=`<p class="ar-c">${esc(a.ds)}</p><p class="ar-n">L'article n'a pas pu être chargé.</p>`}}
