@@ -92,7 +92,7 @@ let SEL=null;
    chaque bulle est posée EXACTEMENT à sa date (x), puis empilée au plus près de la ligne médiane sans jamais en toucher une autre
    (essaim déterministe, les plus grosses d'abord). Si tout ne tient pas en hauteur, toutes les bulles rétrécissent ensemble.
    Aucun texte hors d'une bulle, aucun trait entre bulles, aucune dérive : la date se lit. Survol / toucher = la bulle gonfle par-dessus. */
-function placer(L,x,AX,r0,rmax,k,mob){const GAP=mob?4:6,top=10,bot=AX-10,mid=(top+bot)/2;
+function placer(L,x,AX,r0,rmax,k,mob){const GAP=mob?4:6,top=50,bot=AX-10,mid=(top+bot)/2;
  for(let f=1,tries=0;tries<14;tries++,f*=.9){const put=[];let ok=true;
   const ord=[...L].sort((u,v)=>v._r-u._r);
   for(const p of ord){const r=Math.max(mob?11:13,p._r*f),cx=Math.max(r+6,Math.min(W-6-r,x(p.g)));let y=null;
