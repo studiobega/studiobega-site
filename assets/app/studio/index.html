@@ -983,7 +983,9 @@ function plus(){const s=sheet(`<h2>Toutes les pages</h2><div class="grid" style=
 function sect(id){let s=$("p-"+id);if(!s){s=document.createElement("section");s.id="p-"+id;s.hidden=true;$("pages").appendChild(s)}return s}
 const charge={},VU={};
 function chargerScript(id){return charge[id]||(charge[id]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="p/"+id+".js?v="+VERSION;s.onload=ok;s.onerror=ko;document.head.appendChild(s)}))}
-async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;cafeMap(id==="aujourdhui");
+let vuMaj=Date.now();
+async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="function"){vuMaj=Date.now();if(await nouvelleVersion()){try{localStorage.setItem("bega_studio_p",id)}catch(_){}location.reload();return}}
+ const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;cafeMap(id==="aujourdhui");
  PAGES.forEach(x=>{const s=$("p-"+x.id);if(s)s.hidden=x.id!==id});
  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-current",b.dataset.p===(p.parent||id)?"page":"false"));
  tabsPage(p.parent||id);
@@ -994,7 +996,7 @@ async function go(id){const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courant
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09d";
+const VERSION="2026-12-09e";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
