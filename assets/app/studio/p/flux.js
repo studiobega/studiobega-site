@@ -96,24 +96,24 @@ function draw(){
 function scene(L0){const st=EL.querySelector(".fx-stage"),svg=st.querySelector("svg");
  if(!st.clientWidth){setTimeout(()=>{if(EL.contains(st))scene(L0)},80);return}
  const mob=innerWidth<560,top=st.getBoundingClientRect().top;
- st.style.height=Math.max(mob?460:420,Math.round(Math.min(innerHeight-top-(innerWidth<760?170:120),mob?620:760)))+"px";
+ st.style.height=Math.max(mob?460:440,Math.round(Math.min(innerHeight-top-(mob?150:128),mob?620:1400)))+"px";
  W=st.clientWidth;H=st.clientHeight;svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
  const today=D.today,END=today+S.h*30.4,T0=Math.min(today-60,...D.L.map(p=>p.s));
  const loin=L0.filter(p=>p.s>END),L=L0.filter(p=>p.s<=END);
- const XL=mob?14:24,XR=W-(mob?14:24),YT=52,YB=H-34,CY=(YT+YB)/2;
+ const XL=mob?14:40,XR=W-(mob?14:40),YT=mob?52:68,YB=H-(mob?34:44),CY=(YT+YB)/2,BH=YB-YT;
  const X=t=>XL+(Math.max(T0,Math.min(t,END))-T0)/(END-T0)*(XR-XL);
  // taille : racine des honoraires, réglée pour que l'ensemble occupe ~38 % de la bande
  const vmax=Math.max(1,...L.map(val)),rmin=mob?4:5;
- const rk=Math.sqrt(0.38*(XR-XL)*(YB-YT)/Math.max(1,L.reduce((a,p)=>a+Math.PI*(val(p)/vmax),0)));
- const k=Math.min(rk,mob?34:58);
- N=L.map(p=>{const r=rmin+k*Math.sqrt(val(p)/vmax),j=((hash(p.code)%1000)/1000-.5);return{p,r,tx:X(p.s),x:X(p.s),y:CY+j*20}});
+ const rk=Math.sqrt((mob?.36:.26)*(XR-XL)*BH/Math.max(1,L.reduce((a,p)=>a+Math.PI*(val(p)/vmax),0)));
+ const k=Math.min(rk,mob?36:66);
+ N=L.map(p=>{const r=rmin+k*Math.sqrt(val(p)/vmax),j=((hash(p.code)%1000)/1000-.5);return{p,r,tx:X(p.s),x:X(p.s),y:CY+j*(mob?20:BH*.7)}});
  // nid d'abeilles : on tient la date en x, on s'écarte en y, sans jamais se toucher
- const gap=mob?2.5:3.5;
+ const gap=mob?3:Math.max(7,Math.min(16,BH/60)),pad=mob?2:8;
  for(let it=0;it<420;it++){let mv=0;
-  N.forEach(a=>{a.x+=(a.tx-a.x)*0.18;a.y+=(CY-a.y)*0.012});
+  N.forEach(a=>{a.x+=(a.tx-a.x)*0.18;a.y+=(CY-a.y)*(mob?0.01:0.0035)});
   for(let i=0;i<N.length;i++)for(let j=i+1;j<N.length;j++){const a=N[i],b=N[j];let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);const need=a.r+b.r+gap;
    if(d<need){if(d<1e-3){dx=0;dy=i%2?1:-1;d=1}const o=(need-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o*.35;b.x+=ux*o*.35;a.y-=uy*o;b.y+=uy*o;mv+=o}}
-  N.forEach(a=>{a.y=Math.max(YT+a.r,Math.min(YB-a.r,a.y));a.x=Math.max(XL+a.r,Math.min(XR-a.r,a.x))});
+  N.forEach(a=>{a.y=Math.max(YT+a.r+pad,Math.min(YB-a.r-pad,a.y));a.x=Math.max(XL+a.r,Math.min(XR-a.r,a.x))});
   if(it>200&&mv<0.05)break}
  const ns="http://www.w3.org/2000/svg",mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const q in a)e.setAttribute(q,a[q]);(p||svg).appendChild(e);return e};
  svg.innerHTML="";
