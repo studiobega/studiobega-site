@@ -256,7 +256,7 @@ function calc(modeX,typeX){const f=fiche();if(modeX)f.mode=modeX;if(typeX)f.type
  const L=GAB.filter(l=>!l[7]||l[7](f)).map(l=>{const q=Math.max(0,(l[5](g,f)||0)*(l[6]==="ch"?1:n));
   const pz=S.pu[l[0]]||(()=>{const b=puBanque(l[4]);return{v:b.pu,src:b.src,c:b.c,a:b.a}})();
   const pu=num(pz.v)*tf,c=num(pz.c)||1,a=num(pz.a)||c,soi=false,fa=mi===2?1:mi===1?a:c;
-  return{k:l[0],lot:l[1],nom:l[2],u:l[3],q,pu:pu*fa,src:pz.src,tot:q*pu*fa,soi,grp:l[8]||""}}).filter(x=>x.q>0);
+  return{k:l[0],bc:l[4],lot:l[1],nom:l[2],u:l[3],q,pu:pu*fa,src:pz.src,tot:q*pu*fa,soi,grp:l[8]||""}}).filter(x=>x.q>0);
  const lots=LOTS.map(([c,nom])=>{const ls=L.filter(x=>x.lot===c),t=ls.reduce((a,x)=>a+x.tot,0),soi=ls.filter(x=>x.soi).reduce((a,x)=>a+x.tot,0);return{c,nom,ls,tot:t,soi,ent:t-soi}}).filter(x=>x.ls.length);
  const tot=lots.reduce((a,x)=>a+x.tot,0),soi=lots.reduce((a,x)=>a+x.soi,0),annexe=L.filter(x=>x.grp).reduce((a,x)=>a+x.tot,0);
  return{f,n,surf,L,lots,tot,soi,ent:tot-soi,annexe,m2:surf?(tot-annexe)/surf:0,mi,tf}}
@@ -417,6 +417,38 @@ async function imprimer(niv){const c=calc(),p=projet(),today=new Date().toLocale
  <div class="sig"><p>Benjamin Gaspard, architecte</p><div class="s"></div></div>
  <div class="foot">Studio BEGA · 43, rue Simon · 6990 Hotton · studiobega.be</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);w.document.close()}
 
+/* ---------- cahier des charges : suit les lignes du métré ; textes complets dans la banque (Texte CCH), clauses générales par lot (type « Lot (clauses générales) ») ---------- */
+const FX={txt:"fldZOsO8jYeVhFfpb",ref:"fldjGb9TRBAj3AbLY"};
+async function imprimerCCH(){const c=calc(),p=projet(),today=new Date().toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"});
+ const w=window.open("","_blank");if(!w){B.toast("Autorise les fenêtres pour imprimer");return}w.document.write("<p style='font-family:sans-serif;color:#6B6D66'>Le cahier des charges se prépare…</p>");
+ let R=[];try{R=await B.lire(TB,{"fields[]":[F.code,F.nom,F.type,F.lot,F.dossier,FX.txt,FX.ref],filterByFormula:`AND({Texte CCH}!='',LEN(ARRAYJOIN({Dossier}))=0)`})}catch(_){w.close();B.toast("Pas pu lire la banque");return}
+ const par={};R.forEach(r=>{const f=r.fields;[f[F.code],f[F.nom]].forEach(k=>{if(k&&!par[k])par[k]=f})});
+ const gen=R.filter(r=>/^Lot/.test(sel(r.fields[F.type]))).map(r=>({f:r.fields,lots:((String(r.fields[FX.ref]||"").match(/couvre les? lots? BEGA ([0-9A-Z, ]+)/)||[])[1]||"").split(/[, ]+/).filter(Boolean)}));
+ const vu=new Set(),deja={},trous=[];let h="",art=0;
+ const para=t=>esc(t).split(/\n{2,}/).map(x=>`<p>${x.replace(/\n/g,"<br>")}</p>`).join("");
+ c.lots.forEach(l=>{h+=`<h2 class="lot">Lot ${l.c} · ${esc(l.nom)}</h2>`;
+  gen.filter(g=>g.lots.includes(l.c)).forEach(g=>{if(vu.has(g.f[F.nom])){h+=`<p class="rv">Clauses générales : voir « ${esc(g.f[F.nom])} ».</p>`;return}vu.add(g.f[F.nom]);
+   h+=`<h3>Clauses générales</h3><div class="tx">${para(g.f[FX.txt])}</div><p class="src">${esc(g.f[FX.ref]||"")}</p>`});
+  l.ls.forEach(x=>{art++;const f=par[x.bc]||par[x.nom],q=`${nf(x.q,x.u==="p"||x.u==="fft"?0:1)} ${esc(x.u)}`;
+   h+=`<div class="art"><h3><span>${esc((f&&f[F.code])||x.bc||"")}</span> ${esc(x.nom)}<em>${q}</em></h3>`;
+   if(!f||!f[FX.txt]){trous.push(x.nom);h+=`<p class="trou">Texte à rédiger.</p></div>`;return}
+   const ref=f[FX.ref]||"";if(ref&&deja[ref]){h+=`<p class="rv">Prescriptions : voir l'article ${esc(deja[ref])}.</p></div>`;return}
+   if(ref)deja[ref]=(f[F.code]||x.nom);h+=`<div class="tx">${para(f[FX.txt])}</div><p class="src">${esc(ref)}</p></div>`})});
+ w.document.open();w.document.write(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>${esc((V.dossier?V.dossier+"_":"")+"Cahier des charges")}</title>
+ <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500&family=Bodoni+Moda:ital,opsz,wght@1,6..96,500&display=swap" rel="stylesheet">
+ <style>@page{size:A4;margin:17mm 18mm 20mm}*{box-sizing:border-box}body{font-family:Poppins,sans-serif;font-weight:300;color:#1A1A1A;font-size:9.5pt;line-height:1.5;margin:0;background:#fff}
+ .top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:5mm;margin-bottom:10mm;border-bottom:.5pt solid #D9DAD5}
+ .logo{font-weight:500;font-size:18pt}.logo i{display:inline-block;width:2.6mm;height:2.6mm;border-radius:50%;background:#F5C800;margin-left:1.2mm}.top span{font-size:8pt;color:#6B6D66;text-align:right;line-height:1.6}
+ h1{font-family:'Bodoni Moda',serif;font-style:italic;font-weight:500;font-size:24pt;margin:0 0 1mm}.sub{color:#6B6D66;margin:0 0 8mm}
+ h2.lot{font-weight:500;font-size:12pt;margin:10mm 0 3mm;padding-bottom:1.5mm;border-bottom:.6pt solid #1A1A1A;break-after:avoid}
+ h3{font-weight:500;font-size:10pt;margin:6mm 0 1.5mm;display:flex;gap:3mm;align-items:baseline;break-after:avoid}h3 span{color:#6B6D66;font-weight:400;min-width:16mm}h3 em{margin-left:auto;font-style:normal;font-weight:400;color:#6B6D66;font-size:9pt;white-space:nowrap}
+ .tx p{margin:0 0 2mm}.src,.rv{font-size:7.5pt;color:#6B6D66;margin:0 0 2mm}.trou{color:#B07A00;margin:0}.m{color:#6B6D66;font-size:8pt;margin-top:8mm}
+ .foot{text-align:center;font-size:7pt;color:#6B6D66;margin-top:10mm}@media print{.foot{position:fixed;bottom:0;left:0;right:0;margin:0}}</style></head><body>
+ <div class="top"><div class="logo">BEGA<i></i></div><span>Studio BEGA · Hotton<br>${V.dossier?esc(V.dossier)+" · ":""}${today}</span></div>
+ <h1>Cahier des charges</h1><p class="sub">${esc([p&&(p.prog||p.nom),p&&p.loc].filter(Boolean).join(" · ")||"Maison type")} · ${esc(c.f.type)} · ${esc(MODES.find(m=>m.id===c.f.mode).court)}</p>
+ <p class="m" style="margin-top:0">${art} articles, dans l'ordre du métré. Les quantités sont celles de l'estimatif du ${today}.${trous.length?` ${trous.length} article${trous.length>1?"s":""} encore sans texte.`:""}</p>
+ ${h}<div class="foot">Studio BEGA · 43, rue Simon · 6990 Hotton · studiobega.be</div><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);w.document.close()}
+
 /* ---------- écrire : Fiche technique + estimatif du dossier ---------- */
 function touche(){S.maj=new Date().toISOString();V.mod=true;brouillon()}
 function phrase(k,f,n){return{logements:null,chambres:null,sdb:null,niveaux:null,
@@ -467,7 +499,7 @@ function ficheBanque(id){const r=D.ref.concat(D.met).find(x=>x.id===id);if(!r)re
 /* ---------- dessin ---------- */
 function barre(){const p=projet(),n=V.vue==="est"&&p?aValider().length:0;
  return`<div class="qbar tris"><div class="seg" role="group" aria-label="Vue">${[["est","Estimatif"],["banque","Banque de prix"]].map(([v,l])=>`<button data-vue="${v}" aria-pressed="${V.vue===v}">${l}</button>`).join("")}</div>
- ${V.vue==="est"?`<div class="seg" role="group" aria-label="Imprimer"><button data-pr="m2" title="Imprimer l'estimatif au m²">Imprimer m²</button><button data-pr="lots">Lots</button><button data-pr="metre">Détaillé</button></div>
+ ${V.vue==="est"?`<div class="seg" role="group" aria-label="Imprimer"><button data-pr="m2" title="Imprimer l'estimatif au m²">Imprimer m²</button><button data-pr="lots">Lots</button><button data-pr="metre">Détaillé</button><button data-pr="cch" title="Cahier des charges qui suit les lignes du métré">CCH</button></div>
  ${p?`<button class="btn ${n||V.mod?"y":""}" data-val title="Valider les nouvelles données pour le dossier">${n?`Valider · ${n}`:V.mod?"Enregistrer":"Validé"}</button>`:""}<button class="btn" data-off>Comparer</button>`:""}
  ${V.vue==="banque"?`<div class="seg" role="group">${["Tous","Ratios","Postes","Métrés"].map(t=>`<button data-ty="${t}" aria-pressed="${V.type===t}">${t}</button>`).join("")}</div>`:""}</div>`}
 function vueEst(){const c=calc(),dos=`<option value="">Maison type (sans dossier)</option>`+D.proj.map(p=>`<option value="${esc(p.code)}" ${V.dossier===p.code?"selected":""}>${esc(p.code)} ${esc(p.nom||"")}</option>`).join("");
@@ -485,7 +517,7 @@ function draw(){const el=EL,y=window.scrollY;
  el.querySelectorAll("[data-f]").forEach(i=>i.addEventListener("change",()=>{const c=CAR.find(x=>x.k===i.dataset.f);S.fiche[c.k]=Array.isArray(c.t)?i.value:num(i.value);touche();draw()}));
  const vb=el.querySelector("[data-val]");if(vb)vb.onclick=feuilleValider;
  const of=el.querySelector("[data-off]");if(of)of.onclick=feuilleOffre;
- el.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>imprimer(b.dataset.pr));
+ el.querySelectorAll("[data-pr]").forEach(b=>b.onclick=()=>b.dataset.pr==="cch"?imprimerCCH():imprimer(b.dataset.pr));
  el.querySelectorAll("tr.lot[data-lot]").forEach(t=>t.onclick=()=>{V.ferme[t.dataset.lot]=!V.ferme[t.dataset.lot];draw()});
  const tt=el.querySelector("[data-tout]");if(tt)tt.onclick=e=>{e.preventDefault();const open=Object.values(V.ferme).some(Boolean);V.ferme={};if(!open)LOTS.forEach(([c])=>V.ferme[c]=true);draw()};
  const pr=el.querySelector("[data-puraz]");if(pr)pr.onclick=e=>{e.preventDefault();figer(S);S.cree=new Date().toISOString();touche();draw();B.toast("Prix repris de la banque")};
