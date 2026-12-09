@@ -1012,7 +1012,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09sm2";
+const VERSION="2026-12-09ia1";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1531,7 +1531,8 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
    Il répond par une réponse, un plan d'écritures dans Airtable (montré, appliqué d'un geste, annulable en un coup),
    ou une demande de modification de l'app (rangée dans « À faire », catégorie Logiciels & IA, avec tout le contexte). */
 const CTX={soumission:["soumis","projets"],aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],constellation:["etapes","projets"],opportunites:["opps","marches","projets"],agenda:["events"],
- planification:["etapes","echeancier","projets"],publications:["publications"],studio:["etapes","textes"],activite:["factures","echeancier","projets"],tresorerie:["factures","charges"],contacts:["contacts"]};
+ planification:["etapes","echeancier","projets"],publications:["publications"],studio:["etapes","textes"],activite:["factures","echeancier","projets"],tresorerie:["factures","charges"],contacts:["contacts"],
+ taches:["afaire","projets"],surmesure:["tbl7F1lMv0lhqRuZK","projets"]};
 let SCH=null;
 async function schema(){if(SCH&&Object.keys(SCH).length)return SCH;for(let i=0;i<2;i++){try{const r=await fetch(RELAIS+"?"+new URLSearchParams({k:K,a:"schema",v:Date.now()}),{cache:"no-store"});if(r.ok){const j=await r.json();if(j&&Object.keys(j).length){SCH=j;return SCH}}}catch(_){}}SCH={};SCH[T.afaire]={n:"À faire",p:FAf.nom,f:[[FAf.nom,"À faire","singleLineText"],[FAf.dossier,"Dossier","multipleRecordLinks",T.projets],[FAf.ben,"Benjamin","checkbox"],[FAf.helo,"Héloïse","checkbox"],[FAf.pour,"Pour le","date"],[FAf.fait,"Fait","checkbox"],[FAf.note,"Note","multilineText"],[FAf.ev,"Événement","checkbox"]]};SCH[T.projets]={n:"Projets",p:"fldMRMwE81dQc1pdc",f:[]};return SCH}
 function pageTexte(){const el=$("p-"+courante);return el?el.innerText.replace(/\n{2,}/g,"\n").trim().slice(0,5000):""}
@@ -1539,7 +1540,7 @@ async function lignes(tid,sc,txt){const p=sc&&sc.p;if(!p)return"";
  let L=[];try{L=await lire(tid,{"fields[]":[p],maxRecords:600})}catch(_){return""}
  const nom=r=>String(sel(r.fields[p])||"").trim();const vu=L.filter(r=>{const n=nom(r);return n.length>2&&txt.includes(n)});
  return (vu.length?vu:L.slice(0,40)).slice(0,120).map(r=>r.id+" | "+nom(r)).join("\n")}
-async function contexte(){const pg=PAGES.find(x=>x.id===courante)||{},txt=pageTexte(),sc=await schema(),tabs=[...new Set([...(CTX[courante]||[]),"afaire","projets","events"])].map(k=>T[k]).filter(Boolean);
+async function contexte(){const pg=PAGES.find(x=>x.id===courante)||{},txt=pageTexte(),sc=await schema(),tabs=[...new Set([...(CTX[courante]||[]),"afaire","projets","events"])].map(k=>T[k]||(/^tbl/.test(k)?k:null)).filter(Boolean);
  let s="";for(const t of tabs){const d=sc[t];if(!d)continue;
   s+=`\n### Table « ${d.n} » (${t})\nChamps inscriptibles : ${d.f.map(f=>`${f[0]}=${f[1]} [${f[2]}${Array.isArray(f[3])?": "+f[3].join(" / "):f[3]?" → "+f[3]:""}]`).join(" ; ")}\nLignes affichées (id | nom) :\n${await lignes(t,d,txt)}\n`}
  return {pg,txt,s,tabs}}
@@ -1553,10 +1554,11 @@ ${c.txt}
 ${c.s||"(pas de schéma disponible)"}
 Demande : « ${q} »
 
+Priorité à l'onglet ouvert : comprends la demande d'abord dans CET onglet (ses données ou son affichage). Ne va ailleurs que si la demande le dit clairement. Tu as les droits d'écriture sur les tables ci-dessus : ne réponds jamais que tu n'es pas lié ou que tu ne peux pas modifier.
 Réponds UNIQUEMENT par un objet JSON, sans texte autour :
 {"type":"reponse"|"contenu"|"app","message":"1 à 3 phrases","actions":[{"op":"creer"|"modifier"|"supprimer","table":"tbl…","id":"rec… (modifier/supprimer)","fields":{"fld…":valeur},"label":"courte description lisible"}]}
 - "contenu" : la demande ajoute ou change des données → actions sur les tables ci-dessus uniquement, champs par leur id fld…, valeurs prêtes pour Airtable (dates AAAA-MM-JJ, choix par leur nom exact, liens = ["rec…"], cases = true/false). Ne touche qu'à ce qui est demandé.
-- "app" : la demande change l'app elle-même (mise en page, nouvelle vue, bouton, comportement) → actions vide ; message = la demande reformulée clairement pour le développeur.
+- "app" : la demande change l'interface de cet onglet (mise en page, couleurs, tailles, ordre, nouvelle vue, bouton, comportement) → actions vide ; message = la demande reformulée clairement, à appliquer au code de l'onglet.
 - "reponse" : question ou lecture → actions vide.
 Si l'identification d'une ligne est ambiguë, type "reponse" et pose la question.`}
 function iaJSON(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)return{type:"reponse",message:t,actions:[]};
@@ -1569,6 +1571,52 @@ async function iaAppliquer(acts){let n=0;
 async function iaDemandeApp(q,j){const pg=PAGES.find(x=>x.id===courante)||{},moi=MOI();
  return creer(T.afaire,{[FAf.nom]:"App studio · "+(pg.titre||courante)+" · "+String(j.message||q).slice(0,80),[FAf.note]:`Demande : ${q}\n\nCompris : ${j.message||""}\n\nPage : ${pg.titre||courante} (${courante})\nDe : ${moi||"Benjamin"} · ${fDay(iso())}`,
   fldSfXJXSxyP2axVQ:"Logiciels & IA",[moi==="Héloïse"?FAf.helo:FAf.ben]:true},{label:"Demande d'app notée"})}
+/* ---------- Claude change l'interface de l'onglet (9 déc. 2026) ----------
+   Benjamin seulement (Héloïse : la demande est rangée dans À faire). Claude lit le code de l'onglet sur GitHub (via Make),
+   propose des retouches précises, les montre ; rien ne part sans « Mettre en ligne ». Le code est vérifié avant l'envoi,
+   la version de l'app est relevée (l'app se recharge seule) et « Revenir en arrière » remet l'ancien code. */
+const GHP="/repos/studiobega/studiobega-site/contents/assets/app/studio/";
+async function gh(m,f,body){const r=await fetch(API,{method:"POST",body:new URLSearchParams({k:K,a:"gh",m,u:GHP+f+(m==="GET"?"?ref=main":""),b:body?JSON.stringify(body):""})});
+ if(!r.ok)throw"gh";const j=await r.json();if(!j||!j.status||j.status>=300)throw"gh "+(j&&j.status);return j.body}
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(String(s).replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const b64e=s=>{const b=new TextEncoder().encode(s);let r="";for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
+function codeOk(f,src){try{if(/\.js$/.test(f)){new Function(src);return true}
+ const L=[...src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(m=>m[1]).filter(x=>x.trim()&&!/^\s*\{/.test(x));L.forEach(x=>new Function(x));return L.length>0}catch(_){return false}}
+const verNeuve=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")+"c"+Date.now().toString(36).slice(-5)};
+async function pousser(f,src,sha,msg){
+ if(f==="index.html")src=src.replace(/const VERSION="[^"]+"/,`const VERSION="${verNeuve()}"`);
+ const r=await gh("PUT",f,{message:msg,content:b64e(src),sha,branch:"main"});const nsha=r&&r.content&&r.content.sha;
+ if(f!=="index.html"){const ix=await gh("GET","index.html");const s=b64d(ix.content).replace(/const VERSION="[^"]+"/,`const VERSION="${verNeuve()}"`);await gh("PUT","index.html",{message:msg+" · version",content:b64e(s),sha:ix.sha,branch:"main"})}
+ return nsha}
+function attendreVersion(){let n=0;const t=setInterval(async()=>{n++;if(await nouvelleVersion()){clearInterval(t);location.reload()}else if(n>24)clearInterval(t)},10000)}
+async function iaLook(q,j,out){const pg=PAGES.find(x=>x.id===courante)||{},f=pg.ext?(pg.src||courante)+".js":"index.html",fp=pg.ext?"p/"+f:f;
+ POP.dataset.busy=1;out.innerHTML=`<div class="ia-msg">${esc(j.message||q)}</div><div class="meta" style="padding:0 6px">Claude prépare la retouche de l'onglet…</div>`;
+ try{const g=await gh("GET",fp),avant=b64d(g.content);
+  const P=`Tu modifies le code de l'app studio BEGA (application web, HTML/CSS/JS sans framework). Onglet : « ${pg.titre||courante} » (id ${courante}), fichier ${fp}${fp==="index.html"?" (le code de cet onglet est dans ce fichier, cherche DEF."+courante+" / page(\""+courante+"\")":""}.
+Demande de Benjamin : « ${q} »
+Compris : ${j.message||""}
+Règles BEGA : fond blanc, aucune surface noire, sobre, jaune BEGA seul accent, UI type Apple, mêmes composants que le reste de l'app ; ne change que ce qui est demandé, dans cet onglet.
+Réponds UNIQUEMENT par un objet JSON : {"resume":"ce qui va changer, 1 à 2 phrases, tutoiement","edits":[{"old":"extrait EXACT du fichier, copié caractère pour caractère, présent une seule fois","new":"remplacement"}]}
+Peu d'edits, les plus courts possible (quelques lignes chacun), jamais le fichier entier. Si c'est impossible ou trop flou : edits vide et resume = la question à poser.
+Fichier :
+"""
+${avant}
+"""`;
+  const r=iaJSON(await ia(P));const E=Array.isArray(r.edits)?r.edits:Array.isArray(r.actions)?r.actions:[];let apres=avant,bad=0;
+  for(const e of E){if(!e||typeof e.old!=="string"||!e.old||apres.split(e.old).length!==2){bad++;continue}apres=apres.replace(e.old,()=>String(e.new??""))}
+  const res=r.resume||r.message||"";
+  if(!E.length||bad||apres===avant||!codeOk(fp,apres)){out.innerHTML=`<div class="ia-msg">${esc(E.length?"Je n'arrive pas à faire cette retouche proprement.":res||"Je n'ai pas compris quoi changer.")}</div><div class="row" style="padding:6px"><button class="btn" id="lk-note">Noter dans À faire</button></div>`;
+   out.querySelector("#lk-note").onclick=async()=>{await iaDemandeApp(q,j);toast("Rangé dans À faire · Logiciels & IA");popFermer()};delete POP.dataset.busy;return}
+  out.innerHTML=`<div class="ia-msg">${esc(res)}</div><div class="meta" style="padding:0 6px">Onglet « ${esc(pg.titre||courante)} » · ${E.length} retouche${E.length>1?"s":""}</div><div class="row" style="padding:6px;gap:8px"><button class="btn y" id="lk-ok">Mettre en ligne</button><button class="btn ghost" id="lk-no">Laisser tomber</button></div>`;
+  delete POP.dataset.busy;out.querySelector("#lk-no").onclick=popFermer;
+  out.querySelector("#lk-ok").onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent="Envoi…";POP.dataset.busy=1;
+   try{const msg=`App studio · ${pg.titre||courante} : ${String(res).slice(0,90)} (depuis l'app, ${MOI()||"Benjamin"})`;const nsha=await pousser(fp,apres,g.sha,msg);
+    out.innerHTML=`<div class="ia-msg">C'est parti. En ligne dans une minute, l'app se recharge toute seule.</div><div class="row" style="padding:6px"><button class="btn ghost" id="lk-back">Revenir en arrière</button></div>`;
+    attendreVersion();
+    out.querySelector("#lk-back").onclick=async ev=>{ev.currentTarget.disabled=true;try{await pousser(fp,avant,nsha,`App studio · ${pg.titre||courante} : retour arrière (depuis l'app)`);toast("Ancienne version remise · rechargement dans une minute");attendreVersion()}catch(_){toast("Pas pu revenir en arrière")}}}
+   catch(_){out.insertAdjacentHTML("beforeend",`<div class="meta" style="padding:0 6px;color:#C2410C">GitHub a refusé, rien n'a changé.</div>`);b.disabled=false;b.textContent="Mettre en ligne"}
+   delete POP.dataset.busy}}
+ catch(_){out.innerHTML=`<div class="ia-msg">Je n'arrive pas à lire le code de l'onglet pour le moment. Réessaie dans un instant.</div>`;delete POP.dataset.busy}}
 /* ---------- Claude, un seul bouton (7 déc. 2026) ----------
    Téléphone : toucher = le micro s'ouvre tout de suite, on parle, ça part tout seul ; appui long = écrire (lieu discret).
    Ordinateur : clic = vocal ou écrit ; ⌘K = écrit. Une seule petite bulle au-dessus du bouton : l'onde suit la vraie voix
@@ -1637,6 +1685,7 @@ function onde(v){const cv=$("ia-cv");if(!cv)return;const dpr=devicePixelRatio||1
 async function iaTraiter(d){voixStop();const p=popOuvrir(`<div class="ia-hd"><div class="ia-q">${esc(d)}</div><button class="ia-x" aria-label="Fermer">×</button></div><div id="ia-out"><div class="ia-think"><i></i><i></i><i></i></div></div>`);
  POP.dataset.busy=1;p.querySelector(".ia-x").onclick=popFermer;const out=p.querySelector("#ia-out");
  try{const c=await contexte();const j=iaJSON(await ia(iaPrompt(d,c)));if(POP.hidden||!out.isConnected)return;
+  if(j.type==="app"&&MOI()!=="Héloïse"){delete POP.dataset.busy;return iaLook(d,j,out)}
   if(j.type==="app"){await iaDemandeApp(d,j);out.innerHTML=`<div class="ia-msg">${esc(j.message||"")}</div><div class="meta" style="padding:0 6px">Rangé dans À faire · Logiciels & IA.</div>`}
   else{const A=j.type==="contenu"?iaValide(j,c):[];
    out.innerHTML=`<div class="ia-msg">${esc(j.message||"")}</div>`;

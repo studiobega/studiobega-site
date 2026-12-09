@@ -6,8 +6,6 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Robots-Tag: noindex');
 
-$cfg = @include __DIR__ . '/cle-api.php';
-if (!is_array($cfg) || empty($cfg['t'])) { http_response_code(500); echo '{"error":"config"}'; exit; }
 // la clé de l'app n'est pas stockée : seulement son empreinte
 $CLE = '3978ee1decd46a059375787681238c618d8dd39e41012842b907537ecd9772c9';
 $BASE = 'app96I5oQRuFkzTbc';
@@ -41,6 +39,10 @@ if ($a === 'web') {
   [$c, $o] = appel('GET', $u);
   header('Content-Type: text/plain; charset=utf-8'); http_response_code($c >= 400 ? 502 : 200); echo $o; exit;
 }
+
+// lecture / écriture Airtable : seulement avec le jeton (sinon l'app passe par Make)
+$cfg = @include __DIR__ . '/cle-api.php';
+if (!is_array($cfg) || empty($cfg['t'])) { http_response_code(500); echo '{"error":"config"}'; exit; }
 
 $t = isset($in['t']) ? (string)$in['t'] : '';
 if (!preg_match('~^tbl[A-Za-z0-9]{14}$~', $t)) { http_response_code(400); echo '{"error":"table"}'; exit; }

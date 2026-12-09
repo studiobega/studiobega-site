@@ -3,7 +3,7 @@
 import json, os, sys, requests
 BASE = "app96I5oQRuFkzTbc"
 TABLES = {"tblXL8EAkTOyaAMv0","tblUMp5n4cMmvBs12","tblPXV1hhvz4ttoPk","tblbzLNq3B2BUefMe","tbl8SvCW4xtd7LtuT","tbloVXzfGfWUXzs1s",
-          "tblG01HrZe3MMSw7N","tblU7IxRhqkKCbyog","tblgd2JBmD3n2CiDt","tblof4gKtY01Sa8Jx","tbl8azyiLCt376VFn","tbl6uPh1Xi9D6fFSA"}
+          "tblG01HrZe3MMSw7N","tblU7IxRhqkKCbyog","tblgd2JBmD3n2CiDt","tblof4gKtY01Sa8Jx","tbl8azyiLCt376VFn","tbl6uPh1Xi9D6fFSA","tblMhMVgXk3M5lbtN","tbl7F1lMv0lhqRuZK"}
 CALC = {"formula","rollup","multipleLookupValues","count","autoNumber","createdTime","lastModifiedTime","createdBy","lastModifiedBy","button","aiText","externalSyncSource"}
 r = requests.get(f"https://api.airtable.com/v0/meta/bases/{BASE}/tables", headers={"Authorization": "Bearer " + os.environ["AIRTABLE_TOKEN"]}, timeout=30)
 r.raise_for_status()
