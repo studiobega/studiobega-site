@@ -43,7 +43,7 @@ aside .logo{padding:0 10px 16px}
 .nav .ic{position:relative;width:22px;height:22px;flex:none;display:grid;place-items:center}
 .nav .ic svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.15;stroke-linecap:square;opacity:.7}
 .nav[aria-current=page] .ic svg{opacity:1}
-.nav[aria-current=page] .ic:after,nav.tabs button[aria-current=page] .dot-b:after{content:"";position:absolute;right:-4px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--y)}
+.nav[aria-current=page] .ic:after,nav.tabs button[aria-current=page] .dot-b:after{content:none}
 
 .nav[aria-current=page]{background:#fff;box-shadow:var(--sh);color:var(--ink)}
 .nav:hover{background:rgba(255,255,255,.55)}
@@ -461,7 +461,14 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 /* un petit café : dalles au même calibre, 5 par ligne */
 .au{max-width:1180px!important}.au-l{margin-top:26px}
 .au-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
-.au-src{font-size:12.5px;color:var(--mut)}.au-t.ev b{-webkit-line-clamp:3}
+.au-src{font-size:12.5px;color:var(--mut)}
+/* L'actu : tuiles verticales, une belle image et un vrai titre */
+#au-actu .au-t.nw{height:auto;min-height:0;padding:0 0 16px;gap:8px;border-radius:14px}
+#au-actu .au-t.nw .au-ti{height:auto;aspect-ratio:4/5;margin:0;border-radius:14px 14px 0 0;overflow:hidden}
+#au-actu .au-t.nw .au-ti img{transition:transform .5s ease}#au-actu .au-t.nw:hover .au-ti img{transform:scale(1.04)}
+#au-actu .au-t.nw span{padding:6px 16px 0;font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
+#au-actu .au-t.nw b{padding:0 16px;font-size:17px;line-height:1.28;font-weight:650;-webkit-line-clamp:5}
+@media (max-width:760px){#au-actu .au-t.nw{--cw:250px}}
 .ar{max-width:720px;margin:0 auto}.ar-i{width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;margin:6px 0 14px}.ar-m{font-size:12.5px;color:var(--mut)}.ar h2{font-size:22px;line-height:1.25;margin:6px 0 14px}
 .ar-b p{font-size:16px;line-height:1.65;margin:0 0 14px;color:#2c2e29}.ar-b .ar-c{font-weight:500;color:var(--ink)}.ar-n{font-size:13px;color:var(--mut)}
 .au-t{display:flex;flex-direction:column;gap:5px;text-align:left;height:200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
@@ -1002,7 +1009,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09l";
+const VERSION="2026-12-09m";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1189,7 +1196,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  $("au-n").innerHTML=`<div class="au-mot"><div>${esc(bh)}</div></div>
  <section class="au-l"><div class="au-sh"><b>L'actu</b><span class="au-src">L'Avenir · RTBF</span></div><div class="au-5" id="au-actu"><div class="sk" style="height:200px;grid-column:1/-1"></div></div></section>`;
  actu().then(L=>{const x=$("au-actu");if(!x)return;
-  x.innerHTML=L.length?L.map((a,k)=>`<button class="au-t ev" data-a="${k}"><div class="au-ti">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><span>${esc(a.src)} · ${esc(quand(a.d))}</span><b>${esc(a.t)}</b></button>`).join(""):'<div class="empty">Rien de marquant pour le métier aujourd\'hui.</div>';
+  x.innerHTML=L.length?L.map((a,k)=>`<button class="au-t nw" data-a="${k}"><div class="au-ti">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><span>${esc(a.src)} · ${esc(quand(a.d))}</span><b>${esc(a.t)}</b></button>`).join(""):'<div class="empty">Rien de marquant pour le métier aujourd\'hui.</div>';
   x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>lireArticle(L[+b.dataset.a]));
   if(innerWidth<760)carrousel(x,240);
   try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}).catch(()=>{const x=$("au-actu");if(x)x.innerHTML='<div class="empty">L\'actu ne répond pas pour le moment.</div>'});
