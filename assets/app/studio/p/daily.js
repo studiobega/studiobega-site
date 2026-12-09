@@ -491,6 +491,8 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 #p-daily .dl-grid>.dl-blk.fold .dl-sum{padding:12px 16px;height:auto}
 #p-daily .dl-grid>.dl-blk:not(.fold){grid-column:1/-1;height:auto}
 #p-daily .dl-btns{display:flex;gap:8px;margin-top:12px}
+@media (max-width:700px){#p-daily .dl-grid{gap:10px}#p-daily .dl-grid>.dl-blk.fold .dl-tl,#p-daily .dl-grid>.dl-blk.fold .dl-bill,#p-daily .dl-grid>.dl-blk.fold .dl-btns{display:none}
+ #p-daily .dl-grid>.dl-blk.fold .dl-side{padding:12px 14px 10px!important}#p-daily .dl-grid>.dl-blk.fold .dl-etat{margin-top:6px}#p-daily .dl-grid>.dl-blk.fold .dl-sum{padding:9px 14px!important;font-size:13px}}
 #p-daily .dl-btns .dl-fiche{margin-top:0!important;width:auto;flex:1}
 #p-daily .dl-blk.sel{border-color:var(--y)!important;box-shadow:0 0 0 2px rgba(227,185,21,.3)!important}
 .fi{padding:0 0 30px;font-size:14px}
