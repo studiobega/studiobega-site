@@ -463,8 +463,9 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 .au-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .au-src{font-size:12.5px;color:var(--mut)}
 /* L'actu : tuiles verticales, une belle image et un vrai titre */
+@media (min-width:761px){#au-actu.au-5{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}}
 #au-actu .au-t.nw{height:auto;min-height:0;padding:0 0 16px;gap:8px;border-radius:14px}
-#au-actu .au-t.nw .au-ti{height:auto;aspect-ratio:4/5;margin:0;border-radius:14px 14px 0 0;overflow:hidden}
+#au-actu .au-t.nw .au-ti{height:auto;aspect-ratio:1/1;margin:0;border-radius:14px 14px 0 0;overflow:hidden}
 #au-actu .au-t.nw .au-ti img{transition:transform .5s ease}#au-actu .au-t.nw:hover .au-ti img{transform:scale(1.04)}
 #au-actu .au-t.nw span{padding:6px 16px 0;font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
 #au-actu .au-t.nw b{padding:0 16px;font-size:17px;line-height:1.28;font-weight:650;-webkit-line-clamp:5}
@@ -1009,7 +1010,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09m";
+const VERSION="2026-12-09n";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1162,7 +1163,7 @@ async function actu(){
    if(Date.now()-d>48*36e5)return;const txt=t+" "+ds;if(ACTU_MOINS.test(t)||!ACTU_CORE.test(txt))return;
    let sc=3+bonus+(ACTU_SEC.test(txt)?1:0)+(ACTU_LOC.test(txt)?2:0)+(ACTU_CORE.test(t)?2:0);if(ACTU_MOINS.test(ds))sc-=3;
    if(sc>=5)all.push({t,l,ds,src,d,sc,img:enc?enc.getAttribute("url"):""})})}catch(_){}}));
- const L=all.sort((a,b)=>b.sc-a.sc||b.d-a.d).slice(0,10).sort((a,b)=>b.d-a.d);
+ const L=all.sort((a,b)=>b.sc-a.sc||b.d-a.d).slice(0,8).sort((a,b)=>b.d-a.d);
  try{localStorage.setItem("bega_actu",JSON.stringify({at:Date.now(),L}))}catch(_){}
  return L}
 async function lireArticle(a){
