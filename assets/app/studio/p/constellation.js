@@ -100,12 +100,12 @@ function scene(L0){let L=L0;
  // taille : on remplit ~30 % de la scène, plus petite bulle lisible (numéro dedans), plus grosse plafonnée
  const r0=mob?13:17,val=p=>S.p&&p.pot?p.t*p.chance:p.t,rmax=Math.min(AX*.2,mob?58:96);
  let lo=0,hi=1;const area=k=>L.reduce((a,p)=>{const r=Math.min(rmax,r0+k*Math.sqrt(val(p)));return a+Math.PI*r*r},0);
- for(let i=0;i<30;i++){const m=(lo+hi)/2;if(area(m)<W*AX*(W<560?.13:.085))lo=m;else hi=m}
+ for(let i=0;i<30;i++){const m=(lo+hi)/2;if(area(m)<W*AX*(W<560?.15:.13))lo=m;else hi=m}
  const old={};N.forEach(n=>old[n.id]=n);
  N=L.map(p=>{const z=p.pot?.35+(1-p.chance)*.55:.06*((p.code.charCodeAt(p.code.length-1)%3)),r=Math.min(rmax,r0+lo*Math.sqrt(val(p)))*(1-.22*z),tx=Math.max(M+r,Math.min(W-M-r,x(p.g))),o=old[p.id];
   const ty=r+14+.5*(AX-2*r-28);
   return Object.assign(p,{ty,z,r,rr:o?o.rr:0,big:0,tx,out:p.g<X0,x:o?o.x:tx,y:o?o.y:ty,vx:0,vy:0,ph:o?o.ph:Math.random()*6.28})});
- [...N].sort((u,v)=>u.tx-v.tx).forEach((p,i)=>{const h=(i*.618034+.31)%1;p.ty=p.r+52+h*(AX-2*p.r-68);if(!old[p.id])p.y=p.ty});
+ [...N].sort((u,v)=>u.tx-v.tx).forEach((p,i)=>{const h=.5+(((i*.618034+.31)%1)-.5)*.8;p.ty=p.r+52+h*(AX-2*p.r-80);p.tx=Math.max(M+p.r,Math.min(W-M-p.r,p.tx+Math.sin(i*2.4)*16));if(!old[p.id])p.y=p.ty});
  if(!Object.keys(old).length){N.forEach(p=>p.rr=p.r);for(let i=0;i<260;i++)step(0,true);N.forEach(p=>p.rr=0)}
  N.forEach(p=>p.big=bigR(p,mob));SEL=null;
  const ns="http://www.w3.org/2000/svg",mk=(t,a,p)=>{const e=document.createElementNS(ns,t);for(const q in a)e.setAttribute(q,a[q]);(p||svg).appendChild(e);return e};
@@ -124,7 +124,7 @@ function scene(L0){let L=L0;
   const fill=colOf(p),dark=!p.pot;
   p.c=mk("circle",{r:1,fill,"fill-opacity":p.pot?(.45+.55*p.chance):.96,stroke:p.pot?"rgba(94,127,154,.35)":"rgba(255,255,255,.55)","stroke-width":1},g);
   p.a=mk("path",{fill:"none",stroke:C.y,"stroke-width":2.4,"stroke-linecap":"round"},g);
-  p.t1=mk("text",{"text-anchor":"middle",fill:dark?"#fff":"#34483A"},g);p.t2=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.82)":"#5E7F9A"},g);p.t3=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.7)":"#6B6D66"},g);
+  p.tn=mk("text",{"text-anchor":"middle",fill:"#4A4C46",style:"font-weight:500"},g);p.t1=mk("text",{"text-anchor":"middle",fill:dark?"#fff":"#34483A"},g);p.t2=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.82)":"#5E7F9A"},g);p.t3=mk("text",{"text-anchor":"middle",fill:dark?"rgba(255,255,255,.7)":"#6B6D66"},g);
   p.lab=-1;
   const open=()=>{if(SEL===p)return;SEL=p;span.innerHTML="";mk("line",{x1:x(p.s),x2:x(p.e),y1:AX,y2:AX,stroke:fill,"stroke-width":4,"stroke-linecap":"round"},span)};
   const close=()=>{if(SEL!==p)return;SEL=null;span.innerHTML=""};
@@ -141,11 +141,14 @@ function scene(L0){let L=L0;
 // texte dans la bulle : numéro seul, ou (bulle ouverte / assez grande) nom + numéro + montant
 function parts(p){const n=(p.nom||p.code).split(/\s+[–—-]\s+/);return [n[0],n.slice(1).join(" – ")]}
 function label(p){const R=p.rr,big=SEL===p,mob=W<560,w=2*R*.8;
- const k=big?2:(R>=(mob?28:36)?1:0);
+ const [n1,n2]=parts(p),f1=big?(mob?13:15):mob?10.5:12.5,fs=mob?9.5:10.5;
+ let f1b=f1;if(!big&&tw(n1,f1)>w)f1b=tw(n1,f1*.86)<=w?f1*.86:f1*.76;   // un grand nom : un cran plus petit plutôt que tronqué
+ const k=big?2:(R>=(mob?20:26)&&tw(n1,f1b)<=w?1:0);
  if(k===p.lab&&Math.abs(R-(p.lw||0))<2)return;p.lab=k;p.lw=R;
- const [n1,n2]=parts(p),f1=big?(mob?13:15):mob?10:11.5,fs=mob?9.5:10.5,T=(e,txt,sz,y)=>{e.textContent=txt;e.setAttribute("font-size",sz);e.setAttribute("y",y)};
- if(k===0){T(p.t1,p.code,mob?9.5:11,4);p.t2.textContent="";p.t3.textContent="";return}
- if(k===1){T(p.t1,fit(n1,f1,w),f1,-2);T(p.t2,p.code,fs,12);p.t3.textContent="";return}
+ const T=(e,txt,sz,y)=>{e.textContent=txt;e.setAttribute("font-size",sz);e.setAttribute("y",y)};
+ p.tn.textContent="";
+ if(k===0){T(p.t1,p.code,mob?9.5:11,4);p.t2.textContent="";p.t3.textContent="";if(!mob)T(p.tn,fit(n1,11.5,132),11.5,R+15);return}   // le nom sous l'étoile
+ if(k===1){T(p.t1,fit(n1,f1b,w),f1b,-2);T(p.t2,p.code,fs,12);p.t3.textContent="";return}
  const sub=fit(n2,fs+.5,w*.92),y0=sub?-12:-6;
  T(p.t1,fit(n1,f1,w),f1,y0);T(p.t2,sub,fs+.5,y0+16);
  T(p.t3,p.code+" · "+(p.pot?B.eur(p.t)+" · "+Math.round(p.chance*100)+" %":"reste "+B.eur(p.t-p.f)),fs,y0+(sub?32:18))}
@@ -154,7 +157,7 @@ function bigR(p,mob){const [n1,n2]=parts(p),f1=mob?13:15,fs=mob?10:11;
  const need=Math.max(tw(n1,f1),tw(n2,fs),tw(p.code+" · reste 000 000 €",fs))/1.6+8;return Math.min(mob?92:130,Math.max(p.r*1.35,mob?52:70,need))}
 
 let T0=performance.now(),LN=null;const PTR={x:0,y:0,on:false};const CAM={x:0,y:0,tx:0,ty:0};   // légère caméra : le premier plan bouge plus que le fond (profondeur)
-function step(t,pre){const n=N.length,mid=AX/2,GAP=W<560?10:24;
+function step(t,pre){const n=N.length,mid=AX/2,GAP=W<560?16:34;
  for(const p of N){const tr=SEL===p?p.big:p.r;p.rv=(p.rv||0)*.8+(tr-p.rr)*.06;p.rr+=p.rv;   // ressort : la bulle gonfle avec un léger rebond
   p.vx+=(p.tx-p.x)*.006;p.vy+=(p.ty-p.y)*.002;if(!pre){p.vx+=Math.sin(t*.18+p.ph)*.004*(1+p.z);p.vy+=Math.cos(t*.14+p.ph)*.006*(1+p.z);
    if(PTR.on){const dx=p.x-PTR.x,dy=p.y-PTR.y,d=Math.hypot(dx,dy);if(d<110&&d>1){const f=(1-d/110)*.05;p.vx+=dx/d*f;p.vy+=dy/d*f}}}}   // le pointeur écarte doucement les étoiles
