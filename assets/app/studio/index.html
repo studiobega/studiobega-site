@@ -471,7 +471,7 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 #au-actu .au-t.nw b{padding:0 16px;font-size:17px;line-height:1.28;font-weight:650;-webkit-line-clamp:5}
 @media (max-width:760px){#au-actu .au-t.nw{--cw:250px}}
 .ar{max-width:720px;margin:0 auto}.ar-i{width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;margin:6px 0 14px}.ar-m{font-size:12.5px;color:var(--mut)}.ar h2{font-size:22px;line-height:1.25;margin:6px 0 14px}
-.ar-b p{font-size:16px;line-height:1.65;margin:0 0 14px;color:#2c2e29}.ar-b .ar-c{font-weight:500;color:var(--ink)}.ar-n{font-size:13px;color:var(--mut)}
+.ar-b p{font-size:16px;line-height:1.65;margin:0 0 14px;color:#2c2e29}.ar-b .ar-c{font-weight:500;color:var(--ink)}.ar-n{font-size:13px;color:var(--mut)}.ar-x{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.au-pm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:italic 600 20px/1.2 Georgia,serif;color:var(--ink);background:#f4f3ef;padding:12px;text-align:center}.au-t.pin .au-ti{position:relative}.au-t.pin .au-ti::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#f5c400}
 .au-t{display:flex;flex-direction:column;gap:5px;text-align:left;height:200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
 .au-t:hover{border-color:rgba(21,22,19,.28)}.au-t span{font-size:12px;color:var(--mut)}.au-t b{font-size:15px;line-height:1.28;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .au-t p{margin:0;font-size:13px;line-height:1.45;color:#4a4c45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -737,7 +737,7 @@ aside .undo{display:none!important}
 const API="https://hook.eu1.make.com/2puvhe1arxfrml16397hp4aplrhthc9u"; // Make : seulement Claude et les mails (et secours)
 const RELAIS="/app/studio/api.php"; // lecture et écriture Airtable sans Make (relais sur l'hébergement)
 const BASE="app96I5oQRuFkzTbc";
-const T={marches:"tblXL8EAkTOyaAMv0",events:"tblUMp5n4cMmvBs12",etapes:"tblPXV1hhvz4ttoPk",textes:"tblbzLNq3B2BUefMe",projets:"tbl8SvCW4xtd7LtuT",afaire:"tbloVXzfGfWUXzs1s",echeancier:"tblG01HrZe3MMSw7N",factures:"tblU7IxRhqkKCbyog",charges:"tblgd2JBmD3n2CiDt",publications:"tblof4gKtY01Sa8Jx",contacts:"tbl8azyiLCt376VFn",opps:"tbl6uPh1Xi9D6fFSA",soumis:"tblMhMVgXk3M5lbtN"};
+const T={marches:"tblXL8EAkTOyaAMv0",events:"tblUMp5n4cMmvBs12",etapes:"tblPXV1hhvz4ttoPk",textes:"tblbzLNq3B2BUefMe",projets:"tbl8SvCW4xtd7LtuT",afaire:"tbloVXzfGfWUXzs1s",echeancier:"tblG01HrZe3MMSw7N",factures:"tblU7IxRhqkKCbyog",charges:"tblgd2JBmD3n2CiDt",publications:"tblof4gKtY01Sa8Jx",contacts:"tbl8azyiLCt376VFn",opps:"tbl6uPh1Xi9D6fFSA",soumis:"tblMhMVgXk3M5lbtN",alire:"tbl5kHElbwSHaZDBA"};
 const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc"};
 const FEv={nom:"fldm0dzG8KqO7kZRb",date:"fldKnxug9AhuMoCpA",h:"fldAimuJQsCZXi4Vq",lieu:"fldfpph6eSMJT8Ss5",src:"flduDJrN8Arf9hw7h",int:"fldKWISIqosDIBEtn",pq:"fldtqoRBptxUmfdJ2",avant:"fldi1NbD2E1Jgtl2h",interv:"fldyCNb1VmwcOvxMt",lien:"fldK27gWM02T8XX6R",statut:"fldhZDsByDs04kFeI",qui:"fldQSXYCcycFW4VtS"};
 const FSt={nom:"fldQcQmV831jfbwLS",hor:"fldjLZe5yAxnhEaIA",amene:"fldCY2wkEJACQrmLG",avec:"fldLsew7Eo7fDeOxu",fait:"fldrQP7xVJe7gFT0t",pour:"fld6Hohox9lHx6ESZ",val:"fld23C3cl45AJz3FQ",qui:"fldeRgqJntEQanwQ6",temps:"fldXO9C3Nqay3BePu",type:"fldnWQuToZK77ZGPT",claude:"fldtJeMhd3wHVauru",vert:"fldqVpJ3WGAQWl7Jj",arch:"fldkAoajdkQwZ1Qx3"};
@@ -1012,7 +1012,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-09fx3";
+const VERSION="2026-12-10a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1164,7 +1164,13 @@ async function actu(){
  const L=all.sort((a,b)=>b.sc-a.sc||b.d-a.d).slice(0,8).sort((a,b)=>b.d-a.d);
  try{localStorage.setItem("bega_actu",JSON.stringify({at:Date.now(),L}))}catch(_){}
  return L}
+// « À lire » : les articles mis de côté (table À lire), en tête de L'actu tant qu'ils ne sont pas lus
+const FAL={t:"fldeAlw1jXrzH2bHJ",src:"fldz2AS6uagD4xzUH",ds:"fldLnZrDaRqbv9ie2",l:"fldevq1obRnPq35rw",d:"fld52J5AKcXi3Iuuj",lu:"fldsKzP3ANZGigwPL"};
+async function aLire(){try{return(await lire(T.alire,{filterByFormula:`NOT({${FAL.lu}})`},{frais:true})).map(r=>{const f=r.fields;return{id:r.id,pin:1,t:f[FAL.t]||"",l:f[FAL.l]||"",ds:f[FAL.ds]||"",src:f[FAL.src]||"",d:Date.parse(f[FAL.d]||"")||0,img:""}}).filter(a=>a.t).sort((a,b)=>b.d-a.d)}catch(_){return[]}}
 async function lireArticle(a){
+ if(a.pin){const s=sheet(`<div class="ar"><div class="ar-m">${esc(a.src)} · à lire</div><h2>${esc(a.t)}</h2><div class="ar-b"><p class="ar-c">${esc(a.ds)}</p></div><div class="ar-x">${a.l?`<a class="btn" href="${esc(a.l)}" target="_blank" rel="noopener">Ouvrir sur ${esc(a.src||"le site")}</a>`:""}<button class="btn y" id="ar-lu">Lu</button></div></div>`);
+  const b=s.querySelector("#ar-lu");if(b)b.onclick=async()=>{b.disabled=true;try{await ecrire(T.alire,a.id,{[FAL.lu]:true},{prev:{[FAL.lu]:false},label:"Lu · "+a.t.slice(0,36)});vider(T.alire);const t=document.querySelector(`[data-pin="${a.id}"]`);if(t)t.remove();toast("Rangé dans les lus")}catch(_){b.disabled=false;toast("Pas pu enregistrer")}};
+  return}
  const s=sheet(`<div class="ar">${a.img?`<img class="ar-i" src="${esc(a.img)}" alt="">`:""}<div class="ar-m">${esc(a.src)} · ${esc(quand(a.d))}</div><h2>${esc(a.t)}</h2><div class="ar-b"><p class="ar-c">${esc(a.ds)}</p><div class="sk" style="height:160px"></div></div></div>`);
  try{const h=await web(a.l),d=new DOMParser().parseFromString(h,"text/html");let ps=[];
   d.querySelectorAll('script[type="application/ld+json"]').forEach(sc=>{if(ps.length)return;try{const j=JSON.parse(sc.textContent),L=[].concat(j["@graph"]||j);L.forEach(o=>{if(!ps.length&&o&&o.articleBody)ps=String(o.articleBody).split(/\n+/)})}catch(_){}});
@@ -1194,8 +1200,8 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  // l'actu du jour et de la veille qui touche au métier (territoire, logement, décisions publiques) — plus d'opportunités ni d'événements ici
  $("au-n").innerHTML=`<div class="au-mot"><div>${esc(bh)}</div></div>
  <section class="au-l"><div class="au-sh"><b>L'actu</b><span class="au-src">L'Avenir · RTBF</span></div><div class="au-5" id="au-actu"><div class="sk" style="height:200px;grid-column:1/-1"></div></div></section>`;
- actu().then(L=>{const x=$("au-actu");if(!x)return;
-  x.innerHTML=L.length?L.map((a,k)=>`<button class="au-t nw" data-a="${k}"><div class="au-ti">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div><span>${esc(a.src)} · ${esc(quand(a.d))}</span><b>${esc(a.t)}</b></button>`).join(""):'<div class="empty">Rien de marquant pour le métier aujourd\'hui.</div>';
+ Promise.all([aLire(),actu()]).then(([P,A])=>{const x=$("au-actu");if(!x)return;const L=P.concat(A);
+  x.innerHTML=L.length?L.map((a,k)=>`<button class="au-t nw${a.pin?" pin":""}" data-a="${k}"${a.pin?` data-pin="${a.id}"`:""}><div class="au-ti">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:a.pin?`<i class="au-pm">${esc(a.src)}</i>`:""}</div><span>${esc(a.src)} · ${a.pin?"à lire":esc(quand(a.d))}</span><b>${esc(a.t)}</b></button>`).join(""):'<div class="empty">Rien de marquant pour le métier aujourd\'hui.</div>';
   x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>lireArticle(L[+b.dataset.a]));
   if(innerWidth<760)carrousel(x,240);
   try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}).catch(()=>{const x=$("au-actu");if(x)x.innerHTML='<div class="empty">L\'actu ne répond pas pour le moment.</div>'});
