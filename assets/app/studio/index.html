@@ -971,6 +971,10 @@ const PAGES=[
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
+ {id:"docoffres",titre:"Offres & conventions",g:"offre",groupe:"Documents types",ext:1,src:"documents"},
+ {id:"docpaysage",titre:"Études paysagères",g:"carte",groupe:"Documents types",ext:1,src:"documents"},
+ {id:"docarchi",titre:"Études architecturales",g:"projet",groupe:"Documents types",ext:1,src:"documents"},
+ {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"Documents types",ext:1,src:"documents"},
  {id:"carte",titre:"Carte",g:"carte",groupe:"Outils",ext:1,plein:1}
 ];
 const TABS=["aujourdhui","opportunites","agenda","daily","plus"];
@@ -1020,7 +1024,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-11c";
+const VERSION="2026-12-11d";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
