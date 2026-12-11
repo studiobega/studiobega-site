@@ -537,8 +537,9 @@ shutil.copy(ROOT / 'assets' / 'dossier.html', DIST / 'dossier' / 'index.html')
 # les apps (PWA, noindex), copiées telles quelles depuis assets/app/ :
 #   studiobega.be/app/clients/?k=CLÉ  app clients « BEGA · Votre projet » → webhook Make → Airtable (Projets › Espace · Clé) ;
 #                                       source de référence : kDrive Le Système/01_Outils/app-client
-#   studiobega.be/app/cartographie/    cartographie (relief 3D hors réseau, points → Airtable)
 #   studiobega.be/app/studio/?k=CLÉ    app du studio (Aujourd'hui · Agenda · Le studio) → webhook Make « BEGA – App studio » → Airtable
+#                                       sa page Outils › Carte = assets/app/studio/carte/ (relief 3D, projets, trames, impression ;
+#                                       ex-app autonome /app/cartographie/, fondue dans l'app studio le 11/12/2026)
 # Les anciennes adresses /app/?k=… et /app/relief/ redirigent (voir .htaccess plus bas) ; assets/app/sw.js et
 # assets/app/relief/sw.js retirent les anciens service workers. Une nouvelle app = un dossier de plus sous assets/app/.
 shutil.copytree(ROOT / 'assets' / 'app', DIST / 'app', dirs_exist_ok=True)
@@ -568,9 +569,9 @@ else:
     R(r'studio(\.html)?', '/#studio'); R('contact', '/contact.html'); R('accueil', '/')
 R('sites', '/territoires/'); R('maisons', '/habitat/')
 # les apps (29/11/2026) : /app/?k=… → /app/clients/?k=… (la clé suit), /app/relief/… → /app/cartographie/…
-redir += [r'RewriteRule ^app/(relief/)?sw\.js$ - [L]',
+redir += [r'RewriteRule ^app/(relief/|cartographie/)?sw\.js$ - [L]',
           r'RewriteRule ^app/?(index\.html)?$ /app/clients/ [R=301,L]',
-          r'RewriteRule ^app/relief/?(.*)$ /app/cartographie/$1 [R=301,L]']
+          r'RewriteRule ^app/(relief|cartographie)(/.*)?$ /app/studio/?p=carte [R=301,L]']
 # anciennes adresses Adobe encore vues par Google en 404 (Search Console, nov. 2026)
 R('preuves', '/studio/'); R('projets', '/#projets'); R('test', '/')
 R('copie-de-renovation-dune-batisse-ardennaise', '/habitat/')

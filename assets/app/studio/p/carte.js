@@ -1,0 +1,12 @@
+/* Outils › Carte — la carte relief BEGA (fonds, relief 3D, projets, périmètres, trames, impression).
+   Elle vit dans carte/ (son propre moteur, gardé tel quel) et s'ouvre ici en plein écran.
+   Ancienne adresse /app/cartographie/ → redirigée ici (11/12/2026). */
+(()=>{const B=window.BEGA;
+B.page("carte",{charger:async el=>{
+ if(el.querySelector("iframe"))return;
+ el.classList.add("outil");
+ const f=document.createElement("iframe");f.title="Carte";f.allow="fullscreen";f.src="carte/";
+ el.appendChild(f);
+ await new Promise(ok=>{f.onload=ok;setTimeout(ok,4000)});
+}});
+})();

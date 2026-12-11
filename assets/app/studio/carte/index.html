@@ -4,15 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Carto BEGA">
 <meta name="theme-color" content="#f6f6f4">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="maplibre-gl.css?v=6aa1399e33">
-<link rel="apple-touch-icon" href="icon-180.png">
-<title>Cartographie · Studio BEGA</title>
+<link rel="stylesheet" href="maplibre-gl.css?v=20261211a">
+<title>Carte · Studio BEGA</title>
 <style>
 @font-face{font-family:Poppins;font-weight:400;src:url(poppins-400.ttf) format('truetype');font-display:swap}
 @font-face{font-family:Poppins;font-weight:500;src:url(poppins-500.ttf) format('truetype');font-display:swap}
@@ -175,9 +169,46 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
 .gbox input{width:100%;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:17px;text-align:center;background:#fff;-webkit-user-select:text;user-select:text}
 .gbox button{margin-top:12px;width:100%}
 #gateMsg{min-height:22px;color:var(--muted);font-size:14px}
-@media (max-width:640px){.fen{width:calc(100vw - 20px)!important;left:10px!important;right:auto!important;transform:none!important;top:auto!important;bottom:calc(10px + var(--safe-b))!important;max-height:46vh}
-  .fen.plie{width:auto!important;top:calc(10px + var(--safe-t))!important;bottom:auto!important}#fenProj.plie{left:auto!important;right:10px!important}
-  .fen [data-dock]{display:none!important}.fen.plie .tete{padding:7px 8px 7px 12px}}
+
+@media (min-width:641px){.maplibregl-ctrl-bottom-left{left:340px}}
+#orbite{left:auto!important;right:16px;bottom:calc(96px + var(--safe-b))}
+/* ── panneau unique (11/12/2026) : un seul verre à gauche, onglets dans l'ordre du travail ── */
+#panneau{background:rgba(255,255,255,.9)!important;position:fixed;z-index:5;left:14px;top:calc(14px + var(--safe-t));bottom:calc(14px + var(--safe-b));width:318px;display:flex;flex-direction:column;border-radius:22px;overflow:hidden}
+#panneau .fen{position:static!important;width:auto!important;max-height:none!important;transform:none!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0;display:block}
+#panneau .fen.plie .corps{display:block}
+#panneau .tete{display:none!important}
+#panneau .onglet{flex:1;min-height:0;overflow:auto}
+#panneau .onglet[hidden]{display:none!important}
+#panneau .corps{padding:4px 16px 18px}
+#onglets{margin:12px 12px 6px;flex:none;align-items:center}
+#onglets button{font-size:12.5px;padding:7px 4px}
+#onglets #replier{flex:none;width:30px;background:none;box-shadow:none;color:var(--muted);display:grid;place-items:center}
+#onglets svg,#deplier svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+body.replie #panneau{display:none}
+#deplier{position:fixed;z-index:5;left:14px;top:calc(14px + var(--safe-t));width:42px;height:42px;border-radius:14px;border:0;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.vide{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 2px}
+/* trames */
+.trame{border-top:1px solid var(--line);padding:9px 0}
+.trame:first-of-type{border-top:0}
+.trame .tl{display:flex;align-items:center;gap:10px}
+.trame .tl i{width:12px;height:12px;border-radius:50%;flex:none}
+.trame .tl span{flex:1;font-size:13px}
+.trame .tl small{color:var(--muted);font-size:11.5px}
+.trame .td{margin:8px 0 2px 22px}
+.trame .td .puces{margin-bottom:6px}
+.trame .td .ligneR{margin:4px 0}
+.chaud{display:flex;align-items:center;gap:6px;margin:3px 0}
+.chaud input{flex:1;min-width:0;width:0;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 2px;font-size:12.5px;-webkit-user-select:text;user-select:text;outline:none}
+.chaud button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 6px}
+.sep{height:1px;background:var(--line);margin:12px 0}
+.mini.jaune{background:var(--accent);border-color:var(--accent);font-weight:500}
+.mini[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+/* imprimer */
+#apercu{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff;margin-top:12px;display:block}
+@media (max-width:640px){
+  #panneau{left:8px;right:8px;width:auto;top:auto;bottom:calc(84px + var(--safe-b));height:min(52vh,460px)}
+  #deplier{top:auto;bottom:calc(84px + var(--safe-b))}
+}
 </style>
 </head>
 <body>
@@ -186,15 +217,25 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
 <div id="app" hidden>
   <!-- 3D : glisser dans le rond = tourner (gauche-droite) et incliner (haut-bas) ; toucher = 3D / vue de dessus -->
   <button id="orbite" title="Glisse pour tourner et incliner · touche pour passer en 3D ou à plat" aria-pressed="false"><svg viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="12" ry="5.5"/><path d="M24.5 11.5l3.5 2.2-3.9 1.3"/><path d="M16 4v24" stroke-dasharray="2 2.5"/></svg><b>3D</b></button>
-  <!-- CARTE : fonds, jour/nuit, réglages -->
-  <section id="fenCarte" class="fen g">
-    <div class="tete"><b>Carte</b>
-      <button data-dock="g" title="Ranger à gauche"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
-      <button data-dock="b" title="Ranger en bas"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 10h13"/></svg></button>
-      <button data-dock="d" title="Ranger à droite"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
-      <button data-plier title="Plier / déplier"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
-    </div>
-    <div class="corps">
+  <!-- UN SEUL PANNEAU, dans l'ordre du travail : Projet → Trames → Fond → Imprimer -->
+  <section id="panneau" class="verre">
+    <nav id="onglets" class="seg">
+      <button data-o="projet" aria-pressed="true">Projet</button><button data-o="trames">Trames</button><button data-o="fond">Fond</button><button data-o="imprimer">Imprimer</button>
+      <button id="replier" title="Replier le panneau" aria-label="Replier"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
+    </nav>
+    <div id="fenProj" class="fen onglet" data-o="projet"><span id="projN" hidden></span><div class="tete" hidden><button data-dock="g"></button><button data-plier></button></div><div class="corps">
+      <div class="seg" id="filtre"><button data-f="cours" aria-pressed="true">En cours</button><button data-f="pros">Prospects</button><button data-f="tous">Tous</button></div>
+      <div id="veille" class="veille" hidden>
+        <div class="km"><div>Vu aujourd’hui<b id="couvE">–</b></div><div id="couvPw">Avec propositions<b id="couvP">–</b></div></div>
+        <div class="outils" id="outils"></div>
+      </div>
+      <div id="ouvert" hidden></div>
+      <div id="liste"></div>
+      <div class="etatS"><span id="syncD" class="pastille"></span><span id="syncT">Airtable…</span></div>
+    
+    </div></div>
+    <div id="fenTrames" class="onglet" data-o="trames" hidden><div class="corps" id="trames"></div></div>
+    <div id="fenCarte" class="fen onglet" data-o="fond" hidden><div class="tete" hidden><button data-dock="g"></button><button data-plier></button></div><div class="corps">
       <h4>Fond</h4>
       <div id="fonds" class="fonds"></div>
       <div id="eauR" class="ligneR eauR" hidden><span>Eau</span><div id="eauC" class="pastilles"></div></div>
@@ -216,28 +257,11 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
         <h4>Signé</h4><input id="par" class="champ" autocomplete="off">
         <div class="btns"><button id="verrou" class="mini">Verrouiller la carte</button></div>
       </details>
-    </div>
+    
+    </div></div>
+    <div id="fenImpr" class="onglet" data-o="imprimer" hidden><div class="corps" id="impr"></div></div>
   </section>
-
-  <!-- PROJETS : tous les projets BEGA, et les vues de veille -->
-  <section id="fenProj" class="fen d">
-    <div class="tete"><b>Projets<span class="n" id="projN"></span></b>
-      <button data-dock="g" title="Ranger à gauche"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M6 2.5v11"/></svg></button>
-      <button data-dock="b" title="Ranger en bas"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M1.5 10h13"/></svg></button>
-      <button data-dock="d" title="Ranger à droite"><svg viewBox="0 0 16 16"><rect x="1.5" y="2.5" width="13" height="11" rx="2"/><path d="M10 2.5v11"/></svg></button>
-      <button data-plier title="Plier / déplier"><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button>
-    </div>
-    <div class="corps">
-      <div class="seg" id="filtre"><button data-f="cours" aria-pressed="true">En cours</button><button data-f="pros">Prospects</button><button data-f="tous">Tous</button></div>
-      <div id="veille" class="veille" hidden>
-        <div class="km"><div>Vu aujourd’hui<b id="couvE">–</b></div><div id="couvPw">Avec propositions<b id="couvP">–</b></div></div>
-        <div class="outils" id="outils"></div>
-      </div>
-      <div id="ouvert" hidden></div>
-      <div id="liste"></div>
-      <div class="etatS"><span id="syncD" class="pastille"></span><span id="syncT">Airtable…</span></div>
-    </div>
-  </section>
+  <button id="deplier" class="verre" hidden title="Ouvrir le panneau" aria-label="Ouvrir le panneau"><svg viewBox="0 0 16 16"><path d="M2.5 4h11M2.5 8h11M2.5 12h11"/></svg></button>
 
   <section id="fiche" class="sheet" hidden>
     <button id="fFermer" class="x" aria-label="Fermer">×</button>
@@ -266,6 +290,7 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
   </form>
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
-<script src="app.js?v=6aa1399e33" type="module"></script>
+<script src="app.js?v=20261211a" type="module"></script>
+<script src="trames.js?v=1" defer></script>
 </body>
 </html>
