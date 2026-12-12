@@ -120,8 +120,6 @@ function chiffrer(el,projets){const R=calc(),tot=R.reduce((a,r)=>({h:a.h+r.hb+r.
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="chiffrage_mission.csv";a.click()};}
 /* ---------- les pages ---------- */
 const tete=(t,s)=>`${css}<div class="dt-wrap"><div class="ph"><div><h1>${t}</h1><p class="sub">${s}</p></div></div><div class="seg"></div><div class="dt-body" style="margin-top:16px"></div></div>`;
-B.page("docoffres",{charger:async el=>{el.innerHTML=tete("Offres & conventions","Tous les documents préprogrammés, avec leur aperçu : on change les données, jamais la mise en page.");
- seg(el,[["offres","Offres"],["conv","Conventions"]],"offres",id=>(id==="offres"?OFFRES:CONV).map(carte).join(""))}});
 B.page("docpaysage",{charger:async el=>{el.innerHTML=tete("Études paysagères","Plan de paysage, de lieu en lieu : la colonne vertébrale, un exemple, la matière à apporter.");
  seg(el,[["etude","L'étude"],["pres","La présentation"]],"paysage",id=>carte(PAYS[id==="etude"?0:1]))}});
 B.page("docarchi",{charger:async el=>{el.innerHTML=tete("Études architecturales","Esquisse, avant-projet, permis d'urbanisme : le document type de chaque étape.");
@@ -129,4 +127,130 @@ B.page("docarchi",{charger:async el=>{el.innerHTML=tete("Études architecturales
 B.page("chiffrer",{charger:async el=>{el.innerHTML=tete("Chiffrer une mission","Heures par étape et par personne → coût → prix de chaque étape. Remplace le tableur Excel.");
  const rows=await B.lire(TP,{},{frais:1}),projets=rows.filter(r=>!r.fields[FARCH]&&r.fields[FCODE]).map(r=>({id:r.id,code:r.fields[FCODE],nom:String(r.fields[FNOM]||"").split("\n")[0].slice(0,60),raw:r.fields[FC]||""})).sort((a,b)=>String(b.code).localeCompare(String(a.code)));
  seg(el,Object.entries(PRESETS).map(([k,v])=>[k,v.titre]),"chiffrer",id=>{if(ST8.preset!==id){ST8.preset=id;ST8.et=JSON.parse(JSON.stringify(PRESETS[id].et))}setTimeout(()=>chiffrer(el,projets));return ""})}});
+/* ---------- Gabarits (12/12/2026) : la machine BEGA d'un coup d'œil ----------
+   Les gabarits ne vivent qu'à un endroit : kDrive › Le Système/01_Outils (les générateurs les lisent là).
+   L'app les lit et les écrit par le scénario Make « app studio · gabarits kDrive » : pas de copie, pas de doublon.
+   Modifier un gabarit = vaut pour les PROCHAINS documents. Un document déjà généré n'est jamais remis à jour.
+   Avant chaque écriture, l'ancienne version part dans offre/_historique/ : rien n'est effacé. */
+const HOOK="https://hook.eu1.make.com/9d7f1nd0pghbqplm2j9bmw2q5abj3isv";
+const KEYK=()=>{try{return localStorage.getItem("bega_studio_k")||""}catch(_){return ""}};
+async function kd(params){const r=await fetch(HOOK,{method:"POST",body:new URLSearchParams(Object.assign({k:KEYK()},params))});if(r.status===403)throw"cle";if(!r.ok)throw"kDrive "+r.status;return r}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+const FICH={communs:"offre/_generateur/textes_communs.json",forfait:"offre/MODELE-FORFAIT.json",forfait_m2:"offre/MODELE-FORFAIT M2.json",pourcentage:"offre/MODELE-POURCENTAGE.json",regularisation:"offre/MODELE-REGULARISATION.json",plan_directeur:"offre/MODELE-PLAN DIRECTEUR.json"};
+const enc=p=>p.split("/").map(encodeURIComponent).join("/");
+const CK="bega_gab_v1";
+async function gabLire(frais){let c=null;try{c=JSON.parse(localStorage.getItem(CK)||"null")}catch(_){}
+ if(!frais&&c&&Date.now()-c.at<864e5)return c;
+ const out={at:Date.now(),f:{}};await Promise.all(Object.entries(FICH).map(async([k,p])=>{out.f[k]=await (await kd({op:"lire",chemin:enc(p)})).json()}));
+ try{localStorage.setItem(CK,JSON.stringify(out))}catch(_){}return out}
+async function gabEcrire(cle,ancien,neuf){const st=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+ const nom=FICH[cle].split("/").pop().replace(/\.json$/,"");
+ await kd({op:"ecrire",chemin:enc("offre/_historique/"+nom+"__"+st+".json"),data:b64(JSON.stringify(ancien,null,1))}); // l'ancienne version d'abord
+ const r=await (await kd({op:"ecrire",chemin:enc(FICH[cle]),data:b64(JSON.stringify(neuf,null,1))})).json();if(!(r.ok>=200&&r.ok<300))throw"écriture refusée ("+r.ok+")"}
+const REGLE=`<div class="gb-regle"><b>Règle</b> Un gabarit modifié ne vaut que pour les prochains documents. Un document déjà généré (offre, contrat, PDF) ne se remet jamais à jour.</div>`;
+const gcss=`<style>
+.gb-regle{border:1px solid var(--line);border-left:3px solid var(--y);background:#fff;border-radius:10px;padding:10px 14px;font-size:13.5px;margin:0 0 16px}.gb-regle b{font-weight:600;margin-right:8px;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em}
+.gb-memo{width:100%;border-collapse:collapse;font-size:13.5px}.gb-memo th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.gb-memo td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}.gb-memo tr{cursor:pointer}.gb-memo tr:hover td{background:var(--soft)}.gb-memo td b{font-weight:600}
+.gb-grp{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mut);font-weight:600;margin:22px 0 8px}
+.gb-off{background:#fff;border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+.gb-off>summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}.gb-off>summary::-webkit-details-marker{display:none}
+.gb-off>summary>div{flex:1;min-width:0}.gb-off>summary h3{margin:0;font-size:16.5px}.gb-off>summary p{margin:3px 0 0;color:var(--mut);font-size:13px}.gb-off>summary .gb-ch{margin-left:auto;color:var(--faint);transition:transform .2s}.gb-off[open]>summary .gb-ch{transform:rotate(90deg)}
+.gb-body{padding:0 16px 14px}.gb-mots{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.gb-mots span{font-size:12px;background:var(--soft);border-radius:999px;padding:3px 10px}
+.gb-chap{border-top:1px solid var(--line)}.gb-chap>summary{list-style:none;cursor:pointer;padding:10px 0;font-weight:600;font-size:14px;display:flex;gap:10px}.gb-chap>summary::-webkit-details-marker{display:none}
+.gb-chap>summary i{font-style:normal;color:var(--mut);font-weight:500;min-width:22px}.gb-chap>summary small{margin-left:auto;color:var(--faint);font-weight:400}
+.gb-in{padding:0 0 12px 32px;font-size:13.5px;line-height:1.5}.gb-in .gb-l{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:4px 0}.gb-in .gb-l b{font-weight:600;color:var(--mut);font-size:12.5px}
+@media(max-width:640px){.gb-in{padding-left:0}.gb-in .gb-l{grid-template-columns:1fr}.gb-memo .gb-hide{display:none}}
+.gb-et{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:7px 0}.gb-et .gb-eh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}.gb-et .gb-eh b{font-weight:600}.gb-et .gb-eh em{font-style:normal;margin-left:auto;font-weight:600}
+.gb-et .gb-f{color:var(--mut);font-size:12.5px}.gb-et ul{margin:5px 0 0;padding-left:18px}
+.gb-ph{color:var(--mut);font-style:italic}.gb-k{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;margin:12px 0 4px}
+.gb-edit [data-p]{outline:1px dashed rgba(227,185,21,.7);outline-offset:2px;border-radius:3px;background:rgba(251,241,199,.35);-webkit-user-select:text;user-select:text}
+.gb-bar{position:sticky;bottom:10px;display:flex;gap:8px;justify-content:flex-end;margin-top:10px}.gb-bar .chip{background:#fff;box-shadow:var(--sh)}.gb-bar .chip.go{background:var(--y)}
+.gb-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}.gb-tile{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;cursor:pointer}.gb-tile h3{margin:0 0 6px;font-size:15px}
+.gb-tile ul{margin:0;padding:0;list-style:none}.gb-tile li{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 0;border-top:1px solid var(--line)}.gb-tile li:first-child{border-top:0}
+.gb-dot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:6px}.gb-dot.ok{background:#7d9270}.gb-dot.brancher{background:var(--y)}.gb-dot.construire{background:#c9c9c4}
+.gb-logo{font-family:Poppins,system-ui,sans-serif;font-weight:600;font-size:46px;letter-spacing:.01em}.gb-logo i{display:inline-block;width:.24em;height:.24em;border-radius:50%;background:#E3B915;margin-left:.08em}
+.gb-sw{display:flex;flex-wrap:wrap;gap:10px}.gb-sw div{width:92px;font-size:11.5px}.gb-sw i{display:block;height:46px;border-radius:10px;border:1px solid var(--line);margin-bottom:4px}
+.gb-imgs{display:flex;gap:10px;flex-wrap:wrap}.gb-imgs figure{margin:0;width:150px}.gb-imgs img{width:150px;height:110px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:10px;display:block}.gb-imgs figcaption{font-size:11px;color:var(--mut);word-break:break-all;margin-top:3px}
+</style>`;
+const GTETE=(t,s)=>`${css}${gcss}<div class="dt-wrap"><div class="ph"><div><h1>${t}</h1><p class="sub">${s}</p></div></div>`;
+/* chaque texte du gabarit porte son adresse dans le JSON (data-p) : m. = modèle, c. = textes communs */
+const T=(txt,p)=>{const s=String(txt==null?"":txt);return `<span data-p="${p}"${/^\[.*\]$/.test(s.trim())?' class="gb-ph"':""}>${E(s)}</span>`};
+const prixEt=e=>e.prix!=null?e.prix:(e.part!=null?e.part+" % des honoraires du bâtiment":"");
+const META={forfait:{t:"Forfait",g:"prive",mots:["étapes à prix fixe","jusqu'au permis","jamais de total"]},forfait_m2:{t:"Forfait au m²",g:"prive",mots:["bâtiment au m² par usage","masterplan et abords à prix fixe"]},
+ pourcentage:{t:"Pourcentage",g:"prive",mots:["2 étapes à forfait","puis % des travaux","esquisse déduite"]},regularisation:{t:"Régularisation",g:"prive",mots:["relevé + dossier","obligation de moyens"]},
+ plan_directeur:{t:"Plan directeur · étude",g:"public",mots:["une étape = une remise = une facture","30 % à la commande"]}};
+const OIMG={forfait:"Forfait",forfait_m2:"Forfait au m²",pourcentage:"Pourcentage",regularisation:"Régularisation",plan_directeur:"Plan directeur · étude"};
+function offreHtml(k,m,c){const me=META[k],o=(OFFRES.find(x=>x.titre===OIMG[k])||{}),et=m.etapes||[];
+ const ch=(n,t,inner,sm)=>`<details class="gb-chap"><summary><i>${n}</i>${t}${sm?`<small>${sm}</small>`:""}</summary><div class="gb-in">${inner}</div></details>`;
+ const lignes=(arr,base)=>(arr||[]).map((r,i)=>`<div class="gb-l"><b>${T(r[0],base+"."+i+".0")}</b>${T(r[1],base+"."+i+".1")}</div>`).join("");
+ return `<details class="gb-off" data-k="${k}"><summary><div><h3>${E(me.t)}</h3><p>${E(o.quand||"")}</p></div>${pill(o.statut||"ok")}<span class="gb-ch">›</span></summary><div class="gb-body">
+ <div class="gb-mots">${me.mots.map(x=>`<span>${E(x)}</span>`).join("")}<span>${et.length} étapes</span><span>validité ${E(String((c.tous||{}).validite_jours||30))} j</span></div>
+ ${ch("·","Garde","logo BEGA, « Offre de service », lieu, client, date, code — jamais d'image.")}
+ ${ch("1","Votre projet",`<p>${T(m.demande.intro,"m.demande.intro")}</p>${lignes(m.demande.resume,"m.demande.resume")}<p class="gb-k">Images</p><p>${T(m.demande.legende_photo,"m.demande.legende_photo")} · ${T(m.demande.legende_modele,"m.demande.legende_modele")}</p>`,"ouverture · question · budget · honoraires · suite")}
+ ${ch("2","Notre lecture du lieu",`${(m.croquis.texte||[]).map((x,i)=>`<p>${T(x,"m.croquis.texte."+i)}</p>`).join("")}<p class="gb-k">Stratégie</p><p>${T(m.croquis.strategie,"m.croquis.strategie")}</p><p class="gb-k">À retenir</p>${lignes(m.lecture_points,"m.lecture_points")}<p class="gb-k">Fin de page</p><p>${T(m.croquis.envoi,"m.croquis.envoi")}</p><p class="gb-ph">${T(m.croquis.legende,"m.croquis.legende")}</p>`,"croquis · stratégie · à retenir")}
+ ${ch("3","Notre offre",`<p>${T(c.intro,"c.intro")}</p>${et.map((e,i)=>`<div class="gb-et"><div class="gb-eh"><b>${T(e.titre,"m.etapes."+i+".titre")}</b><em>${e.prix!=null?T(e.prix,"m.etapes."+i+".prix"):E(prixEt(e))}</em></div><div class="gb-f">Facturation : ${T(e.facturation,"m.etapes."+i+".facturation")}</div><ul>${(e.points||[]).map((p,j)=>`<li>${T(p,"m.etapes."+i+".points."+j)}</li>`).join("")}</ul></div>`).join("")}
+  ${m.m2?`<p class="gb-k">Usages au m²</p>${(m.m2.espaces||[]).map(s=>`<p>${E(s[0])} · ${E(String(s[1]))} m² × ${E(String(s[2]))} €/m²</p>`).join("")}`:""}
+  <p class="gb-k">Hors mission</p>${((c.hors_mission||{}).points||[]).map((x,i)=>`<p>${T(x,"c.hors_mission.points."+i)}</p>`).join("")}<p class="gb-k">Après</p><p>${T(c.apres,"c.apres")}</p>`,et.length+" étapes, chacune son prix")}
+ ${ch("4","Conditions, calendrier, signature",`${lignes(c.conditions,"c.conditions")}<p class="gb-k">Calendrier</p>${lignes(m.calendrier,"m.calendrier")}<p class="gb-ph">${T(c.calendrier_note,"c.calendrier_note")}</p><p class="gb-k">Mot de fin</p><p>${T(c.mot_de_fin,"c.mot_de_fin")}</p><p class="gb-k">Signature</p><p>la manuscrite (00_Identité/SIGNATURE), 70 mm de large · « Pour accord » du client</p>`,"conditions · délais · pour accord")}
+ ${(o.img||[]).length?ch("▢","Aperçu du PDF modèle",strip(o.img)):""}
+ ${ch("⌂","Fichiers",`<p class="dt-path">kDrive › Le Système/01_Outils/${E(FICH[k])}</p><p class="dt-path">textes communs : ${E(FICH.communs)} › « ${E(k)} »</p><p class="dt-path">générateur : offre/_generateur/gen_offre.py</p>${o.exemple?`<p class="meta">Exemple réel : ${E(o.exemple)}</p>`:""}`)}
+ <div class="gb-bar"><button class="chip" data-claude>Demander à Claude</button><button class="chip" data-edit>Modifier le gabarit</button></div></div></details>`}
+function memo(D){const rows=Object.keys(META).map(k=>{const m=D.f[k],e=m.etapes||[];return `<tr data-go="${k}"><td><b>${E(META[k].t)}</b></td><td class="gb-hide">${E((OFFRES.find(x=>x.titre===OIMG[k])||{}).quand||"")}</td><td>${e.map(x=>E(String(x.titre).replace(/^Étape \d+ — /,""))).join(" · ")}</td></tr>`}).join("");
+ return `<div class="card" style="overflow-x:auto"><table class="gb-memo"><tr><th>Modèle</th><th class="gb-hide">Quand</th><th>Étapes</th></tr>${rows}</table></div>`}
+function setP(o,path,v){const ks=path.split(".");let x=o;for(let i=0;i<ks.length-1;i++)x=x[ks[i]];x[ks[ks.length-1]]=v}
+function brancher(el,D){
+ el.querySelectorAll("tr[data-go]").forEach(tr=>tr.onclick=()=>{const d=el.querySelector(`.gb-off[data-k="${tr.dataset.go}"]`);d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})});
+ el.querySelectorAll(".gb-off").forEach(d=>{const k=d.dataset.k;zoom(d);
+  d.querySelector("[data-claude]").onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce gabarit")};
+  d.querySelector("[data-edit]").onclick=async ev=>{const b=ev.currentTarget;
+   if(!d.classList.contains("gb-edit")){d.classList.add("gb-edit");d.querySelectorAll(".gb-chap").forEach(x=>x.open=true);d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="plaintext-only");b.textContent="Enregistrer dans le kDrive";b.classList.add("go");return}
+   const m0=D.f[k],c0=D.f.communs,m=JSON.parse(JSON.stringify(m0)),c=JSON.parse(JSON.stringify(c0));let dm=0,dc=0;
+   d.querySelectorAll("[data-p]").forEach(s=>{const p=s.dataset.p,v=s.innerText.replace(/\s+\n/g,"\n").trim();const cur=p[0]==="m"?p.slice(2).split(".").reduce((o,x)=>o&&o[x],m0):p.slice(2).split(".").reduce((o,x)=>o&&o[x],c0[k]);
+    if(String(cur)===v)return;if(p[0]==="m"){setP(m,p.slice(2),v);dm++}else{setP(c[k],p.slice(2),v);dc++}});
+   b.disabled=true;b.textContent="Écriture…";
+   try{if(dm)await gabEcrire(k,m0,m);if(dc)await gabEcrire("communs",c0,c);if(dm)D.f[k]=m;if(dc)D.f.communs=c;try{localStorage.setItem(CK,JSON.stringify(D))}catch(_){}
+    B.toast(dm+dc?`${dm+dc} texte(s) enregistré(s) : vaut pour les prochaines offres. L'ancienne version est gardée dans _historique.`:"Rien n'a changé")}
+   catch(e){B.toast("Pas enregistré : "+e)}
+   d.classList.remove("gb-edit");d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="false");b.disabled=false;b.textContent="Modifier le gabarit";b.classList.remove("go")}})}
+async function pageOffres(el,frais){el.innerHTML=GTETE("Offres & contrats","Le résumé d'abord, puis chaque offre chapitre par chapitre. Ce qui est entre [crochets] se remplit dossier par dossier.")+`<div class="dt-body"><p class="meta">Lecture du kDrive…</p></div></div>`;
+ const body=el.querySelector(".dt-body");let D;try{D=await gabLire(frais)}catch(e){body.innerHTML=`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`;return}
+ const grp=g=>Object.keys(META).filter(k=>META[k].g===g).map(k=>offreHtml(k,D.f[k],Object.assign({tous:D.f.communs.tous},D.f.communs[k]))).join("");
+ body.innerHTML=`${REGLE}<p class="gb-grp">Mémo · les offres en une ligne</p>${memo(D)}
+ <p class="gb-grp">Maison, bâtiment, privé</p>${grp("prive")}<p class="gb-grp">Commune, territoire</p>${grp("public")}
+ <p class="gb-grp">Contrats</p>${CONV.map(carte).join("")}
+ <p class="meta" style="margin-top:14px">Lu dans le kDrive le ${new Date(D.at).toLocaleString("fr-BE",{dateStyle:"short",timeStyle:"short"})} · <button class="lien" id="gb-relire" style="border:0;background:none;text-decoration:underline;cursor:pointer;color:inherit">relire</button></p>`;
+ zoom(body);brancher(body,D);body.querySelector("#gb-relire").onclick=()=>pageOffres(el,true)}
+/* Sommaire : toute la machine, par famille, avec l'état de chaque gabarit */
+const FAM=[["Offres & contrats","docoffres",[["Offre · Forfait","ok"],["Offre · Forfait au m²","ok"],["Offre · Pourcentage","ok"],["Offre · Régularisation","ok"],["Offre · Plan directeur","ok"],["Convention architecte · MO","ok"],["Avenant","ok"]]],
+ ["Études paysagères","docpaysage",[["Plan de paysage","ok"],["Présentation de mission","ok"]]],
+ ["Études architecturales","docarchi",[["Esquisse","brancher"],["Avant-projet","brancher"],["Permis d'urbanisme","construire"]]],
+ ["Suivi","",[["Fiche projet","ok"],["Fiche terrain (scan parcelle)","ok"],["Rapport de chantier","ok"]]],
+ ["Chiffrer","chiffrer",[["Heures → prix par étape","ok"]]],
+ ["Identité","identite",[["Logo, couleurs, typo","ok"],["Signature manuscrite","ok"],["Signature mail","ok"]]]];
+B.page("gabarits",{charger:async el=>{el.innerHTML=GTETE("Gabarits","La machine BEGA : tout ce qui sert à produire un document, au même endroit. On lit ici, on modifie ici, les prochains documents suivent.")+`${REGLE}
+ <div class="gb-tiles">${FAM.map(([t,go,L])=>`<div class="gb-tile"${go?` data-go="${go}"`:""}><h3>${E(t)}</h3><ul>${L.map(([n,s])=>`<li><span>${E(n)}</span><span class="gb-dot ${s}" title="${E(ST[s][0])}"></span></li>`).join("")}</ul></div>`).join("")}</div>
+ <p class="meta" style="margin-top:14px"><span class="gb-dot ok" style="display:inline-block;margin:0 5px 0 0"></span>opérationnel · <span class="gb-dot brancher" style="display:inline-block;margin:0 5px 0 8px"></span>à brancher · <span class="gb-dot construire" style="display:inline-block;margin:0 5px 0 8px"></span>à construire</p>
+ <div class="card" style="margin-top:16px"><p class="gb-k" style="margin-top:0">Le principe</p><p style="margin:0;line-height:1.55">1. Les gabarits vivent dans le kDrive (Le Système/01_Outils) : c'est là que les générateurs les prennent.<br>2. L'app les montre et permet de les corriger : le texte part dans le kDrive, l'ancienne version reste dans _historique.<br>3. Une génération prend le gabarit tel qu'il est à cet instant. Ce qui a déjà été généré ne bouge plus.</p></div></div>`;
+ el.querySelectorAll(".gb-tile[data-go]").forEach(t=>t.onclick=()=>B.go(t.dataset.go))}});
+/* Identité : la marque telle qu'elle est utilisée, images lues dans le kDrive (Le Studio/00_Identité) */
+const IDDOS=[["Logo",14851],["Signature",14854],["Police",14853],["Carte de visite",14855],["Bandeau réseaux sociaux",52662]];
+const PAL=[["Fond","#F4F4F2"],["Texte","#151613"],["Gris","#6B6D66"],["Traits","#D9DAD5"],["Jaune BEGA","#E3B915"],["Collines","#4D6553"],["Eau","#C8D4D6"],["Champs","#8FA27F"],["Bâti","#D9D3C6"]];
+B.page("identite",{charger:async el=>{el.innerHTML=GTETE("Identité","Ce que la marque utilise vraiment : logo, couleurs, typo, signatures. Les fichiers restent dans le kDrive.")+`
+ <div class="card dt-card"><p class="gb-k" style="margin-top:0">Logo</p><div class="gb-logo">BEGA<i></i></div><p class="meta">BEGA + le point jaune, sur fond blanc. Se dit « Béga ».</p>
+ <p class="gb-k">Couleurs</p><div class="gb-sw">${PAL.map(([n,c])=>`<div><i style="background:${c}"></i>${n}<br><span class="meta">${c}</span></div>`).join("")}</div>
+ <p class="gb-k">Typo</p><p style="font-family:'Bodoni Moda',Didot,serif;font-style:italic;font-size:24px;margin:2px 0">Le lieu d'abord</p><p class="meta">Bodoni Moda italique : titres, lieux, phrase forte · Poppins : texte et étiquettes en capitales espacées</p>
+ <p class="gb-k">Règles</p><ul class="dt-list"><li>fond blanc, jamais de bandeau ni de surface noire</li><li>noir, gris, et le jaune comme seul accent (les graphiques peuvent prendre de la couleur douce)</li><li>signature manuscrite à 70 mm de large, jamais moins de 60 mm, jamais le nom en toutes lettres</li><li>signature mail contact@ : BEGA + point jaune · Stratégie & architecture des lieux · Studio BEGA - 43, rue Simon – 6990 Hotton · 0474 63 43 09 · studiobega.be</li></ul></div>
+ <div id="gb-ids"></div><p class="meta">kDrive › Le Studio/00_Identité · <button id="gb-idrel" style="border:0;background:none;text-decoration:underline;cursor:pointer;color:inherit">relire</button></p></div>`;
+ const box=el.querySelector("#gb-ids");
+ const montrer=async frais=>{box.innerHTML=`<p class="meta">Lecture du kDrive…</p>`;let c=null;try{c=JSON.parse(localStorage.getItem("bega_gab_id")||"null")}catch(_){}
+  if(frais||!c||Date.now()-c.at>864e5){c={at:Date.now(),d:[]};for(const[n,id]of IDDOS){try{const j=await (await kd({op:"liste",id:String(id)})).json();c.d.push([n,(j.data||[]).filter(f=>f.type==="file").map(f=>({id:f.id,nom:f.name,img:/^image\//.test(f.mime_type||"")&&f.size<3e6}))])}catch(_){c.d.push([n,[]])}}
+   try{localStorage.setItem("bega_gab_id",JSON.stringify(c))}catch(_){}}
+  box.innerHTML=c.d.map(([n,L],i)=>`<div class="card dt-card"><p class="gb-k" style="margin-top:0">${E(n)}</p>${L.length?`<div class="gb-imgs">${L.map(f=>`<figure>${f.img?`<img data-id="${f.id}" alt="">`:`<div style="height:110px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center" class="meta">${E((f.nom.split(".").pop()||"").toUpperCase())}</div>`}<figcaption>${E(f.nom)}</figcaption></figure>`).join("")}</div>`:`<p class="meta">Rien lu dans ce dossier.</p>`}</div>`).join("");
+  // vignettes : chargées une à une, gardées en mémoire de session
+  for(const im of box.querySelectorAll("img[data-id]")){const id=im.dataset.id,ks="bega_gab_img_"+id;let u=null;try{u=sessionStorage.getItem(ks)}catch(_){}
+   if(!u){try{const t=await (await kd({op:"fichier",id})).text();const n=(im.nextElementSibling||{}).textContent||"";u="data:image/"+(/\.png$/i.test(n)?"png":/\.svg$/i.test(n)?"svg+xml":"jpeg")+";base64,"+t.trim();try{sessionStorage.setItem(ks,u)}catch(_){}}catch(_){continue}}im.src=u}};
+ el.querySelector("#gb-idrel").onclick=()=>montrer(true);montrer(false)}});
+B.page("docoffres",{charger:async el=>pageOffres(el,false)});
+
 })();

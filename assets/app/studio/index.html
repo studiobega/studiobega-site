@@ -971,17 +971,19 @@ const PAGES=[
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
- {id:"docoffres",titre:"Offres & conventions",g:"offre",groupe:"Documents types",ext:1,src:"documents"},
- {id:"docpaysage",titre:"Études paysagères",g:"carte",groupe:"Documents types",ext:1,src:"documents"},
- {id:"docarchi",titre:"Études architecturales",g:"projet",groupe:"Documents types",ext:1,src:"documents"},
- {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"Documents types",ext:1,src:"documents"},
+ {id:"gabarits",titre:"Sommaire",g:"grille",groupe:"Gabarits",ext:1,src:"documents"},
+ {id:"docoffres",titre:"Offres & contrats",g:"offre",groupe:"Gabarits",ext:1,src:"documents"},
+ {id:"docpaysage",titre:"Études paysagères",g:"carte",groupe:"Gabarits",ext:1,src:"documents"},
+ {id:"docarchi",titre:"Études architecturales",g:"projet",groupe:"Gabarits",ext:1,src:"documents"},
+ {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"Gabarits",ext:1,src:"documents"},
+ {id:"identite",titre:"Identité",g:"star",groupe:"Gabarits",ext:1,src:"documents"},
  {id:"carte",titre:"Carte",g:"carte",groupe:"Outils",ext:1,plein:1}
 ];
 const TABS=["aujourdhui","opportunites","agenda","daily","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
 (function(){try{const o=JSON.parse(localStorage.getItem("bega_nav5")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
- const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>L.push(p));PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
+ const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe==="Documents types"?"Gabarits":x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>{const G2=L.map(x=>x.groupe),j=p.id==="gabarits"?G2.indexOf(p.groupe):G2.lastIndexOf(p.groupe);L.splice(j<0?L.length:(p.id==="gabarits"?j:j+1),0,p)});PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
 function navGarder(){try{localStorage.setItem("bega_nav5",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
 function navGlisser(){let dragId=null;const L=$("navlist");
  L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
@@ -1024,7 +1026,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-12a";
+const VERSION="2026-12-12b";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
