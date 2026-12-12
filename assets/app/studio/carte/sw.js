@@ -2,8 +2,8 @@
 // L'app : réseau d'abord (les mises à jour arrivent seules), sinon ce qui est gardé.
 // Les tuiles de carte (WalOnMap, OpenStreetMap, altitudes) : gardées dès qu'on les a vues → les zones déjà
 // regardées restent disponibles sans réseau (les plus anciennes s'effacent au-delà de ~6000 tuiles).
-const V = 'bega-carto-20261211a', T = 'bega-carto-tuiles-v1', MAX = 6000;
-const SHELL = ['./', 'index.html', 'app.js', 'calcul.js', 'peintre.js', 'maplibre-gl.css', 'trames.js', 'poppins-400.ttf', 'poppins-500.ttf'];
+const V = 'bega-carto-20261212a', T = 'bega-carto-tuiles-v1', MAX = 6000;
+const SHELL = ['./', 'index.html', 'app.js', 'calcul.js', 'peintre.js', 'maplibre-gl.css', 'trames.js', 'tiroir.js', 'poppins-400.ttf', 'poppins-500.ttf'];
 const TUILES = /^(geoservices\.wallonie\.be|tiles\.openfreemap\.org|s3\.amazonaws\.com)$/;
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== T && /^bega-(relief|carto)-/.test(x)).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
