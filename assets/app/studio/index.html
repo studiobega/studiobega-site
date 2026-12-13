@@ -978,7 +978,6 @@ const PAGES=[
  {id:"activite",titre:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
- {id:"trier",titre:"À trier",g:"check",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
  {id:"gabarits",titre:"Gabarits",g:"grille",groupe:"L'administratif",ext:1,src:"documents"},
  {id:"docoffres",titre:"Offres & contrats",g:"offre",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
@@ -1011,7 +1010,7 @@ function sousNav(p){const s=$("subnav");if(!s)return;const root=p.parent||p.id;
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
- const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts",carte:"Carte",trier:"À trier",gabarits:"Gabarits"};
+ const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts",carte:"Carte",gabarits:"Gabarits"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
@@ -1040,7 +1039,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-13b";
+const VERSION="2026-12-13c";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

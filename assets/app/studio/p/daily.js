@@ -6,6 +6,8 @@ const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",statut:"fldDuGuSnzx4mA
 const E={libelle:"fldrNinhECDGM0KHT",projet:"fldNGhqrruUTWZql9",phase:"fldu2O54lh2K2Orf1",ordre:"fldlG9MaypH8ZFcBm",date:"fldBzltthHgeZYkhO",debut:"fldYwKp31C38VRtDX",fin:"fldHQLP0nTNqlW1U7",montant:"fld0QWi6revjgpkrL",statut:"fldOEtsAuyBwFTPdX",facture:"fldPQp2KhodaevwsZ"};
 const A={tache:"fld0lz2Vof4I5RR5Q",dossier:"fldaKecye4WvUyMWs",ben:"fldnMIofUvLenDhLW",helo:"fldvmpGdCvCplx92p",pour:"fld6lczkAXxaWDJUB",fait:"fldhCQKDuj3Wt8FOC",note:"fldLlBod3wrSVFqBO",bloc:"fldSfXJXSxyP2axVQ"};
 const ADMIN_BLOCS=["Logiciels & IA","Gestion & compta","Vie du studio"];
+/* Idées à l'arrache (table « Projets à l'arrache ») : lues ici en LECTURE SEULE (règle du 13/12/2026 : rien n'est écrit dans les bases). */
+const TI="tblXwuCKFqQhog1rQ",I={idee:"fldmBnSIURSZLABjG",ou:"fld1XBt4HKITGO2XN",com:"flddphmge4jM1F6H1",dos:"fldGNA6gIgkZCp9Ip",le:"fldhKKthVk0rWoWuS",range:"fld4ZC0kSgJkbCRKW"};
 const HIDDEN=["Terminé","Abandonné","Opportunité"];
 const PHASE={"Relevé":["REL","Relevé"],"Faisabilité":["FAIS","Faisabilité"],"Esquisse":["ESQ","Esquisse"],"Avant-projet":["AVP","Avant-projet"],"Permis d'urbanisme":["PU","Permis d'urbanisme"],"Dossier d'exécution":["EXE","Exécution"],"Suivi de chantier":["CH","Chantier"],"Réception":["REC","Réception"]};
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
@@ -53,7 +55,8 @@ async function charger(el){
  // marchés publics : les dossiers qui ont des soumissionnaires (table Soumissionnaires) ont leur bouton « Soumission »
  const soum={};so.forEach(r=>{const f=r.fields,at=String(f.fldPGdT76EC6NtOrv||"").split(/\n+/).filter(x=>x.trim()).length,commun=/^(toutes|ma[iî]tre d)/i.test(String(f.fldMLLdxABygl8q1b||""));
   (f.flds3YTrMBZo5uxpy||[]).forEach(id=>{const o=soum[id]||(soum[id]={n:0,att:0});if(!commun)o.n++;o.att+=0})});
- S={projets,etapes,tasks:ta.map(task),soum};
+ let idees=[];if(PAGE==="taches"){try{idees=(await B.lire(TI,{},{frais:1})).map(r=>{const f=r.fields;return{id:r.id,idee:str(f[I.idee]),ou:str(f[I.ou]),com:str(f[I.com]),dos:str(f[I.dos]),le:str(f[I.le]).slice(0,10),range:f[I.range]===true}}).filter(x=>!x.range&&x.idee).sort((a,b)=>(b.le||"").localeCompare(a.le||""))}catch(_){idees=null}}
+ S={projets,etapes,tasks:ta.map(task),soum,idees};
  css();render();
 }
 
@@ -111,14 +114,31 @@ function render(){if(!S||!EL)return;if(PAGE==="taches")return renderTaches();UI.
  const y=window.scrollY;EL.innerHTML=h;window.scrollTo(0,y);
  fitAll();
 }
-/* page Tâches (L'administratif) : les tâches sans dossier, en listes par bloc, pleine largeur */
+/* page Tâches (L'administratif, 13/12/2026) : une seule carte — à gauche ce qu'il y a à faire (tâches sans dossier, par bloc),
+   à droite les idées notées à l'arrache, avec la proposition de rangement de Claude en pastilles. Les tâches de dossier restent dans Projets. */
+function idDest(ou){const L=String(ou||"").split(/\n+/).map(x=>x.trim()).filter(Boolean),dest=[],txt=[];
+ L.forEach(l=>{const m=l.match(/^\d+[.)]\s*([^:]{2,40}?)\s*:\s*(.*)$/);if(m)dest.push([m[1],m[2]]);else txt.push(l)});return{dest,txt:txt.join(" ")}}
+function ideeHTML(a){const o=idDest(a.ou);
+ return `<li class="tk-i"><div class="tk-it">${esc(a.idee)}</div>
+  <div class="tk-im">${a.dos?`<span class="tk-c">${esc(a.dos)}</span>`:""}${a.le?`<span class="tk-c">${esc(sd(a.le))}</span>`:""}</div>
+  ${o.txt?`<p class="tk-ip">${esc(o.txt)}</p>`:""}
+  ${o.dest.length?`<div class="tk-id">${o.dest.map(([k,v])=>`<span class="tk-d" title="${esc(v)}"><i>→</i>${esc(k)}</span>`).join("")}</div>`:""}
+  ${a.com?`<p class="tk-ip"><b>Toi</b> ${esc(a.com)}</p>`:""}</li>`}
 function renderTaches(){
- const all=S.tasks.filter(t=>t.nom.trim()||t.note.trim()),hors=all.filter(t=>!t.dossier.length&&match(t));
+ const T=today(),all=S.tasks.filter(t=>t.nom.trim()||t.note.trim()),hors=all.filter(t=>!t.dossier.length&&match(t));
  const groups=ADMIN_BLOCS.map(b=>[b,hors.filter(t=>t.bloc===b)]);const div=hors.filter(t=>!ADMIN_BLOCS.includes(t.bloc));groups.push(["Divers",div]);
+ const ouv=hors.filter(t=>!t.fait),ret=ouv.filter(t=>t.pour&&t.pour<T).length,ID=S.idees;
  let h=`<div class="ph qph"><h1>Tâches</h1><div class="dl-bar qbar tris">
   <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div></div></div>`;
- h+=groups.filter(([n,l])=>l.length||n!=="Divers").map(([n,l])=>`<section class="card dl-tk"><div class="dl-tkh"><b>${esc(n)}</b><span>${pl(l.filter(t=>!t.fait).length,"tâche")}</span></div>${listHTML(l,{key:"a:"+n,bloc:n==="Divers"?"":n,name:"administratif, "+n})}</section>`).join("");
- const y=window.scrollY;EL.innerHTML=h;window.scrollTo(0,y);fitAll()}
+ h+=`<div class="tk-k"><div><b>${ouv.length}</b><span>à faire</span></div><div${ret?' class="late"':""}><b>${ret}</b><span>en retard</span></div><div><b>${ID?ID.length:"–"}</b><span>idées à ranger</span></div></div>`;
+ h+=`<div class="tk-map"><div class="tk-col"><div class="tk-ch"><h2>À faire</h2><small>hors dossier</small></div>`+
+  groups.filter(([n,l])=>l.length||n!=="Divers").map(([n,l])=>`<section class="card dl-tk"><div class="dl-tkh"><b>${esc(n)}</b><span>${pl(l.filter(t=>!t.fait).length,"tâche")}</span></div>${listHTML(l,{key:"a:"+n,bloc:n==="Divers"?"":n,name:"administratif, "+n})}</section>`).join("")+`</div>`;
+ h+=`<div class="tk-col"><div class="tk-ch"><h2>Idées</h2><small>notées à l'arrache</small></div><section class="card dl-tk tk-ideas">`+
+  (ID===null?`<p class="tk-v">Les idées ne répondent pas pour le moment.</p>`:ID.length?`<ul class="tk-il">${ID.map(ideeHTML).join("")}</ul>`:`<p class="tk-v">Aucune idée en attente. Le bouton Claude en bas à droite : « note à l'arrache : … ».</p>`)+
+  (ID&&ID.length?`<div class="tk-f"><button data-act="ranger">Ranger avec Claude</button></div>`:"")+`</section></div></div>`;
+ const y=window.scrollY;EL.innerHTML=h;window.scrollTo(0,y);
+ const r=EL.querySelector('[data-act="ranger"]');if(r)r.onclick=e=>{e.stopPropagation();B.claude(`Page « Tâches » de l'app BEGA : propose-moi où ranger chacune des ${ID.length} idées à l'arrache (À faire, Opportunités, Publications, Mémoire d'un dossier, Vision), montre-moi ce que tu vas changer et attends mon « go » avant d'écrire quoi que ce soit.`)};
+ fitAll()}
 function fitAll(){if(!EL)return;if(!EL.offsetParent){clearTimeout(fitAll.t);fitAll.t=setTimeout(fitAll,120);return}EL.querySelectorAll("textarea.dl-ta").forEach(fit)}
 const fit=t=>{t.style.height="auto";if(t.scrollHeight)t.style.height=t.scrollHeight+"px"};
 
@@ -488,6 +508,24 @@ function css(){if(document.getElementById("css-daily"))return;const s=document.c
 :is(#p-daily,#p-taches) .dl-fiche[aria-pressed=true]{border-color:var(--y);box-shadow:0 0 0 2px rgba(227,185,21,.35)}
 #p-daily .dl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:28px;grid-auto-flow:row dense;align-items:start;padding-bottom:90px}
 #p-daily .dl-grid>.dl-blk.fold .dl-side{padding:22px 24px 20px!important}#p-daily .dl-grid>.dl-blk.fold .dl-sum{padding:14px 24px!important}
+#p-taches .tk-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px;max-width:640px}
+#p-taches .tk-k div{border:1px solid rgba(21,22,19,.09);border-radius:12px;padding:12px 16px;background:#fff}
+#p-taches .tk-k b{display:block;font-size:28px;font-weight:700;letter-spacing:-.02em;line-height:1}#p-taches .tk-k span{font-size:13px;color:var(--mut)}
+#p-taches .tk-k .late b{color:var(--red)}
+#p-taches .tk-map{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:90px}
+#p-taches .tk-ch{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}#p-taches .tk-ch h2{font-size:19px;margin:0;font-weight:650;letter-spacing:-.01em}#p-taches .tk-ch small{color:var(--faint);font-size:12.5px}
+#p-taches .tk-il{list-style:none;margin:0;padding:0}
+#p-taches .tk-i{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:14px 18px;border-top:1px solid var(--line)}#p-taches .tk-i:first-child{border-top:0}
+#p-taches .tk-it{font-weight:560;font-size:15px;line-height:1.35}
+#p-taches .tk-im{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;align-items:flex-start}
+#p-taches .tk-c{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:rgba(21,22,19,.06);white-space:nowrap}
+#p-taches .tk-ip{grid-column:1/-1;margin:0;font-size:13.5px;color:var(--mut);line-height:1.45}#p-taches .tk-ip b{color:var(--ink);font-weight:600}
+#p-taches .tk-id{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+#p-taches .tk-d{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid rgba(21,22,19,.12);background:#fff;cursor:default}#p-taches .tk-d i{font-style:normal;color:var(--y);font-weight:700}
+#p-taches .tk-v{padding:16px 18px;margin:0;color:var(--mut);font-size:14px}
+#p-taches .tk-f{padding:12px 18px 16px;border-top:1px solid var(--line)}#p-taches .tk-f button{border:0;background:var(--ink);color:#fff;border-radius:999px;padding:8px 16px;font-weight:600;font-size:13.5px}
+@media(max-width:900px){#p-taches .tk-map{grid-template-columns:1fr}}
+@media(max-width:640px){#p-taches .tk-i{grid-template-columns:1fr}#p-taches .tk-im{justify-content:flex-start}#p-taches .tk-k b{font-size:22px}}
 #p-taches .dl-tk{padding:0;margin-bottom:24px;overflow:hidden}#p-taches .dl-tkh{display:flex;align-items:baseline;gap:12px;padding:18px 22px 10px}#p-taches .dl-tkh b{font-size:17px}#p-taches .dl-tkh span{font-size:13px;color:var(--mut)}
 #p-daily .dl-grid>.dl-blk{margin:0!important;height:100%}
 #p-daily .dl-grid>.dl-blk.fold{grid-template-columns:1fr!important}
