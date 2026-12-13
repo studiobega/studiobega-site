@@ -973,17 +973,17 @@ const PAGES=[
  {id:"soumission",titre:"Projets",g:"tache",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"publications",titre:"Publications",g:"pub",groupe:"Le studio",ext:1},
- {id:"surmesure",titre:"Sur mesure",g:"metre",groupe:"Le studio",ext:1},
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
- {id:"activite",titre:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
- {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
+ {id:"activite",titre:"Finances",sous:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
+ {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
- {id:"gabarits",titre:"Gabarits",g:"grille",groupe:"L'administratif",ext:1,src:"documents"},
+ {id:"gabarits",titre:"Gabarits",sous:"Sommaire",g:"grille",groupe:"L'administratif",ext:1,src:"documents"},
  {id:"docoffres",titre:"Offres & contrats",g:"offre",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"docpaysage",titre:"Études paysagères",g:"carte",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"docarchi",titre:"Études architecturales",g:"projet",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
+ {id:"surmesure",titre:"Sur mesure",g:"metre",groupe:"L'administratif",ext:1,cache:1,parent:"gabarits"},
  {id:"identite",titre:"Identité",g:"star",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"carte",titre:"Carte",g:"carte",groupe:"Outils",ext:1,plein:1}
 ];
@@ -1003,14 +1003,23 @@ function navGlisser(){let dragId=null;const L=$("navlist");
    dragId=null;navGarder();nav();go(courante)}});
 }
 // Gabarits : une seule entrée dans le menu, ses rubriques en pastilles en haut de page (13/12/2026)
+// 13/12 : même principe pour Finances (Activité · Trésorerie) ; on passe d'une rubrique à l'autre en glissant (doigt ou trackpad)
+let SIB=[];
 function sousNav(p){const s=$("subnav");if(!s)return;const root=p.parent||p.id;
- if(root!=="gabarits"){s.hidden=true;s.innerHTML="";return}const L=PAGES.filter(x=>x.id===root||x.parent===root);s.hidden=false;
- s.innerHTML=L.map(x=>`<button data-sp="${x.id}" aria-current="${x.id===p.id?"page":"false"}">${esc(x.id===root?"Sommaire":x.titre)}</button>`).join("");
+ const L=PAGES.filter(x=>x.id===root||x.parent===root);if(L.length<2){SIB=[];s.hidden=true;s.innerHTML="";return}SIB=L.map(x=>x.id);s.hidden=false;
+ s.innerHTML=L.map(x=>`<button data-sp="${x.id}" aria-current="${x.id===p.id?"page":"false"}">${esc(x.id===root?(x.sous||x.titre):x.titre)}</button>`).join("");
  s.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>go(b.dataset.sp));const c=s.querySelector('[aria-current="page"]');if(c)s.scrollLeft=Math.max(0,c.offsetLeft-16)}
+(()=>{const m=document.querySelector("main");if(!m)return;
+ const defile=t=>{for(let e=t;e&&e!==m;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==="auto"||o==="scroll")return true}}return false};
+ const aller=d=>{if(SIB.length<2||!$("sheet").hidden||!$("pan").hidden)return;const i=SIB.indexOf(courante);if(i<0)return;const j=i+d;if(j<0||j>=SIB.length)return;go(SIB[j])};
+ let x0=null,y0=0;m.addEventListener("touchstart",e=>{x0=null;if(SIB.length<2||e.touches.length>1||defile(e.target))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+ m.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy))aller(dx<0?1:-1)},{passive:true});
+ let acc=0,bloque=0,tAcc=0;m.addEventListener("wheel",e=>{if(SIB.length<2||e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.5||defile(e.target))return;const n=Date.now();if(n<bloque)return;if(n-tAcc>300)acc=0;tAcc=n;acc+=e.deltaX;
+  if(Math.abs(acc)>140){bloque=n+700;const d=acc>0?1:-1;acc=0;aller(d)}},{passive:true});})();
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
- const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts",carte:"Carte",gabarits:"Gabarits"};
+ const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Finances",tresorerie:"Trésorerie",contacts:"Contacts",carte:"Carte",gabarits:"Gabarits"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
@@ -1039,7 +1048,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-13c";
+const VERSION="2026-12-13d";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

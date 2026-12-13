@@ -2,7 +2,7 @@
    1. Sur téléphone, le panneau devient un tiroir : on le glisse vers le bas pour le ranger (il ne reste que la
       poignée et les onglets), vers le haut pour le déployer. Toucher la poignée ou un onglet l'ouvre aussi.
       La fiche d'un point se ferme de la même façon, en la glissant vers le bas.
-   2. Bouton « me localiser » (flèche) : centre la carte sur la position et la suit ; toucher à nouveau = recentrer,
+   2. Bouton « me localiser » (flèche) : lancé tout seul à l'ouverture ; centre la carte sur la position et la suit ; toucher à nouveau = recentrer,
       ou arrêter si la carte est déjà centrée. */
 (() => {
 const $ = id => document.getElementById(id);
@@ -154,6 +154,8 @@ btn.onclick = () => {
   map = window.carteBEGA.map;
   map.on('move', placer); map.on('resize', placer);
   mode();
+  // 13/12 : à l'ouverture, la carte se pose d'elle-même là où est l'appareil (chez un client, sur un terrain)
+  if ('geolocation' in navigator) setTimeout(() => { if (suivi == null) btn.onclick(); }, 400);
 })();
 mode();
 })();

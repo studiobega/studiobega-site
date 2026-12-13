@@ -232,7 +232,10 @@ body.replie #panneau{display:none}
   .poignee2{display:grid;place-items:center;height:12px;margin:-10px 0 2px}
   .sheet{transition:transform .25s ease}
 }
+/* 13/12 : dans l'app, pas d'écran d'ouverture — la carte s'affiche directement quand le code est déjà connu */
+.direct #loading{display:none!important}.direct #app[hidden]{display:block!important}
 </style>
+<script>try{if(localStorage.getItem("bega-relief-code"))document.documentElement.classList.add("direct")}catch(e){}</script>
 </head>
 <body>
 <div id="carte"></div>
@@ -314,7 +317,7 @@ body.replie #panneau{display:none}
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
 <script src="app.js?v=20261211a" type="module"></script>
-<script src="trames.js?v=1" defer></script>
-<script src="tiroir.js?v=1" defer></script>
+<script src="trames.js?v=2" defer></script>
+<script src="tiroir.js?v=2" defer></script>
 </body>
 </html>
