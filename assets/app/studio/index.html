@@ -989,12 +989,12 @@ const PAGES=[
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
  {id:"gabarits",titre:"Gabarits",sous:"Sommaire",g:"grille",groupe:"L'administratif",ext:1,src:"documents"},
  {id:"docoffres",titre:"Offres & contrats",g:"offre",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
- {id:"docpaysage",titre:"Études paysagères",g:"carte",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"docarchi",titre:"Études architecturales",g:"projet",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
- {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
- {id:"surmesure",titre:"Sur mesure",g:"metre",groupe:"L'administratif",ext:1,cache:1,parent:"gabarits"},
- {id:"docsuivi",titre:"Suivi",g:"check",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
- {id:"atelier",titre:"Atelier esquisse",g:"projet",groupe:"L'administratif",ext:1,cache:1,parent:"gabarits"},
+ {id:"docpaysage",titre:"Études paysagères",g:"carte",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
+ {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"L'administratif",ext:1,src:"documents",cache:1},
+ {id:"surmesure",titre:"Sur mesure",g:"metre",groupe:"L'administratif",ext:1,cache:1},
+ {id:"docsuivi",titre:"Suivi",g:"check",groupe:"L'administratif",ext:1,src:"documents",cache:1},
+ {id:"atelier",titre:"Atelier esquisse",g:"projet",groupe:"L'administratif",ext:1,cache:1},
  {id:"identite",titre:"Identité",g:"star",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"carte",titre:"Carte",g:"carte",groupe:"Outils",ext:1,plein:1}
 ];
@@ -1059,7 +1059,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-13i";
+const VERSION="2026-12-13j";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1072,7 +1072,7 @@ const VERSION="2026-12-13i";
    Classes CSS : .ph .sub .card .grid(--min) .kpis .kpi .seg .sec .meta .row .chip .pill(.y .r .g .m) .btn(.y) .empty .task .vg
    ====================================================================================== */
 const COUL={facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"}; // mêmes couleurs dans tous les graphiques
-const BEGA=window.BEGA={COUL,page:(id,def)=>{DEF[id]=def},lire,panel,closePanel,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,ia,envoyerMail,web,go,recharger,G,GR,BASE};
+const BEGA=window.BEGA={COUL,page:(id,def)=>{DEF[id]=def},def:id=>DEF[id],charge:id=>chargerScript(id),lire,panel,closePanel,ecrire,creer,supprimer,annuler,grouper,sheet,closeSheet,toast,vig,vigCouleur,esc,sel,dd,iso,fDay,fShort,days,eur,cap,M,Ms,J,T,claude,ia,envoyerMail,web,go,recharger,G,GR,BASE};
 
 /* ======================================================================================
    PAGES DU CŒUR (v2, 4 déc. 2026) — règle : titre, au plus 3-4 chiffres, l'essentiel, un peu de secondaire. Rien d'autre.
