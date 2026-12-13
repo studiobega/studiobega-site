@@ -713,6 +713,15 @@ aside .undo{display:none!important}
 #subnav button{flex:none;border:1px solid rgba(21,22,19,.1);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:550;color:var(--mut);transition:all .2s var(--ease)}
 #subnav button[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
 @media (max-width:820px){#subnav:not([hidden]){margin:0 -16px 16px;padding:2px 16px 4px}}
+
+/* ===== 13/12/2026 · une seule grammaire pour toute l'app =====
+   Boutons : gris clair au repos ; choisi = pastille blanche (comme les segments) ; jaune = la seule action principale de la page.
+   Tuiles : un seul modèle — fond blanc, coins identiques, filet fin, pas d'ombre. */
+.chip[aria-pressed=true]{background:#fff!important;color:var(--ink)!important;box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)!important}
+.chip.go,.btn.y,.btn.go{background:var(--y)!important;color:#1D1D1F!important;box-shadow:none!important}
+.chip,.btn{font-size:14px!important;font-weight:500!important;border-radius:999px!important}
+.card,.gb-off,.gb-tile,.publications-t,.org-t,.ac,.pf-wcard,.dl-blk,.ol-g>*{border-radius:var(--r)!important;border:.5px solid var(--sep)!important;box-shadow:none!important;background:#fff}
+.gb-et{border-radius:10px;border-color:var(--sep)}
 </style>
 </head>
 <body>
@@ -1049,7 +1058,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-13f";
+const VERSION="2026-12-13g";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

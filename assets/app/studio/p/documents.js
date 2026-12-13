@@ -124,7 +124,21 @@ B.page("docpaysage",{charger:async el=>{el.innerHTML=GTETE("Études paysagères"
  const box=el.querySelector(".dt-body");box.innerHTML=carte(PAYS[0])+`<p class="gb-grp">Les vrais textes · P127 Marche-en-Famenne, 50 pages</p><div class="card" id="gb-etude"><p class="meta">Lecture…</p></div>`;zoom(box);
  try{const d=await (await fetch("media/docs/etude_P127_textes.json?v=1")).json();box.querySelector("#gb-etude").innerHTML=etudeTextes(d)+`<p class="meta" style="margin-top:10px">Ces textes sont écrits par etude_paysage/etude/build_etude.py ; une nouvelle étude repart de ce script.</p>`}catch(e){box.querySelector("#gb-etude").innerHTML=`<p class="meta">Textes indisponibles.</p>`}}});
 B.page("docarchi",{charger:async el=>{el.innerHTML=tete("Études architecturales","Esquisse, avant-projet, permis d'urbanisme : le document type de chaque étape.");
- seg(el,[["esquisse","Esquisse"],["avp","Avant-projet"],["permis","Permis d'urbanisme"]],"archi",id=>carte(ARCHI[id]))}});
+ seg(el,[["esquisse","Esquisse"],["avp","Avant-projet"],["permis","Permis d'urbanisme"]],"archi",id=>{if(id==="esquisse")setTimeout(()=>esqTextes(el.querySelector("#gb-esq")),0);return carte(ARCHI[id])+(id==="esquisse"?`<p class="gb-grp">Les vrais textes · Airtable › Textes des esquisses</p><div class="card" id="gb-esq"><p class="meta">Lecture…</p></div>`:"")})}});
+/* 13/12 : les vrais textes d'une esquisse, page par page (une ligne Airtable = un bloc du gabarit Affinity) */
+const TES="tbl1AXEF4V2udhbp4",FE={cle:"fldA97Huc8OgNsfb1",proj:"fldxpKjSpwhqxYthX",page:"fldCxzKFQqEryroLf",type:"fldJZ3MhoEsdiLLHe",txt:"fldLr2tzQedZqBCum",ver:"fldoey8lkJmDrkGqa"};
+const CHE=[["Garde",0,2],["1 · Le lieu",3,9],["2 · L'intention",10,16],["3 · Le projet",17,99]];
+async function esqTextes(box,choix){if(!box)return;let R;try{R=await B.lire(TES,{})}catch(e){box.innerHTML=`<p class="meta">Airtable ne répond pas.</p>`;return}
+ let PJ={};try{(await B.lire(TP,{})).forEach(r=>PJ[r.id]=r.fields[FCODE]||"")}catch(_){}
+ const nomP=r=>{const x=r.fields[FE.proj];const y=Array.isArray(x)&&x[0]?(x[0].name||x[0]):"?";return PJ[y]||y},vs=v=>v&&v.name?v.name:(v||"");
+ const par={};R.forEach(r=>{const k=nomP(r)+" · "+vs(r.fields[FE.ver]);(par[k]||(par[k]=[])).push(r)});
+ const cles=Object.keys(par).sort().reverse();if(!cles.length){box.innerHTML=`<p class="meta">Pas encore de textes d'esquisse.</p>`;return}
+ const k=choix&&par[choix]?choix:cles[0],L=par[k].filter(r=>r.fields[FE.txt]).sort((a,b)=>(a.fields[FE.page]||0)-(b.fields[FE.page]||0)||String(a.fields[FE.cle]).localeCompare(String(b.fields[FE.cle])));
+ box.innerHTML=`<div class="seg" role="group" aria-label="Esquisse" style="margin-bottom:10px">${cles.map(c=>`<button data-esq="${E(c)}" aria-pressed="${c===k}">${E(c)}</button>`).join("")}</div>`
+  +CHE.map(([t,a,b],i)=>{const P=L.filter(r=>{const n=r.fields[FE.page]||0;return n>=a&&n<=b});if(!P.length)return"";const pages=[...new Set(P.map(r=>r.fields[FE.page]||0))];
+   return `<details class="gb-chap"${i===1?" open":""}><summary><i>${i||"·"}</i>${E(t)}<small>${pages.length} page${pages.length>1?"s":""}</small></summary><div class="gb-in">${pages.map(n=>`<div class="gb-et"><div class="gb-eh"><b>${n?"Page "+n:"Document"}</b></div>${P.filter(r=>(r.fields[FE.page]||0)===n).map(r=>{const ty=vs(r.fields[FE.type]);return `<div class="gb-f"${/titre/.test(ty)?' style="color:var(--ink);font-weight:600"':' style="color:var(--ink)"'}><span class="meta" style="font-size:11px;margin-right:6px">${E(ty)}</span>${E(r.fields[FE.txt])}</div>`}).join("")}</div>`).join("")}</div></details>`}).join("")
+  +`<p class="meta" style="margin-top:8px">Les textes sont écrits avec Claude après l'entretien (skill esquisse) puis versés dans le gabarit Affinity.</p>`;
+ box.querySelectorAll("[data-esq]").forEach(b=>b.onclick=()=>esqTextes(box,b.dataset.esq))}
 B.page("chiffrer",{charger:async el=>{el.innerHTML=tete("Chiffrer une mission","Heures par étape et par personne → coût → prix de chaque étape. Remplace le tableur Excel.");
  const rows=await B.lire(TP,{},{frais:1}),projets=rows.filter(r=>!r.fields[FARCH]&&r.fields[FCODE]).map(r=>({id:r.id,code:r.fields[FCODE],nom:String(r.fields[FNOM]||"").split("\n")[0].slice(0,60),raw:r.fields[FC]||""})).sort((a,b)=>String(b.code).localeCompare(String(a.code)));
  seg(el,Object.entries(PRESETS).map(([k,v])=>[k,v.titre]),"chiffrer",id=>{if(ST8.preset!==id){ST8.preset=id;ST8.et=JSON.parse(JSON.stringify(PRESETS[id].et))}setTimeout(()=>chiffrer(el,projets));return ""})}});
@@ -202,7 +216,6 @@ function memo(D){const rows=Object.keys(META).map(k=>{const m=D.f[k],e=m.etapes|
  return `<div class="card" style="overflow-x:auto"><table class="gb-memo"><tr><th>Modèle</th><th class="gb-hide">Quand</th><th>Étapes</th></tr>${rows}</table></div>`}
 function setP(o,path,v){const ks=path.split(".");let x=o;for(let i=0;i<ks.length-1;i++)x=x[ks[i]];x[ks[ks.length-1]]=v}
 function brancher(el,D){
- el.querySelectorAll("tr[data-go]").forEach(tr=>tr.onclick=()=>{const d=el.querySelector(`.gb-off[data-k="${tr.dataset.go}"]`);d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})});
  el.querySelectorAll(".gb-off").forEach(d=>{const k=d.dataset.k;zoom(d);
   d.querySelector("[data-claude]").onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce gabarit")};
   d.querySelector("[data-edit]").onclick=async ev=>{const b=ev.currentTarget;
@@ -215,20 +228,32 @@ function brancher(el,D){
     B.toast(dm+dc?`${dm+dc} texte(s) enregistré(s) : vaut pour les prochaines offres. L'ancienne version est gardée dans _historique.`:"Rien n'a changé")}
    catch(e){B.toast("Pas enregistré : "+e)}
    d.classList.remove("gb-edit");d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="false");b.disabled=false;b.textContent="Modifier le gabarit";b.classList.remove("go")}})}
-async function pageOffres(el,frais){el.innerHTML=GTETE("Offres & contrats","Le résumé d'abord, puis chaque offre chapitre par chapitre. Ce qui est entre [crochets] se remplit dossier par dossier.")+`<div class="dt-body"><p class="meta">Lecture du kDrive…</p></div></div>`;
+async function pageOffres(el,frais){el.innerHTML=GTETE("Offres & contrats","")+`<div class="dt-body"><p class="meta">Lecture du kDrive…</p></div></div>`;
  const body=el.querySelector(".dt-body");let D;try{D=await gabLire(frais)}catch(e){body.innerHTML=`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`;return}
- const grp=g=>Object.keys(META).filter(k=>META[k].g===g).map(k=>offreHtml(k,D.f[k],Object.assign({tous:D.f.communs.tous},D.f.communs[k]))).join("");
- body.innerHTML=`${REGLE}<p class="gb-grp">Mémo · les offres en une ligne</p>${memo(D)}
- <p class="gb-grp">Maison, bâtiment, privé</p>${grp("prive")}<p class="gb-grp">Commune, territoire</p>${grp("public")}${carte(Object.assign({},PAYS[1],{titre:"Présentation de mission · plan directeur, étude paysagère",quand:"L'offre telle qu'on la présente à la rencontre (sans prix) : elle accompagne l'offre Plan directeur ci-dessus, qui porte les prix par étape."}))}
+ /* 13/12 : une seule offre, une seule structure ; la variante (forfait, au m², pourcentage, régularisation, territoire) ne change que les textes */
+ const VAR=[["forfait","Forfait"],["forfait_m2","Au m²"],["pourcentage","Pourcentage"],["regularisation","Régularisation"],["plan_directeur","Territoire"]];
+ let v="forfait";try{v=localStorage.getItem("bega_gab_var")||v}catch(_){}if(!META[v])v="forfait";
+ body.innerHTML=`${REGLE}<p class="gb-grp">L'offre BEGA · une structure, cinq variantes</p>${memo(D)}
+ <div class="seg gb-var" role="group" aria-label="Variante" style="margin:14px 0 10px">${VAR.map(([k,n])=>`<button data-var="${k}" aria-pressed="${k===v}">${n}</button>`).join("")}</div>
+ <div id="gb-une"></div>
  <p class="gb-grp">Contrats</p>${CONV.map(carte).join("")}<div id="gb-conv"></div>
  <p class="meta" style="margin-top:14px">Lu dans le kDrive le ${new Date(D.at).toLocaleString("fr-BE",{dateStyle:"short",timeStyle:"short"})} · <button class="lien" id="gb-relire" style="border:0;background:none;text-decoration:underline;cursor:pointer;color:inherit">relire</button></p>`;
- zoom(body);brancher(body,D);body.querySelector("#gb-relire").onclick=()=>pageOffres(el,true);
+ const une=body.querySelector("#gb-une");
+ const montrer=k=>{v=k;try{localStorage.setItem("bega_gab_var",k)}catch(_){}
+  body.querySelectorAll("[data-var]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.var===k)));
+  une.innerHTML=offreHtml(k,D.f[k],Object.assign({tous:D.f.communs.tous},D.f.communs[k]))+(k==="plan_directeur"?carte(Object.assign({},PAYS[1],{titre:"La présentation de mission (livrable de la rencontre)",quand:"Pour un territoire, l'offre se présente : les pages de la présentation, avec les prix par étape de l'offre ci-dessus."})):"");
+  const o=une.querySelector(".gb-off");if(o)o.open=true;zoom(une);brancher(une,D)};
+ body.querySelectorAll("[data-var]").forEach(b=>b.onclick=()=>montrer(b.dataset.var));
+ body.querySelectorAll("tr[data-go]").forEach(tr=>tr.onclick=()=>{montrer(tr.dataset.go);une.scrollIntoView({behavior:"smooth",block:"start"})});
+ montrer(v);
+ body.querySelector("#gb-relire").onclick=()=>pageOffres(el,true);
+
  const CV="convention/modele_neutre.json",cb=body.querySelector("#gb-conv"),dj={};const gC=[["Parties et objet",["objet_court","mo","objet_mission","adresse_bien","cadastre"]],["La mission",["mission_portee","categorie","mission_intro","mission","hors_mission","piece_etudes","remplace_offre"]],["Budget",["budget_htva","budget_detail","taux_eg"]],["Honoraires et phases",["echelonnement","phases","total_phases","note_phases"]],["Dispositions",["clause_cdms","dispositions"]]];
  const nC="Les textes propres à chaque convention (le modèle neutre, copié pour chaque dossier). Les articles fixes du contrat sont dans modele_convention.docx.";
  cb.innerHTML=ficheJ(CV,"Convention · les textes du modèle","Ce que Claude remplit pour chaque dossier, avec les textes par défaut.","ok",null,gC,CV,nC,1);
  try{dj[CV]=await lireJ(CV,frais);cb.innerHTML=ficheJ(CV,"Convention · les textes du modèle","Ce que Claude remplit pour chaque dossier, avec les textes par défaut.","ok",dj[CV],gC,CV,nC,1);brancherJ(cb,dj)}catch(e){cb.querySelector(".gb-body").insertAdjacentHTML("afterbegin",`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`)}}
 /* Sommaire : toute la machine, par famille, avec l'état de chaque gabarit */
-const FAM=[["Offres & contrats","docoffres",[["Offre · Forfait","ok"],["Offre · Forfait au m²","ok"],["Offre · Pourcentage","ok"],["Offre · Régularisation","ok"],["Offre · Plan directeur","ok"],["Présentation de mission","ok"],["Convention architecte · MO","ok"],["Avenant","ok"]]],
+const FAM=[["Offres & contrats","docoffres",[["Offre · une structure, 5 variantes","ok"],["Territoire : présentation + prix","brancher"],["Convention architecte · MO","ok"],["Avenant","ok"]]],
  ["Études paysagères","docpaysage",[["Plan de paysage","ok"]]],
  ["Études architecturales","docarchi",[["Esquisse","brancher"],["Avant-projet","brancher"],["Permis d'urbanisme","construire"]]],
  ["Suivi","docsuivi",[["Fiche projet","ok"],["Fiche terrain (scan parcelle)","ok"],["Rapport de chantier","ok"],["Compte rendu de réunion","construire"]]],
