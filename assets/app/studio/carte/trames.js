@@ -69,8 +69,9 @@ function appliquer() {
 }
 
 function manque() {
+  if (map && PL && !map.getLayer('et-fond')) return true;
   const p = projet(); if (!p || !map) return false; const c = conf(p);
-  if (etude(c) && TRAMES.some(t => c.trames[t.id]?.on) && !map.getLayer('et-fond')) return true;
+  if ((PL || (etude(c) && TRAMES.some(t => c.trames[t.id]?.on))) && !map.getLayer('et-fond')) return true;
   return TOUTES.some(t => c.trames[t.id]?.on && t.src.some(([k]) => (c.trames[t.id].src?.[k] ?? true) && !(etude(c) && ET[t.id + '.' + k]) && !map.getLayer(lid(t.id, k))));
 }
 
@@ -154,16 +155,29 @@ const VIS = { // calque → quand le montrer
   'et-t-nuit': c => !!c.trames.nuit?.on, 'et-t-nuit-halo': c => !!c.trames.nuit?.on, 'et-t-eclair': c => actif(c, 'nuit', 'eclair'),
 };
 const BASE = ['et-fond', 'et-bois', 'et-eau', 'et-bati', 'et-riv', 'et-routes'];
+/* Le fond « Planche » s'ajoute aux autres fonds (onglet Fond) — on ne retire rien (13/12) :
+   choisi, il pose le fond blanc des planches ; sur les autres fonds, les trames gardent leurs couleurs de planche. */
+let PL = false; try { PL = localStorage.getItem('bega-carto-planche') === '1'; } catch (_) {}
+function fondPlanche(v) { PL = v; try { localStorage.setItem('bega-carto-planche', v ? '1' : ''); } catch (_) {} marquerFond(); appliquer(); }
+function marquerFond() {
+  const box = $('fonds'); if (!box) return;
+  let b = box.querySelector('[data-f="planche"]');
+  if (!b) { b = el('button'); b.dataset.f = 'planche'; b.innerHTML = '<i></i><span>Planche</span>';
+    b.firstChild.style.background = 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)'; b.onclick = e => { e.stopPropagation(); fondPlanche(true); }; box.append(b); }
+  b.setAttribute('aria-pressed', String(PL));
+  if (PL) for (const x of box.children) if (x !== b) x.setAttribute('aria-pressed', 'false');
+}
 function planche(c) {
-  const on = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on));
-  if (!on) { for (const id of [...BASE, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
+  const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on));
+  if (!PL && !tr) { for (const id of [...BASE, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
   couchesPlanche();
+  c = c || { trames: {} };
   const nuit = !!c.trames.nuit?.on, P = (id, k, v) => map.getLayer(id) && map.setPaintProperty(id, k, v);
-  for (const id of BASE) map.setLayoutProperty(id, 'visibility', 'visible');
+  for (const id of BASE) map.setLayoutProperty(id, 'visibility', PL ? 'visible' : 'none');
   P('et-fond', 'background-color', nuit ? '#121310' : '#ffffff'); P('et-bois', 'fill-color', nuit ? '#181E1A' : '#EAECE6');
   P('et-eau', 'fill-color', nuit ? '#1E2A30' : '#CDDCE2'); P('et-bati', 'fill-color', nuit ? '#1D1E1B' : '#DEDED8');
   P('et-riv', 'line-color', nuit ? '#2C3A42' : '#A9C2C7'); P('et-routes', 'line-color', nuit ? '#3A3C36' : (c.trames.mobilite?.on ? '#E3E3DF' : '#B9BAB3'));
-  for (const [id, f] of Object.entries(VIS)) map.setLayoutProperty(id, 'visibility', f(c) ? 'visible' : 'none');
+  for (const [id, f] of Object.entries(VIS)) map.setLayoutProperty(id, 'visibility', etude(c) && f(c) ? 'visible' : 'none');
   for (const t of TOUTES) for (const [k] of t.src) if (map.getLayer(lid(t.id, k))) map.moveLayer(lid(t.id, k), avant()); // les images SPW restantes (plan de secteur) au-dessus de la planche
   chargerSPW(c);
 }
@@ -395,6 +409,9 @@ function imprimer(d) {
   let dernier = null;
   new MutationObserver(() => { const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; pose = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (onglet === 'imprimer') dessinerImpr(); } })
     .observe($('ouvert'), { childList: true });
+  const fb = $('fonds');
+  if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && b.dataset.f !== 'planche' && PL) { PL = false; try { localStorage.setItem('bega-carto-planche', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); }, 50); } }, true);
+    new MutationObserver(() => { if (!fb.querySelector('[data-f="planche"]')) marquerFond(); }).observe(fb, { childList: true }); marquerFond(); }
   appliquer();
   let o = 'projet'; try { o = localStorage.getItem('bega-carte-onglet') || 'projet'; } catch (_) {}
   montrer(o);
