@@ -107,7 +107,7 @@ function render(){if(!S||!EL)return;if(PAGE==="taches")return renderTaches();UI.
  <div class="dl-bar qbar tris">
   <div class="seg" role="group" aria-label="Vue">${[["projet","Descriptif"],["planning","Échéancier"],["flux","Flux"]].map(([k,l])=>`<button data-act="vue" data-v="${k}" aria-pressed="${k==="projet"}">${l}</button>`).join("")}</div>
   <div class="seg" role="group" aria-label="Affichage">${[["c","Condensé"],["d","Détaillé"]].map(([k,l])=>`<button data-act="mode" data-v="${k}" aria-pressed="${UI.mode===k}">${l}</button>`).join("")}</div>
-  <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
+  <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["b","Benjamin"],["h","Héloïse"]].concat(UI.vue==="personne"&&nobody?[["n","Sans personne"]]:[]).map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div>
  </div></div>`;
  h+=UI.vue==="personne"?byPerson(mine):byProject(all);
  // « Fait récemment » et « Terminés et archivés » ne s'affichent plus (9 déc. 2026)
@@ -129,7 +129,7 @@ function renderTaches(){
  const groups=ADMIN_BLOCS.map(b=>[b,hors.filter(t=>t.bloc===b)]);const div=hors.filter(t=>!ADMIN_BLOCS.includes(t.bloc));groups.push(["Divers",div]);
  const ouv=hors.filter(t=>!t.fait),ret=ouv.filter(t=>t.pour&&t.pour<T).length,ID=S.idees;
  let h=`<div class="ph qph"><h1>Tâches</h1><div class="dl-bar qbar tris">
-  <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["h","Héloïse"],["b","Benjamin"]].map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div></div></div>`;
+  <div class="seg dl-who-seg" role="group" aria-label="Qui">${[["a","Tous"],["b","Benjamin"],["h","Héloïse"]].map(([k,l])=>`<button data-act="qui" data-v="${k}" aria-pressed="${UI.qui===k}">${k==="h"||k==="b"?`<i class="dl-dot" style="background:${k==="h"?CH:CB}"></i>`:""}${l}</button>`).join("")}</div></div></div>`;
  h+=`<div class="tk-k"><div><b>${ouv.length}</b><span>à faire</span></div><div${ret?' class="late"':""}><b>${ret}</b><span>en retard</span></div><div><b>${ID?ID.length:"–"}</b><span>idées à ranger</span></div></div>`;
  h+=`<div class="tk-map"><div class="tk-col"><div class="tk-ch"><h2>À faire</h2><small>hors dossier</small></div>`+
   groups.filter(([n,l])=>l.length||n!=="Divers").map(([n,l])=>`<section class="card dl-tk"><div class="dl-tkh"><b>${esc(n)}</b><span>${pl(l.filter(t=>!t.fait).length,"tâche")}</span></div>${listHTML(l,{key:"a:"+n,bloc:n==="Divers"?"":n,name:"administratif, "+n})}</section>`).join("")+`</div>`;

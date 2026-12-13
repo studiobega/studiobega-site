@@ -150,6 +150,7 @@ async function gabEcrire(cle,ancien,neuf){const st=new Date().toISOString().slic
  const r=await (await kd({op:"ecrire",chemin:enc(FICH[cle]),data:b64(JSON.stringify(neuf,null,1))})).json();if(!(r.ok>=200&&r.ok<300))throw"écriture refusée ("+r.ok+")"}
 const REGLE=`<div class="gb-regle"><b>Règle</b> Un gabarit modifié ne vaut que pour les prochains documents. Un document déjà généré (offre, contrat, PDF) ne se remet jamais à jour.</div>`;
 const gcss=`<style>
+.dt-wrap>.ph .sub{display:none} /* 13/12 : comme les autres pages, un titre seul en tête */
 .gb-regle{border:1px solid var(--line);border-left:3px solid var(--y);background:#fff;border-radius:10px;padding:10px 14px;font-size:13.5px;margin:0 0 16px}.gb-regle b{font-weight:600;margin-right:8px;text-transform:uppercase;font-size:11.5px;letter-spacing:.08em}
 .gb-memo{width:100%;border-collapse:collapse;font-size:13.5px}.gb-memo th{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--mut);font-weight:600;text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
 .gb-memo td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}.gb-memo tr{cursor:pointer}.gb-memo tr:hover td{background:var(--soft)}.gb-memo td b{font-weight:600}
