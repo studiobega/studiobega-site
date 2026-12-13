@@ -994,6 +994,7 @@ const PAGES=[
  {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"surmesure",titre:"Sur mesure",g:"metre",groupe:"L'administratif",ext:1,cache:1,parent:"gabarits"},
  {id:"docsuivi",titre:"Suivi",g:"check",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
+ {id:"atelier",titre:"Atelier esquisse",g:"projet",groupe:"L'administratif",ext:1,cache:1,parent:"gabarits"},
  {id:"identite",titre:"Identité",g:"star",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"carte",titre:"Carte",g:"carte",groupe:"Outils",ext:1,plein:1}
 ];
@@ -1058,7 +1059,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-13g";
+const VERSION="2026-12-13h";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
