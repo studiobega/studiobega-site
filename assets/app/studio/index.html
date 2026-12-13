@@ -706,6 +706,18 @@ aside .undo{display:none!important}
 #ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) - 40px);z-index:90;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:0 2px 12px rgba(0,0,0,.08);display:grid;place-items:center;opacity:0;transform:translate(-50%,0);transition:opacity .2s;pointer-events:none}
 #ptr.on{opacity:1}#ptr i{width:15px;height:15px;border:2px solid #DADAD5;border-top-color:var(--ink);border-radius:50%}
 #ptr.pret i{border-top-color:var(--y)}#ptr.tourne{transition:transform .25s,opacity .2s}#ptr.tourne i{animation:s .7s linear infinite;border-top-color:var(--y)}
+
+/* 13/12/2026 — barre du bas en 5 espaces + sous-menu en pastilles */
+#subnav{display:none}
+@media (max-width:820px){
+ #subnav:not([hidden]){display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:2px 16px 4px;scroll-snap-type:x proximity}
+ #subnav::-webkit-scrollbar{display:none}
+ #subnav button{flex:none;border:1px solid rgba(21,22,19,.1);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:550;color:var(--mut);scroll-snap-align:start;transition:all .2s var(--ease)}
+ #subnav button[aria-current=page]{background:var(--ink);border-color:var(--ink);color:#fff}
+ nav.tabs{overflow:visible!important;scroll-snap-type:none!important}
+ nav.tabs button{flex:1 1 0!important;font-size:10.5px!important}
+ #tdots{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -718,6 +730,7 @@ aside .undo{display:none!important}
 <main>
  <div class="mtop"><span class="logo">BEGA<i></i></span></div>
  <div id="gate" class="gate"><div><div class="spin" id="spin"></div><div id="gmsg">Chargement…</div></div></div>
+ <nav id="subnav" aria-label="Pages" hidden></nav>
  <div id="pages"></div>
 </main>
 <nav class="tabs" aria-label="Navigation" id="tabs"></nav>
@@ -970,6 +983,7 @@ const PAGES=[
  {id:"activite",titre:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
+ {id:"trier",titre:"À trier",g:"check",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
  {id:"gabarits",titre:"Sommaire",g:"grille",groupe:"Gabarits",ext:1,src:"documents"},
  {id:"docoffres",titre:"Offres & contrats",g:"offre",groupe:"Gabarits",ext:1,src:"documents"},
@@ -983,7 +997,7 @@ const TABS=["aujourdhui","opportunites","agenda","daily","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
 (function(){try{const o=JSON.parse(localStorage.getItem("bega_nav5")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
- const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe==="Documents types"?"Gabarits":x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>{const G2=L.map(x=>x.groupe),j=p.id==="gabarits"?G2.indexOf(p.groupe):G2.lastIndexOf(p.groupe);L.splice(j<0?L.length:(p.id==="gabarits"?j:j+1),0,p)});PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
+ const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=x.groupe==="Documents types"?"Gabarits":x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>{const G2=L.map(x=>x.groupe),jt=p.id==="trier"?L.findIndex(x=>x.id==="taches"):-1,j=jt>=0?jt:p.id==="gabarits"?G2.indexOf(p.groupe):G2.lastIndexOf(p.groupe);L.splice(j<0?L.length:(p.id==="gabarits"?j:j+1),0,p)});PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
 function navGarder(){try{localStorage.setItem("bega_nav5",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
 function navGlisser(){let dragId=null;const L=$("navlist");
  L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
@@ -994,11 +1008,23 @@ function navGlisser(){let dragId=null;const L=$("navlist");
    const kid=PAGES.find(x=>x.parent===p.id);if(kid){PAGES.splice(PAGES.indexOf(kid),1);kid.groupe=p.groupe;PAGES.splice(PAGES.indexOf(p)+1,0,kid)}
    dragId=null;navGarder();nav();go(courante)}});
 }
+const ESP={"":{t:"Accueil",g:"cafe"},"Le studio":{t:"Studio",g:"projet"},"L'administratif":{t:"Admin",g:"euro"},"Gabarits":{t:"Gabarits",g:"grille"},"Outils":{t:"Carte",g:"carte"}};
+const ESPACES=()=>[...new Set(PAGES.filter(p=>!p.cache).map(p=>p.groupe))];
+// sous-menu (téléphone / tablette) : les pages de l'espace courant, en pastilles en haut de l'écran
+function sousNav(p){const s=$("subnav");if(!s)return;const g=(PAGES.find(x=>x.id===(p.parent||p.id))||p).groupe,L=PAGES.filter(x=>!x.cache&&x.groupe===g);
+ try{localStorage.setItem("bega_esp_"+g,p.parent||p.id)}catch(_){}
+ $("tabs").querySelectorAll("[data-grp]").forEach(b=>b.setAttribute("aria-current",b.dataset.grp===g?"page":"false"));
+ if(L.length<2||p.plein){s.hidden=true;s.innerHTML="";return}s.hidden=false;
+ s.innerHTML=L.map(x=>`<button data-sp="${x.id}" aria-current="${x.id===(p.parent||p.id)?"page":"false"}">${esc(x.titre)}</button>`).join("");
+ s.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>go(b.dataset.sp));const c=s.querySelector('[aria-current="page"]');if(c)s.scrollLeft=Math.max(0,c.offsetLeft-16)}
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
  const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Activité",tresorerie:"Trésorerie",contacts:"Contacts",carte:"Carte"};
- $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
+ // barre du bas (téléphone, 13/12/2026) : un bouton par espace, jamais plus de 5 ; les pages d'un espace sont en haut de l'écran
+ $("tabs").innerHTML=ESPACES().map(g=>`<button data-grp="${esc(g)}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[(ESP[g]||{}).g||"grille"]}</svg></span>${esc((ESP[g]||{}).t||g)}</button>`).join("");
+ $("tabs").querySelectorAll("[data-grp]").forEach(b=>b.onclick=()=>{const g=b.dataset.grp,L=PAGES.filter(p=>!p.cache&&p.groupe===g);let d="";try{d=localStorage.getItem("bega_esp_"+g)||""}catch(_){}
+  const cur=PAGES.find(x=>x.id===courante)||{};if((cur.groupe===g)&&L[0]&&courante!==L[0].id&&!cur.parent){go(L[0].id);return}go(L.some(p=>p.id===d)?d:(L[0]||{}).id)});
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
 const PAR=5;
@@ -1018,7 +1044,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;cafeMap(id==="aujourdhui");document.body.classList.toggle("pg-outil",!!p.plein);
  PAGES.forEach(x=>{const s=$("p-"+x.id);if(s)s.hidden=x.id!==id});
  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-current",b.dataset.p===(p.parent||id)?"page":"false"));
- tabsPage(p.parent||id);
+ tabsPage(p.parent||id);sousNav(p);
  try{localStorage.setItem("bega_studio_p",id)}catch(_){}
  closeSheet();closePanel();if(!$("ia-pop").dataset.busy)popFermer();window.scrollTo(0,0);const el=sect(id);
  if(el.dataset.ok){if(Date.now()-(VU[id]||0)>9e4)recharger();return}
@@ -1026,7 +1052,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-12b";
+const VERSION="2026-12-13a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
