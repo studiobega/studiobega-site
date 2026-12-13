@@ -120,15 +120,20 @@ function chiffrer(el,projets){const R=calc(),tot=R.reduce((a,r)=>({h:a.h+r.hb+r.
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="chiffrage_mission.csv";a.click()};}
 /* ---------- les pages ---------- */
 const tete=(t,s)=>`${css}<div class="dt-wrap"><div class="ph"><div><h1>${t}</h1><p class="sub">${s}</p></div></div><div class="seg"></div><div class="dt-body" style="margin-top:16px"></div></div>`;
-B.page("docpaysage",{charger:async el=>{el.innerHTML=GTETE("Études paysagères","Plan de paysage, de lieu en lieu : le résumé, puis la vraie étude page par page (exemple P127 Marche). La présentation de mission est passée dans Offres.")+`<div class="dt-body"></div></div>`;
- const box=el.querySelector(".dt-body");box.innerHTML=carte(PAYS[0])+`<p class="gb-grp">Les vrais textes · P127 Marche-en-Famenne, 50 pages</p><div class="card" id="gb-etude"><p class="meta">Lecture…</p></div>`;zoom(box);
- try{const d=await (await fetch("media/docs/etude_P127_textes.json?v=1")).json();box.querySelector("#gb-etude").innerHTML=etudeTextes(d)+`<p class="meta" style="margin-top:10px">Ces textes sont écrits par etude_paysage/etude/build_etude.py ; une nouvelle étude repart de ce script.</p>`}catch(e){box.querySelector("#gb-etude").innerHTML=`<p class="meta">Textes indisponibles.</p>`}}});
+B.page("docpaysage",{charger:async el=>{el.innerHTML=tete("Études paysagères","Plan de paysage, de lieu en lieu : l'offre (la présentation avec les prix), puis l'étude.");
+ el.querySelector(".dt-wrap .ph").insertAdjacentHTML("afterend",`${gcss}${ECSS}`);
+ seg(el,[["offre","Offre"],["etude","Étude"]],"pays",id=>{
+  if(id==="offre"){setTimeout(()=>pageOffres3(el.querySelector("#pu-off"),false,"paysage"),0);return `<div id="pu-off" class="emb"></div>`}
+  setTimeout(async()=>{const box=el.querySelector("#gb-etude");try{const d=await (await fetch("media/docs/etude_P127_textes.json?v=1")).json();box.innerHTML=etudeTextes(d)+`<p class="meta" style="margin-top:10px">Ces textes sont écrits par etude_paysage/etude/build_etude.py ; une nouvelle étude repart de ce script.</p>`}catch(e){box.innerHTML=`<p class="meta">Textes indisponibles.</p>`}},0);
+  return carte(PAYS[0])+`<p class="gb-grp">Les vrais textes · P127 Marche-en-Famenne, 50 pages</p><div class="card" id="gb-etude"><p class="meta">Lecture…</p></div>`})}});
 const ECSS=`<style>.emb h1{display:none}.emb .ph .sub{display:none}.emb>.dt-wrap,.emb .at-wrap{max-width:none}.emb{margin-top:6px}</style>`;
 async function emb(id,box){box.innerHTML=`<p class="meta">Chargement…</p>`;try{await B.charge(id);const d=B.def(id);if(d)await d.charger(box)}catch(e){box.innerHTML=`<p class="meta">Impossible d'ouvrir (${E(String(e))}).</p>`}}
 B.page("docarchi",{charger:async el=>{el.innerHTML=tete("Études architecturales","Esquisse, avant-projet, permis d'urbanisme, suivi : le projet du début à la fin.");
  el.querySelector(".dt-wrap .ph").insertAdjacentHTML("afterend",`${gcss}${dcss}${ECSS}<div id="gb-pjb"></div>`);
  projetBarre(el.querySelector("#gb-pjb"),X=>{ESQP=X?X.code:"";const b=el.querySelector("#gb-esq");if(b)esqTextes(b)});
- seg(el,[["esquisse","Esquisse"],["avp","Avant-projet"],["permis","Permis d'urbanisme"],["suivi","Suivi"]],"archi",id=>{
+ seg(el,[["offre","Offre & contrat"],["esquisse","Esquisse"],["avp","Avant-projet"],["permis","Permis d'urbanisme"],["suivi","Suivi"]],"archi",id=>{
+  {const pb=el.querySelector(":scope #gb-pjb");if(pb)pb.style.display=id==="offre"?"none":""}
+  if(id==="offre"){setTimeout(()=>pageOffres3(el.querySelector("#ar-off"),false,"archi"),0);return `<div id="ar-off" class="emb"></div>`}
   if(id==="esquisse"){let v="gab";try{v=localStorage.getItem("bega_esq_vue")||v}catch(_){}
    setTimeout(()=>{const box=el.querySelector("#esq-in");const show=k=>{v=k;try{localStorage.setItem("bega_esq_vue",k)}catch(_){}el.querySelectorAll("[data-ev]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.ev===k)));
      if(k==="atelier"){box.className="emb";emb("atelier",box)}else{box.className="";box.innerHTML=`<div id="gb-eg"><p class="meta">Lecture du gabarit…</p></div><p class="gb-grp">Les vrais textes · Airtable › Textes des esquisses</p><div class="card" id="gb-esq"><p class="meta">Lecture…</p></div>`;esqGab(el.querySelector("#gb-eg"));esqTextes(el.querySelector("#gb-esq"))}};
@@ -303,7 +308,7 @@ async function histoHtml(box){box.innerHTML=`<p class="meta">Lecture…</p>`;let
 async function pageOffres(el,frais){el.innerHTML=GTETE("Offres & contrats","")+`<div class="dt-body"><p class="meta">Lecture du kDrive…</p></div></div>`;
  const body=el.querySelector(".dt-body");let D;try{D=await gabLire(frais)}catch(e){body.innerHTML=`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`;return}
  const VAR=[["forfait","Forfait"],["forfait_m2","Au m²"],["pourcentage","Pourcentage"],["regularisation","Régularisation"]];
- let fam="archi",v="forfait",X=null;try{fam=localStorage.getItem("bega_gab_fam")||fam;v=localStorage.getItem("bega_gab_var")||v}catch(_){}if(!VAR.some(x=>x[0]===v))v="forfait";
+ let fam="archi",v="forfait",X=null;try{fam=localStorage.getItem("bega_gab_fam")||fam;v=localStorage.getItem("bega_gab_var")||v}catch(_){}if(!VAR.some(x=>x[0]===v))v="forfait";if(mode==="archi"&&doc==="paysage")doc="archi";
  body.innerHTML=`${REGLE}<div id="gb-pjb"></div>
  <div class="seg gb-fam" role="group" aria-label="Famille" style="margin:4px 0 14px">${[["archi","Architecture"],["paysage","Paysage urbain"]].map(([k,n])=>`<button data-fam="${k}" aria-pressed="${k===fam}">${n}</button>`).join("")}</div>
  <div id="gb-f"></div>
@@ -525,15 +530,15 @@ async function sauverDoc(root,k,D,PJ){const m0=D.f[k],c0=D.f.communs,m=JSON.pars
  if(dm)await gabEcrire(k,m0,m);if(dc)await gabEcrire("communs",c0,c);if(dp)await ecrireJ(PREF,PJ,p);
  if(dm)D.f[k]=m;if(dc)D.f.communs=c;try{localStorage.setItem(CK,JSON.stringify(D))}catch(_){}
  return {n:dm+dc+dp,p}}
-async function pageOffres3(el,frais){el.innerHTML=GTETE("Offres & contrats","")+dcss+`<div class="dt-body"><p class="meta">Lecture du kDrive…</p></div></div>`;
+async function pageOffres3(el,frais,mode){el.innerHTML=GTETE("Offres & contrats","")+dcss+`<div class="dt-body"><p class="meta">Lecture du kDrive…</p></div></div>`;
  const body=el.querySelector(".dt-body");let D,PJ={};try{D=await gabLire(frais)}catch(e){body.innerHTML=`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`;return}
  try{PJ=await lireJ(PREF,frais)}catch(_){}
  const VAR=[["forfait","Forfait"],["forfait_m2","Au m²"],["pourcentage","Pourcentage"],["regularisation","Régularisation"]];
  const PRE=[["releve","Relevé et mesurage"],["masterplan","Master plan"],["aucun","Acompte"]];
  const st=(k,d)=>{try{return localStorage.getItem(k)||d}catch(_){return d}},sv=(k,v)=>{try{localStorage.setItem(k,v)}catch(_){}};
- let doc=st("bega_gab_doc","archi"),v=st("bega_gab_var","forfait"),pre=st("bega_gab_pre","masterplan"),X=null,edit=false;if(!VAR.some(x=>x[0]===v))v="forfait";
+ let doc=mode==="paysage"?"paysage":st("bega_gab_doc","archi"),v=st("bega_gab_var","forfait"),pre=st("bega_gab_pre","masterplan"),X=null,edit=false;if(!VAR.some(x=>x[0]===v))v="forfait";if(mode==="archi"&&doc==="paysage")doc="archi";
  const seg=(nm,L,cur)=>`<div class="seg" role="group">${L.map(([k,n])=>`<button data-${nm}="${k}" aria-pressed="${k===cur}">${n}</button>`).join("")}</div>`;
- body.innerHTML=`${ECSS}${REGLE}<div class="dv-top"><div class="dv-grp">${seg("doc",[["archi","Offre architecture"],["paysage","Offre paysage urbain"],["conv","Convention"]],doc)}</div><span style="flex:1"></span><div id="gb-pjb" style="margin:0"></div></div><div id="dv"></div>
+ body.innerHTML=`${ECSS}${REGLE}<div class="dv-top"><div class="dv-grp"${mode==="paysage"?' style="display:none"':""}>${seg("doc",mode==="archi"?[["archi","Offre"],["conv","Convention"]]:[["archi","Offre architecture"],["paysage","Offre paysage urbain"],["conv","Convention"]],doc)}</div><span style="flex:1"></span><div id="gb-pjb" style="margin:0"></div></div><div id="dv"></div>
  <p class="meta" style="margin-top:14px">Lu dans le kDrive le ${new Date(D.at).toLocaleString("fr-BE",{dateStyle:"short",timeStyle:"short"})} · <button id="gb-relire" style="border:0;background:none;text-decoration:underline;cursor:pointer;color:inherit;padding:0">relire</button></p>`;
  const V=body.querySelector("#dv");
  const archi=()=>{const m=D.f[v],c=Object.assign({tous:D.f.communs.tous},D.f.communs[v]);
@@ -565,14 +570,13 @@ async function pageOffres3(el,frais){el.innerHTML=GTETE("Offres & contrats","")+
   try{dj[CV]=await lireJ(CV,frais);cb.innerHTML=ficheJ(CV,"Convention architecte · maître d'ouvrage","Après l'offre signée : le contrat, et deux annexes à signer.","ok",dj[CV],gC,CV,nC,1);brancherJ(cb,dj);const o=cb.querySelector(".gb-off");if(o)o.open=true}catch(e){cb.innerHTML=`<p class="meta">Le kDrive ne répond pas.</p>`}};
  const montrer=()=>{body.querySelectorAll("[data-doc]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.doc===doc)));body.querySelector("#gb-pjb").style.display=doc==="archi"?"":"none";({archi,paysage,conv})[doc]()};
  body.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{doc=b.dataset.doc;sv("bega_gab_doc",doc);montrer()});
- body.querySelector("#gb-relire").onclick=()=>pageOffres3(el,true);
+ body.querySelector("#gb-relire").onclick=()=>pageOffres3(el,true,mode);
  projetBarre(body.querySelector("#gb-pjb"),x=>{X=x;const d=V.querySelector("#dv-desk");if(d&&!edit)poser(d,X)});montrer()}
 /* Sommaire v3 : chaque gabarit montré par sa première page, et c'est tout */
 const SOM=[["Offres et contrats",[["Offre architecture","docoffres","media/docs/off_forfait_1.jpg","4 variantes de prix · relevé, master plan ou acompte · chiffrer","archi"],["Offre paysage urbain","docoffres","media/docs/offpu_1.jpg","la présentation avec les prix dedans","paysage",1],["Convention","docoffres","media/docs/conv_1.jpg","architecte · maître d'ouvrage","conv"]]],
  ["Études architecturales",[["Esquisse","docarchi","","le gabarit page par page · l'atelier pour la préparer",null,0,"esquisse"],["Avant-projet","docarchi","","la présentation, les exports Archicad, l'estimatif détaillé",null,0,"avp"],["Permis d'urbanisme","docarchi","","le dossier type",null,0,"permis"],["Suivi","docarchi","","fiche projet, fiche terrain, rapport de chantier, compte rendu",null,0,"suivi"]]],
  ["Études paysagères et identité",[["Étude paysagère","docpaysage","media/docs/etp_1.jpg","plan de paysage, de lieu en lieu",null,1],["Identité","identite","","logo, couleurs, typo, signatures"]]]];
-B.page("gabarits",{charger:async el=>{el.innerHTML=GTETE("Gabarits","")+dcss+`<div class="dt-body">${REGLE}${SOM.map(([t,L])=>`<p class="gsec">${E(t)}</p><div class="g3">${L.map(([n,go,img,sub,doc,land,tab])=>`<div class="doc" data-go="${go}"${doc?` data-doc="${doc}"`:""}${tab?` data-tab="${tab}"`:""}><div class="th${land?" l":""}">${img?`<img src="${img}" alt="">`:`<span class="vide"><b></b><i class="y"></i><i></i><i></i><i style="width:70%"></i><i></i></span>`}</div><h3>${E(n)}</h3><p>${E(sub)}</p></div>`).join("")}</div>`).join("")}</div></div>`;
- el.querySelectorAll(".doc[data-go]").forEach(t=>t.onclick=()=>{try{if(t.dataset.doc)localStorage.setItem("bega_gab_doc",t.dataset.doc);if(t.dataset.tab)localStorage.setItem("bega_dt_archi",t.dataset.tab)}catch(_){}B.go(t.dataset.go)})}});
+B.page("gabarits",{charger:async el=>{const d=B.def("docarchi");if(d)return d.charger(el)}});
 
 B.page("docoffres",{charger:async el=>pageOffres3(el,false)});
 
