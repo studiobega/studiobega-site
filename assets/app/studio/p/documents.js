@@ -120,8 +120,9 @@ function chiffrer(el,projets){const R=calc(),tot=R.reduce((a,r)=>({h:a.h+r.hb+r.
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="chiffrage_mission.csv";a.click()};}
 /* ---------- les pages ---------- */
 const tete=(t,s)=>`${css}<div class="dt-wrap"><div class="ph"><div><h1>${t}</h1><p class="sub">${s}</p></div></div><div class="seg"></div><div class="dt-body" style="margin-top:16px"></div></div>`;
-B.page("docpaysage",{charger:async el=>{el.innerHTML=tete("Études paysagères","Plan de paysage, de lieu en lieu : la colonne vertébrale, un exemple, la matière à apporter.");
- seg(el,[["etude","L'étude"],["pres","La présentation"]],"paysage",id=>carte(PAYS[id==="etude"?0:1]))}});
+B.page("docpaysage",{charger:async el=>{el.innerHTML=GTETE("Études paysagères","Plan de paysage, de lieu en lieu : le résumé, puis la vraie étude page par page (exemple P127 Marche). La présentation de mission est passée dans Offres.")+`<div class="dt-body"></div></div>`;
+ const box=el.querySelector(".dt-body");box.innerHTML=carte(PAYS[0])+`<p class="gb-grp">Les vrais textes · P127 Marche-en-Famenne, 50 pages</p><div class="card" id="gb-etude"><p class="meta">Lecture…</p></div>`;zoom(box);
+ try{const d=await (await fetch("media/docs/etude_P127_textes.json?v=1")).json();box.querySelector("#gb-etude").innerHTML=etudeTextes(d)+`<p class="meta" style="margin-top:10px">Ces textes sont écrits par etude_paysage/etude/build_etude.py ; une nouvelle étude repart de ce script.</p>`}catch(e){box.querySelector("#gb-etude").innerHTML=`<p class="meta">Textes indisponibles.</p>`}}});
 B.page("docarchi",{charger:async el=>{el.innerHTML=tete("Études architecturales","Esquisse, avant-projet, permis d'urbanisme : le document type de chaque étape.");
  seg(el,[["esquisse","Esquisse"],["avp","Avant-projet"],["permis","Permis d'urbanisme"]],"archi",id=>carte(ARCHI[id]))}});
 B.page("chiffrer",{charger:async el=>{el.innerHTML=tete("Chiffrer une mission","Heures par étape et par personne → coût → prix de chaque étape. Remplace le tableur Excel.");
@@ -217,15 +218,19 @@ async function pageOffres(el,frais){el.innerHTML=GTETE("Offres & contrats","Le r
  const body=el.querySelector(".dt-body");let D;try{D=await gabLire(frais)}catch(e){body.innerHTML=`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`;return}
  const grp=g=>Object.keys(META).filter(k=>META[k].g===g).map(k=>offreHtml(k,D.f[k],Object.assign({tous:D.f.communs.tous},D.f.communs[k]))).join("");
  body.innerHTML=`${REGLE}<p class="gb-grp">Mémo · les offres en une ligne</p>${memo(D)}
- <p class="gb-grp">Maison, bâtiment, privé</p>${grp("prive")}<p class="gb-grp">Commune, territoire</p>${grp("public")}
- <p class="gb-grp">Contrats</p>${CONV.map(carte).join("")}
+ <p class="gb-grp">Maison, bâtiment, privé</p>${grp("prive")}<p class="gb-grp">Commune, territoire</p>${grp("public")}${carte(Object.assign({},PAYS[1],{titre:"Présentation de mission · plan directeur, étude paysagère",quand:"L'offre telle qu'on la présente à la rencontre (sans prix) : elle accompagne l'offre Plan directeur ci-dessus, qui porte les prix par étape."}))}
+ <p class="gb-grp">Contrats</p>${CONV.map(carte).join("")}<div id="gb-conv"></div>
  <p class="meta" style="margin-top:14px">Lu dans le kDrive le ${new Date(D.at).toLocaleString("fr-BE",{dateStyle:"short",timeStyle:"short"})} · <button class="lien" id="gb-relire" style="border:0;background:none;text-decoration:underline;cursor:pointer;color:inherit">relire</button></p>`;
- zoom(body);brancher(body,D);body.querySelector("#gb-relire").onclick=()=>pageOffres(el,true)}
+ zoom(body);brancher(body,D);body.querySelector("#gb-relire").onclick=()=>pageOffres(el,true);
+ const CV="convention/modele_neutre.json",cb=body.querySelector("#gb-conv"),dj={};const gC=[["Parties et objet",["objet_court","mo","objet_mission","adresse_bien","cadastre"]],["La mission",["mission_portee","categorie","mission_intro","mission","hors_mission","piece_etudes","remplace_offre"]],["Budget",["budget_htva","budget_detail","taux_eg"]],["Honoraires et phases",["echelonnement","phases","total_phases","note_phases"]],["Dispositions",["clause_cdms","dispositions"]]];
+ const nC="Les textes propres à chaque convention (le modèle neutre, copié pour chaque dossier). Les articles fixes du contrat sont dans modele_convention.docx.";
+ cb.innerHTML=ficheJ(CV,"Convention · les textes du modèle","Ce que Claude remplit pour chaque dossier, avec les textes par défaut.","ok",null,gC,CV,nC,1);
+ try{dj[CV]=await lireJ(CV,frais);cb.innerHTML=ficheJ(CV,"Convention · les textes du modèle","Ce que Claude remplit pour chaque dossier, avec les textes par défaut.","ok",dj[CV],gC,CV,nC,1);brancherJ(cb,dj)}catch(e){cb.querySelector(".gb-body").insertAdjacentHTML("afterbegin",`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`)}}
 /* Sommaire : toute la machine, par famille, avec l'état de chaque gabarit */
-const FAM=[["Offres & contrats","docoffres",[["Offre · Forfait","ok"],["Offre · Forfait au m²","ok"],["Offre · Pourcentage","ok"],["Offre · Régularisation","ok"],["Offre · Plan directeur","ok"],["Convention architecte · MO","ok"],["Avenant","ok"]]],
- ["Études paysagères","docpaysage",[["Plan de paysage","ok"],["Présentation de mission","ok"]]],
+const FAM=[["Offres & contrats","docoffres",[["Offre · Forfait","ok"],["Offre · Forfait au m²","ok"],["Offre · Pourcentage","ok"],["Offre · Régularisation","ok"],["Offre · Plan directeur","ok"],["Présentation de mission","ok"],["Convention architecte · MO","ok"],["Avenant","ok"]]],
+ ["Études paysagères","docpaysage",[["Plan de paysage","ok"]]],
  ["Études architecturales","docarchi",[["Esquisse","brancher"],["Avant-projet","brancher"],["Permis d'urbanisme","construire"]]],
- ["Suivi","",[["Fiche projet","ok"],["Fiche terrain (scan parcelle)","ok"],["Rapport de chantier","ok"]]],
+ ["Suivi","docsuivi",[["Fiche projet","ok"],["Fiche terrain (scan parcelle)","ok"],["Rapport de chantier","ok"],["Compte rendu de réunion","construire"]]],
  ["Chiffrer","chiffrer",[["Heures → prix par étape","ok"]]],
  ["Identité","identite",[["Logo, couleurs, typo","ok"],["Signature manuscrite","ok"],["Signature mail","ok"]]]];
 B.page("gabarits",{charger:async el=>{el.innerHTML=GTETE("Gabarits","La machine BEGA : tout ce qui sert à produire un document, au même endroit. On lit ici, on modifie ici, les prochains documents suivent.")+`${REGLE}
@@ -251,6 +256,74 @@ B.page("identite",{charger:async el=>{el.innerHTML=GTETE("Identité","Ce que la 
   for(const im of box.querySelectorAll("img[data-id]")){const id=im.dataset.id,ks="bega_gab_img_"+id;let u=null;try{u=sessionStorage.getItem(ks)}catch(_){}
    if(!u){try{const t=await (await kd({op:"fichier",id})).text();const n=(im.nextElementSibling||{}).textContent||"";u="data:image/"+(/\.png$/i.test(n)?"png":/\.svg$/i.test(n)?"svg+xml":"jpeg")+";base64,"+t.trim();try{sessionStorage.setItem(ks,u)}catch(_){}}catch(_){continue}}im.src=u}};
  el.querySelector("#gb-idrel").onclick=()=>montrer(true);montrer(false)}});
+/* ---------- Gabarits · les vrais textes (13/12/2026) ----------
+   Sous chaque résumé, le gabarit lui-même, chapitre par chapitre, avec ses vrais textes :
+   lus dans le kDrive (Le Système/01_Outils) quand le gabarit est un fichier de données (convention, fiches, esquisse),
+   ou dans l'exemple réel quand le document est écrit par un script (étude paysagère P127).
+   Ce qui vient d'un fichier de données se corrige ici (même règle que les offres : l'ancienne version part dans _historique). */
+const LAB={objet_court:"Objet (court)",mo:"Maître de l'ouvrage",objet_mission:"Objet de la mission",adresse_bien:"Adresse du bien",cadastre:"Cadastre",mission_portee:"Portée de la mission",
+ categorie:"Catégorie",mission_intro:"La mission",mission:"Ce qu'elle comprend",hors_mission:"Hors mission",programme:"Programme",adresse:"Adresse",carte:"Carte",note_facturation:"Facturation",
+ affectation:"Affectation (plan de secteur)",conditionne:"Ce qui conditionne",oriente:"Ce qui oriente",capakey:"CaPaKey",gps:"GPS",dimensions:"Dimensions",nom:"Nom",date:"Date",
+ noms:"Noms",domicile:"Domicile",qualite:"Qualité",telephones:"Téléphones",emails:"E-mails",propriete:"Propriété",telephone:"Téléphone",email:"E-mail",zone:"Zone",article:"Article",plan:"Plan",lecture:"Lecture"};
+const lab=k=>LAB[k]||k.replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+const CACHE_J="bega_gab_j1";
+async function lireJ(chemin,frais){let c={};try{c=JSON.parse(localStorage.getItem(CACHE_J)||"{}")}catch(_){}
+ if(!frais&&c[chemin]&&Date.now()-c[chemin].at<864e5)return c[chemin].d;
+ const r=await kd({op:"lire",chemin:enc(chemin)}),t=await r.text();const d=/\.json$/.test(chemin)?JSON.parse(t):t;
+ c[chemin]={at:Date.now(),d};try{localStorage.setItem(CACHE_J,JSON.stringify(c))}catch(_){}return d}
+async function ecrireJ(chemin,ancien,neuf){const st=new Date().toISOString().slice(0,16).replace(/[-:T]/g,"").replace(/^(\d{8})/,"$1-");
+ const dos=chemin.split("/")[0],nom=chemin.split("/").pop().replace(/\.json$/,"");
+ await kd({op:"ecrire",chemin:enc(dos+"/_historique/"+nom+"__"+st+".json"),data:b64(JSON.stringify(ancien,null,1))});
+ const r=await (await kd({op:"ecrire",chemin:enc(chemin),data:b64(JSON.stringify(neuf,null,1))})).json();if(!(r.ok>=200&&r.ok<300))throw"écriture refusée ("+r.ok+")";
+ let c={};try{c=JSON.parse(localStorage.getItem(CACHE_J)||"{}")}catch(_){}c[chemin]={at:Date.now(),d:neuf};try{localStorage.setItem(CACHE_J,JSON.stringify(c))}catch(_){}}
+// une valeur JSON → html, chaque texte porte son adresse (data-p="j.chemin.dans.le.json")
+function val(v,p){if(v==null)return"";if(typeof v!=="object")return `<p>${T(v,p)}</p>`;
+ if(Array.isArray(v)){if(v.every(x=>typeof x!=="object"))return `<ul>${v.map((x,i)=>`<li>${T(x,p+"."+i)}</li>`).join("")}</ul>`;
+  if(v.every(x=>Array.isArray(x)&&x.length===2))return v.map((x,i)=>`<div class="gb-l"><b>${T(x[0],p+"."+i+".0")}</b>${T(x[1],p+"."+i+".1")}</div>`).join("");
+  return v.map((x,i)=>`<div class="gb-et">${x&&x.titre!=null?`<div class="gb-eh"><b>${T(x.titre,p+"."+i+".titre")}</b></div>`:""}${Object.entries(x||{}).filter(([k])=>k!=="titre").map(([k,y])=>typeof y==="object"?`<p class="gb-k">${E(lab(k))}</p>`+val(y,p+"."+i+"."+k):`<div class="gb-f">${T(y,p+"."+i+"."+k)}</div>`).join("")}</div>`).join("")}
+ return Object.entries(v).map(([k,y])=>typeof y==="object"?`<p class="gb-k">${E(lab(k))}</p>${val(y,p+"."+k)}`:`<div class="gb-l"><b>${E(lab(k))}</b>${T(y,p+"."+k)}</div>`).join("")}
+const SAUTE=["_lisezmoi","code","version","annee","modele"];
+function chapsJ(d,groupes){ // groupes : [[titre, [clés]], …] ; les clés non citées vont dans « Autres »
+ const vu=new Set(groupes.flatMap(g=>g[1])),reste=Object.keys(d).filter(k=>!vu.has(k)&&!SAUTE.includes(k)&&d[k]!==""&&d[k]!=null);
+ const G=reste.length?[...groupes,["Autres",reste]]:groupes;
+ return G.map(([t,ks],i)=>{const ok=ks.filter(k=>d[k]!=null&&d[k]!=="");if(!ok.length)return"";
+  return `<details class="gb-chap"><summary><i>${i+1}</i>${E(t)}<small>${ok.map(lab).join(" · ")}</small></summary><div class="gb-in">${ok.map(k=>`<p class="gb-k">${E(lab(k))}</p>`+val(d[k],"j."+k)).join("")}</div></details>`}).join("")}
+// une fiche gabarit complète : résumé + vrais textes + bouton modifier (si fichier de données)
+function ficheJ(id,titre,quand,statut,d,groupes,chemin,note,ed){return `<details class="gb-off" data-j="${id}"><summary><div><h3>${E(titre)}</h3><p>${E(quand)}</p></div>${pill(statut)}<span class="gb-ch">›</span></summary><div class="gb-body">
+ ${note?`<p class="meta" style="margin:0 0 8px">${note}</p>`:""}${d?chapsJ(d,groupes):`<p class="meta">Lecture du kDrive…</p>`}
+ <details class="gb-chap"><summary><i>⌂</i>Fichier</summary><div class="gb-in"><p class="dt-path">kDrive › Le Système/01_Outils/${E(chemin)}</p></div></details>
+ ${d&&ed?`<div class="gb-bar"><button class="chip" data-claude>Demander à Claude</button><button class="chip" data-editj="${E(chemin)}">Modifier le gabarit</button></div>`:""}</div></details>`}
+function brancherJ(box,datas){box.querySelectorAll("[data-editj]").forEach(b=>{const d=b.closest(".gb-off"),chemin=b.dataset.editj;
+ const c=d.querySelector("[data-claude]");if(c)c.onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce gabarit")};
+ b.onclick=async()=>{if(!d.classList.contains("gb-edit")){d.classList.add("gb-edit");d.querySelectorAll(".gb-chap").forEach(x=>x.open=true);d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="plaintext-only");b.textContent="Enregistrer dans le kDrive";b.classList.add("go");return}
+  const a=datas[chemin],n=JSON.parse(JSON.stringify(a));let k=0;
+  d.querySelectorAll("[data-p]").forEach(s=>{const p=s.dataset.p.slice(2),v=s.innerText.trim(),cur=p.split(".").reduce((o,x)=>o&&o[x],a);if(String(cur)!==v){setP(n,p,v);k++}});
+  b.disabled=true;b.textContent="Écriture…";
+  try{if(k){await ecrireJ(chemin,a,n);datas[chemin]=n}B.toast(k?`${k} texte(s) enregistré(s) : vaut pour les prochains documents. L'ancienne version est gardée dans _historique.`:"Rien n'a changé")}catch(e){B.toast("Pas enregistré : "+e)}
+  d.classList.remove("gb-edit");d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="false");b.disabled=false;b.textContent="Modifier le gabarit";b.classList.remove("go")}})}
+// les textes de l'étude réelle, page par page
+function etudeTextes(d){return d.chapitres.map((c,i)=>`<details class="gb-chap"><summary><i>${i?i:"·"}</i>${E(c.titre)}<small>${c.pages.length} pages</small></summary><div class="gb-in">${c.pages.map(p=>`<div class="gb-et"><div class="gb-eh"><b>${E(p.titre)}</b><em class="meta" style="font-weight:400">p. ${p.n}</em></div>${p.textes.map(t=>`<div class="gb-f" style="color:var(--ink)">${E(t)}</div>`).join("")}</div>`).join("")}</div></details>`).join("")}
+// structure du rapport de chantier (écrit par gen_rapport.py : pas de fichier de données, on montre ses rubriques réelles)
+const RAPPORT={en_tete:"RAPPORT DE CHANTIER N° 05 · [Projet]",infos:[["ADRESSE","[adresse du chantier]"],["MAÎTRE DE L'OUVRAGE","[nom]"],["DATE DE VISITE","[1er octobre 2026]"],["OBJET","Visite de chantier — [objet]"],["PRÉSENTS","[Nom — rôle (entreprise)], un par ligne"],["STATUT DU CHANTIER","[Chantier en cours]"]],
+ precedent:"Rappel du rapport précédent (n°, date, remarques) : les points ouverts sont repris.",
+ points:[["N°","numéro du point, repris d'un rapport à l'autre"],["Titre","[le sujet]"],["Constat","[ce qu'on a vu]"],["Action","[ce qu'il faut faire]"],["Qui","[entreprise ou personne]"],["Échéance","[date]"],["Statut","nouveau · ouvert · en cours · clôturé (jaune = à traiter, gris = clôturé)"]],
+ fin:[["Photos","légendées, rattachées à leur point"],["Prochaine visite","[date]"],["En-tête de page","code + projet · Rapport de chantier n° · date"],["Pied de page","Page n"]]};
+B.page("docsuivi",{charger:async el=>{el.innerHTML=GTETE("Suivi","Les documents du suivi d'un dossier : fiche projet, fiche terrain, rapport de chantier, compte rendu.")+`${REGLE}<div class="dt-body"></div></div>`;
+ const box=el.querySelector(".dt-body"),datas={};
+ const F=[["fiche_projet/exemple.json","Fiche projet","Une page, en tête de dossier : le lieu, le maître de l'ouvrage, la facturation. Exemple réel : 25.43 Evens.","ok",[["Le projet",["nom","date","programme"]],["Le lieu",["adresse","cadastre","carte"]],["Le maître de l'ouvrage",["mo","note_facturation"]]]],
+  ["fiche_terrain/exemple.json","Fiche terrain","Le scan d'une parcelle (géoservices SPW) en une page. Exemple réel : P115 Spontin.","ok",[["Le terrain",["nom","date","programme","adresse","cadastre","capakey","gps","dimensions"]],["Ce qui s'applique",["affectation"]],["Ce qui conditionne",["conditionne"]],["Ce qui oriente",["oriente"]]]]];
+ const dessiner=()=>{box.innerHTML=F.map(([ch,t,q,s,g])=>ficheJ(ch,t,q,s,datas[ch],g,ch,"Les vrais textes de l'exemple. Le script garde la mise en page ; ici, on voit et on corrige le contenu type.")).join("")
+  +`<details class="gb-off"><summary><div><h3>Rapport de chantier</h3><p>Une visite = un rapport ; il reprend les points ouverts du précédent. Exemple réel : 25.19 Hanot.</p></div>${pill("ok")}<span class="gb-ch">›</span></summary><div class="gb-body">
+   <details class="gb-chap"><summary><i>1</i>En-tête<small>projet · adresse · présents · statut</small></summary><div class="gb-in"><p><b>${E(RAPPORT.en_tete)}</b></p>${val(RAPPORT.infos,"x")}</div></details>
+   <details class="gb-chap"><summary><i>2</i>Rapport précédent</summary><div class="gb-in"><p>${E(RAPPORT.precedent)}</p></div></details>
+   <details class="gb-chap"><summary><i>3</i>Les points<small>un tableau, un point par ligne</small></summary><div class="gb-in">${val(RAPPORT.points,"x")}</div></details>
+   <details class="gb-chap"><summary><i>4</i>Photos et suite</summary><div class="gb-in">${val(RAPPORT.fin,"x")}</div></details>
+   <details class="gb-chap"><summary><i>⌂</i>Fichier</summary><div class="gb-in"><p class="dt-path">kDrive › Le Système/01_Outils/rapport_chantier/gen_rapport.py</p><p class="meta">Les rubriques sont écrites dans le script : pour les changer, demande à Claude.</p></div></details></div></details>`
+  +`<details class="gb-off"><summary><div><h3>Compte rendu de réunion</h3><p>Pas encore de gabarit : aujourd'hui les comptes rendus s'écrivent au cas par cas.</p></div>${pill("construire")}<span class="gb-ch">›</span></summary><div class="gb-body"><p class="meta">Proposition : le même gabarit que le rapport de chantier (en-tête, présents, points numérotés repris d'une réunion à l'autre, décisions, prochaine réunion), sans les photos. À valider.</p></div></details>`;
+  zoom(box);brancherJ(box,datas)};
+ dessiner();
+ for(const [ch] of F){try{datas[ch]=await lireJ(ch)}catch(e){datas[ch]=null}}dessiner()}});
+
 B.page("docoffres",{charger:async el=>pageOffres(el,false)});
 
 })();
