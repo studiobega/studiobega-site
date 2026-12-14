@@ -63,6 +63,7 @@ const garder = p => A.garder(p);
 /* ── onglets ───────────────────────────────────────────── */
 let onglet = 'projet';
 function montrer(o) {
+  if (o === 'fond') o = 'trames'; // v7 : le fond vit dans « Calques »
   onglet = o;
   document.querySelectorAll('#onglets [data-o]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === o)));
   document.querySelectorAll('#panneau .onglet').forEach(d => d.hidden = d.dataset.o !== o);
@@ -115,8 +116,8 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
-   « Données SPW » (c.rendu = 'brut') remet les images WalOnMap telles quelles. */
-const etude = c => (c.rendu || 'etude') !== 'brut';
+   v7 (14/12) : plus de choix « Données SPW » ; onglets Projet · Calques (fond + trames) · Imprimer ; allumer une trame pose le fond blanc ; tout trait à main levée est lissé en courbes. */
+const etude = () => true; // v7 : plus de choix « Données SPW », toujours la planche d'étude
 const SPWQ = 'https://geoservices.wallonie.be/arcgis/rest/services/';
 // sources régionales relues en vecteur : clé trame.source → service, couches, zoom mini
 const ET = { // osm : lu dans OpenStreetMap ; s, l, z : service, couches, zoom mini ; w : filtre SQL ; f : champs lus
@@ -385,7 +386,7 @@ function fondPlanche(v) { PL = v; try { localStorage.setItem('bega-carto-planche
 function marquerFond() {
   const box = $('fonds'); if (!box) return;
   let b = box.querySelector('[data-f="planche"]');
-  if (!b) { b = el('button'); b.dataset.f = 'planche'; b.innerHTML = '<i></i><span>Planche</span>';
+  if (!b) { b = el('button'); b.dataset.f = 'planche'; b.innerHTML = '<i></i><span>Fond blanc</span>';
     b.firstChild.style.background = 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)'; b.onclick = e => { e.stopPropagation(); fondPlanche(true); }; box.append(b); }
   b.setAttribute('aria-pressed', String(PL));
   if (PL) for (const x of box.children) if (x !== b) x.setAttribute('aria-pressed', 'false');
@@ -398,7 +399,7 @@ function perimGeo(c) {
   return { type: 'Polygon', coordinates: [r] };
 }
 function planche(c) {
-  const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on)), fond = PL || (tr && c.fondPlanche !== false);
+  const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on)), fond = PL;
   if (!fond && !tr) { for (const id of [...BASE, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
   couchesPlanche();
   c = c || { trames: {}, dessins: [], chauds: [] };
@@ -531,13 +532,30 @@ function perimetre() {
   const nuit = !!(c && c.trames.nuit?.on);
   for (const id of ['et-perim', 'et-perim-a', 'et-perim-b']) map.setPaintProperty(id, 'line-color', nuit ? '#EDEDE8' : '#151613');
 }
-function arrondirPerimetre(p, c) { // Chaikin sur l'anneau : les angles deviennent des courbes
-  const R = c.zones?.p?.coordinates?.[0]; if (!R || R.length < 4) return;
-  let a = R.slice(0, -1);
-  for (let it = 0; it < 2; it++) { const b = []; for (let i = 0; i < a.length; i++) { const P = a[i], Q = a[(i + 1) % a.length];
-    b.push([P[0] * .75 + Q[0] * .25, P[1] * .75 + Q[1] * .25], [P[0] * .25 + Q[0] * .75, P[1] * .25 + Q[1] * .75]); } a = b; }
-  a = a.map(q => q.map(v => +v.toFixed(6))); a.push(a[0]);
-  c.zones.p = { type: 'Polygon', coordinates: [a] }; garder(p); appliquer(); dessinerTrames(); toast('Périmètre arrondi.');
+function lisserZone(g) { // un anneau lon/lat -> le même, lissé à l'échelle de l'écran
+  const R = g?.coordinates?.[0]; if (!R || R.length < 4) return null;
+  const L = lisserFort(R.slice(0, -1).map(q => { const x = map.project(q); return [x.x, x.y]; }), true); if (!L || L.length < 4) return null;
+  const a = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6))); a.push(a[0]);
+  return { type: 'Polygon', coordinates: [a] };
+}
+function arrondirPerimetre(p, c) {
+  const g = lisserZone(c.zones?.p); if (!g) return;
+  c.zones.p = g; garder(p); appliquer(); dessinerTrames(); toast('Périmètre arrondi.');
+}
+/* v7 : le périmètre (et la zone large) tracé à main levée dans l'app est relissé tout de suite, à partir du geste brut. */
+function lissageAuto() {
+  let brut = null, avantZ = null;
+  const cont = map.getCanvasContainer(), xy = e => { const r = cont.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  addEventListener('pointerdown', e => { if (!document.body.classList.contains('dessine') || outil || !e.target.closest || !cont.contains(e.target)) return;
+    const p = projet(); if (!p) return; const c = conf(p); brut = [xy(e)]; avantZ = JSON.stringify([c.zones?.p, c.zones?.large]); }, true);
+  addEventListener('pointermove', e => { if (!brut) return; const q = xy(e), l = brut[brut.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 1.5) brut.push(q); }, true);
+  addEventListener('pointerup', () => { if (!brut) return; const P = brut, av = avantZ; brut = null;
+    setTimeout(() => { const p = projet(); if (!p) return; const c = conf(p); if (!c.zones) return;
+      const ap = [c.zones.p, c.zones.large]; if (JSON.stringify(ap) === av) return;
+      const z = JSON.stringify(ap[0]) !== JSON.stringify(JSON.parse(av)[0]) ? 'p' : 'large';
+      const L = lisserFort(P, true); if (!L || L.length < 4) return;
+      const a = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6))); a.push(a[0]);
+      c.zones[z] = { type: 'Polygon', coordinates: [a] }; garder(p); appliquer(); if (onglet === 'trames') dessinerTrames(); }, 120); }, true);
 }
 function dessinerPerimetre() { // le bouton « Dessiner » de l'onglet Projet, appelé d'ici
   const b = [...document.querySelectorAll('#ouvert button')].find(x => x.textContent.trim() === 'Dessiner');
@@ -586,6 +604,42 @@ function lisser(P, ferme) {
     if (!ferme) b.push(a[n - 1]); a = b;
   }
   return a;
+}
+/* v7 · lissage fort (périmètres, tracés, zones) : même un angle droit devient une belle courbe.
+   Rééchantillonnage tous les 2 px, moyenne glissante (3 passes) sur un rayon lié à la taille du dessin, aire conservée (fermé). */
+// rééchantillonnage régulier, moyenne glissante (3 passes), aire conservée (fermé)
+function lisserFort(P, ferme) {
+  if (!P || P.length < 3) return null;
+  let Q = P.slice(); if (ferme) { const a = Q[0], b = Q[Q.length - 1]; if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 0.5) Q.push(a); }
+  let L = 0; for (let i = 1; i < Q.length; i++) L += Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1]);
+  if (L < 20) return null;
+  const n = Math.max(40, Math.min(700, Math.round(L / 2))), s = L / n, R = [Q[0]];
+  let acc = 0, j = 1, prev = Q[0];
+  for (let k = 1; k < n; k++) { const cible = k * s;
+    while (j < Q.length) { const d = Math.hypot(Q[j][0] - prev[0], Q[j][1] - prev[1]);
+      if (acc + d >= cible) { const t = (cible - acc) / (d || 1); prev = [prev[0] + (Q[j][0] - prev[0]) * t, prev[1] + (Q[j][1] - prev[1]) * t]; acc = cible; R.push(prev); break; }
+      acc += d; prev = Q[j]; j++; } }
+  if (!ferme) R.push(Q[Q.length - 1]);
+  const m = R.length, rayon = Math.max(10, Math.min(ferme ? 46 : 32, L * (ferme ? .035 : .03))), h = Math.max(2, Math.round(rayon / s));
+  const aire = A => { let a = 0; for (let i = 0; i < A.length; i++) { const p = A[i], q = A[(i + 1) % A.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+  const a0 = ferme ? aire(R) : 0;
+  let a = R;
+  for (let it = 0; it < 3; it++) { const b = [];
+    for (let i = 0; i < m; i++) {
+      if (!ferme && (i === 0 || i === m - 1)) { b.push(a[i]); continue; }
+      const w = ferme ? h : Math.min(h, i, m - 1 - i); let x = 0, y = 0;
+      for (let d = -w; d <= w; d++) { const q = a[ferme ? (i + d + m) % m : i + d]; x += q[0]; y += q[1]; }
+      b.push([x / (2 * w + 1), y / (2 * w + 1)]); }
+    a = b; }
+  if (ferme && a0) { const a1 = aire(a); if (a1 && a1 * a0 > 0) { const k = Math.sqrt(a0 / a1); let cx = 0, cy = 0; for (const p of a) { cx += p[0]; cy += p[1]; } cx /= m; cy /= m;
+    a = a.map(p => [cx + (p[0] - cx) * k, cy + (p[1] - cy) * k]); } }
+  // allègement (Douglas-Peucker 0,3 px) : la courbe reste dense, sans facette visible
+  const out = [a[0]];
+  (function dp(i, j) { let mx = 0, k = -1; const [x1, y1] = a[i], [x2, y2] = a[j], D = Math.hypot(x2 - x1, y2 - y1) || 1;
+    for (let q = i + 1; q < j; q++) { const d = Math.abs((x2 - x1) * (y1 - a[q][1]) - (x1 - a[q][0]) * (y2 - y1)) / D; if (d > mx) { mx = d; k = q; } }
+    if (mx > .3) { dp(i, k); out.push(a[k]); dp(k, j); } })(0, a.length - 1);
+  out.push(a[a.length - 1]);
+  return out;
 }
 const visiblesD = c => c.dessins.filter(d => c.trames[d.t]?.on);
 const colD = d => d.c || tr(d.t)?.c || '#151613';
@@ -684,7 +738,7 @@ function mainLevee() {
   cont.addEventListener('pointermove', e => { if (!libre() || !pts) return; e.preventDefault(); e.stopPropagation();
     const q = xy(e), l = pts[pts.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 3) { pts.push(q); brouillon(pts.map(x => map.unproject(x).toArray()), outil.k === 'zone'); } }, true);
   cont.addEventListener('pointerup', e => { if (!libre() || !pts) return; e.preventDefault(); e.stopPropagation();
-    const ferme = outil.k === 'zone', L = lisser(pts, ferme); pts = null;
+    const ferme = outil.k === 'zone', L = lisserFort(pts, ferme); pts = null;
     if (!L || L.length < (ferme ? 4 : 2)) { toast('Trace un peu plus grand.'); brouillon(null); return; }
     const g = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6)));
     if (ferme) g.push(g[0]);
@@ -903,14 +957,6 @@ function dessinerTrames() {
   if (!p) { box.append(el('p', 'vide', 'Ouvre un projet dans l’onglet Projet : ses trames s’affichent ici et se gardent avec lui.')); return; }
   const c = conf(p);
   box.append(el('h4', '', (p.code ? p.code + ' · ' : '') + p.nom));
-  const sg = el('div', 'seg'); sg.style.marginBottom = '10px';
-  for (const [v, n] of [['etude', 'Planche d’étude'], ['brut', 'Données SPW']]) { const b = el('button', '', n); b.setAttribute('aria-pressed', String((c.rendu || 'etude') === v));
-    b.onclick = () => { c.rendu = v; garder(p); appliquer(); dessinerTrames(); }; sg.append(b); }
-  box.append(sg);
-  if (etude(c)) { const fp = el('div', 'ohp'); fp.style.margin = '0 0 8px'; fp.append(el('span', 'astuce', 'Fond de planche (blanc, bois et bâti en gris)'));
-    const fb = el('button', 'interr'); fb.setAttribute('aria-pressed', String(c.fondPlanche !== false));
-    fb.onclick = () => { c.fondPlanche = c.fondPlanche === false ? undefined : false; if (c.fondPlanche === undefined) delete c.fondPlanche; garder(p); appliquer(); dessinerTrames(); };
-    fp.append(fb); box.append(fp); }
   const pr = el('div', 'perimT'), ps = el('span'); pr.insertAdjacentHTML('afterbegin', swatch('perim', '#151613', 1));
   ps.append(el('span', '', c.zones?.p ? (c.noms?.p && c.noms.p !== 'Dessin' ? c.noms.p : 'Périmètre d’étude') : 'Pas encore de périmètre'),
     el('small', '', c.zones?.p ? (c.on === false ? 'éteint · se rallume dans l’onglet Projet' : 'un trait fort, deux traits légers') : 'à tracer au stylet ou au doigt, il se lisse tout seul'));
@@ -924,7 +970,7 @@ function dessinerTrames() {
     i.style.background = t.c; tl.append(i, el('span', '', t.nom));
     if (n) tl.append(el('small', '', n + ' pt' + (n > 1 ? 's' : '')));
     const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!r.on)); b.title = r.on ? 'Éteindre' : 'Allumer';
-    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && pose) pose = null; garder(p); appliquer(); dessinerTrames(); };
+    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && pose) pose = null; garder(p); if (!r.on && !PL) fondPlanche(true); else appliquer(); dessinerTrames(); };
     tl.append(b); w.append(tl);
     if (r.on) {
       const d = el('div', 'td');
@@ -1125,7 +1171,7 @@ function imprimer(d) {
 (function attendre() {
   if (!window.carteBEGA || !window.BEGAcarto) return setTimeout(attendre, 200);
   C = window.carteBEGA; A = window.BEGAcarto; map = C.map;
-  map.on('move', placerChauds); mainLevee();
+  map.on('move', placerChauds); mainLevee(); lissageAuto();
   map.on('mousemove', e => { if (outil && outil.k === 'vue' && outil.o) brouillon([outil.o, e.lngLat.toArray()]); });
   addEventListener('keydown', e => { if (e.key === 'Escape' && outil) { finOutil(); dessinerTrames(); } }); map.on('resize', placerChauds); map.on('moveend', () => { const p = projet(); if (p) { chargerSPW(conf(p)); analyser(conf(p)); } });
   map.on('sourcedata', e => { if (e.sourceId === 'et-osm' && e.isSourceLoaded) { const p = projet(); if (p) analyser(conf(p)); } });
