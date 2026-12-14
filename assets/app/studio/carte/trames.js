@@ -32,10 +32,10 @@ const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetM
     ['humide', 'Zones humides · OSM', null], ['baignade', 'Baignade', 'EAU/BAIGNADE', 'show:1,2'], ['moulins', 'Moulins', 'EAU/MOULINS_HYDRO']] },
   { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['haies', 'Haies, alignements, arbres isolés (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:14,15'], ['boisp', 'Bois et bosquets (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:17'], ['walous', 'Agriculture, sylviculture, friches (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['prairies', 'Prairies et cultures · OSM', null], ['parcs', 'Parcs, jardins, cimetières · OSM', null],
     ['pds', 'Espaces verts (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['arbres', 'Arbres et haies remarquables', 'FAUNE_FLORE/AHREM', 'show:0,1,3'],
-    ['ouvert', 'Sols ouverts', null], ['berges', 'Berges 14 m', null], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
+    ['ouvert', 'Sols ouverts · IA', null], ['canopee', 'Arbres et arbustes · IA', null], ['mineral', 'Sols minéraux · IA', null], ['berges', 'Berges 14 m', null], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
   { id: 'mobilite', nom: 'Mobilité', c: '#7A62A8', src: [['voirie', 'Voiries et chemins (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:21'], ['ouvrages', 'Ponts et ouvrages (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:12'], ['routes', 'Routes', 'MOBILITE/RES_ROUTIER_REGIONAL'], ['pied', 'À pied · OSM', null], ['velo', 'À vélo · OSM', null], ['ponts', 'Ponts et passerelles · OSM', null],
     ['ravel', 'RAVeL', 'MOBILITE/RAVEL_VELOROUTES'], ['anciennes', 'Anciennes voies ferrées', 'MOBILITE/LIGNES_SNCB_SNCV_DESAFFECT'], ['rail', 'Train', 'MOBILITE/AOT_RESEAUFER'],
-    ['bus', 'Arrêts de bus · OSM', null], ['parkings', 'Parkings · OSM', null], ['covoit', 'Covoiturage', 'MOBILITE/AIRES_COVOITURES', 'show:0']] },
+    ['mineral', 'Surfaces minérales · IA', null], ['bus', 'Arrêts de bus · OSM', null], ['parkings', 'Parkings · OSM', null], ['covoit', 'Covoiturage', 'MOBILITE/AIRES_COVOITURES', 'show:0']] },
   { id: 'patrimoine', nom: 'Patrimoine et vues', c: '#B0563F', src: [['culte', 'Lieux de culte (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:11'], ['vues', 'Vues (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,16,17'], ['adesa', 'Vues ADESA', 'AMENAGEMENT_TERRITOIRE/ADESA'],
     ['iche', 'Intérêt culturel (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:18'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:0,1,2'], ['exc', 'Patrimoine exceptionnel', 'AMENAGEMENT_TERRITOIRE/PAT_EXC'],
     ['protect', 'Zones de protection', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:4'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC'], ['osm', 'Églises, châteaux, points de vue · OSM', null]] },
@@ -43,13 +43,13 @@ const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetM
     ['office', 'Offices du tourisme', 'TOURISME/OFFRES_TOURISTIQUES', 'show:12'], ['horeca', 'Cafés et restaurants · OSM', null], ['commerces', 'Commerces · OSM', null], ['equip', 'Écoles et services · OSM', null], ['jeux', 'Jeux, sport, pique-nique · OSM', null]] },
   { id: 'nuit', nom: 'Nuit', c: '#2F3A56', src: [['noire', 'Trame noire', null], ['poteaux', 'Lumière des voiries', 'MOBILITE/RES_ROUTIER_POT_ECL'], ['eclair', 'Éclairage public', 'MOBILITE/ECLAIR_PUB'],
     ['chiro', 'Chauves-souris', 'FAUNE_FLORE/PROBA_PRES_CHIROP', 'show:0']] },
-  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [['walous', 'Loisirs, sport, plein air (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['loisirs', 'Zones de loisirs (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['campings', 'Campings', 'AMENAGEMENT_TERRITOIRE/CAMPING'], ['sport', 'Terrains de sport et de jeux · OSM', null]] },
+  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [['walous', 'Loisirs, sport, plein air (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['loisirs', 'Zones de loisirs (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['campings', 'Campings', 'AMENAGEMENT_TERRITOIRE/CAMPING'], ['sport', 'Terrains de sport et de jeux · OSM', null], ['pelouses', 'Grandes pelouses · IA', null]] },
   { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['naturel', 'Zones naturelles (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000'], ['consnat', 'Réserves, zones humides, cavités', 'FAUNE_FLORE/CONSNAT', 'show:0,1,2,3,4'],
     ['parc', 'Parc naturel', 'FAUNE_FLORE/CONSNAT', 'show:5'], ['osmres', 'Réserves · OSM', null], ['lit', 'Lit préservé', null]] },
   { id: 'frequentation', nom: 'Fréquentation', c: '#C0533A', src: [['heb', 'Hébergements', 'TOURISME/OFFRES_TOURISTIQUES', 'show:1,3,4,5,7,13'], ['attrac', 'Points d’intérêt touristiques', 'TOURISME/OFFRES_TOURISTIQUES', 'show:11'], ['parkings', 'Parkings · OSM', null]] },
   { id: 'accueil', nom: 'Accueil possible', c: '#4C8C8A', src: [['friches', 'Friches, zones abandonnées (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['dnf', 'Propriétés publiques (DNF)', 'FAUNE_FLORE/LIMITES_DNF', 'show:0'], ['public', 'Parcelles publiques', 'AMENAGEMENT_TERRITOIRE/UNIT_SECT_PUBLIC__2023'],
-    ['services', 'Services publics (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22']] },
-  { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [['baignade', 'Baignade (été)', 'EAU/BAIGNADE', 'show:1,2'], ['feuillus', 'Feuillus et résineux · OSM', null]] },
+    ['services', 'Services publics (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['nus', 'Sols nus · IA', null]] },
+  { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [['baignade', 'Baignade (été)', 'EAU/BAIGNADE', 'show:1,2'], ['feuillus', 'Feuillus et résineux · OSM', null], ['ia', 'Feuillus, résineux · IA', null]] },
 ];
 const FILTRE = { id: 'secteur', nom: 'Plan de secteur', c: '#77776f', src: [['pds', 'Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS']], filtre: true };
 const TOUTES = [...TRAMES, FILTRE];
@@ -116,6 +116,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v8 (14/12) : lecture IA du sol (WALOUS 2023) dans le périmètre, par trame, avec surfaces et parts.
    v7 (14/12) : plus de choix « Données SPW » ; onglets Projet · Calques (fond + trames) · Imprimer ; allumer une trame pose le fond blanc ; tout trait à main levée est lissé en courbes. */
 const etude = () => true; // v7 : plus de choix « Données SPW », toujours la planche d'étude
 const SPWQ = 'https://geoservices.wallonie.be/arcgis/rest/services/';
@@ -124,7 +125,8 @@ const ET = { // osm : lu dans OpenStreetMap ; s, l, z : service, couches, zoom m
   'bleue.hydro': { osm: 1 },
   'bleue.alea': { s: 'EAU/ALEA_INOND', l: [2], z: 12, f: 'CODEALEA', pages: 8 },
   'bleue.zi': { s: 'EAU/ZONES_INONDEES', l: [0], z: 12 },
-  'verte.foret': { osm: 1 }, 'verte.ouvert': { osm: 1 }, 'verte.berges': { osm: 1 },
+  'verte.foret': { osm: 1 }, 'verte.ouvert': { osm: 1, ia: 1 }, 'verte.berges': { osm: 1 }, 'verte.canopee': { osm: 1, ia: 1 }, 'verte.mineral': { osm: 1, ia: 1 },
+  'mobilite.mineral': { osm: 1, ia: 1 }, 'evenement.pelouses': { osm: 1, ia: 1 }, 'accueil.nus': { osm: 1, ia: 1 }, 'saisons.ia': { osm: 1, ia: 1 },
   'verte.pds': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [22], z: 11, w: "AFFECT='R03'" },
   'verte.liaison': { s: 'AMENAGEMENT_TERRITOIRE/L_ECOLO', l: [0], z: 10 },
   'preservation.n2000': { s: 'FAUNE_FLORE/NATURA2000', l: [9, 10], z: 9 },
@@ -213,6 +215,14 @@ function couchesPlanche() {
   osm('et-o-bati', 'building', { type: 'fill', paint: { 'fill-color': '#DEDED8' } });
   osm('et-o-routes', 'transportation', { type: 'line', filter: cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'),
     layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#DDDDD7', 'line-width': MPX(8) } });
+  // v8 · lecture IA du sol (dans le périmètre) : des mailles pleines, sans liseré entre elles
+  for (const g in IAG) if (!map.getSource('et-ia-' + g)) map.addSource('et-ia-' + g, { type: 'geojson', data: VIDE, tolerance: 0, buffer: 4 });
+  const IAF = (id, g, paint) => L({ id, source: 'et-ia-' + g, type: 'fill', paint: { 'fill-antialias': false, ...paint } });
+  IAF('et-ia-feu', 'feu', { 'fill-color': '#8C9A55', 'fill-opacity': .5 }); IAF('et-ia-res', 'res', { 'fill-color': '#3F5A3B', 'fill-opacity': .55 });
+  IAF('et-ia-mineral-m', 'mineral', { 'fill-color': '#7A62A8', 'fill-opacity': .18 }); IAF('et-ia-mineral-v', 'mineral', { 'fill-color': '#8E9089', 'fill-opacity': .32 });
+  IAF('et-ia-arbustes', 'arbustes', { 'fill-color': '#5E8456', 'fill-opacity': .25 }); IAF('et-ia-canopee', 'canopee', { 'fill-color': '#5E8456', 'fill-opacity': .5 });
+  IAF('et-ia-ouvert', 'ouvert', { 'fill-pattern': 'et-points-v' });
+  IAF('et-ia-nus', 'nus', { 'fill-color': '#4C8C8A', 'fill-opacity': .45 }); IAF('et-ia-pelouses', 'pelouses', { 'fill-color': '#C2577E', 'fill-opacity': .35 });
   // nuit : la trame noire (tout ce qui reste sombre)
   osm('et-t-noire', 'landcover', { type: 'fill', paint: { 'fill-color': '#24323B', 'fill-opacity': .9 } });
   osm('et-t-noire-eau', 'water', { type: 'fill', paint: { 'fill-color': '#24323B', 'fill-opacity': .95 } });
@@ -340,9 +350,12 @@ function couchesPlanche() {
   L({ id: 'et-t-pot', source: 'et-nuit.poteaux', type: 'circle', paint: { 'circle-radius': 2.2, 'circle-color': '#F3D466' } });
   L({ id: 'et-t-eclair', source: 'et-nuit.eclair', type: 'circle', paint: { 'circle-radius': 1.6, 'circle-color': '#F3D466', 'circle-blur': .6 } });
 }
-const OUV = c => actif(c, 'verte', 'ouvert') && !!perimGeo(c);
+const OUV = () => false; // v8 : les sols ouverts viennent de la lecture IA (et-ia-ouvert)
+const IAV = (t, k) => c => actif(c, t, k) && !!perimGeo(c);
 const VIS = { // calque → quand le montrer
   'et-t-ouvert': OUV, 'et-o-bois': OUV, 'et-o-eau': OUV, 'et-o-bati': OUV, 'et-o-routes': OUV,
+  'et-ia-ouvert': IAV('verte', 'ouvert'), 'et-ia-canopee': IAV('verte', 'canopee'), 'et-ia-arbustes': IAV('verte', 'canopee'), 'et-ia-mineral-v': IAV('verte', 'mineral'),
+  'et-ia-mineral-m': IAV('mobilite', 'mineral'), 'et-ia-pelouses': IAV('evenement', 'pelouses'), 'et-ia-nus': IAV('accueil', 'nus'), 'et-ia-feu': IAV('saisons', 'ia'), 'et-ia-res': IAV('saisons', 'ia'),
   'et-t-noire': c => actif(c, 'nuit', 'noire'), 'et-t-noire-eau': c => actif(c, 'nuit', 'noire'),
   'et-t-alea': c => actif(c, 'bleue', 'alea'), 'et-t-bleue': c => actif(c, 'bleue', 'hydro'), 'et-t-bleue-eau': c => actif(c, 'bleue', 'hydro'), 'et-t-zi': c => actif(c, 'bleue', 'zi'),
   'et-t-verte': c => actif(c, 'verte', 'foret'), 'et-t-pds-v': c => actif(c, 'verte', 'pds'), 'et-t-berges': c => actif(c, 'verte', 'berges'), 'et-t-liaison': c => actif(c, 'verte', 'liaison'),
@@ -415,6 +428,7 @@ function planche(c) {
   for (const t of TOUTES) for (const [k] of t.src) if (map.getLayer(lid(t.id, k))) map.moveLayer(lid(t.id, k), avant()); // les images SPW restantes (plan de secteur) au-dessus de la planche
   chargerSPW(c);
   analyser(c);
+  if (iaVoulue(c)) { lireIA(c); poserIA(); }
 }
 /* ── analyses dans le périmètre (v3) : ce que l'Oneux dessinait dans le cœur d'étude ──
    Berges : les cours d'eau et les rives des plans d'eau d'OpenStreetMap, coupés au périmètre, en bande de 14 m.
@@ -858,11 +872,143 @@ const SPWT = { // entrée de légende d'une source régionale → test sur ses o
   'evenement.walous': [f => f.properties.MAJ_NIV3 === '3_4_4', f => f.properties.MAJ_NIV3 !== '3_4_4'],
   'accueil.friches': [f => f.properties.MAJ_NIV3 === '6_2', f => f.properties.MAJ_NIV3 !== '6_2'],
 };
+/* ── v8 · lecture IA du sol, dans le périmètre seulement ─────────────────
+   WALOUS 2023 (SPW) : l'occupation du sol détectée par intelligence artificielle sur les orthophotos wallonnes, au demi-mètre.
+   L'image est lue sur l'emprise du périmètre, classée pixel par pixel, coupée au périmètre, puis redessinée en vecteur
+   (mailles de 1,5 m) dans les couleurs des planches : sols ouverts, arbres, sols minéraux, grandes pelouses, sols nus,
+   feuillus et résineux. Les surfaces et les parts du périmètre s'affichent dans la légende et dans l'onglet Calques. */
+const OCS = SPWQ + 'SOL_SOUS_SOL/WAL_OCS_IA__2023/MapServer/export';
+const OCSK = [[255, 255, 155, 'cult'], [233, 255, 190, 'herbe'], [0, 50, 0, 'resH'], [40, 200, 40, 'feuH'], [0, 120, 0, 'resB'], [183, 232, 176, 'feuB'],
+  [208, 208, 208, 'nu'], [36, 97, 247, 'eau'], [138, 138, 138, 'mineral'], [78, 78, 78, 'rail'], [202, 15, 15, 'bati']];
+const IAG = { ouvert: ['herbe', 'cult', 'nu'], canopee: ['feuH', 'resH'], arbustes: ['feuB', 'resB'], mineral: ['mineral', 'rail'], pelouses: null, nus: ['nu'], feu: ['feuH', 'feuB'], res: ['resH', 'resB'] };
+const IAK = ['verte.ouvert', 'verte.canopee', 'verte.mineral', 'mobilite.mineral', 'evenement.pelouses', 'accueil.nus', 'saisons.ia'];
+let IA = null; // { sig, etat: 'charge' | 'ok' | 'erreur', m2: { classe: m² }, tot, fc: { groupe: FeatureCollection } }
+const RT = 6378137, mxL = lo => RT * lo * Math.PI / 180, myL = la => RT * Math.log(Math.tan(Math.PI / 4 + la * Math.PI / 360));
+const lonX = x => +(x / RT * 180 / Math.PI).toFixed(6), latY = y => +((2 * Math.atan(Math.exp(y / RT)) - Math.PI / 2) * 180 / Math.PI).toFixed(6);
+const iaVoulue = c => !!(c && perimGeo(c) && (PL || TRAMES.some(t => c.trames[t.id]?.on)));
+function poserIA() {
+  for (const g in IAG) map.getSource('et-ia-' + g)?.setData(IA?.etat === 'ok' ? IA.fc[g] : VIDE);
+}
+// contours d'une grille binaire : anneaux suivant les bords des mailles, arrondis (Chaikin), trous rattachés à leur contour
+function contours(ok, CW, CH, minC) {
+  const E = [], sortie = new Map(), V = (x, y) => y * (CW + 1) + x;
+  const plein = (x, y) => x >= 0 && y >= 0 && x < CW && y < CH && ok(y * CW + x);
+  const bord = (a, b) => { const k = E.length; E.push([a, b]); const l = sortie.get(a); if (l) l.push(k); else sortie.set(a, [k]); };
+  for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++) { if (!plein(x, y)) continue;
+    if (!plein(x, y - 1)) bord(V(x, y), V(x + 1, y)); if (!plein(x + 1, y)) bord(V(x + 1, y), V(x + 1, y + 1));
+    if (!plein(x, y + 1)) bord(V(x + 1, y + 1), V(x, y + 1)); if (!plein(x - 1, y)) bord(V(x, y + 1), V(x, y)); }
+  const pris = new Uint8Array(E.length), anneaux = [];
+  for (let s = 0; s < E.length; s++) { if (pris[s]) continue;
+    const R = []; let e = s;
+    while (true) { pris[e] = 1; const a = E[e][0]; R.push([a % (CW + 1), (a - a % (CW + 1)) / (CW + 1)]);
+      const l = sortie.get(E[e][1]); let n = -1; if (l) for (const k of l) if (!pris[k]) { n = k; break; }
+      if (n < 0) break; e = n; }
+    if (R.length < 4) continue;
+    // on ne garde que les coins
+    const C = R.filter((p, i) => { const a = R[(i + R.length - 1) % R.length], b = R[(i + 1) % R.length]; return (p[0] - a[0]) * (b[1] - p[1]) - (p[1] - a[1]) * (b[0] - p[0]) !== 0; });
+    let A = 0; for (let i = 0; i < C.length; i++) { const p = C[i], q = C[(i + 1) % C.length]; A += p[0] * q[1] - q[0] * p[1]; } A /= 2;
+    if (Math.abs(A) < minC || C.length < 4) continue;
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of C) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y; }
+    anneaux.push({ C, A, bb: [x0, y0, x1, y1] }); }
+  const dans = (p, C) => { let o = false; for (let i = 0, j = C.length - 1; i < C.length; j = i++) { const [xi, yi] = C[i], [xj, yj] = C[j];
+    if ((yi > p[1]) !== (yj > p[1]) && p[0] < (xj - xi) * (p[1] - yi) / (yj - yi) + xi) o = !o; } return o; };
+  const ext = anneaux.filter(r => r.A > 0).sort((a, b) => a.A - b.A), polys = new Map(ext.map(r => [r, [r.C]]));
+  for (const h of anneaux) { if (h.A > 0) continue; const p = [h.C[0][0] + .5, h.C[0][1] + .5 * Math.sign(1)];
+    const q = [(h.C[0][0] + h.C[1][0]) / 2, (h.C[0][1] + h.C[1][1]) / 2]; // milieu d'un bord du trou
+    for (const r of ext) { if (q[0] < r.bb[0] || q[0] > r.bb[2] || q[1] < r.bb[1] || q[1] > r.bb[3]) continue;
+      if (dans([q[0] + 1e-3, q[1] + 1e-3], r.C) || dans([q[0] - 1e-3, q[1] - 1e-3], r.C)) { polys.get(r).push(h.C); break; } } }
+  const doux = C => { let a = C.map((p, i) => { const q = C[(i + 1) % C.length]; return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; }); // les marches d'escalier deviennent des diagonales
+    for (let it = 0; it < 2; it++) { const b = []; for (let i = 0; i < a.length; i++) { const p = a[i], q = a[(i + 1) % a.length];
+    b.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); } a = b; } return a; };
+  return [...polys.values()].map(P => P.map(doux));
+}
+async function lireIA(c) {
+  const g = perimGeo(c); if (!g) { IA = null; return; }
+  const sig = JSON.stringify(g.coordinates); if (IA && IA.sig === sig && IA.etat !== 'erreur') return;
+  const ia = IA = { sig, etat: 'charge' };
+  try {
+    const R = g.coordinates[0].map(([lo, la]) => [mxL(lo), myL(la)]);
+    let x0 = Math.min(...R.map(p => p[0])), x1 = Math.max(...R.map(p => p[0])), y0 = Math.min(...R.map(p => p[1])), y1 = Math.max(...R.map(p => p[1]));
+    const pad = Math.max(x1 - x0, y1 - y0) * .02; x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    const cos = Math.cos(latY((y0 + y1) / 2) * Math.PI / 180);
+    const res = Math.max(.5 / cos, Math.max(x1 - x0, y1 - y0) / 2000); // un demi-mètre au sol, 2 000 px au plus
+    const W = Math.ceil((x1 - x0) / res), H = Math.ceil((y1 - y0) / res); x1 = x0 + W * res; y0 = y1 - H * res;
+    const r = await fetch(`${OCS}?bbox=${x0},${y0},${x1},${y1}&bboxSR=3857&imageSR=3857&size=${W},${H}&format=png32&transparent=true&dpi=96&f=image`);
+    if (!r.ok) throw new Error('OCS ' + r.status);
+    const bm = await createImageBitmap(await r.blob());
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const k = cv.getContext('2d', { willReadFrequently: true });
+    k.drawImage(bm, 0, 0); const px = k.getImageData(0, 0, W, H).data;
+    k.clearRect(0, 0, W, H); k.fillStyle = '#000'; k.beginPath(); R.forEach(([x, y], i) => k[i ? 'lineTo' : 'moveTo']((x - x0) / res, (y1 - y) / res)); k.closePath(); k.fill();
+    const mk = k.getImageData(0, 0, W, H).data;
+    const code = new Map(OCSK.map((q, i) => [(q[0] << 16) | (q[1] << 8) | q[2], i + 1]));
+    const cl = i => { const q = i * 4; return px[q + 3] < 128 ? 0 : (code.get((px[q] << 16) | (px[q + 1] << 8) | px[q + 2]) || 0); };
+    const a1 = (res * cos) ** 2, n1 = new Float64Array(OCSK.length + 1); let tot = 0;
+    for (let i = 0, n = W * H; i < n; i++) if (mk[i * 4 + 3] >= 128) { tot++; n1[cl(i)]++; }
+    const m2 = {}; OCSK.forEach((q, i) => { if (n1[i + 1]) m2[q[3]] = n1[i + 1] * a1; });
+    // la grille de mailles (~1,5 m), lue au centre de chaque maille
+    const s = Math.max(1, Math.round(1.5 / (res * cos))), CW = Math.floor(W / s), CH = Math.floor(H / s), G = new Uint8Array(CW * CH);
+    for (let cy = 0; cy < CH; cy++) for (let cx = 0; cx < CW; cx++) { const i = (cy * s + (s >> 1)) * W + cx * s + (s >> 1); if (mk[i * 4 + 3] >= 128) G[cy * CW + cx] = cl(i); }
+    const id = nm => OCSK.findIndex(q => q[3] === nm) + 1;
+    // grandes pelouses : couvert herbacé permanent d'un seul tenant, sans les jardins reliés par un fil d'herbe
+    // (ouverture morphologique de ~4 m : on érode, on garde les grandes plages, on regonfle dans l'herbe)
+    const he = id('herbe'), am = (s * res * cos) ** 2, rr = Math.max(1, Math.round(4 / (s * res * cos)));
+    const filtre = (A, tous) => { const B = new Uint8Array(A.length), T = new Uint8Array(A.length), N = 2 * rr + 1; // tous : min (érosion) ; sinon max (dilatation)
+      for (let y = 0; y < CH; y++) { let n = 0; for (let x = -rr; x < CW; x++) { const e = x + rr, o = x - rr - 1;
+        if (e < CW) n += A[y * CW + e]; if (o >= 0) n -= A[y * CW + o]; if (x >= 0) T[y * CW + x] = tous ? +(n === Math.min(N, Math.min(x + rr, CW - 1) - Math.max(x - rr, 0) + 1) && n > 0) : +(n > 0); } }
+      for (let x = 0; x < CW; x++) { let n = 0; for (let y = -rr; y < CH; y++) { const e = y + rr, o = y - rr - 1;
+        if (e < CH) n += T[e * CW + x]; if (o >= 0) n -= T[o * CW + x]; if (y >= 0) B[y * CW + x] = tous ? +(n === Math.min(y + rr, CH - 1) - Math.max(y - rr, 0) + 1 && n > 0) : +(n > 0); } }
+      return B; };
+    const H0 = new Uint8Array(G.length); for (let i = 0; i < G.length; i++) H0[i] = +(G[i] === he);
+    const Er = filtre(H0, true), garde0 = new Uint8Array(G.length), vu = new Uint8Array(G.length), pile = [];
+    for (let i = 0; i < G.length; i++) { if (!Er[i] || vu[i]) continue;
+      const comp = []; vu[i] = 1; pile.push(i);
+      while (pile.length) { const j = pile.pop(); comp.push(j); const x = j % CW, y = (j - x) / CW;
+        for (const v of [x > 0 ? j - 1 : -1, x < CW - 1 ? j + 1 : -1, y > 0 ? j - CW : -1, y < CH - 1 ? j + CW : -1]) if (v >= 0 && !vu[v] && Er[v]) { vu[v] = 1; pile.push(v); } }
+      if (comp.length * am >= 500) for (const j of comp) garde0[j] = 1; }
+    const Di = filtre(garde0, false), garde = new Uint8Array(G.length); for (let i = 0; i < G.length; i++) garde[i] = +(Di[i] && H0[i]);
+    // vectorisation : les contours des mailles, arrondis, trous compris
+    const X = gx => lonX(x0 + gx * s * res), Y = gy => latY(y1 - gy * s * res);
+    const vecto = ok => ({ type: 'FeatureCollection', features: contours(ok, CW, CH, 2).map(P => ({ type: 'Feature', properties: {},
+      geometry: { type: 'Polygon', coordinates: P.map(r => { const q = r.map(([gx, gy]) => [X(gx), Y(gy)]); q.push(q[0]); return q; }) } })) });
+    const fc = {};
+    for (const [gr, L] of Object.entries(IAG)) { if (!L) { fc[gr] = vecto(i => garde[i] === 1); continue; } const S = new Set(L.map(id)); fc[gr] = vecto(i => S.has(G[i])); }
+    let pel = 0; for (let i = 0; i < garde.length; i++) pel += garde[i]; m2.pelouses = pel * am;
+    Object.assign(ia, { etat: 'ok', m2, tot: tot * a1, fc });
+  } catch (e) { console.warn('lecture IA', e); ia.etat = 'erreur'; }
+  if (IA !== ia) return;
+  legendeIA(); poserIA(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames();
+}
+// surfaces lisibles : « 3,4 ha · 28 % » ou « 640 m² · 2 % »
+function surf(m) { if (!IA?.tot) return ''; const pc = Math.round(100 * m / IA.tot);
+  return (m >= 1000 ? (m / 10000).toFixed(m >= 100000 ? 0 : 1).replace('.', ',') + ' ha' : Math.round(m / 10) * 10 + ' m²') + ' · ' + (pc < 1 ? '< 1' : pc) + ' %'; }
+const somme = (...k) => k.reduce((a, x) => a + (IA?.m2?.[x] || 0), 0);
+function legendeIA() {
+  const E = (ty, col, op, txt, m) => m > 0 ? [[ty, col, op, txt + ' · ' + surf(m)]] : [];
+  LEG['verte.ouvert'] = E('dots', '#5E8456', 1, 'Sols ouverts, potentiel vert', somme('herbe', 'cult', 'nu'));
+  LEG['verte.canopee'] = [...E('fill', '#5E8456', .5, 'Arbres de plus de 3 m', somme('feuH', 'resH')), ...E('fill', '#5E8456', .25, 'Arbustes et jeunes arbres', somme('feuB', 'resB'))];
+  LEG['verte.mineral'] = E('fill', '#8E9089', .32, 'Sols minéraux, à désimperméabiliser', somme('mineral'));
+  LEG['mobilite.mineral'] = E('fill', '#7A62A8', .18, 'Surfaces minérales (voiries, places, parkings)', somme('mineral', 'rail'));
+  LEG['evenement.pelouses'] = E('fill', '#C2577E', .35, 'Grandes pelouses d’un seul tenant, accueil possible', somme('pelouses'));
+  LEG['accueil.nus'] = E('fill', '#4C8C8A', .45, 'Sols nus (terre, chantier, friche)', somme('nu'));
+  LEG['saisons.ia'] = [...E('fill', '#8C9A55', .5, 'Feuillus, changent avec les saisons', somme('feuH', 'feuB')), ...E('fill', '#3F5A3B', .55, 'Résineux, persistants', somme('resH', 'resB'))];
+}
+// le sol du périmètre en une barre : ce qui est ouvert, planté, minéral, bâti, en eau
+function barreIA() {
+  const w = el('div', 'solIA');
+  if (!IA || IA.etat === 'charge') { w.append(el('small', '', 'Lecture du sol par IA…')); return w; }
+  if (IA.etat === 'erreur') { w.append(el('small', '', 'Lecture IA du sol indisponible pour le moment.')); return w; }
+  const G = [['Ouvert', '#A9C48E', somme('herbe', 'cult', 'nu')], ['Arbres', '#5E8456', somme('feuH', 'resH', 'feuB', 'resB')], ['Minéral', '#9A9C95', somme('mineral', 'rail')],
+    ['Bâti', '#55574F', somme('bati')], ['Eau', '#3E7C9B', somme('eau')]].filter(x => x[2] > 0);
+  const b = el('div', 'barre'); for (const [n, col, m] of G) { const i = el('i'); i.style.background = col; i.style.flex = String(m); i.title = n + ' · ' + surf(m); b.append(i); }
+  const t = el('div', 'mots'); for (const [n, col, m] of G) { const s = el('span'); const d = el('i'); d.style.background = col; s.append(d, n + ' ' + Math.max(1, Math.round(100 * m / IA.tot)) + ' %'); t.append(s); }
+  w.append(el('div', 'k', 'Le sol du périmètre · lu par IA'), b, t, el('small', '', (IA.tot / 10000).toFixed(1).replace('.', ',') + ' ha · WALOUS 2023, SPW'));
+  return w;
+}
 function rendu(ids, test) { try { const L = ids.filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none'); if (!L.length) return false;
   const F = map.queryRenderedFeatures({ layers: L }); return test ? F.some(test) : F.length > 0; } catch (_) { return true; } }
 function existe(c, key, i) {
   if (!etude(c) || !map) return true;
-  if (key === 'verte.ouvert') return !!perimGeo(c);
+  if (IAK.includes(key)) return IA?.etat === 'ok' && !!perimGeo(c);
   if (key === 'mobilite.rail' && i === 0) return rendu(['et-t-rail']);
   if (RQ[key]) { const [id, test] = RQ[key][i] || RQ[key][0]; return rendu([id], test); }
   const d = ET[key]; if (!d || d.osm || d.img) return true;
@@ -964,6 +1110,7 @@ function dessinerTrames() {
   pr.append(ps);
   if (c.zones?.p) { const lb = el('button', 'mini', 'Arrondir'); lb.title = 'Arrondir le périmètre en courbe (spline)'; lb.onclick = () => arrondirPerimetre(p, c); pr.append(lb); }
   pr.append(pb); box.append(pr);
+  if (perimGeo(c)) box.append(barreIA());
   const ligne = t => {
     const r = c.trames[t.id] || {}, n = c.chauds.filter(h => h.t === t.id).length;
     const w = el('div', 'trame'), tl = el('div', 'tl'), i = el('i');
@@ -992,7 +1139,7 @@ function dessinerTrames() {
           rg.onchange = () => garder(p);
           lr.append(rg, v); d.append(lr);
         }
-        if (t.src.some(([, , sv]) => !sv) && !perimGeo(c) && etude(c)) d.append(el('p', 'astuce', 'Sols ouverts et berges se calculent dans le périmètre : dessine-le d’abord.'));
+        if (t.src.some(([, , sv]) => !sv) && !perimGeo(c) && etude(c)) d.append(el('p', 'astuce', 'Les lectures IA et les berges se font dans le périmètre : dessine-le d’abord.'));
       } else d.append(el('p', 'astuce', 'Pas de donnée régionale : elle se dessine sur place.'));
       if (!t.filtre) {
         for (const h of c.chauds.filter(h => h.t === t.id)) {
