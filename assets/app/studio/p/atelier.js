@@ -121,12 +121,13 @@ function pages(box){box.innerHTML=`<p class="meta" style="margin:0 0 10px">Deux 
   inp.onchange=async()=>{const L=[...inp.files];inp.value="";for(const[k,f]of L.entries()){const src=await reduire(f,1600);p.it.push({t:"img",src,x:4+(p.it.length%4)*24,y:6+Math.floor(p.it.length/4)%3*30,w:22,h:26})}garderLocal();rendre()};
   box.querySelector(`[data-tx="${n}"]`).onclick=()=>{p.it.push({t:"txt",s:"Un mot",x:6,y:80,w:40});garderLocal();rendre()};
   rendre()})}
-/* ---------- page ---------- */
-B.page("atelier",{charger:async el=>{el.innerHTML=`${css}<div class="at-wrap"><div class="ph"><div><h1>Atelier esquisse</h1><p class="sub"></p></div></div><div id="at-pj"></div>
-  <div class="at-top"><div class="seg" role="group" aria-label="Vue"><button data-v="croquis">Croquis · triptyque</button><button data-v="pages">Pages libres</button></div><span style="flex:1"></span><span class="at-etat"></span><button class="chip" id="at-br">Enregistrer le brouillon</button><button class="chip go" id="at-pu">Publier</button></div>
+/* ---------- montage : page seule ou directement dans les pages de l'esquisse (14/12) ---------- */
+async function monter(el,vueInit,dansEsq){if(vueInit)vue=vueInit;
+ el.innerHTML=`${css}<div class="at-wrap">${dansEsq?"":`<div class="ph"><div><h1>Atelier esquisse</h1><p class="sub"></p></div></div>`}<div id="at-pj"></div>
+  <div class="at-top">${dansEsq?`<span class="meta at-sub"></span>`:`<div class="seg" role="group" aria-label="Vue"><button data-v="croquis">Croquis · triptyque</button><button data-v="pages">Pages libres</button></div>`}<span style="flex:1"></span><span class="at-etat"></span><button class="chip" id="at-br">Enregistrer le brouillon</button><button class="chip go" id="at-pu">Publier</button></div>
   <div id="at-body"></div>
-  <p class="meta" style="margin-top:14px">Brouillon et publications : kDrive › Le Système/01_Outils/esquisse/_atelier. Une publication est datée et ne se modifie plus. Le PDF de l'esquisse se génère ensuite avec le gabarit (Archicad : uniquement les plans en PDF).</p></div>`;
- elEtat=el.querySelector(".at-etat");const body=el.querySelector("#at-body");
+  <p class="meta" style="margin-top:14px">Brouillon et publications : kDrive › Le Système/01_Outils/esquisse/_atelier. Une publication est datée et ne se modifie plus.</p></div>`;
+ elEtat=el.querySelector(".at-etat");const body=el.querySelector("#at-body"),sub=el.querySelector(".sub,.at-sub");
  const montrer=k=>{vue=k;el.querySelectorAll("[data-v]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===k)));(k==="pages"?pages:croquis)(body)};
  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>montrer(b.dataset.v));
  el.querySelector("#at-br").onclick=brouillon;el.querySelector("#at-pu").onclick=publier;
@@ -134,5 +135,7 @@ B.page("atelier",{charger:async el=>{el.innerHTML=`${css}<div class="at-wrap"><d
  try{await need()}catch(_){body.innerHTML=`<p class="meta">Impossible de charger les gabarits.</p>`;return}
  window.BEGAgab.projetBarre(el.querySelector("#at-pj"),async x=>{X=x;charger();
   if(X){try{const r=await window.BEGAgab.kd({op:"lire",chemin:window.BEGAgab.enc("esquisse/_atelier/"+nomF()+"_brouillon.json")});if(r.ok){const j=await r.json();if(j&&j.tri&&(!D.maj||(j.maj&&j.maj>D.maj))){D=j;delete D.projet}}}catch(_){}}
-  el.querySelector(".sub").textContent=X?`${X.code} · ${X.titre}`:"Choisis un projet : le brouillon se range à son nom.";act=0;etat();montrer(vue)})}});
+  if(sub)sub.textContent=X?`${X.code} · ${X.titre}`:"Choisis un projet en haut : le brouillon se range à son nom.";act=0;etat();if(el.isConnected)montrer(vue)})}
+window.BEGAatelier={monter:(el,v)=>monter(el,v,true)};
+B.page("atelier",{charger:async el=>monter(el,null,false)});
 })();
