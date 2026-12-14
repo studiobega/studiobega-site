@@ -28,7 +28,7 @@ const SPW = (s, ly) => `https://geoservices.wallonie.be/arcgis/rest/services/${s
 /* Les trames, dans l'ordre de la méthode : d'abord ce que la Région publie, ensuite ce qui se relève sur place.
    src = couches SPW (WalOnMap) ; une trame sans src se construit uniquement avec des points chauds. */
 const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetMap / calculé, couches WalOnMap] — tout ce qui est libre et disponible (v5)
-  { id: 'bleue', nom: 'Bleue', c: '#3E7C9B', src: [['picc', 'Eau du PICC (berges, plans d’eau)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:28,29,30'], ['hydro', 'Lit des cours d’eau', 'EAU/RES_HYDRO_WAL'], ['alea', 'Aléa inondation', 'EAU/ALEA_INOND', 'show:2'], ['zi', 'Zones inondées', 'EAU/ZONES_INONDEES', 'show:0'],
+  { id: 'bleue', nom: 'Bleue', c: '#3E7C9B', src: [['picc', 'Eau du PICC (berges, plans d’eau)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:28,29,30'], ['hydro', 'Lit des cours d’eau', 'EAU/RES_HYDRO_WAL'], ['alea', 'Aléa inondation', 'EAU/ALEA_INOND', 'show:2'], ['zi', 'Zones inondées', 'EAU/ZONES_INONDEES', 'show:0'], ['ruissel', 'Axes de ruissellement', 'EAU/LIDAXES', 'show:1'],
     ['humide', 'Zones humides · OSM', null], ['baignade', 'Baignade', 'EAU/BAIGNADE', 'show:1,2'], ['moulins', 'Moulins', 'EAU/MOULINS_HYDRO']] },
   { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['haies', 'Haies, alignements, arbres isolés (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:14,15'], ['boisp', 'Bois et bosquets (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:17'], ['walous', 'Agriculture, sylviculture, friches (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['prairies', 'Prairies et cultures · OSM', null], ['parcs', 'Parcs, jardins, cimetières · OSM', null],
     ['pds', 'Espaces verts (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['arbres', 'Arbres et haies remarquables', 'FAUNE_FLORE/AHREM', 'show:0,1,3'],
@@ -50,6 +50,10 @@ const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetM
   { id: 'accueil', nom: 'Accueil possible', c: '#4C8C8A', src: [['friches', 'Friches, zones abandonnées (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['dnf', 'Propriétés publiques (DNF)', 'FAUNE_FLORE/LIMITES_DNF', 'show:0'], ['public', 'Parcelles publiques', 'AMENAGEMENT_TERRITOIRE/UNIT_SECT_PUBLIC__2023'],
     ['services', 'Services publics (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['nus', 'Sols nus · IA', null]] },
   { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [['baignade', 'Baignade (été)', 'EAU/BAIGNADE', 'show:1,2'], ['feuillus', 'Feuillus et résineux · OSM', null], ['ia', 'Feuillus, résineux · IA', null]] },
+  // v9 · deux trames de référence, superposables à toutes les autres
+  { id: 'relief', nom: 'Relief', c: '#8C6E4E', src: [['courbes', 'Courbes de niveau (IGN)', 'IGN/CONTOURLINES'], ['ombrage', 'Ombrage LiDAR 50 cm', 'RELIEF/WALLONIE_MNT_2021_2022_HILLSHADE'],
+    ['pentes', 'Pentes (LiDAR)', 'RELIEF/WALLONIE_MNP_2013_2014__PENTES', 'show:0']] },
+  { id: 'cadastre', nom: 'Cadastre', c: '#55574F', src: [['parcelles', 'Parcelles (plan cadastral 2025)', 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', 'show:0'], ['batis', 'Bâtiments cadastrés', 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', 'show:1']] },
 ];
 const FILTRE = { id: 'secteur', nom: 'Plan de secteur', c: '#77776f', src: [['pds', 'Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS']], filtre: true };
 const TOUTES = [...TRAMES, FILTRE];
@@ -94,7 +98,7 @@ function appliquer() {
       map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0.7, 'raster-saturation': -0.35, 'raster-fade-duration': 150 } }, avant());
     }
     map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
-    if (on) map.setPaintProperty(id, 'raster-opacity', r.op ?? 0.7);
+    if (on) map.setPaintProperty(id, 'raster-opacity', k === 'ombrage' ? .3 : r.op ?? 0.7);
   }
   planche(c);
   perimetre();
@@ -116,6 +120,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v9 (14/12) : trames Relief (courbes IGN 1,25 à 10 m, ombrage et pentes LiDAR) et Cadastre ; ruissellement dans la bleue ; fonds Plan WalOnMap et Atlas des chemins.
    v8 (14/12) : lecture IA du sol (WALOUS 2023) dans le périmètre, par trame, avec surfaces et parts.
    v7 (14/12) : plus de choix « Données SPW » ; onglets Projet · Calques (fond + trames) · Imprimer ; allumer une trame pose le fond blanc ; tout trait à main levée est lissé en courbes. */
 const etude = () => true; // v7 : plus de choix « Données SPW », toujours la planche d'étude
@@ -125,6 +130,10 @@ const ET = { // osm : lu dans OpenStreetMap ; s, l, z : service, couches, zoom m
   'bleue.hydro': { osm: 1 },
   'bleue.alea': { s: 'EAU/ALEA_INOND', l: [2], z: 12, f: 'CODEALEA', pages: 8 },
   'bleue.zi': { s: 'EAU/ZONES_INONDEES', l: [0], z: 12 },
+  'bleue.ruissel': { s: 'EAU/LIDAXES', l: [1], z: 12, f: 'grid_code', pages: 6 },
+  'relief.courbes': { s: 'IGN/CONTOURLINES', l: [0, 1, 2], z: 14, f: 'CONTOUR', pages: 10 }, 'relief.ombrage': { img: 1 }, 'relief.pentes': { img: 1 },
+  'cadastre.parcelles': { s: 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', l: [0], z: 15, f: 'RADICAL,EXPOSANT,BIS', pages: 8 },
+  'cadastre.batis': { s: 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', l: [1], z: 15.5, pages: 8 },
   'verte.foret': { osm: 1 }, 'verte.ouvert': { osm: 1, ia: 1 }, 'verte.berges': { osm: 1 }, 'verte.canopee': { osm: 1, ia: 1 }, 'verte.mineral': { osm: 1, ia: 1 },
   'mobilite.mineral': { osm: 1, ia: 1 }, 'evenement.pelouses': { osm: 1, ia: 1 }, 'accueil.nus': { osm: 1, ia: 1 }, 'saisons.ia': { osm: 1, ia: 1 },
   'verte.pds': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [22], z: 11, w: "AFFECT='R03'" },
@@ -201,6 +210,10 @@ function couchesPlanche() {
   const cls = (...v) => ['match', ['get', 'class'], v, true, false];
   // fond de planche
   L({ id: 'et-fond', type: 'background', paint: { 'background-color': '#ffffff' } });
+  // v9 · fonds SPW posés sur le blanc : le plan WalOnMap et l'Atlas des chemins (plans primitifs de 1841)
+  for (const [id, sv, ly] of [['et-plan', 'DONNEES_BASE/FDC_SPW'], ['et-atlas', 'PLAN_REGLEMENT/ATLAS_VV_MODIF', 'show:3']]) {
+    if (!map.getSource(id)) map.addSource(id, { type: 'raster', tiles: [SPW(sv, ly)], tileSize: 512, minzoom: 8, maxzoom: 20, attribution: '© SPW – WalOnMap' });
+    L({ id, type: 'raster', source: id, layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 150 } }); }
   osm('et-bois', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': '#EAECE6' } });
   osm('et-eau', 'water', { type: 'fill', paint: { 'fill-color': '#CDDCE2' } });
   osm('et-bati', 'building', { type: 'fill', minzoom: 13, paint: { 'fill-color': '#DEDED8' } });
@@ -223,6 +236,11 @@ function couchesPlanche() {
   IAF('et-ia-arbustes', 'arbustes', { 'fill-color': '#5E8456', 'fill-opacity': .25 }); IAF('et-ia-canopee', 'canopee', { 'fill-color': '#5E8456', 'fill-opacity': .5 });
   IAF('et-ia-ouvert', 'ouvert', { 'fill-pattern': 'et-points-v' });
   IAF('et-ia-nus', 'nus', { 'fill-color': '#4C8C8A', 'fill-opacity': .45 }); IAF('et-ia-pelouses', 'pelouses', { 'fill-color': '#C2577E', 'fill-opacity': .35 });
+  // v9 · relief : courbes de niveau IGN (équidistance au choix), maîtresses plus fortes et cotées
+  L({ id: 'et-t-courbes', source: 'et-relief.courbes', type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#A08A6C', 'line-width': .5, 'line-opacity': .85 } });
+  L({ id: 'et-t-courbes-m', source: 'et-relief.courbes', type: 'line', layout: { 'line-join': 'round' }, paint: { 'line-color': '#8C6E4E', 'line-width': 1.05 } });
+  L({ id: 'et-t-courbes-n', source: 'et-relief.courbes', type: 'symbol', minzoom: 15, layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['concat', ['to-string', ['get', 'CONTOUR']], ' m'],
+    'text-font': ['Noto Sans Regular'], 'text-size': 9.5, 'text-keep-upright': true }, paint: { 'text-color': '#8C6E4E', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 } });
   // nuit : la trame noire (tout ce qui reste sombre)
   osm('et-t-noire', 'landcover', { type: 'fill', paint: { 'fill-color': '#24323B', 'fill-opacity': .9 } });
   osm('et-t-noire-eau', 'water', { type: 'fill', paint: { 'fill-color': '#24323B', 'fill-opacity': .95 } });
@@ -233,6 +251,9 @@ function couchesPlanche() {
   osm('et-t-bleue-eau', 'water', { type: 'fill', paint: { 'fill-color': '#3E7C9B', 'fill-opacity': .85 } });
   osm('et-t-bleue', 'waterway', { type: 'line', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3E7C9B', 'line-width': zw(['match', ['get', 'class'], 'river', 2, 0.6]) } });
   L({ id: 'et-t-zi', source: 'et-bleue.zi', type: 'line', paint: { 'line-color': '#3E7C9B', 'line-width': 1.1 } });
+  // ruissellement concentré (LiDAR) : plus la surface collectée en amont est grande, plus le trait est fort
+  L({ id: 'et-t-ruissel', source: 'et-bleue.ruissel', type: 'line', layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#3E7C9B', 'line-opacity': .9, 'line-dasharray': [2, 1.4], 'line-width': ['match', ['to-number', ['get', 'grid_code']], 1, .7, 2, 1, 3, 1.4, 4, 1.9, 2.4] } });
   // verte
   osm('et-t-verte', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': '#5E8456', 'fill-opacity': .55 } });
   L({ id: 'et-t-pds-v', source: 'et-verte.pds', type: 'fill', paint: { 'fill-color': '#5E8456', 'fill-opacity': .22 } });
@@ -349,11 +370,18 @@ function couchesPlanche() {
   L({ id: 'et-t-pot-h', source: 'et-nuit.poteaux', type: 'circle', paint: { 'circle-radius': 9, 'circle-color': '#E3B915', 'circle-opacity': .18, 'circle-blur': 1 } });
   L({ id: 'et-t-pot', source: 'et-nuit.poteaux', type: 'circle', paint: { 'circle-radius': 2.2, 'circle-color': '#F3D466' } });
   L({ id: 'et-t-eclair', source: 'et-nuit.eclair', type: 'circle', paint: { 'circle-radius': 1.6, 'circle-color': '#F3D466', 'circle-blur': .6 } });
+  // v9 · cadastre : parcelles en trait fin, numéros de près, bâtiments cadastrés
+  L({ id: 'et-t-cbati', source: 'et-cadastre.batis', type: 'fill', paint: { 'fill-color': '#55574F', 'fill-opacity': .14, 'fill-outline-color': '#55574F' } });
+  L({ id: 'et-t-parc', source: 'et-cadastre.parcelles', type: 'line', paint: { 'line-color': '#55574F', 'line-opacity': .75, 'line-width': ['interpolate', ['linear'], ['zoom'], 15, .35, 18, .9] } });
+  L({ id: 'et-t-parc-n', source: 'et-cadastre.parcelles', type: 'symbol', minzoom: 17, layout: { 'text-field': ['concat', ['to-string', ['coalesce', ['get', 'RADICAL'], '']], ['coalesce', ['get', 'EXPOSANT'], '']],
+    'text-font': ['Noto Sans Regular'], 'text-size': 9, 'text-allow-overlap': false }, paint: { 'text-color': '#55574F', 'text-halo-color': '#ffffff', 'text-halo-width': 1.2 } });
 }
 const OUV = () => false; // v8 : les sols ouverts viennent de la lecture IA (et-ia-ouvert)
 const IAV = (t, k) => c => actif(c, t, k) && !!perimGeo(c);
 const VIS = { // calque → quand le montrer
   'et-t-ouvert': OUV, 'et-o-bois': OUV, 'et-o-eau': OUV, 'et-o-bati': OUV, 'et-o-routes': OUV,
+  'et-t-ruissel': c => actif(c, 'bleue', 'ruissel'), 'et-t-courbes': c => actif(c, 'relief', 'courbes'), 'et-t-courbes-m': c => actif(c, 'relief', 'courbes'), 'et-t-courbes-n': c => actif(c, 'relief', 'courbes'),
+  'et-t-parc': c => actif(c, 'cadastre', 'parcelles'), 'et-t-parc-n': c => actif(c, 'cadastre', 'parcelles'), 'et-t-cbati': c => actif(c, 'cadastre', 'batis'),
   'et-ia-ouvert': IAV('verte', 'ouvert'), 'et-ia-canopee': IAV('verte', 'canopee'), 'et-ia-arbustes': IAV('verte', 'canopee'), 'et-ia-mineral-v': IAV('verte', 'mineral'),
   'et-ia-mineral-m': IAV('mobilite', 'mineral'), 'et-ia-pelouses': IAV('evenement', 'pelouses'), 'et-ia-nus': IAV('accueil', 'nus'), 'et-ia-feu': IAV('saisons', 'ia'), 'et-ia-res': IAV('saisons', 'ia'),
   'et-t-noire': c => actif(c, 'nuit', 'noire'), 'et-t-noire-eau': c => actif(c, 'nuit', 'noire'),
@@ -394,15 +422,24 @@ const BASE = ['et-fond', 'et-bois', 'et-eau', 'et-bati', 'et-riv', 'et-routes'];
 /* Le fond « Planche » s'ajoute aux autres fonds (onglet Fond) — on ne retire rien (13/12) :
    choisi, il pose le fond blanc des planches. v3 (14/12) : dès qu'une trame est allumée en « Planche d'étude »,
    le fond de planche se pose aussi (réglable par projet : c.fondPlanche = false le retire), comme sur les planches de l'Oneux. */
-let PL = false; try { PL = localStorage.getItem('bega-carto-planche') === '1'; } catch (_) {}
-function fondPlanche(v) { PL = v; try { localStorage.setItem('bega-carto-planche', v ? '1' : ''); } catch (_) {} marquerFond(); appliquer(); }
+/* v9 : trois fonds BEGA dans la grille des fonds — le Fond blanc en premier (celui des planches), le Plan WalOnMap,
+   les fonds de l'app (relief, photo, encre, couleur, aquarelle), et l'Atlas des chemins (1841) à la fin. */
+let FX = ''; try { FX = localStorage.getItem('bega-carto-fondx') ?? (localStorage.getItem('bega-carto-planche') === '1' ? 'blanc' : ''); } catch (_) {}
+let PL = !!FX;
+const FONDSX = [['blanc', 'Fond blanc', 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)'], ['plan', 'Plan', 'linear-gradient(135deg,#FFFDE6 0 50%,#C9C9C9 50% 62%,#FFFDE6 62% 78%,#BFE3F3 78%)'],
+  ['atlas', 'Atlas des chemins', 'repeating-linear-gradient(115deg,#fff 0 7px,#55574F 7px 8px),#fff']];
+const FONDXL = ['et-plan', 'et-atlas'];
+function choisirFondX(v) { FX = v || ''; PL = !!FX; try { localStorage.setItem('bega-carto-fondx', FX); } catch (_) {} marquerFond(); appliquer(); }
+function fondPlanche(v) { choisirFondX(v ? (FX || 'blanc') : ''); }
 function marquerFond() {
   const box = $('fonds'); if (!box) return;
-  let b = box.querySelector('[data-f="planche"]');
-  if (!b) { b = el('button'); b.dataset.f = 'planche'; b.innerHTML = '<i></i><span>Fond blanc</span>';
-    b.firstChild.style.background = 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)'; b.onclick = e => { e.stopPropagation(); fondPlanche(true); }; box.append(b); }
-  b.setAttribute('aria-pressed', String(PL));
-  if (PL) for (const x of box.children) if (x !== b) x.setAttribute('aria-pressed', 'false');
+  const B = FONDSX.map(([f, nom, vg]) => { let b = box.querySelector(`[data-x="${f}"]`);
+    if (!b) { b = el('button'); b.dataset.f = 'x-' + f; b.dataset.x = f; b.innerHTML = '<i></i><span></span>'; b.firstChild.style.background = vg; b.lastChild.textContent = nom;
+      b.onclick = e => { e.stopPropagation(); choisirFondX(f); }; }
+    return b; });
+  if (box.children[0] !== B[0] || box.children[1] !== B[1]) box.prepend(B[0], B[1]);
+  if (box.lastElementChild !== B[2]) box.append(B[2]);
+  for (const x of box.children) if (x.dataset.x) x.setAttribute('aria-pressed', String(x.dataset.x === FX)); else if (FX) x.setAttribute('aria-pressed', 'false');
 }
 // le périmètre du projet, toujours dans le même sens (anti-horaire) pour que les traits légers tombent à l'extérieur
 function perimGeo(c) {
@@ -413,11 +450,16 @@ function perimGeo(c) {
 }
 function planche(c) {
   const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on)), fond = PL;
-  if (!fond && !tr) { for (const id of [...BASE, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
+  if (!fond && !tr) { for (const id of [...BASE, ...FONDXL, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
   couchesPlanche();
   c = c || { trames: {}, dessins: [], chauds: [] };
   const nuit = !!c.trames.nuit?.on, P = (id, k, v) => map.getLayer(id) && map.setPaintProperty(id, k, v);
-  for (const id of BASE) map.setLayoutProperty(id, 'visibility', fond ? 'visible' : 'none');
+  for (const id of BASE) map.setLayoutProperty(id, 'visibility', FX === 'blanc' || (id === 'et-fond' && fond) ? 'visible' : 'none');
+  for (const id of FONDXL) map.setLayoutProperty(id, 'visibility', 'et-' + FX === id ? 'visible' : 'none');
+  // équidistance des courbes : 1,25 · 2,5 · 5 · 10 m, maîtresses toutes les 5, 10, 25, 50 m
+  const eq = c.trames.relief?.eq || 1.25, M = { 1.25: 5, 2.5: 10, 5: 25, 10: 50 }[eq] || 5, mod = v => ['==', ['%', ['to-number', ['get', 'CONTOUR']], v], 0];
+  if (map.getLayer('et-t-courbes')) { map.setFilter('et-t-courbes', ['all', mod(eq), ['!', mod(M)]]); map.setFilter('et-t-courbes-m', mod(M)); map.setFilter('et-t-courbes-n', mod(M)); }
+  LEG['relief.courbes'] = [['thin', '#A08A6C', 1, 'Courbes de niveau · tous les ' + String(eq).replace('.', ',') + ' m'], ['line', '#8C6E4E', 1, 'Courbes maîtresses · tous les ' + M + ' m']];
   P('et-fond', 'background-color', nuit ? '#121310' : '#ffffff'); P('et-bois', 'fill-color', nuit ? '#181E1A' : '#EAECE6');
   P('et-eau', 'fill-color', nuit ? '#1E2A30' : '#CDDCE2'); P('et-bati', 'fill-color', nuit ? '#1D1E1B' : '#DEDED8');
   P('et-riv', 'line-color', nuit ? '#2C3A42' : '#A9C2C7'); P('et-routes', 'line-color', nuit ? '#3A3C36' : (c.trames.mobilite?.on ? '#E3E3DF' : '#B9BAB3'));
@@ -425,7 +467,7 @@ function planche(c) {
   P('et-o-routes', 'line-color', nuit ? '#2A2B27' : '#DDDDD7');
   const g = perimGeo(c); map.getSource('et-perim-src')?.setData(g ? { type: 'Feature', properties: {}, geometry: g } : VIDE);
   for (const [id, f] of Object.entries(VIS)) map.setLayoutProperty(id, 'visibility', etude(c) && f(c) ? 'visible' : 'none');
-  for (const t of TOUTES) for (const [k] of t.src) if (map.getLayer(lid(t.id, k))) map.moveLayer(lid(t.id, k), avant()); // les images SPW restantes (plan de secteur) au-dessus de la planche
+  for (const t of TOUTES) for (const [k] of t.src) if (map.getLayer(lid(t.id, k))) map.moveLayer(lid(t.id, k), t.id === 'relief' && map.getLayer('et-t-ouvert') ? 'et-t-ouvert' : avant()); // les images SPW restantes (plan de secteur) au-dessus de la planche ; le relief juste sur le fond
   chargerSPW(c);
   analyser(c);
   if (iaVoulue(c)) { lireIA(c); poserIA(); }
@@ -793,6 +835,13 @@ const LEG = {
   'frequentation.heb': [['dot', '#C0533A', 1, 'Hébergements touristiques']],
   'accueil.dnf': [['fill', '#4C8C8A', .25, 'Propriétés publiques (DNF)']],
   'secteur.pds': [['fill', '#C9C6B8', 1, 'Plan de secteur']],
+  // v9
+  'bleue.ruissel': [['dash', '#3E7C9B', 1, 'Axes de ruissellement · 3 à 20 ha en amont'], ['lineb', '#3E7C9B', 1, 'Axes de ruissellement · plus de 20 ha en amont']],
+  'relief.courbes': [['thin', '#A08A6C', 1, 'Courbes de niveau'], ['line', '#8C6E4E', 1, 'Courbes maîtresses']],
+  'relief.ombrage': [['fill', '#8E9089', .45, 'Ombrage du relief (LiDAR 2021-2022)']],
+  'relief.pentes': [['fill', '#C9A46A', .6, 'Pentes (LiDAR)']],
+  'cadastre.parcelles': [['thin', '#55574F', 1, 'Parcelles cadastrales (2025)']],
+  'cadastre.batis': [['fill', '#55574F', .2, 'Bâtiments cadastrés']],
   // v5
   'bleue.humide': [['fill', '#3E7C9B', .28, 'Zones humides']],
   'bleue.baignade': [['fill', '#3E7C9B', .4, 'Zones de baignade'], ['dash', '#3E7C9B', 1, 'En amont des zones de baignade']],
@@ -871,6 +920,7 @@ const SPWT = { // entrée de légende d'une source régionale → test sur ses o
     f => ['Administration', 'Poste'].includes(f.properties.NATUR_DESC), f => !['Commerce ou service', 'Culture, sport ou loisir', 'Scolaire', 'Administration', 'Poste', 'Lieu de culte'].includes(f.properties.NATUR_DESC)],
   'evenement.walous': [f => f.properties.MAJ_NIV3 === '3_4_4', f => f.properties.MAJ_NIV3 !== '3_4_4'],
   'accueil.friches': [f => f.properties.MAJ_NIV3 === '6_2', f => f.properties.MAJ_NIV3 !== '6_2'],
+  'bleue.ruissel': [f => +f.properties.grid_code <= 2, f => +f.properties.grid_code > 2],
 };
 /* ── v8 · lecture IA du sol, dans le périmètre seulement ─────────────────
    WALOUS 2023 (SPW) : l'occupation du sol détectée par intelligence artificielle sur les orthophotos wallonnes, au demi-mètre.
@@ -1117,7 +1167,7 @@ function dessinerTrames() {
     i.style.background = t.c; tl.append(i, el('span', '', t.nom));
     if (n) tl.append(el('small', '', n + ' pt' + (n > 1 ? 's' : '')));
     const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!r.on)); b.title = r.on ? 'Éteindre' : 'Allumer';
-    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && pose) pose = null; garder(p); if (!r.on && !PL) fondPlanche(true); else appliquer(); dessinerTrames(); };
+    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && t.id === 'relief' && !r.src) c.trames.relief.src = { pentes: false }; if (!r.on && pose) pose = null; garder(p); if (!r.on && !PL) fondPlanche(true); else appliquer(); dessinerTrames(); };
     tl.append(b); w.append(tl);
     if (r.on) {
       const d = el('div', 'td');
@@ -1131,6 +1181,11 @@ function dessinerTrames() {
           }
           d.append(pu);
         }
+        if (t.id === 'relief' && actif(c, 'relief', 'courbes')) { // équidistance des courbes
+          const sg = el('div', 'seg'); sg.style.margin = '2px 0 6px';
+          for (const v of [1.25, 2.5, 5, 10]) { const x = el('button', '', String(v).replace('.', ',') + ' m'); x.setAttribute('aria-pressed', String((r.eq || 1.25) === v));
+            x.onclick = () => { r.eq = v; c.trames.relief = r; garder(p); appliquer(); dessinerTrames(); }; sg.append(x); }
+          d.append(sg, el('p', 'astuce', 'Courbes IGN : 1,25 m au plus fin, visibles dès qu’on zoome sur le village.')); }
         if (!etude(c) || t.filtre) { // l'opacité ne règle que les images WalOnMap (« Données SPW » et plan de secteur)
           const lr = el('div', 'ligneR'); lr.append(el('span', '', 'Opacité'));
           const rg = el('input'); rg.type = 'range'; rg.min = 10; rg.max = 100; rg.value = Math.round((r.op ?? 0.7) * 100);
@@ -1350,8 +1405,8 @@ function imprimer(d) {
   new MutationObserver(() => { const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (onglet === 'imprimer') dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
     .observe($('ouvert'), { childList: true });
   const fb = $('fonds');
-  if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && b.dataset.f !== 'planche' && PL) { PL = false; try { localStorage.setItem('bega-carto-planche', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); }, 50); } }, true);
-    new MutationObserver(() => { if (!fb.querySelector('[data-f="planche"]')) marquerFond(); }).observe(fb, { childList: true }); marquerFond(); }
+  if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !b.dataset.x && FX) { FX = ''; PL = false; try { localStorage.setItem('bega-carto-fondx', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); }, 50); } }, true);
+    new MutationObserver(() => { if (!fb.querySelector('[data-x="blanc"]')) marquerFond(); }).observe(fb, { childList: true }); marquerFond(); setTimeout(marquerFond, 800); }
   appliquer();
   let o = 'projet'; try { o = localStorage.getItem('bega-carte-onglet') || 'projet'; } catch (_) {}
   montrer(o);
