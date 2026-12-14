@@ -131,6 +131,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v16 (14/12) : testé en vrai sur studiobega.be — Village/Commune avec trois essais (WalOnMap répond parfois mal), la carte suit l'interrupteur du périmètre, aide Perspective.
    v15 (14/12) : bilan UX — Village/Commune (MultiPolygon) enfin dessinés et cadrés, « Trames : dans le périmètre / partout » (voile dehors), périmètre éteint = trames éteintes, « Dessin à la main : courbe / droit » sans « Arrondir », Perspective = repères + ce qu'on voit + 3D, projet ouvert en jaune sur la carte.
    v14 (14/12) : Projet = une simple liste déroulante (aucun projet ou un projet), sans filtres ni état de synchronisation.
    v13 (14/12) : bloc Projet = sélecteur (on passe d'un projet à l'autre sans quitter la boîte à outils) ; Périmètre repliable ; en-têtes au nom seul ; couches réordonnées en les glissant ; Perspective sur le fond 3D (aquarelle, carte inclinée).
@@ -467,7 +468,8 @@ function rangerOuvert() { // les blocs du projet ouvert de l'app vont à leur pl
   const ohp = kids.find(x => x.classList.contains('ohp')), sg = kids.find(x => x.classList.contains('seg'));
   const infos = kids.filter(x => x.classList.contains('oinfo')), large = infos.find(x => /Zone large/.test(x.textContent)), info = infos.find(x => x !== large);
   if (ohp) { const h4 = ohp.querySelector('h4'); if (h4) h4.textContent = 'Afficher le périmètre'; }
-  if (pa && (ohp || sg)) pa.replaceChildren(...[ohp, sg, info].filter(Boolean));
+  if (info) { const sp = info.querySelector('span'); if (sp && sp.textContent === 'Dessin') sp.textContent = 'Dessiné à la main'; else if (sp && /éteint/.test(info.textContent) && /^Dessin/.test(info.textContent)) info.textContent = 'Dessiné à la main · éteint'; }
+  if (pa && (ohp || info || sg)) pa.replaceChildren(...[ohp, info].filter(Boolean)); // les boutons Village · Commune · Dessiner sont les nôtres (v15)
   const cq = o.querySelector('.calques');
   if (rg && cq) { const h = kids.find(x => x.tagName === 'H4' && x.textContent === 'Calques'), voile = kids.find(x => x.classList.contains('ligneR') && x.firstChild?.textContent === 'Voile');
     rg.replaceChildren(el('h4', '', 'Fond 3D autour du périmètre'), el('p', 'astuce', 'Pour les fonds Aquarelle et Couleur : où montrer relief, photo, champs, eau, routes, bâti, ombres. — masqué · Zone (périmètre) · Large · Tout.'));
@@ -754,6 +756,31 @@ function lissageAuto() {
       const L = traceMode() === 'segments' ? segmentsNets(P, true) : lisserFort(P, true); if (!L || L.length < 4) return;
       const a = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6))); a.push(a[0]);
       c.zones[z] = { type: 'Polygon', coordinates: [a] }; garder(p); appliquer(); if (onglet === 'trames') dessinerTrames(); }, 120); }, true);
+}
+/* v15 · Village et Commune : la limite officielle (SPW) autour du projet, avec trois essais — WalOnMap répond parfois mal */
+async function spwQ(svc, layer, prm) {
+  for (let i = 0; i < 3; i++) {
+    try { const r = await fetch(`${SPWQ}${svc}/MapServer/${layer}/query?` + new URLSearchParams({ f: 'json', outSR: '4326', ...prm }));
+      if (r.ok) { const j = await r.json(); if (!j.error) return j.features || []; } } catch (_) {}
+    await new Promise(r => setTimeout(r, 900 * (i + 1)));
+  }
+  throw new Error('WalOnMap');
+}
+async function limite(k) {
+  const p = projet(); if (p.libre) return;
+  if (p.lat == null || p.lon == null) { toast('Ce projet n’a pas de position : dessine le périmètre.'); return; }
+  toast(k === 'village' ? 'Je cherche le village…' : 'Je cherche la commune…');
+  const pt = { geometry: p.lon + ',' + p.lat, geometryType: 'esriGeometryPoint', inSR: '4326', spatialRel: 'esriSpatialRelIntersects', maxAllowableOffset: '0.00015' };
+  try {
+    let F, nom;
+    if (k === 'village') { const [s0] = await spwQ('LIMITES/LIMITES_QS_STATBEL', 0, { ...pt, outFields: 'C_NIS6,T_NIS6_FR', returnGeometry: 'false' }); if (!s0) throw 0;
+      F = await spwQ('LIMITES/LIMITES_QS_STATBEL', 0, { where: `C_NIS6='${s0.attributes.C_NIS6}'`, outFields: 'C_NIS6', maxAllowableOffset: '0.00015' });
+      nom = (s0.attributes.T_NIS6_FR || '').toLowerCase().replace(/(^|[\s-])\p{L}/gu, x => x.toUpperCase()); }
+    else { F = await spwQ('LIMITES/LIMITES_ADMINISTRATIVES', 3, { ...pt, outFields: 'NAMEFRE' }); if (!F.length) throw 0; nom = F[0].attributes.NAMEFRE; }
+    const co = F.flatMap(f => (f.geometry?.rings || []).map(r => [r])); if (!co.length) throw 0;
+    const c = conf(p); c.zones ||= {}; c.noms ||= {}; c.zones.p = { type: 'MultiPolygon', coordinates: co }; c.noms.p = (k === 'village' ? 'Village · ' : 'Commune · ') + nom; c.on = true;
+    garder(p); appliquer(); dessinerTrames(); toast(c.noms.p);
+  } catch (_) { toast('WalOnMap ne répond pas pour le moment. Réessaie dans un instant, ou dessine le périmètre.'); }
 }
 function dessinerPerimetre() { // le bouton « Dessiner » de l'onglet Projet, appelé d'ici
   const b = [...document.querySelectorAll('#perimApp button, #ouvert button')].find(x => x.textContent.trim() === 'Dessiner');
@@ -1214,7 +1241,7 @@ function donneesLegende(c) {
   const CL = { photo: ['fill', '#8A8F7A', .5], relief: ['fill', '#9A9C95', .45], atlas: ['thin', '#55574F', 1], pds: ['fill', '#C9B98F', .6] };
   const cou = CO.ordre.filter(k => CO.on[k]).map(k => [...CL[k], COUCHES[k][0]]);
   if (!c) { if (cou.length) G.push({ titre: 'Couches', c: '#9A9C95', items: cou }); return G; }
-  for (const t of TOUTES) {
+  for (const t of masqueTrames(c) ? [] : TOUTES) {
     const r = c.trames[t.id]; if (!r?.on) continue;
     const it = (LEGT[t.id] || []).filter(() => !etude(c) || rendu(['et-t-nuit']));
     for (const [k] of t.src) if (r.src?.[k] ?? true) (LEG[t.id + '.' + k] || []).forEach((x, i) => { if (existe(c, t.id + '.' + k, i)) it.push(x); });
@@ -1386,7 +1413,12 @@ function dessinerPerim(p, c) {
   S.hidden = !!p.libre; N.replaceChildren(); if (p.libre) return;
   $('perimTete')?.replaceChildren(blocH('Périmètre', '', 'perim', () => dessinerPerim(projet(), conf(projet()))));
   N.hidden = !!PLIS.perim; if ($('perimApp')) $('perimApp').hidden = !!PLIS.perim; if (PLIS.perim) return;
-  if (!c.zones?.p) N.append(el('p', 'astuce', 'Choisis Village ou Commune, ou dessine-le à la main, d’un seul geste.'));
+  const nm = (c.noms?.p || '').toLowerCase(), qs = el('div', 'seg');
+  for (const [k, n] of [['village', 'Village'], ['commune', 'Commune'], ['dessin', 'Dessiner']]) {
+    const b = el('button', '', n); b.setAttribute('aria-pressed', String(k === 'dessin' ? document.body.classList.contains('dessine') : nm.startsWith(k)));
+    b.onclick = () => k === 'dessin' ? dessinerPerimetre() : limite(k); qs.append(b); }
+  N.append(qs);
+  if (!c.zones?.p) N.append(el('p', 'astuce', 'Village ou Commune : la limite officielle autour du projet. Dessiner : trace-le d’un seul geste sur la carte.'));
   const ligne = (nom, opts, val, f) => { const lp = el('div', 'ligneP'), sg = el('div', 'seg'); lp.append(el('span', '', nom));
     for (const [v, n] of opts) { const b = el('button', '', n); b.setAttribute('aria-pressed', String(val === v)); b.onclick = () => f(v); sg.append(b); } lp.append(sg); N.append(lp); };
   ligne('Dessin à la main', [['arrondi', 'Courbe'], ['segments', 'Droit']], traceMode(), v => { try { localStorage.setItem('bega-carto-trace', v); } catch (_) {} dessinerPerim(p, c); });
@@ -1415,6 +1447,7 @@ function dessinerPersp(p, c) {
     dessinerTrames(); };
   tl.append(b); w.append(tl); T.append(w);
   H.hidden = !r.on;
+  if (r.on && !$('perspAide')) { const a = el('p', 'astuce', 'Pose un point de vue avec « + Repère » (ou « Ici » sur place) : la carte passe en 3D et « Ce qu’on voit » colore ce qui est visible depuis tes repères.'); a.id = 'perspAide'; H.prepend(a); }
   if (map) { for (const id of POINTS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', r.on ? 'visible' : 'none');
     if (r.on && map.getLayer('veille')) map.moveLayer('veille', map.getLayer('et-voile') ? 'et-voile' : avant()); }
 }
@@ -1595,7 +1628,7 @@ function imprimer(d) {
   });
   // le projet ouvert change (liste, carte) : les trames suivent
   let dernier = null;
-  new MutationObserver(() => { rangerOuvert(); const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; projListe = null; dessinerProjet(); finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (imprOuvert) dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
+  new MutationObserver(() => { rangerOuvert(); const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; projListe = null; dessinerProjet(); finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (imprOuvert) dessinerImpr(); } else { appliquer(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
     .observe($('ouvert'), { childList: true });
   if ($('liste')) new MutationObserver(() => dessinerProjet()).observe($('liste'), { childList: true });
   setTimeout(listeTous, 600);
