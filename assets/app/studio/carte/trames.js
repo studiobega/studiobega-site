@@ -51,12 +51,12 @@ const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetM
     ['services', 'Services publics (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['nus', 'Sols nus · IA', null]] },
   { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [['baignade', 'Baignade (été)', 'EAU/BAIGNADE', 'show:1,2'], ['feuillus', 'Feuillus et résineux · OSM', null], ['ia', 'Feuillus, résineux · IA', null]] },
   // v9 · deux trames de référence, superposables à toutes les autres
-  { id: 'relief', nom: 'Relief', c: '#8C6E4E', src: [['courbes', 'Courbes de niveau (IGN)', 'IGN/CONTOURLINES'], ['ombrage', 'Ombrage LiDAR 50 cm', 'RELIEF/WALLONIE_MNT_2021_2022_HILLSHADE'],
+  { id: 'relief', nom: 'Relief', c: '#8C6E4E', src: [['courbes', 'Courbes de niveau (IGN)', 'IGN/CONTOURLINES'],
     ['pentes', 'Pentes (LiDAR)', 'RELIEF/WALLONIE_MNP_2013_2014__PENTES', 'show:0']] },
   { id: 'cadastre', nom: 'Cadastre', c: '#55574F', src: [['parcelles', 'Parcelles (plan cadastral 2025)', 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', 'show:0'], ['batis', 'Bâtiments cadastrés', 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', 'show:1']] },
 ];
 const FILTRE = { id: 'secteur', nom: 'Plan de secteur', c: '#77776f', src: [['pds', 'Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS']], filtre: true };
-const TOUTES = [...TRAMES, FILTRE];
+const TOUTES = [...TRAMES]; // v10 : le plan de secteur n'est plus un filtre, c'est une couche (voir COUCHES)
 const tr = id => TOUTES.find(t => t.id === id);
 
 let C = null, A = null, map = null, pose = null; // pose = id de la trame qui attend un clic sur la carte
@@ -71,7 +71,7 @@ function montrer(o) {
   onglet = o;
   document.querySelectorAll('#onglets [data-o]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === o)));
   document.querySelectorAll('#panneau .onglet').forEach(d => d.hidden = d.dataset.o !== o);
-  if (o === 'trames') dessinerTrames();
+  if (o === 'trames') { dessinerTrames(); dessinerCouches(); }
   if (o === 'imprimer') dessinerImpr();
   try { localStorage.setItem('bega-carte-onglet', o); } catch (_) {}
 }
@@ -120,6 +120,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v10 (14/12) : Calques = Fond (blanc, couleur, aquarelle) · Trames · Couches (photo, relief, atlas des chemins, plan de secteur : ordre et transparence).
    v9 (14/12) : trames Relief (courbes IGN 1,25 à 10 m, ombrage et pentes LiDAR) et Cadastre ; ruissellement dans la bleue ; fonds Plan WalOnMap et Atlas des chemins.
    v8 (14/12) : lecture IA du sol (WALOUS 2023) dans le périmètre, par trame, avec surfaces et parts.
    v7 (14/12) : plus de choix « Données SPW » ; onglets Projet · Calques (fond + trames) · Imprimer ; allumer une trame pose le fond blanc ; tout trait à main levée est lissé en courbes. */
@@ -424,11 +425,12 @@ const BASE = ['et-fond', 'et-bois', 'et-eau', 'et-bati', 'et-riv', 'et-routes'];
    le fond de planche se pose aussi (réglable par projet : c.fondPlanche = false le retire), comme sur les planches de l'Oneux. */
 /* v9 : trois fonds BEGA dans la grille des fonds — le Fond blanc en premier (celui des planches), le Plan WalOnMap,
    les fonds de l'app (relief, photo, encre, couleur, aquarelle), et l'Atlas des chemins (1841) à la fin. */
-let FX = ''; try { FX = localStorage.getItem('bega-carto-fondx') ?? (localStorage.getItem('bega-carto-planche') === '1' ? 'blanc' : ''); } catch (_) {}
+let FX = 'blanc'; try { const x = localStorage.getItem('bega-carto-fondx'); if (x !== null) FX = x; } catch (_) {}
+if (FX === 'plan' || FX === 'atlas') FX = 'blanc'; // v10 : le plan et l'atlas ne sont plus des fonds
 let PL = !!FX;
-const FONDSX = [['blanc', 'Fond blanc', 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)'], ['plan', 'Plan', 'linear-gradient(135deg,#FFFDE6 0 50%,#C9C9C9 50% 62%,#FFFDE6 62% 78%,#BFE3F3 78%)'],
-  ['atlas', 'Atlas des chemins', 'repeating-linear-gradient(115deg,#fff 0 7px,#55574F 7px 8px),#fff']];
+const FONDSX = [['blanc', 'Fond blanc', 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)']];
 const FONDXL = ['et-plan', 'et-atlas'];
+const CACHES = ['relief', 'photo', 'encre']; // v10 : dans « Fond », seulement blanc, couleur, aquarelle ; relief et photo deviennent des couches
 function choisirFondX(v) { FX = v || ''; PL = !!FX; try { localStorage.setItem('bega-carto-fondx', FX); } catch (_) {} marquerFond(); appliquer(); }
 function fondPlanche(v) { choisirFondX(v ? (FX || 'blanc') : ''); }
 function marquerFond() {
@@ -437,9 +439,48 @@ function marquerFond() {
     if (!b) { b = el('button'); b.dataset.f = 'x-' + f; b.dataset.x = f; b.innerHTML = '<i></i><span></span>'; b.firstChild.style.background = vg; b.lastChild.textContent = nom;
       b.onclick = e => { e.stopPropagation(); choisirFondX(f); }; }
     return b; });
-  if (box.children[0] !== B[0] || box.children[1] !== B[1]) box.prepend(B[0], B[1]);
-  if (box.lastElementChild !== B[2]) box.append(B[2]);
+  if (box.children[0] !== B[0]) box.prepend(B[0]);
+  for (const x of box.children) if (!x.dataset.x) x.hidden = CACHES.includes(x.dataset.f);
   for (const x of box.children) if (x.dataset.x) x.setAttribute('aria-pressed', String(x.dataset.x === FX)); else if (FX) x.setAttribute('aria-pressed', 'false');
+}
+/* ── v10 · couches d'information, comme dans WalOnMap ─────────────
+   Au-dessus du fond, sous les trames. L'ordre de la liste est l'ordre d'empilement (la première est au-dessus),
+   chacune a sa transparence. Réglage de l'appareil (sur site comme au bureau), pas du projet. */
+const COUCHES = { photo: ['Photo aérienne', 'IMAGERIE/ORTHO_LAST', '', '#8A8F7A'], relief: ['Relief LiDAR 50 cm', 'RELIEF/WALLONIE_MNT_2021_2022_HILLSHADE', '', '#9A9C95'],
+  atlas: ['Atlas des chemins (1841)', 'PLAN_REGLEMENT/ATLAS_VV_MODIF', 'show:3', '#55574F'], pds: ['Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS', '', '#C9B98F'] };
+let CO = { ordre: ['pds', 'atlas', 'relief', 'photo'], on: {}, op: { photo: 1, relief: .45, atlas: .85, pds: .55 } };
+try { const x = JSON.parse(localStorage.getItem('bega-carto-couches') || 'null'); if (x) CO = { ordre: (x.ordre || []).filter(k => COUCHES[k]).concat(CO.ordre.filter(k => !(x.ordre || []).includes(k))), on: x.on || {}, op: { ...CO.op, ...(x.op || {}) } }; } catch (_) {}
+try { if (localStorage.getItem('bega-carto-fondx') === 'atlas') CO.on.atlas = true; } catch (_) {}
+const gardeCO = () => { try { localStorage.setItem('bega-carto-couches', JSON.stringify(CO)); } catch (_) {} };
+const coucheOn = () => CO.ordre.some(k => CO.on[k]);
+function poserCouches() {
+  const ref = map.getLayer('et-t-ouvert') ? 'et-t-ouvert' : avant();
+  for (const k of [...CO.ordre].reverse()) { const id = 'et-c-' + k, [, sv, ly] = COUCHES[k];
+    if (!CO.on[k]) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); continue; }
+    if (!map.getSource(id)) map.addSource(id, { type: 'raster', tiles: [SPW(sv, ly)], tileSize: 512, minzoom: 7, maxzoom: 20, attribution: '© SPW – WalOnMap' });
+    if (!map.getLayer(id)) map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-fade-duration': 150 } }, ref);
+    map.setLayoutProperty(id, 'visibility', 'visible'); map.setPaintProperty(id, 'raster-opacity', CO.op[k] ?? 1); map.moveLayer(id, ref); }
+}
+function dessinerCouches() {
+  const box = $('couches'); if (!box) return; box.replaceChildren();
+  box.append(el('h4', '', 'Couches'));
+  CO.ordre.forEach((k, i) => {
+    const [nom, , , col] = COUCHES[k], w = el('div', 'trame couche'), tl = el('div', 'tl'), ic = el('i');
+    ic.style.background = col; ic.style.borderRadius = '3px'; tl.append(ic, el('span', '', nom));
+    const mo = el('button', 'ordre', '↑'), de = el('button', 'ordre', '↓'); mo.title = 'Passer au-dessus'; de.title = 'Passer en dessous';
+    mo.disabled = i === 0; de.disabled = i === CO.ordre.length - 1;
+    const bouge = d => { const j = i + d; [CO.ordre[i], CO.ordre[j]] = [CO.ordre[j], CO.ordre[i]]; gardeCO(); appliquer(); dessinerCouches(); };
+    mo.onclick = () => bouge(-1); de.onclick = () => bouge(1);
+    const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!CO.on[k]));
+    b.onclick = () => { CO.on[k] = !CO.on[k]; gardeCO(); appliquer(); dessinerCouches(); };
+    tl.append(mo, de, b); w.append(tl);
+    if (CO.on[k]) { const lr = el('div', 'ligneR td'); lr.append(el('span', '', 'Opacité'));
+      const rg = el('input'); rg.type = 'range'; rg.min = 10; rg.max = 100; rg.value = Math.round((CO.op[k] ?? 1) * 100); const v = el('b', 'v', rg.value);
+      rg.oninput = () => { CO.op[k] = rg.value / 100; v.textContent = rg.value; if (map?.getLayer('et-c-' + k)) map.setPaintProperty('et-c-' + k, 'raster-opacity', CO.op[k]); };
+      rg.onchange = gardeCO; lr.append(rg, v); w.append(lr); }
+    box.append(w);
+  });
+  box.append(el('p', 'astuce', 'Au-dessus du fond, sous les trames. La première de la liste passe au-dessus des autres.'));
 }
 // le périmètre du projet, toujours dans le même sens (anti-horaire) pour que les traits légers tombent à l'extérieur
 function perimGeo(c) {
@@ -450,7 +491,7 @@ function perimGeo(c) {
 }
 function planche(c) {
   const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on)), fond = PL;
-  if (!fond && !tr) { for (const id of [...BASE, ...FONDXL, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
+  if (!fond && !tr && !coucheOn()) { for (const id of [...BASE, ...FONDXL, ...Object.keys(COUCHES).map(k => 'et-c-' + k), ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
   couchesPlanche();
   c = c || { trames: {}, dessins: [], chauds: [] };
   const nuit = !!c.trames.nuit?.on, P = (id, k, v) => map.getLayer(id) && map.setPaintProperty(id, k, v);
@@ -467,6 +508,7 @@ function planche(c) {
   P('et-o-routes', 'line-color', nuit ? '#2A2B27' : '#DDDDD7');
   const g = perimGeo(c); map.getSource('et-perim-src')?.setData(g ? { type: 'Feature', properties: {}, geometry: g } : VIDE);
   for (const [id, f] of Object.entries(VIS)) map.setLayoutProperty(id, 'visibility', etude(c) && f(c) ? 'visible' : 'none');
+  poserCouches();
   for (const t of TOUTES) for (const [k] of t.src) if (map.getLayer(lid(t.id, k))) map.moveLayer(lid(t.id, k), t.id === 'relief' && map.getLayer('et-t-ouvert') ? 'et-t-ouvert' : avant()); // les images SPW restantes (plan de secteur) au-dessus de la planche ; le relief juste sur le fond
   chargerSPW(c);
   analyser(c);
@@ -1069,7 +1111,9 @@ let attLeg = null; const legendePlusTard = () => { clearTimeout(attLeg); attLeg 
 function donneesLegende(c) {
   const G = [];
   if (c && c.zones?.p && c.on !== false) G.push({ titre: '', items: [['perim', '#151613', 1, c.noms?.p && c.noms.p !== 'Dessin' ? 'Périmètre · ' + c.noms.p : 'Périmètre d’étude']] });
-  if (!c) return G;
+  const CL = { photo: ['fill', '#8A8F7A', .5], relief: ['fill', '#9A9C95', .45], atlas: ['thin', '#55574F', 1], pds: ['fill', '#C9B98F', .6] };
+  const cou = CO.ordre.filter(k => CO.on[k]).map(k => [...CL[k], COUCHES[k][0]]);
+  if (!c) { if (cou.length) G.push({ titre: 'Couches', c: '#9A9C95', items: cou }); return G; }
   for (const t of TOUTES) {
     const r = c.trames[t.id]; if (!r?.on) continue;
     const it = (LEGT[t.id] || []).filter(() => !etude(c) || rendu(['et-t-nuit']));
@@ -1081,6 +1125,7 @@ function donneesLegende(c) {
     if (c.chauds.some(h => h.t === t.id)) it.push(['dot', t.c, 1, 'Point']);
     if (it.length) G.push({ titre: t.nom, c: t.c, items: it });
   }
+  if (cou.length) G.push({ titre: 'Couches', c: '#9A9C95', items: cou });
   return G;
 }
 function swatch(type, col, op) { // 24 × 14, même dessin à l'écran et sur la sortie
@@ -1221,7 +1266,6 @@ function dessinerTrames() {
     return w;
   };
   for (const t of TRAMES) box.append(ligne(t));
-  box.append(el('div', 'sep'), el('h4', '', 'Filtre'), ligne(FILTRE));
   box.append(el('p', 'astuce', 'Données : SPW, géoservices WalOnMap. Les points chauds et les réglages se gardent avec le projet.'));
 }
 

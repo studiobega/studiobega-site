@@ -189,6 +189,7 @@ body.replie #panneau{display:none}
 #deplier{position:fixed;z-index:5;left:14px;top:calc(14px + var(--safe-t));width:42px;height:42px;border-radius:14px;border:0;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .vide{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 2px}
 /* trames */
+#couches{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}#couches .tl .ordre{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:7px;cursor:pointer;padding:0;font-size:13px}#couches .tl .ordre:disabled{opacity:.25;cursor:default}#couches .tl .ordre:not(:disabled):hover{background:var(--chip);color:var(--ink)}#couches .td{margin:6px 0 2px 22px}.reglages{border-top:1px solid var(--line);padding-top:4px!important}
 .solIA{margin:2px 0 12px}.solIA .k{font-size:11px;color:var(--muted);letter-spacing:.03em;margin-bottom:5px}.solIA .barre{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:1px;background:var(--line)}.solIA .barre i{display:block;min-width:2px}.solIA .mots{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 2px;font-size:12px}.solIA .mots span{display:flex;align-items:center;gap:5px}.solIA .mots i{width:8px;height:8px;border-radius:50%}.solIA small{color:var(--muted);font-size:11px}
 .trame{border-top:1px solid var(--line);padding:9px 0}
 .trame:first-of-type{border-top:0}
@@ -262,13 +263,17 @@ body.replie #panneau{display:none}
       <div class="etatS"><span id="syncD" class="pastille"></span><span id="syncT">Airtable…</span></div>
     
     </div></div>
-    <!-- v7 (14/12) : un seul onglet « Calques » = le fond + les trames -->
+    <!-- v10 (14/12) : onglet « Calques » = Fond · Trames · Couches (+ réglages de la carte) -->
     <div id="fenTrames" class="onglet" data-o="trames" hidden>
     <div id="fenCarte" class="fen"><div class="tete" hidden><button data-dock="g"></button><button data-plier></button></div><div class="corps">
       <h4>Fond</h4>
       <div id="fonds" class="fonds"></div>
       <div id="eauR" class="ligneR eauR" hidden><span>Eau</span><div id="eauC" class="pastilles"></div></div>
-      <details class="plus"><summary>Lumière, relief, affichage…</summary>
+    </div></div>
+    <div class="corps" id="trames"></div>
+    <div class="corps" id="couches"></div>
+    <div class="corps reglages">
+      <details class="plus"><summary>Réglages de la carte (lumière, 3D, affichage)</summary>
       <div class="seg" id="jourNuit"><button data-n="0" aria-pressed="true">Jour</button><button data-n="1">Nuit</button></div>
       <div class="ligneR"><span>Relief ×</span><input id="exag" type="range" min="1" max="3" step="0.1" value="1.5"><b id="exagV" class="v">1,5</b></div>
       <h4>Afficher</h4>
@@ -286,8 +291,7 @@ body.replie #panneau{display:none}
         <h4>Signé</h4><input id="par" class="champ" autocomplete="off">
         <div class="btns"><button id="verrou" class="mini">Verrouiller la carte</button></div>
       </details>
-    </div></div>
-    <div class="corps" id="trames"></div>
+    </div>
     </div>
     <div id="fenImpr" class="onglet" data-o="imprimer" hidden><div class="corps" id="impr"></div></div>
   </section>
@@ -321,7 +325,7 @@ body.replie #panneau{display:none}
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
 <script src="app.js?v=20261211a" type="module"></script>
-<script src="trames.js?v=9" defer></script>
+<script src="trames.js?v=10" defer></script>
 <script src="tiroir.js?v=2" defer></script>
 </body>
 </html>
