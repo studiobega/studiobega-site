@@ -1,4 +1,4 @@
-/* Carte BEGA · boîte à outils, trames et impression — v19 (14/12/2026)
+/* Carte BEGA · boîte à outils, trames et impression — v20 (14/12/2026)
    app.js reste le moteur (fonds, relief, projets, enregistrement). Ce fichier n'utilise que ses données et son API :
    localStorage bega-carto-projets, window.carteBEGA (la carte) et window.BEGAcarto (ouvrir, fermer, conf, garder).
    Boîte à outils : Projet · Périmètre · Trames (+ Perspective) · Couches · Fond · Réglages (impression comprise).
@@ -1524,7 +1524,7 @@ async function voir() {
   }
   const src = map.getSource('et-voit');
   if (!src) map.addSource('et-voit', { type: 'image', ...VU.img }); else if (src.url !== VU.img.url) src.updateImage(VU.img);
-  if (!map.getLayer('et-voit')) map.addLayer({ id: 'et-voit', type: 'raster', source: 'et-voit', paint: { 'raster-opacity': .9, 'raster-fade-duration': 0, 'raster-resampling': 'nearest' } }, avant());
+  if (!map.getLayer('et-voit')) map.addLayer({ id: 'et-voit', type: 'raster', source: 'et-voit', paint: { 'raster-opacity': .9, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } }, avant());
   montrer(true);
 }
 
