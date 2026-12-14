@@ -192,26 +192,39 @@ body.replie #panneau{display:none}
 /* v11 : un seul panneau, le projet en tête */
 /* v12 : blocs repliables */
 /* v13 : projet en sélecteur, couches glissées */
-#ouvert > .seg{display:none!important}#perimNous>.seg{margin:6px 0 8px}
+/* v19 : le panneau de l'app ne sert plus que de signal — tout est rendu par trames.js */
+#ouvert,#veille,#fenProj #filtre,#fenProj #liste,#fenProj .etatS,#projN{display:none!important}#perimNous>.seg{margin:6px 0 8px}
 .reglages .plus{border-top:0;margin-top:0;padding-top:0}
 #fenProj .corps{padding-top:0}
 .projH small{color:var(--ink)!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #projTete .blocH{border-top:0;margin-top:0}
-#fenProj #filtre,#fenProj #liste,#fenProj .etatS,#projN{display:none!important}
 .projListe{max-height:46vh;overflow:auto;margin:0 0 6px;border-top:1px solid var(--line)}
-.projItem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
-.projItem:hover{background:var(--chip)}.projItem.on{font-weight:500}.projItem.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px}
-#ouvert .otete,#ouvert .otitre,#ouvert .osous{display:none!important}
-#perimApp .ohp{display:flex;align-items:center;justify-content:space-between}#perimApp .ohp h4{text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink);font-weight:400}
+.projItem{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.projItem:hover{background:var(--chip)}.projItem.on{font-weight:500}.projItem span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.projItem .pt{flex:none;width:9px;height:9px;border-radius:50%;background:#151613;box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px rgba(0,0,0,.18)}.projItem .pt.pros{background:#fff;box-shadow:0 0 0 1.5px #55574F}.projItem.on .pt{background:var(--accent);box-shadow:0 0 0 1.5px #151613}
 .couche .grip{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:-2px;margin-right:2px;cursor:grab}
 .couche{transition:transform .15s;background:inherit}.couche.glisse{transition:none;position:relative;z-index:3;background:rgba(255,255,255,.96);box-shadow:0 6px 18px rgba(0,0,0,.12);border-radius:10px}
 .couche .tl{cursor:grab;user-select:none;-webkit-user-select:none}
 .puce .pm{margin-left:5px;font-size:10px;color:var(--muted)}
 .blocH{display:flex;width:100%;align-items:baseline;gap:8px;border:0;border-top:1px solid var(--line);background:none;padding:12px 0 4px;margin-top:6px;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
 .blocH span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}.blocH small{flex:1;color:var(--muted);font-size:11.5px}.blocH i{font-style:normal;color:var(--muted)}
-#perimS{padding-bottom:4px!important}#perimApp .ohp h4{margin:6px 0}#perimApp .seg{margin:4px 0 6px}#perimNous .seg{margin:6px 0}#perimNous .ligneP{display:flex;align-items:center;gap:8px;margin:4px 0 8px}#perimNous .ligneP span{flex:1;font-size:12px;color:var(--muted)}
+#perimS{padding-bottom:4px!important}#perimNous .seg{margin:6px 0}#perimNous .ligneP{display:flex;align-items:center;gap:8px;margin:4px 0 8px}#perimNous .ligneP span{flex:1;font-size:12px;color:var(--muted)}
 #perspS,#couches,#fondS,.reglages{padding-top:0!important;padding-bottom:4px!important}
-#perspHolder .veille{margin:4px 0 8px 22px}
+#perimNous .perimEtat span{color:var(--ink)!important;font-size:12.5px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lien.arme{color:#B3261E;font-weight:500}
+/* v19 · Perspective : repères en cartons jaunes */
+#perspCorps{margin:2px 0 6px 22px}#perspCorps .perspOutils{margin:4px 0 8px}#perspCorps .perspOutils button{flex:auto;white-space:nowrap;padding-left:8px;padding-right:8px}
+#perspCorps .repere{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid var(--line)}
+#perspCorps .repere .num{flex:none;min-width:20px;height:18px;padding:0 4px;display:grid;place-items:center;background:#F5C800;color:#151613;font-size:11px;font-weight:600;border-radius:2px}
+#perspCorps .repere input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:13px;color:var(--ink);padding:5px 2px;border-radius:6px}
+#perspCorps .repere input:focus{outline:none;background:var(--chip)}
+#perspCorps .repere>button:last-child{border:0;background:none;color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:2px 6px}
+#perspCorps .repere.sel .num{box-shadow:0 0 0 2px #151613}
+#chauds .carton{position:absolute;left:0;top:0;pointer-events:auto;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#chauds .carton b{position:absolute;left:-1px;bottom:24px;transform:translateX(-12px);background:#F5C800;color:#151613;font:600 12px/1 Poppins,system-ui,sans-serif;padding:7px 10px 6px;border-radius:2px;white-space:nowrap;box-shadow:0 1px 1px rgba(0,0,0,.22),0 6px 14px rgba(0,0,0,.14)}
+#chauds .carton i{position:absolute;left:-1px;bottom:0;width:2px;height:25px;background:#151613}
+#chauds .carton::after{content:"";position:absolute;left:-4.5px;top:-4.5px;width:9px;height:9px;border-radius:50%;background:#151613;box-shadow:0 0 0 2px #fff}
+#chauds .carton.sel b{box-shadow:0 0 0 2px #151613,0 6px 14px rgba(0,0,0,.18)}
+#chauds .carton.glisse{cursor:grabbing}#chauds .carton.glisse b{transform:translate(-12px,-3px);box-shadow:0 2px 2px rgba(0,0,0,.2),0 12px 22px rgba(0,0,0,.2)}
 #fondS #fenCarte .corps{padding:0}
 .reglages summary{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500;padding:12px 0 4px;border-top:1px solid var(--line);margin-top:6px}
 .reglages #impr{margin-bottom:8px}
@@ -293,7 +306,7 @@ body.fondBlanc #eauR{display:none!important}
       <b class="titreO">Outils</b>
       <button id="replier" title="Replier le panneau" aria-label="Replier"><svg viewBox="0 0 16 16"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></button>
     </nav>
-    <!-- v12 (14/12) : un seul panneau « Outils » : projet · périmètre · trames (+ perspective) · couches · fond · réglages (impression comprise), chaque bloc se replie -->
+    <!-- un seul panneau « Outils » : projet · périmètre · trames (+ perspective) · couches · fond · réglages (impression comprise), chaque bloc se replie -->
     <div id="fenTrames" class="onglet" data-o="trames">
     <div id="fenProj" class="fen"><span id="projN" hidden></span><div class="tete" hidden><button data-dock="g"></button><button data-plier></button></div><div class="corps">
       <div id="projTete"></div>
@@ -307,9 +320,9 @@ body.fondBlanc #eauR{display:none!important}
       <div class="etatS"><span id="syncD" class="pastille"></span><span id="syncT">Airtable…</span></div>
     
     </div></div>
-    <div class="corps" id="perimS" hidden><div id="perimTete"></div><div id="perimApp"></div><div id="perimNous"></div></div>
+    <div class="corps" id="perimS" hidden><div id="perimTete"></div><div id="perimNous"></div></div>
     <div class="corps" id="trames"></div>
-    <div class="corps" id="perspS" hidden><div id="perspTete"></div><div id="perspHolder"></div></div>
+    <div class="corps" id="perspS" hidden><div id="perspTete"></div><div id="perspCorps"></div></div>
     <div class="corps" id="couches"></div>
     <div class="corps" id="fondS"><div id="fondTete"></div><div id="fondCorps"><div id="fondSeg"></div>
     <div id="fenCarte" class="fen"><div class="tete" hidden><button data-dock="g"></button><button data-plier></button></div><div class="corps">
@@ -374,7 +387,7 @@ body.fondBlanc #eauR{display:none!important}
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
 <script src="app.js?v=20261211a" type="module"></script>
-<script src="trames.js?v=18" defer></script>
+<script src="trames.js?v=19" defer></script>
 <script src="tiroir.js?v=4" defer></script>
 </body>
 </html>
