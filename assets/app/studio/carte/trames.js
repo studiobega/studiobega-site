@@ -32,10 +32,10 @@ const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetM
     ['humide', 'Zones humides · OSM', null], ['baignade', 'Baignade', 'EAU/BAIGNADE', 'show:1,2'], ['moulins', 'Moulins', 'EAU/MOULINS_HYDRO']] },
   { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['haies', 'Haies, alignements, arbres isolés (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:14,15'], ['boisp', 'Bois et bosquets (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:17'], ['walous', 'Agriculture, sylviculture, friches (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['prairies', 'Prairies et cultures · OSM', null], ['parcs', 'Parcs, jardins, cimetières · OSM', null],
     ['pds', 'Espaces verts (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['arbres', 'Arbres et haies remarquables', 'FAUNE_FLORE/AHREM', 'show:0,1,3'],
-    ['ouvert', 'Sols ouverts · IA', null], ['canopee', 'Arbres et arbustes · IA', null], ['mineral', 'Sols minéraux · IA', null], ['berges', 'Berges 14 m', null], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
+    ['ouvert', 'Sols ouverts (IA)', null], ['canopee', 'Arbres et arbustes (IA)', null], ['mineral', 'Sols minéraux (IA)', null], ['berges', 'Berges 14 m', null], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
   { id: 'mobilite', nom: 'Mobilité', c: '#7A62A8', src: [['voirie', 'Voiries et chemins (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:21'], ['ouvrages', 'Ponts et ouvrages (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:12'], ['routes', 'Routes', 'MOBILITE/RES_ROUTIER_REGIONAL'], ['pied', 'À pied · OSM', null], ['velo', 'À vélo · OSM', null], ['ponts', 'Ponts et passerelles · OSM', null],
     ['ravel', 'RAVeL', 'MOBILITE/RAVEL_VELOROUTES'], ['anciennes', 'Anciennes voies ferrées', 'MOBILITE/LIGNES_SNCB_SNCV_DESAFFECT'], ['rail', 'Train', 'MOBILITE/AOT_RESEAUFER'],
-    ['mineral', 'Surfaces minérales · IA', null], ['bus', 'Arrêts de bus · OSM', null], ['parkings', 'Parkings · OSM', null], ['covoit', 'Covoiturage', 'MOBILITE/AIRES_COVOITURES', 'show:0']] },
+    ['mineral', 'Surfaces minérales (IA)', null], ['bus', 'Arrêts de bus · OSM', null], ['parkings', 'Parkings · OSM', null], ['covoit', 'Covoiturage', 'MOBILITE/AIRES_COVOITURES', 'show:0']] },
   { id: 'patrimoine', nom: 'Patrimoine et vues', c: '#B0563F', src: [['culte', 'Lieux de culte (PICC)', 'TOPOGRAPHIE/PICC_VDIFF', 'show:11'], ['vues', 'Vues (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,16,17'], ['adesa', 'Vues ADESA', 'AMENAGEMENT_TERRITOIRE/ADESA'],
     ['iche', 'Intérêt culturel (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:18'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:0,1,2'], ['exc', 'Patrimoine exceptionnel', 'AMENAGEMENT_TERRITOIRE/PAT_EXC'],
     ['protect', 'Zones de protection', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:4'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC'], ['osm', 'Églises, châteaux, points de vue · OSM', null]] },
@@ -43,13 +43,13 @@ const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetM
     ['office', 'Offices du tourisme', 'TOURISME/OFFRES_TOURISTIQUES', 'show:12'], ['horeca', 'Cafés et restaurants · OSM', null], ['commerces', 'Commerces · OSM', null], ['equip', 'Écoles et services · OSM', null], ['jeux', 'Jeux, sport, pique-nique · OSM', null]] },
   { id: 'nuit', nom: 'Nuit', c: '#2F3A56', src: [['noire', 'Trame noire', null], ['poteaux', 'Lumière des voiries', 'MOBILITE/RES_ROUTIER_POT_ECL'], ['eclair', 'Éclairage public', 'MOBILITE/ECLAIR_PUB'],
     ['chiro', 'Chauves-souris', 'FAUNE_FLORE/PROBA_PRES_CHIROP', 'show:0']] },
-  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [['walous', 'Loisirs, sport, plein air (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['loisirs', 'Zones de loisirs (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['campings', 'Campings', 'AMENAGEMENT_TERRITOIRE/CAMPING'], ['sport', 'Terrains de sport et de jeux · OSM', null], ['pelouses', 'Grandes pelouses · IA', null]] },
+  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [['walous', 'Loisirs, sport, plein air (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['loisirs', 'Zones de loisirs (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['campings', 'Campings', 'AMENAGEMENT_TERRITOIRE/CAMPING'], ['sport', 'Terrains de sport et de jeux · OSM', null], ['pelouses', 'Grandes pelouses (IA)', null]] },
   { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['naturel', 'Zones naturelles (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000'], ['consnat', 'Réserves, zones humides, cavités', 'FAUNE_FLORE/CONSNAT', 'show:0,1,2,3,4'],
     ['parc', 'Parc naturel', 'FAUNE_FLORE/CONSNAT', 'show:5'], ['osmres', 'Réserves · OSM', null], ['lit', 'Lit préservé', null]] },
   { id: 'frequentation', nom: 'Fréquentation', c: '#C0533A', src: [['heb', 'Hébergements', 'TOURISME/OFFRES_TOURISTIQUES', 'show:1,3,4,5,7,13'], ['attrac', 'Points d’intérêt touristiques', 'TOURISME/OFFRES_TOURISTIQUES', 'show:11'], ['parkings', 'Parkings · OSM', null]] },
   { id: 'accueil', nom: 'Accueil possible', c: '#4C8C8A', src: [['friches', 'Friches, zones abandonnées (WALOUS)', 'SOL_SOUS_SOL/WALOUS_UTILISATION_SOL_2023', 'show:2'], ['dnf', 'Propriétés publiques (DNF)', 'FAUNE_FLORE/LIMITES_DNF', 'show:0'], ['public', 'Parcelles publiques', 'AMENAGEMENT_TERRITOIRE/UNIT_SECT_PUBLIC__2023'],
-    ['services', 'Services publics (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['nus', 'Sols nus · IA', null]] },
-  { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [['baignade', 'Baignade (été)', 'EAU/BAIGNADE', 'show:1,2'], ['feuillus', 'Feuillus et résineux · OSM', null], ['ia', 'Feuillus, résineux · IA', null]] },
+    ['services', 'Services publics (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['nus', 'Sols nus (IA)', null]] },
+  { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [['baignade', 'Baignade (été)', 'EAU/BAIGNADE', 'show:1,2'], ['feuillus', 'Feuillus et résineux · OSM', null], ['ia', 'Feuillus, résineux (IA)', null]] },
   // v9 · deux trames de référence, superposables à toutes les autres
   { id: 'relief', nom: 'Relief', c: '#8C6E4E', src: [['courbes', 'Courbes de niveau (IGN)', 'IGN/CONTOURLINES'],
     ['pentes', 'Pentes (LiDAR)', 'RELIEF/WALLONIE_MNP_2013_2014__PENTES', 'show:0']] },
@@ -60,9 +60,12 @@ const TOUTES = [...TRAMES]; // v10 : le plan de secteur n'est plus un filtre, c'
 const tr = id => TOUTES.find(t => t.id === id);
 
 let C = null, A = null, map = null, pose = null; // pose = id de la trame qui attend un clic sur la carte
-const projet = () => A && A.ouvert();
-const conf = p => { const c = A.conf(p); c.trames ||= {}; c.chauds ||= []; c.dessins ||= []; return c; };
-const garder = p => A.garder(p);
+/* v12 : sans projet ouvert, la carte marche quand même — trames, points et dessins se gardent sur cet appareil */
+const SANS = { id: '__libre', nom: 'Sans projet', libre: true };
+let confLibre = {}; try { confLibre = JSON.parse(localStorage.getItem('bega-carto-libre') || '{}') || {}; } catch (_) {}
+const projet = () => (A && A.ouvert()) || SANS;
+const conf = p => { const c = p.libre ? confLibre : A.conf(p); c.trames ||= {}; c.chauds ||= []; c.dessins ||= []; return c; };
+const garder = p => { if (p.libre) { try { localStorage.setItem('bega-carto-libre', JSON.stringify(confLibre)); } catch (_) {} } else A.garder(p); };
 
 /* ── onglets ───────────────────────────────────────────── */
 /* v11 : plus d'onglets — un seul panneau « Outils » (le projet en tête, Trames, Couches, Réglages) ; Imprimer s'ouvre à part. */
@@ -71,14 +74,18 @@ function montrer(o) {
   if (o === 'imprimer') { ouvrirImpr(true); return; }
   onglet = 'trames';
   document.querySelectorAll('#panneau .onglet').forEach(d => d.hidden = false);
-  dessinerTrames(); dessinerCouches();
+  dessinerTrames(); dessinerCouches(); dessinerFond();
 }
-function ouvrirImpr(v) {
-  imprOuvert = v; const f = $('fenImpr'), b = $('btnImpr'); if (!f) return;
-  f.hidden = !v; b && b.setAttribute('aria-pressed', String(v)); if (v) dessinerImpr();
+function ouvrirImpr(v) { const d = $('reglagesD'); if (d && v) d.open = true; imprOuvert = !!(d ? d.open : v); if (imprOuvert) dessinerImpr(); }
+if ($('reglagesD')) $('reglagesD').addEventListener('toggle', () => { imprOuvert = $('reglagesD').open; if (imprOuvert) dessinerImpr(); });
+// blocs repliables du panneau (trames, couches, fond) — se souviennent de leur état sur l'appareil
+let PLIS = { trames: false, couches: true, fond: true }; try { PLIS = { ...PLIS, ...JSON.parse(localStorage.getItem('bega-carte-plis') || '{}') }; } catch (_) {}
+function blocH(nom, info, cle, apres) {
+  const b = el('button', 'blocH'); b.append(el('span', '', nom), el('small', '', info || ''), el('i', '', PLIS[cle] ? '▸' : '▾'));
+  b.onclick = () => { PLIS[cle] = !PLIS[cle]; try { localStorage.setItem('bega-carte-plis', JSON.stringify(PLIS)); } catch (_) {} apres(); };
+  return b;
 }
-if ($('btnImpr')) $('btnImpr').onclick = () => ouvrirImpr(!imprOuvert);
-if ($('fermerImpr')) $('fermerImpr').onclick = () => ouvrirImpr(false);
+const traceMode = () => { try { return localStorage.getItem('bega-carto-trace') || 'arrondi'; } catch (_) { return 'arrondi'; } };
 document.querySelectorAll('#onglets [data-o]').forEach(b => b.onclick = () => montrer(b.dataset.o));
 $('replier').onclick = () => { document.body.classList.add('replie'); $('deplier').hidden = false; };
 $('deplier').onclick = () => { document.body.classList.remove('replie'); $('deplier').hidden = true; };
@@ -124,6 +131,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v12 (14/12) : blocs Projet · Périmètre (Village, Commune, Dessiner arrondi ou en segments) · Trames (+ Perspective = repères Tour à Tour) · Couches · Fond · Réglages (impression comprise), chacun repliable ; la carte marche sans projet ; cadastre et courbes ne se lisent que dans le périmètre.
    v11 (14/12) : un seul panneau « Outils » : projet en tête, Trames (repliables), Couches avec le Fond en bas (blanc, aquarelle, couleur) ; Imprimer à part ; les réglages « Calques » du projet vont dans Réglages.
    v10 (14/12) : Calques = Fond (blanc, couleur, aquarelle) · Trames · Couches (photo, relief, atlas des chemins, plan de secteur : ordre et transparence).
    v9 (14/12) : trames Relief (courbes IGN 1,25 à 10 m, ombrage et pentes LiDAR) et Cadastre ; ruissellement dans la bleue ; fonds Plan WalOnMap et Atlas des chemins.
@@ -137,9 +145,9 @@ const ET = { // osm : lu dans OpenStreetMap ; s, l, z : service, couches, zoom m
   'bleue.alea': { s: 'EAU/ALEA_INOND', l: [2], z: 12, f: 'CODEALEA', pages: 8 },
   'bleue.zi': { s: 'EAU/ZONES_INONDEES', l: [0], z: 12 },
   'bleue.ruissel': { s: 'EAU/LIDAXES', l: [1], z: 12, f: 'grid_code', pages: 6 },
-  'relief.courbes': { s: 'IGN/CONTOURLINES', l: [0, 1, 2], z: 14, f: 'CONTOUR', pages: 10 }, 'relief.ombrage': { img: 1 }, 'relief.pentes': { img: 1 },
-  'cadastre.parcelles': { s: 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', l: [0], z: 15, f: 'RADICAL,EXPOSANT,BIS', pages: 8 },
-  'cadastre.batis': { s: 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', l: [1], z: 15.5, pages: 8 },
+  'relief.courbes': { s: 'IGN/CONTOURLINES', l: [0, 1, 2], z: 13, f: 'CONTOUR', pages: 10, p: 1 }, 'relief.ombrage': { img: 1 }, 'relief.pentes': { img: 1 },
+  'cadastre.parcelles': { s: 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', l: [0], z: 14, f: 'RADICAL,EXPOSANT,BIS', pages: 8, p: 1 },
+  'cadastre.batis': { s: 'PLAN_REGLEMENT/CADMAP_2025_PARCELLES', l: [1], z: 14, pages: 8, p: 1 },
   'verte.foret': { osm: 1 }, 'verte.ouvert': { osm: 1, ia: 1 }, 'verte.berges': { osm: 1 }, 'verte.canopee': { osm: 1, ia: 1 }, 'verte.mineral': { osm: 1, ia: 1 },
   'mobilite.mineral': { osm: 1, ia: 1 }, 'evenement.pelouses': { osm: 1, ia: 1 }, 'accueil.nus': { osm: 1, ia: 1 }, 'saisons.ia': { osm: 1, ia: 1 },
   'verte.pds': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [22], z: 11, w: "AFFECT='R03'" },
@@ -436,7 +444,7 @@ let PL = !!FX;
 const FONDSX = [['blanc', 'Fond blanc', 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)']];
 const FONDXL = ['et-plan', 'et-atlas'];
 const CACHES = ['relief', 'photo', 'encre']; // v10 : dans « Fond », seulement blanc, couleur, aquarelle ; relief et photo deviennent des couches
-function choisirFondX(v) { FX = v || ''; PL = !!FX; try { localStorage.setItem('bega-carto-fondx', FX); } catch (_) {} marquerFond(); appliquer(); dessinerCouches(); }
+function choisirFondX(v) { FX = v || ''; PL = !!FX; try { localStorage.setItem('bega-carto-fondx', FX); } catch (_) {} marquerFond(); appliquer(); dessinerFond(); }
 function fondPlanche(v) { choisirFondX(v ? (FX || 'blanc') : ''); }
 function marquerFond() {
   const box = $('fonds'); if (!box) return;
@@ -449,12 +457,19 @@ function marquerFond() {
   for (const x of box.children) if (x.dataset.x) x.setAttribute('aria-pressed', String(x.dataset.x === FX)); else if (FX) x.setAttribute('aria-pressed', 'false');
   document.body.classList.toggle('fondBlanc', FX === 'blanc');
 }
-function rangerOuvert() { // les réglages « Calques » du projet (où montrer relief, photo, champs… du fond 3D) vont dans les réglages
-  const o = $('ouvert'), dst = $('reglProj'); if (!o || !dst) return;
-  const cq = o.querySelector('.calques'); if (!cq) return;
-  const h = [...o.querySelectorAll('h4')].find(x => x.textContent === 'Calques'), voile = [...o.querySelectorAll('.ligneR')].find(x => x.firstChild?.textContent === 'Voile');
-  dst.replaceChildren(el('h4', '', 'Fond 3D autour du périmètre'), el('p', 'astuce', 'Pour les fonds Aquarelle et Couleur : où montrer le relief, la photo, les champs, l’eau, les routes, le bâti et les ombres. — masqué · Zone dans le périmètre · Large · Tout partout.'));
-  if (voile) dst.append(voile); dst.append(cq); h?.remove();
+function rangerOuvert() { // les blocs du projet ouvert de l'app vont à leur place : périmètre, perspective, réglages
+  const o = $('ouvert'), pa = $('perimApp'), rg = $('reglProj'), ph = $('perspHolder'); if (!o) return;
+  if (!(A && A.ouvert())) { pa?.replaceChildren(); rg?.replaceChildren(); return; }
+  const kids = [...o.children];
+  const ohp = kids.find(x => x.classList.contains('ohp')), sg = kids.find(x => x.classList.contains('seg'));
+  const infos = kids.filter(x => x.classList.contains('oinfo')), large = infos.find(x => /Zone large/.test(x.textContent)), info = infos.find(x => x !== large);
+  if (pa && (ohp || sg)) pa.replaceChildren(...[ohp, sg, info].filter(Boolean));
+  const cq = o.querySelector('.calques');
+  if (rg && cq) { const h = kids.find(x => x.tagName === 'H4' && x.textContent === 'Calques'), voile = kids.find(x => x.classList.contains('ligneR') && x.firstChild?.textContent === 'Voile');
+    rg.replaceChildren(el('h4', '', 'Fond 3D autour du périmètre'), el('p', 'astuce', 'Pour les fonds Aquarelle et Couleur : où montrer relief, photo, champs, eau, routes, bâti, ombres. — masqué · Zone (périmètre) · Large · Tout.'));
+    if (voile) rg.append(voile); rg.append(cq); if (large) rg.append(large); h?.remove(); }
+  const hv = kids.find(x => x.tagName === 'H4' && (/^Veille/.test(x.textContent) || x.textContent === 'Repères')); hv?.remove();
+  const v = $('veille'); if (ph && v && v.parentNode !== ph) ph.append(v);
 }
 /* ── v10 · couches d'information, comme dans WalOnMap ─────────────
    Au-dessus du fond, sous les trames. L'ordre de la liste est l'ordre d'empilement (la première est au-dessus),
@@ -474,9 +489,22 @@ function poserCouches() {
     if (!map.getLayer(id)) map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-fade-duration': 150 } }, ref);
     map.setLayoutProperty(id, 'visibility', 'visible'); map.setPaintProperty(id, 'raster-opacity', CO.op[k] ?? 1); map.moveLayer(id, ref); }
 }
+function dessinerFond() {
+  const T = $('fondTete'), C2 = $('fondCorps'), S = $('fondSeg'); if (!T || !C2 || !S) return;
+  const app = $('fonds'), cour = app && [...app.children].find(x => !x.dataset.x && x.getAttribute('aria-pressed') === 'true')?.dataset.f;
+  const nom = FX === 'blanc' ? 'Blanc' : cour === 'aquarelle' ? 'Aquarelle' : cour === 'couleur' ? 'Couleur' : '—';
+  T.replaceChildren(blocH('Fond', nom, 'fond', dessinerFond)); C2.hidden = PLIS.fond; S.replaceChildren();
+  const sg = el('div', 'seg fondSeg');
+  for (const [f, n] of [['blanc', 'Blanc'], ['aquarelle', 'Aquarelle'], ['couleur', 'Couleur']]) {
+    const x = el('button', '', n); x.setAttribute('aria-pressed', String(f === 'blanc' ? FX === 'blanc' : !FX && cour === f));
+    x.onclick = () => { if (f === 'blanc') choisirFondX('blanc'); else app?.querySelector(`[data-f="${f}"]`)?.click(); }; sg.append(x); }
+  S.append(sg);
+}
 function dessinerCouches() {
   const box = $('couches'); if (!box) return; box.replaceChildren();
-  box.append(el('h4', '', 'Couches'));
+  const nC = CO.ordre.filter(k => CO.on[k]).length;
+  box.append(blocH('Couches', nC ? nC + ' allumée' + (nC > 1 ? 's' : '') : 'photo, relief, atlas, plan de secteur', 'couches', dessinerCouches));
+  if (PLIS.couches) return;
   CO.ordre.forEach((k, i) => {
     const [nom, , , col] = COUCHES[k], w = el('div', 'trame couche'), tl = el('div', 'tl'), ic = el('i');
     ic.style.background = col; ic.style.borderRadius = '3px'; tl.append(ic, el('span', '', nom));
@@ -493,14 +521,7 @@ function dessinerCouches() {
       rg.onchange = gardeCO; lr.append(rg, v); w.append(lr); }
     box.append(w);
   });
-  const fr = el('div', 'trame couche'), ft = el('div', 'tl'), fi = el('i'); fi.style.background = '#fff'; fi.style.border = '1px solid var(--line)'; fi.style.borderRadius = '3px';
-  ft.append(fi, el('span', '', 'Fond')); fr.append(ft);
-  const sg = el('div', 'seg fondSeg'), app = $('fonds'), cour = app && [...app.children].find(x => !x.dataset.x && x.getAttribute('aria-pressed') === 'true')?.dataset.f;
-  for (const [f, n] of [['blanc', 'Blanc'], ['aquarelle', 'Aquarelle'], ['couleur', 'Couleur']]) {
-    const x = el('button', '', n); x.setAttribute('aria-pressed', String(f === 'blanc' ? FX === 'blanc' : !FX && cour === f));
-    x.onclick = () => { if (f === 'blanc') choisirFondX('blanc'); else app?.querySelector(`[data-f="${f}"]`)?.click(); }; sg.append(x); }
-  fr.append(sg); box.append(fr);
-  box.append(el('p', 'astuce', 'La première couche passe au-dessus des autres, le fond tout en dessous ; les trames restent toujours au-dessus. Allumer une trame remet le fond blanc.'));
+
 }
 // le périmètre du projet, toujours dans le même sens (anti-horaire) pour que les traits légers tombent à l'extérieur
 function perimGeo(c) {
@@ -581,17 +602,20 @@ async function chargerSPW(c) {
     const [t, sk] = k.split('.'); if (!actif(c, t, sk)) continue;
     const src = map.getSource('et-' + k); if (!src) continue;
     if (z < d.z) { src.setData(VIDE); continue; }
-    const ca = cache[k];
-    if (ca && ca.bb && ca.bb[0] <= w && ca.bb[1] <= s && ca.bb[2] >= e && ca.bb[3] >= n && Math.abs(ca.z - z) < 2.5) { src.setData(ca.fc); continue; }
+    const ca = cache[k], pg = d.p && perimGeo(c); // v12 : les sources lourdes ne se lisent que dans le périmètre (s'il y en a un)
+    let pb = null; if (pg) { const R = pg.coordinates[0], xs = R.map(q => q[0]), ys = R.map(q => q[1]), mx = (Math.max(...xs) - Math.min(...xs)) * .12, my = (Math.max(...ys) - Math.min(...ys)) * .12;
+      pb = [Math.min(...xs) - mx, Math.min(...ys) - my, Math.max(...xs) + mx, Math.max(...ys) + my]; }
+    if (pb && ca && ca.pk === pb.join() && Math.abs(ca.z - z) < 3) { src.setData(ca.fc); continue; }
+    if (!pb && ca && !ca.pk && ca.bb && ca.bb[0] <= w && ca.bb[1] <= s && ca.bb[2] >= e && ca.bb[3] >= n && Math.abs(ca.z - z) < 2.5) { src.setData(ca.fc); continue; }
     if (ca && ca.charge) continue;
-    const bb = [w - dx, s - dy, e + dx, n + dy], off = (360 / (512 * 2 ** z)) * 1.2;
+    const bb = pb || [w - dx, s - dy, e + dx, n + dy], off = (360 / (512 * 2 ** z)) * 1.2;
     cache[k] = { ...(ca || {}), charge: true };
     try {
       const page = async (l, o) => fetch(`${SPWQ}${d.s}/MapServer/${l}/query?where=${encodeURIComponent(d.w || '1=1')}&geometry=${bb.map(v => v.toFixed(5)).join(',')}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=${d.f || ''}&returnGeometry=true&outSR=4326&maxAllowableOffset=${(off * .5).toFixed(7)}&resultOffset=${o}&resultRecordCount=2000&orderByFields=OBJECTID&f=geojson`).then(r => r.json()).catch(() => VIDE);
       const tout = async l => { let F = [], o = 0; for (let i = 0; i < (d.pages || 3); i++) { const x = await page(l, o); const f = (x && x.features) || []; F = F.concat(f); if (f.length < 2000 && !x.exceededTransferLimit) break; o += f.length || 2000; } return { features: F }; };
       const fcs = await Promise.all(d.l.map(tout));
       const fc = { type: 'FeatureCollection', features: fcs.flatMap(x => (x && x.features) || []) };
-      cache[k] = { bb, z, fc };
+      cache[k] = { bb, z, fc, pk: pb ? pb.join() : null };
       const s2 = map.getSource('et-' + k); if (s2) s2.setData(fc);
       legendePlusTard();
     } catch (_) { delete cache[k]; }
@@ -650,6 +674,16 @@ function perimetre() {
   const nuit = !!(c && c.trames.nuit?.on);
   for (const id of ['et-perim', 'et-perim-a', 'et-perim-b']) map.setPaintProperty(id, 'line-color', nuit ? '#EDEDE8' : '#151613');
 }
+// tracé en segments : on ne garde que les vrais changements de direction (Douglas-Peucker), des droites nettes
+function segmentsNets(P, ferme) {
+  if (!P || P.length < 3) return null; let L = 0; for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  if (L < 20) return null; const Q = ferme ? [...P, P[0]] : P, tol = Math.max(6, L / 140), out = [Q[0]];
+  (function dp(i, j) { let m = 0, k = -1; const [x1, y1] = Q[i], [x2, y2] = Q[j], D = Math.hypot(x2 - x1, y2 - y1) || 1;
+    for (let q = i + 1; q < j; q++) { const d = Math.abs((x2 - x1) * (y1 - Q[q][1]) - (x1 - Q[q][0]) * (y2 - y1)) / D; if (d > m) { m = d; k = q; } }
+    if (m > tol) { dp(i, k); out.push(Q[k]); dp(k, j); } })(0, Q.length - 1);
+  if (!ferme) out.push(Q[Q.length - 1]);
+  return out.length >= (ferme ? 3 : 2) ? out : null;
+}
 function lisserZone(g) { // un anneau lon/lat -> le même, lissé à l'échelle de l'écran
   const R = g?.coordinates?.[0]; if (!R || R.length < 4) return null;
   const L = lisserFort(R.slice(0, -1).map(q => { const x = map.project(q); return [x.x, x.y]; }), true); if (!L || L.length < 4) return null;
@@ -671,13 +705,13 @@ function lissageAuto() {
     setTimeout(() => { const p = projet(); if (!p) return; const c = conf(p); if (!c.zones) return;
       const ap = [c.zones.p, c.zones.large]; if (JSON.stringify(ap) === av) return;
       const z = JSON.stringify(ap[0]) !== JSON.stringify(JSON.parse(av)[0]) ? 'p' : 'large';
-      const L = lisserFort(P, true); if (!L || L.length < 4) return;
+      const L = traceMode() === 'segments' ? segmentsNets(P, true) : lisserFort(P, true); if (!L || L.length < 4) return;
       const a = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6))); a.push(a[0]);
       c.zones[z] = { type: 'Polygon', coordinates: [a] }; garder(p); appliquer(); if (onglet === 'trames') dessinerTrames(); }, 120); }, true);
 }
 function dessinerPerimetre() { // le bouton « Dessiner » de l'onglet Projet, appelé d'ici
-  const b = [...document.querySelectorAll('#ouvert button')].find(x => x.textContent.trim() === 'Dessiner');
-  if (!b) { toast('Ouvre d’abord le projet dans l’onglet Projet.'); return; }
+  const b = [...document.querySelectorAll('#perimApp button, #ouvert button')].find(x => x.textContent.trim() === 'Dessiner');
+  if (!b) { toast('Ouvre d’abord un projet.'); return; }
   b.click();
 }
 function toast(t) { const x = $('toast'); if (!x) return; x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => x.hidden = true, 3200); }
@@ -856,7 +890,7 @@ function mainLevee() {
   cont.addEventListener('pointermove', e => { if (!libre() || !pts) return; e.preventDefault(); e.stopPropagation();
     const q = xy(e), l = pts[pts.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 3) { pts.push(q); brouillon(pts.map(x => map.unproject(x).toArray()), outil.k === 'zone'); } }, true);
   cont.addEventListener('pointerup', e => { if (!libre() || !pts) return; e.preventDefault(); e.stopPropagation();
-    const ferme = outil.k === 'zone', L = lisserFort(pts, ferme); pts = null;
+    const ferme = outil.k === 'zone', L = traceMode() === 'segments' ? segmentsNets(pts, ferme) : lisserFort(pts, ferme); pts = null;
     if (!L || L.length < (ferme ? 4 : 2)) { toast('Trace un peu plus grand.'); brouillon(null); return; }
     const g = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6)));
     if (ferme) g.push(g[0]);
@@ -1113,7 +1147,7 @@ function barreIA() {
     ['Bâti', '#55574F', somme('bati')], ['Eau', '#3E7C9B', somme('eau')]].filter(x => x[2] > 0);
   const b = el('div', 'barre'); for (const [n, col, m] of G) { const i = el('i'); i.style.background = col; i.style.flex = String(m); i.title = n + ' · ' + surf(m); b.append(i); }
   const t = el('div', 'mots'); for (const [n, col, m] of G) { const s = el('span'); const d = el('i'); d.style.background = col; s.append(d, n + ' ' + Math.max(1, Math.round(100 * m / IA.tot)) + ' %'); t.append(s); }
-  w.append(el('div', 'k', 'Le sol du périmètre · lu par IA'), b, t, el('small', '', (IA.tot / 10000).toFixed(1).replace('.', ',') + ' ha · WALOUS 2023, SPW'));
+  w.append(el('div', 'k', 'Le sol du périmètre · lu par IA'), b, t, el('small', '', (IA.tot / 10000).toFixed(1).replace('.', ',') + ' ha dans le périmètre'));
   return w;
 }
 function rendu(ids, test) { try { const L = ids.filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none'); if (!L.length) return false;
@@ -1215,16 +1249,7 @@ async function imageSwatch(ty, c, o) { const im = new Image(); im.src = 'data:im
 function dessinerTrames() {
   const box = $('trames'); box.replaceChildren();
   const p = projet();
-  if (!p) { box.append(el('p', 'vide', 'Choisis un projet ci-dessus : ses trames s’affichent ici et se gardent avec lui.')); return; }
   const c = conf(p);
-  const pr = el('div', 'perimT'), ps = el('span'); pr.insertAdjacentHTML('afterbegin', swatch('perim', '#151613', 1));
-  ps.append(el('span', '', c.zones?.p ? (c.noms?.p && c.noms.p !== 'Dessin' ? c.noms.p : 'Périmètre d’étude') : 'Pas encore de périmètre'),
-    el('small', '', c.zones?.p ? (c.on === false ? 'éteint · se rallume juste au-dessus' : 'un trait fort, deux traits légers') : 'Village, Commune ou Dessiner, juste au-dessus'));
-  const pb = el('button', 'mini', c.zones?.p ? 'Redessiner' : 'Dessiner'); pb.onclick = dessinerPerimetre;
-  pr.append(ps);
-  if (c.zones?.p) { const lb = el('button', 'mini', 'Arrondir'); lb.title = 'Arrondir le périmètre en courbe (spline)'; lb.onclick = () => arrondirPerimetre(p, c); pr.append(lb); }
-  box.append(pr);
-  if (perimGeo(c)) box.append(barreIA());
   const ligne = t => {
     const r = c.trames[t.id] || {}, n = c.chauds.filter(h => h.t === t.id).length;
     const w = el('div', 'trame'), tl = el('div', 'tl'), i = el('i');
@@ -1239,7 +1264,7 @@ function dessinerTrames() {
         if (t.src.length > 1) {
           const pu = el('div', 'puces');
           for (const [k, nom] of t.src) {
-            const x = el('button', 'puce', nom); x.setAttribute('aria-pressed', String(r.src?.[k] ?? true));
+            const x = el('button', 'puce', nom); x.setAttribute('aria-pressed', String(r.src?.[k] ?? true)); if (ET[t.id + '.' + k]?.p || ET[t.id + '.' + k]?.ia) x.append(el('small', 'pm', 'périmètre'));
             x.onclick = () => { r.src = { ...(r.src || {}), [k]: !(r.src?.[k] ?? true) }; c.trames[t.id] = r; garder(p); appliquer(); dessinerTrames(); };
             pu.append(x);
           }
@@ -1285,16 +1310,37 @@ function dessinerTrames() {
     return w;
   };
   // les trames se déroulent ou se replient
-  let plie = false; try { plie = localStorage.getItem('bega-carte-trames') === 'plie'; } catch (_) {}
-  const nOn = TRAMES.filter(t => c.trames[t.id]?.on).length, th = el('button', 'tramesH');
-  th.append(el('span', '', 'Trames'), el('small', '', nOn ? nOn + ' allumée' + (nOn > 1 ? 's' : '') : 'aucune allumée'), el('i', '', plie ? '▸' : '▾'));
-  th.onclick = () => { try { localStorage.setItem('bega-carte-trames', plie ? '' : 'plie'); } catch (_) {} dessinerTrames(); };
-  box.append(th);
-  if (!plie) for (const t of TRAMES) box.append(ligne(t));
-  else for (const t of TRAMES) if (c.trames[t.id]?.on) box.append(ligne(t)); // repliées : seules les allumées restent
-  box.append(el('p', 'astuce', 'Données : SPW, géoservices WalOnMap. Les points chauds et les réglages se gardent avec le projet.'));
+  const nOn = TRAMES.filter(t => c.trames[t.id]?.on).length + (c.trames.perspective?.on ? 1 : 0);
+  box.append(blocH('Trames', (nOn ? nOn + ' allumée' + (nOn > 1 ? 's' : '') : 'aucune allumée') + (p.libre ? ' · sans projet' : ''), 'trames', dessinerTrames));
+  if (!PLIS.trames) for (const t of TRAMES) box.append(ligne(t));
+  dessinerPerim(p, c); dessinerPersp(p, c);
 }
 
+/* v12 · le bloc Périmètre : Village, Commune ou Dessiner (les boutons de l'app, rangés ici), le tracé arrondi ou en segments, la lecture IA */
+function dessinerPerim(p, c) {
+  const S = $('perimS'), N = $('perimNous'); if (!S || !N) return;
+  S.hidden = !!p.libre; N.replaceChildren(); if (p.libre) return;
+  const lp = el('div', 'ligneP'); lp.append(el('span', '', 'Tracé'));
+  const sg = el('div', 'seg'); for (const [v, n] of [['arrondi', 'Arrondi'], ['segments', 'Segments']]) { const b = el('button', '', n); b.setAttribute('aria-pressed', String(traceMode() === v));
+    b.onclick = () => { try { localStorage.setItem('bega-carto-trace', v); } catch (_) {} dessinerPerim(p, c); }; sg.append(b); }
+  lp.append(sg);
+  if (c.zones?.p) { const lb = el('button', 'mini', 'Arrondir'); lb.title = 'Arrondir le périmètre actuel en courbe'; lb.onclick = () => arrondirPerimetre(p, c); lp.append(lb); }
+  N.append(lp);
+  if (perimGeo(c)) N.append(barreIA());
+}
+/* v12 · la trame Perspective : les repères et la veille (Tour à Tour) — l'outil de l'app, rangé comme une trame */
+const POINTS = ['points-halo', 'points-pt', 'points-nom', 'points-sel', 'liens'];
+function dessinerPersp(p, c) {
+  const S = $('perspS'), T = $('perspTete'), H = $('perspHolder'); if (!S || !T || !H) return;
+  S.hidden = !!p.libre || PLIS.trames; T.replaceChildren(); if (S.hidden) return;
+  const r = c.trames.perspective || {}, w = el('div', 'trame'), tl = el('div', 'tl'), i = el('i'); i.style.background = '#E3B915';
+  tl.append(i, el('span', '', 'Perspective'), el('small', '', 'repères, vues, veille'));
+  const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!r.on));
+  b.onclick = () => { c.trames.perspective = { ...r, on: !r.on }; garder(p); if (!r.on && FX !== 'blanc') choisirFondX('blanc'); dessinerTrames(); };
+  tl.append(b); w.append(tl); T.append(w);
+  H.hidden = !r.on;
+  if (map) for (const id of POINTS) if (map.getLayer(id)) { if (r.on) map.setLayoutProperty(id, 'visibility', 'visible'); else if (r.on === false) map.setLayoutProperty(id, 'visibility', 'none'); }
+}
 function ligneDessin(p, c, t, x) {
   const w = el('div', 'dessin'); w.dataset.d = x.id;
   const l = el('div', 'dl'), [ty, col, o] = swD(x.k, styleD(x), colD(x)); l.insertAdjacentHTML('afterbegin', swatch(ty, col, o));
@@ -1474,8 +1520,9 @@ function imprimer(d) {
   let dernier = null;
   new MutationObserver(() => { rangerOuvert(); const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (imprOuvert) dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
     .observe($('ouvert'), { childList: true });
+  if ($('liste')) new MutationObserver(() => { const p = projet(); if (p.libre && dernier !== p.id) { dernier = p.id; rangerOuvert(); finOutil(); appliquer(); dessinerTrames(); } }).observe($('liste'), { childList: true });
   const fb = $('fonds');
-  if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !b.dataset.x) { FX = ''; PL = false; try { localStorage.setItem('bega-carto-fondx', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); dessinerCouches(); }, 60); } }, true);
+  if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !b.dataset.x) { FX = ''; PL = false; try { localStorage.setItem('bega-carto-fondx', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); dessinerFond(); }, 60); } }, true);
     new MutationObserver(() => { if (!fb.querySelector('[data-x="blanc"]')) marquerFond(); }).observe(fb, { childList: true }); marquerFond(); setTimeout(marquerFond, 800); }
   appliquer();
   montrer('trames');
