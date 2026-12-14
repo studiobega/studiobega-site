@@ -1,7 +1,12 @@
-/* Carte BEGA · panneau, trames et impression (11/12/2026 · v3 14/12/2026)
+/* Carte BEGA · panneau, trames et impression (11/12/2026 · v3 et v4 14/12/2026)
    v3 : onze trames comme les études (fréquentation, accueil possible, saisons en plus ; jour lu en données),
    légende permanente à l'écran et dans la sortie, périmètre au trait des planches (un trait fort, deux traits légers),
    dessins par trame : point, point de vue avec sa percée (direction, ouverture, portée), tracé et zone au stylet, lissés.
+   v4 : le détail des planches de l'Oneux — aléa en trois niveaux, zones inondées, espaces verts du plan de secteur, sols ouverts
+   et berges de 14 m calculés dans le périmètre, routes nationales / communales, chemins, vélo, ponts et passerelles, zones de
+   protection, vues ADESA, trame noire, lumière des voiries (poteaux), zones de loisirs ; deux traits légers à l'extérieur du
+   périmètre ; « Arrondir » le périmètre ; dessins prévus par trame (avec leur entrée de légende) ; la légende ne montre que
+   ce qui existe vraiment dans la vue.
    La carte (app.js) reste le moteur : fonds, relief, projets, périmètres, veille.
    Ce fichier ajoute : les onglets du panneau unique (Projet · Trames · Fond · Imprimer), les trames d'un projet
    (données ouvertes SPW + points chauds posés à la main) et la sortie A4/A3.
@@ -14,15 +19,15 @@ const SPW = (s, ly) => `https://geoservices.wallonie.be/arcgis/rest/services/${s
 
 /* Les trames, dans l'ordre de la méthode : d'abord ce que la Région publie, ensuite ce qui se relève sur place.
    src = couches SPW (WalOnMap) ; une trame sans src se construit uniquement avec des points chauds. */
-const TRAMES = [
-  { id: 'bleue', nom: 'Bleue', c: '#3E7C9B', src: [['alea', 'Aléa inondation', 'EAU/ALEA_INOND'], ['hydro', 'Cours d’eau', 'EAU/RES_HYDRO_WAL']] },
-  { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
-  { id: 'mobilite', nom: 'Mobilité', c: '#7A62A8', src: [['routes', 'Routes régionales', 'MOBILITE/RES_ROUTIER_REGIONAL'], ['ravel', 'RAVeL', 'MOBILITE/RAVEL_VELOROUTES']] },
-  { id: 'patrimoine', nom: 'Patrimoine et vues', c: '#B0563F', src: [['vues', 'Vues remarquables', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,17'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC']] },
+const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetMap / calculé, couches WalOnMap]
+  { id: 'bleue', nom: 'Bleue', c: '#3E7C9B', src: [['hydro', 'Lit des cours d’eau', 'EAU/RES_HYDRO_WAL'], ['alea', 'Aléa inondation', 'EAU/ALEA_INOND', 'show:2'], ['zi', 'Zones inondées', 'EAU/ZONES_INONDEES', 'show:0']] },
+  { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['pds', 'Espaces verts (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['ouvert', 'Sols ouverts', null], ['berges', 'Berges 14 m', null], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
+  { id: 'mobilite', nom: 'Mobilité', c: '#7A62A8', src: [['routes', 'Routes', 'MOBILITE/RES_ROUTIER_REGIONAL'], ['pied', 'À pied', null], ['velo', 'À vélo', null], ['ponts', 'Ponts et passerelles', null], ['ravel', 'RAVeL', 'MOBILITE/RAVEL_VELOROUTES']] },
+  { id: 'patrimoine', nom: 'Patrimoine et vues', c: '#B0563F', src: [['vues', 'Vues (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,16,17'], ['adesa', 'Vues ADESA', 'AMENAGEMENT_TERRITOIRE/ADESA'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:0,1,2'], ['protect', 'Zones de protection', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:4'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC']] },
   { id: 'jour', nom: 'Jour', c: '#E3B915', src: [['centr', 'Centralités', 'AMENAGEMENT_TERRITOIRE/CENTRALITES'], ['resto', 'Restauration', 'TOURISME/OFFRES_TOURISTIQUES', 'show:8'], ['loisirs', 'Loisirs', 'TOURISME/OFFRES_TOURISTIQUES', 'show:9,10,11']] },
-  { id: 'nuit', nom: 'Nuit', c: '#2F3A56', src: [['eclair', 'Éclairage public', 'MOBILITE/ECLAIR_PUB']] },
-  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [] },
-  { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000']] },
+  { id: 'nuit', nom: 'Nuit', c: '#2F3A56', src: [['noire', 'Trame noire', null], ['poteaux', 'Lumière des voiries', 'MOBILITE/RES_ROUTIER_POT_ECL'], ['eclair', 'Éclairage public', 'MOBILITE/ECLAIR_PUB']] },
+  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [['loisirs', 'Zones de loisirs (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22']] },
+  { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000'], ['lit', 'Lit préservé', null]] },
   { id: 'frequentation', nom: 'Fréquentation', c: '#C0533A', src: [['heb', 'Hébergements', 'TOURISME/OFFRES_TOURISTIQUES', 'show:1,3,4,5,7,13']] },
   { id: 'accueil', nom: 'Accueil possible', c: '#4C8C8A', src: [['dnf', 'Propriétés publiques (DNF)', 'FAUNE_FLORE/LIMITES_DNF', 'show:0']] },
   { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [] },
@@ -60,6 +65,7 @@ function appliquer() {
   const p = projet(), c = p ? conf(p) : null;
   const et = c && etude(c);
   for (const t of TOUTES) for (const [k, , s, ly] of t.src) {
+    if (!s) continue; // calculé ou lu dans OpenStreetMap : pas d'image WalOnMap
     const id = lid(t.id, k), r = c && c.trames[t.id], on = !!(r && r.on && (r.src?.[k] ?? true)) && !(et && ET[t.id + '.' + k]);
     if (!map.getLayer(id)) {
       if (!on) continue;
@@ -78,12 +84,12 @@ function appliquer() {
 }
 
 function manque() {
-  if (map && map.getSource('perim-p') && !map.getLayer('et-perim')) return true;
+  if (map && !map.getLayer('et-perim')) return true;
   if (map && !map.getLayer('et-d-zone')) return true;
   if (map && PL && !map.getLayer('et-fond')) return true;
   const p = projet(); if (!p || !map) return false; const c = conf(p);
   if ((PL || (etude(c) && TRAMES.some(t => c.trames[t.id]?.on))) && !map.getLayer('et-fond')) return true;
-  return TOUTES.some(t => c.trames[t.id]?.on && t.src.some(([k]) => (c.trames[t.id].src?.[k] ?? true) && !(etude(c) && ET[t.id + '.' + k]) && !map.getLayer(lid(t.id, k))));
+  return TOUTES.some(t => c.trames[t.id]?.on && t.src.some(([k, , sv]) => sv && (c.trames[t.id].src?.[k] ?? true) && !(etude(c) && ET[t.id + '.' + k]) && !map.getLayer(lid(t.id, k))));
 }
 
 /* ── rendu « planche d'étude » (13/12/2026) ─────────────
@@ -94,94 +100,147 @@ function manque() {
 const etude = c => (c.rendu || 'etude') !== 'brut';
 const SPWQ = 'https://geoservices.wallonie.be/arcgis/rest/services/';
 // sources régionales relues en vecteur : clé trame.source → service, couches, zoom mini
-const ET = {
+const ET = { // osm : lu dans OpenStreetMap ; s, l, z : service, couches, zoom mini ; w : filtre SQL ; f : champs lus
   'bleue.hydro': { osm: 1 },
-  'bleue.alea': { s: 'EAU/ALEA_INOND', l: [2], z: 12 },
-  'verte.foret': { osm: 1 },
+  'bleue.alea': { s: 'EAU/ALEA_INOND', l: [2], z: 12, f: 'CODEALEA' },
+  'bleue.zi': { s: 'EAU/ZONES_INONDEES', l: [0], z: 12 },
+  'verte.foret': { osm: 1 }, 'verte.ouvert': { osm: 1 }, 'verte.berges': { osm: 1 },
+  'verte.pds': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [22], z: 11, w: "AFFECT='R03'" },
   'verte.liaison': { s: 'AMENAGEMENT_TERRITOIRE/L_ECOLO', l: [0], z: 10 },
   'preservation.n2000': { s: 'FAUNE_FLORE/NATURA2000', l: [9, 10], z: 9 },
-  'patrimoine.vues': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [15, 17], z: 10 },
+  'preservation.lit': { osm: 1 },
+  'patrimoine.vues': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [15, 16, 17], z: 10 },
+  'patrimoine.adesa': { s: 'AMENAGEMENT_TERRITOIRE/ADESA', l: [0, 1], z: 10 },
   'patrimoine.classe': { s: 'AMENAGEMENT_TERRITOIRE/BC_PAT', l: [0, 1, 2], z: 11 },
+  'patrimoine.protect': { s: 'AMENAGEMENT_TERRITOIRE/BC_PAT', l: [4], z: 11 },
   'patrimoine.ipic': { s: 'AMENAGEMENT_TERRITOIRE/IPIC', l: [0], z: 12 },
-  'mobilite.routes': { osm: 1 },
+  'mobilite.routes': { osm: 1 }, 'mobilite.pied': { osm: 1 }, 'mobilite.velo': { osm: 1 }, 'mobilite.ponts': { osm: 1 },
   'mobilite.ravel': { s: 'MOBILITE/RAVEL_VELOROUTES', l: [5], z: 9 },
+  'nuit.noire': { osm: 1 },
+  'nuit.poteaux': { s: 'MOBILITE/RES_ROUTIER_POT_ECL', l: [0], z: 13 },
   'nuit.eclair': { s: 'MOBILITE/ECLAIR_PUB', l: [0], z: 14 },
   'jour.centr': { s: 'AMENAGEMENT_TERRITOIRE/CENTRALITES', l: [0], z: 10 },
   'jour.resto': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [8], z: 12 },
   'jour.loisirs': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [9, 10, 11], z: 12 },
+  'evenement.loisirs': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [22], z: 11, w: "AFFECT='L01'" },
   'frequentation.heb': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [1, 3, 4, 5, 7, 13], z: 11 },
   'accueil.dnf': { s: 'FAUNE_FLORE/LIMITES_DNF', l: [0], z: 10 },
 };
 const VIDE = { type: 'FeatureCollection', features: [] };
 const cache = {}; // clé → { bb:[w,s,e,n], z, fc }
 const actif = (c, t, k) => !!(c.trames[t]?.on && (c.trames[t].src?.[k] ?? true));
-function hachure() {
-  if (map.hasImage('et-hachure')) return;
-  const n = 8, cv = document.createElement('canvas'); cv.width = cv.height = n * 2; const g = cv.getContext('2d');
-  g.strokeStyle = 'rgba(47,90,69,.75)'; g.lineWidth = 1.2; g.beginPath();
-  for (let i = -2; i < 4; i++) { g.moveTo(i * n, n * 2); g.lineTo(i * n + n * 2, 0); } g.stroke();
-  map.addImage('et-hachure', g.getImageData(0, 0, n * 2, n * 2), { pixelRatio: 2 });
-}
 const ROUTES = ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 1.6, ['secondary', 'tertiary'], 1, 0.55];
+const MOTIFS = { // motifs des planches : hachures et pointillés, une image par couleur
+  'et-hachure': ['h', 'rgba(47,90,69,.75)'], 'et-hachure-r': ['h', 'rgba(176,86,63,.8)'], 'et-points-v': ['p', 'rgba(94,132,86,.95)'] };
+function motifs() {
+  for (const [id, [k, col]] of Object.entries(MOTIFS)) { if (map.hasImage(id)) continue;
+    const n = 8, cv = document.createElement('canvas'); cv.width = cv.height = n * 2; const g = cv.getContext('2d');
+    if (k === 'h') { g.strokeStyle = col; g.lineWidth = 1.2; g.beginPath(); for (let i = -2; i < 4; i++) { g.moveTo(i * n, n * 2); g.lineTo(i * n + n * 2, 0); } g.stroke(); }
+    else { g.fillStyle = col; for (const [x, y] of [[4, 4], [12, 12]]) { g.beginPath(); g.arc(x, y, 1.5, 0, 7); g.fill(); } }
+    map.addImage(id, g.getImageData(0, 0, n * 2, n * 2), { pixelRatio: 2 }); }
+}
+// largeur en mètres réels (berges de 14 m de part et d'autre = 28 m), à la latitude de la Wallonie
+const MPX = m => ['interpolate', ['exponential', 2], ['zoom'], 10, m * 1024 / 100140, 20, m * 1024 * 1024 / 100140];
+const VERTS = ['match', ['get', 'class'], ['grass', 'farmland', 'wetland', 'scrub'], true, false];
 function couchesPlanche() {
   if (map.getLayer('et-fond')) return;
   if (!map.getSource('et-osm')) map.addSource('et-osm', { type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
   for (const k in ET) if (!ET[k].osm && !map.getSource('et-' + k)) map.addSource('et-' + k, { type: 'geojson', data: cache[k]?.fc || VIDE });
-  hachure();
+  for (const id of ['et-perim-src', 'et-ana-berges']) if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: VIDE });
+  motifs();
   const b = avant(), L = (o) => map.addLayer(o, b), osm = (id, sl, o) => L({ id, source: 'et-osm', 'source-layer': sl, ...o });
   const zw = (w) => ['interpolate', ['linear'], ['zoom'], 10, ['*', w, .6], 14, ['*', w, 1.4], 17, ['*', w, 3]];
+  const cls = (...v) => ['match', ['get', 'class'], v, true, false];
   // fond de planche
   L({ id: 'et-fond', type: 'background', paint: { 'background-color': '#ffffff' } });
   osm('et-bois', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': '#EAECE6' } });
   osm('et-eau', 'water', { type: 'fill', paint: { 'fill-color': '#CDDCE2' } });
   osm('et-bati', 'building', { type: 'fill', minzoom: 13, paint: { 'fill-color': '#DEDED8' } });
   osm('et-riv', 'waterway', { type: 'line', paint: { 'line-color': '#A9C2C7', 'line-width': zw(['match', ['get', 'class'], 'river', 1.1, 0.35]) } });
-  osm('et-routes', 'transportation', { type: 'line', filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'], true, false],
+  osm('et-routes', 'transportation', { type: 'line', filter: cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'),
     layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#B9BAB3', 'line-width': zw(ROUTES) } });
-  // trames en couleur
-  osm('et-t-verte', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': '#5E8456', 'fill-opacity': .62 } });
-  L({ id: 'et-t-alea', source: 'et-bleue.alea', type: 'fill', paint: { 'fill-color': '#3E7C9B', 'fill-opacity': .16 } });
-  osm('et-t-bleue-eau', 'water', { type: 'fill', paint: { 'fill-color': '#3E7C9B', 'fill-opacity': .45 } });
+  // trame verte · sols ouverts (dans le périmètre) : le périmètre en pointillé vert, puis on repeint par-dessus,
+  // dans les couleurs du fond, tout ce qui n'est pas ouvert (bois, eau, bâti, routes) — reste ce qui peut verdir
+  L({ id: 'et-t-ouvert', source: 'et-perim-src', type: 'fill', paint: { 'fill-pattern': 'et-points-v' } });
+  osm('et-o-bois', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': '#EAECE6' } });
+  osm('et-o-eau', 'water', { type: 'fill', paint: { 'fill-color': '#CDDCE2' } });
+  osm('et-o-bati', 'building', { type: 'fill', paint: { 'fill-color': '#DEDED8' } });
+  osm('et-o-routes', 'transportation', { type: 'line', filter: cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service'),
+    layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#DDDDD7', 'line-width': MPX(8) } });
+  // nuit : la trame noire (tout ce qui reste sombre)
+  osm('et-t-noire', 'landcover', { type: 'fill', paint: { 'fill-color': '#24323B', 'fill-opacity': .9 } });
+  osm('et-t-noire-eau', 'water', { type: 'fill', paint: { 'fill-color': '#24323B', 'fill-opacity': .95 } });
+  // bleue
+  L({ id: 'et-t-alea', source: 'et-bleue.alea', type: 'fill', paint: { 'fill-color': '#3E7C9B', 'fill-opacity': ['match', ['get', 'CODEALEA'], 30, .6, 20, .35, .18] } });
+  osm('et-t-bleue-eau', 'water', { type: 'fill', paint: { 'fill-color': '#3E7C9B', 'fill-opacity': .85 } });
   osm('et-t-bleue', 'waterway', { type: 'line', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3E7C9B', 'line-width': zw(['match', ['get', 'class'], 'river', 2, 0.6]) } });
+  L({ id: 'et-t-zi', source: 'et-bleue.zi', type: 'line', paint: { 'line-color': '#3E7C9B', 'line-width': 1.1 } });
+  // verte
+  osm('et-t-verte', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': '#5E8456', 'fill-opacity': .55 } });
+  L({ id: 'et-t-pds-v', source: 'et-verte.pds', type: 'fill', paint: { 'fill-color': '#5E8456', 'fill-opacity': .22 } });
+  L({ id: 'et-t-berges', source: 'et-ana-berges', type: 'line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#5E8456', 'line-opacity': .8, 'line-width': MPX(28) } });
+  L({ id: 'et-t-liaison', source: 'et-verte.liaison', type: 'line', paint: { 'line-color': '#5E8456', 'line-width': 1.6, 'line-dasharray': [3, 2] } });
+  // préservation
   L({ id: 'et-t-n2000', source: 'et-preservation.n2000', type: 'fill', paint: { 'fill-pattern': 'et-hachure' } });
   L({ id: 'et-t-n2000-f', source: 'et-preservation.n2000', type: 'fill', paint: { 'fill-color': '#2F5A45', 'fill-opacity': .14 } });
   L({ id: 'et-t-n2000-l', source: 'et-preservation.n2000', type: 'line', paint: { 'line-color': '#2F5A45', 'line-width': .8 } });
-  L({ id: 'et-t-liaison', source: 'et-verte.liaison', type: 'line', paint: { 'line-color': '#5E8456', 'line-width': 1.6, 'line-dasharray': [3, 2] } });
-  L({ id: 'et-t-routes', source: 'et-osm', 'source-layer': 'transportation', type: 'line', filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], true, false],
-    layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8E9089', 'line-width': zw(ROUTES) } });
-  L({ id: 'et-t-ravel', source: 'et-mobilite.ravel', type: 'line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#7A62A8', 'line-width': zw(2.6) } });
-  L({ id: 'et-t-vues-z', source: 'et-patrimoine.vues', type: 'line', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'line-color': '#B0563F', 'line-width': .9, 'line-dasharray': [4, 2] } });
-  L({ id: 'et-t-vues-zf', source: 'et-patrimoine.vues', type: 'fill', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'fill-color': '#B0563F', 'fill-opacity': .08 } });
-  L({ id: 'et-t-classe-f', source: 'et-patrimoine.classe', type: 'fill', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'fill-color': '#B0563F', 'fill-opacity': .22 } });
-  L({ id: 'et-t-classe', source: 'et-patrimoine.classe', type: 'circle', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], false, true], paint: { 'circle-radius': 3.4, 'circle-color': '#B0563F', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
-  L({ id: 'et-t-ipic', source: 'et-patrimoine.ipic', type: 'circle', paint: { 'circle-radius': 2.6, 'circle-color': '#fff', 'circle-stroke-color': '#B0563F', 'circle-stroke-width': 1 } });
-  L({ id: 'et-t-vues', source: 'et-patrimoine.vues', type: 'circle', filter: ['match', ['geometry-type'], ['Point', 'MultiPoint'], true, false], paint: { 'circle-radius': 4.6, 'circle-color': '#B0563F', 'circle-stroke-color': '#fff', 'circle-stroke-width': 1 } });
-  // nuit : fond sombre, le bâti devient lumière
-  osm('et-t-nuit-halo', 'building', { type: 'line', minzoom: 12, paint: { 'line-color': '#E3B915', 'line-width': 6, 'line-blur': 6, 'line-opacity': .35 } });
-  osm('et-t-nuit', 'building', { type: 'fill', minzoom: 12, paint: { 'fill-color': '#E3B915', 'fill-opacity': .8 } });
-  L({ id: 'et-t-eclair', source: 'et-nuit.eclair', type: 'circle', paint: { 'circle-radius': 1.6, 'circle-color': '#F3D466', 'circle-blur': .6 } });
-  // jour, fréquentation, accueil possible (v3)
+  osm('et-t-lit', 'waterway', { type: 'line', filter: ['==', ['get', 'class'], 'river'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#2F5A45', 'line-width': zw(2.4) } });
+  // événementielle, accueil, jour
+  L({ id: 'et-t-evt-l', source: 'et-evenement.loisirs', type: 'fill', paint: { 'fill-color': '#C2577E', 'fill-opacity': .35 } });
   L({ id: 'et-t-centr', source: 'et-jour.centr', type: 'fill', paint: { 'fill-color': '#E3B915', 'fill-opacity': .2 } });
   L({ id: 'et-t-dnf', source: 'et-accueil.dnf', type: 'fill', paint: { 'fill-color': '#4C8C8A', 'fill-opacity': .25 } });
   L({ id: 'et-t-dnf-l', source: 'et-accueil.dnf', type: 'line', paint: { 'line-color': '#4C8C8A', 'line-width': .8 } });
+  // patrimoine : zones
+  L({ id: 'et-t-vues-zf', source: 'et-patrimoine.vues', type: 'fill', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'fill-color': '#B0563F', 'fill-opacity': .15 } });
+  L({ id: 'et-t-vues-z', source: 'et-patrimoine.vues', type: 'line', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'line-color': '#B0563F', 'line-width': .6, 'line-opacity': .6 } });
+  L({ id: 'et-t-protect', source: 'et-patrimoine.protect', type: 'fill', paint: { 'fill-pattern': 'et-hachure-r' } });
+  L({ id: 'et-t-protect-l', source: 'et-patrimoine.protect', type: 'line', paint: { 'line-color': '#B0563F', 'line-width': .7 } });
+  L({ id: 'et-t-adesa-z', source: 'et-patrimoine.adesa', type: 'line', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'line-color': '#B0563F', 'line-width': .9, 'line-dasharray': [4, 2] } });
+  L({ id: 'et-t-adesa', source: 'et-patrimoine.adesa', type: 'line', filter: ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false], paint: { 'line-color': '#B0563F', 'line-width': 1.4, 'line-dasharray': [3, 2] } });
+  L({ id: 'et-t-classe-f', source: 'et-patrimoine.classe', type: 'fill', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'fill-color': '#B0563F', 'fill-opacity': .22 } });
+  // mobilité
+  L({ id: 'et-t-routes', source: 'et-osm', 'source-layer': 'transportation', type: 'line', filter: cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor'),
+    layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], '#8E9089', '#B9BAB3'], 'line-width': zw(ROUTES) } });
+  osm('et-t-pied', 'transportation', { type: 'line', filter: ['all', cls('path', 'track', 'pedestrian'), ['!=', ['get', 'subclass'], 'cycleway']], layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#7A62A8', 'line-width': zw(1.1) } });
+  osm('et-t-velo', 'transportation', { type: 'line', filter: ['==', ['get', 'subclass'], 'cycleway'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#7A62A8', 'line-width': zw(1.8), 'line-dasharray': [2, 1] } });
+  L({ id: 'et-t-ravel', source: 'et-mobilite.ravel', type: 'line', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#7A62A8', 'line-width': zw(2.6) } });
+  osm('et-t-pont-c', 'transportation', { type: 'line', filter: ['==', ['get', 'brunnel'], 'bridge'], paint: { 'line-color': '#ffffff', 'line-width': zw(5) } });
+  osm('et-t-pont', 'transportation', { type: 'line', filter: ['==', ['get', 'brunnel'], 'bridge'], paint: { 'line-color': ['match', ['get', 'class'], ['path', 'track', 'pedestrian'], '#7A62A8', '#8E9089'], 'line-width': zw(3) } });
+  // patrimoine et jour : points
+  L({ id: 'et-t-classe', source: 'et-patrimoine.classe', type: 'circle', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], false, true], paint: { 'circle-radius': 3.6, 'circle-color': '#B0563F', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
+  L({ id: 'et-t-ipic', source: 'et-patrimoine.ipic', type: 'circle', paint: { 'circle-radius': 3.2, 'circle-color': '#B0563F', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
+  L({ id: 'et-t-vues', source: 'et-patrimoine.vues', type: 'circle', filter: ['match', ['geometry-type'], ['Point', 'MultiPoint'], true, false], paint: { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': '#B0563F', 'circle-stroke-width': 1.8 } });
   L({ id: 'et-t-heb', source: 'et-frequentation.heb', type: 'circle', paint: { 'circle-radius': 3, 'circle-color': '#C0533A', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
   L({ id: 'et-t-loisirs', source: 'et-jour.loisirs', type: 'circle', paint: { 'circle-radius': 3.2, 'circle-color': '#fff', 'circle-stroke-color': '#151613', 'circle-stroke-width': 1.3 } });
   L({ id: 'et-t-resto', source: 'et-jour.resto', type: 'circle', paint: { 'circle-radius': 3.6, 'circle-color': '#E3B915', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
+  // nuit : la lumière
+  osm('et-t-nuit', 'building', { type: 'fill', minzoom: 12, paint: { 'fill-color': '#E3B915', 'fill-opacity': .45 } });
+  L({ id: 'et-t-pot-h', source: 'et-nuit.poteaux', type: 'circle', paint: { 'circle-radius': 9, 'circle-color': '#E3B915', 'circle-opacity': .18, 'circle-blur': 1 } });
+  L({ id: 'et-t-pot', source: 'et-nuit.poteaux', type: 'circle', paint: { 'circle-radius': 2.2, 'circle-color': '#F3D466' } });
+  L({ id: 'et-t-eclair', source: 'et-nuit.eclair', type: 'circle', paint: { 'circle-radius': 1.6, 'circle-color': '#F3D466', 'circle-blur': .6 } });
 }
+const OUV = c => actif(c, 'verte', 'ouvert') && !!perimGeo(c);
 const VIS = { // calque → quand le montrer
-  'et-t-verte': c => actif(c, 'verte', 'foret'), 'et-t-liaison': c => actif(c, 'verte', 'liaison'),
-  'et-t-bleue': c => actif(c, 'bleue', 'hydro'), 'et-t-bleue-eau': c => actif(c, 'bleue', 'hydro'), 'et-t-alea': c => actif(c, 'bleue', 'alea'),
-  'et-t-n2000': c => actif(c, 'preservation', 'n2000'), 'et-t-n2000-f': c => actif(c, 'preservation', 'n2000'), 'et-t-n2000-l': c => actif(c, 'preservation', 'n2000'),
-  'et-t-routes': c => actif(c, 'mobilite', 'routes'), 'et-t-ravel': c => actif(c, 'mobilite', 'ravel'),
+  'et-t-ouvert': OUV, 'et-o-bois': OUV, 'et-o-eau': OUV, 'et-o-bati': OUV, 'et-o-routes': OUV,
+  'et-t-noire': c => actif(c, 'nuit', 'noire'), 'et-t-noire-eau': c => actif(c, 'nuit', 'noire'),
+  'et-t-alea': c => actif(c, 'bleue', 'alea'), 'et-t-bleue': c => actif(c, 'bleue', 'hydro'), 'et-t-bleue-eau': c => actif(c, 'bleue', 'hydro'), 'et-t-zi': c => actif(c, 'bleue', 'zi'),
+  'et-t-verte': c => actif(c, 'verte', 'foret'), 'et-t-pds-v': c => actif(c, 'verte', 'pds'), 'et-t-berges': c => actif(c, 'verte', 'berges'), 'et-t-liaison': c => actif(c, 'verte', 'liaison'),
+  'et-t-n2000': c => actif(c, 'preservation', 'n2000'), 'et-t-n2000-f': c => actif(c, 'preservation', 'n2000'), 'et-t-n2000-l': c => actif(c, 'preservation', 'n2000'), 'et-t-lit': c => actif(c, 'preservation', 'lit'),
+  'et-t-evt-l': c => actif(c, 'evenement', 'loisirs'), 'et-t-centr': c => actif(c, 'jour', 'centr'), 'et-t-dnf': c => actif(c, 'accueil', 'dnf'), 'et-t-dnf-l': c => actif(c, 'accueil', 'dnf'),
   'et-t-vues': c => actif(c, 'patrimoine', 'vues'), 'et-t-vues-z': c => actif(c, 'patrimoine', 'vues'), 'et-t-vues-zf': c => actif(c, 'patrimoine', 'vues'),
+  'et-t-protect': c => actif(c, 'patrimoine', 'protect'), 'et-t-protect-l': c => actif(c, 'patrimoine', 'protect'),
+  'et-t-adesa': c => actif(c, 'patrimoine', 'adesa'), 'et-t-adesa-z': c => actif(c, 'patrimoine', 'adesa'),
   'et-t-classe': c => actif(c, 'patrimoine', 'classe'), 'et-t-classe-f': c => actif(c, 'patrimoine', 'classe'), 'et-t-ipic': c => actif(c, 'patrimoine', 'ipic'),
-  'et-t-nuit': c => !!c.trames.nuit?.on, 'et-t-nuit-halo': c => !!c.trames.nuit?.on, 'et-t-eclair': c => actif(c, 'nuit', 'eclair'),
-  'et-t-centr': c => actif(c, 'jour', 'centr'), 'et-t-resto': c => actif(c, 'jour', 'resto'), 'et-t-loisirs': c => actif(c, 'jour', 'loisirs'),
-  'et-t-heb': c => actif(c, 'frequentation', 'heb'), 'et-t-dnf': c => actif(c, 'accueil', 'dnf'), 'et-t-dnf-l': c => actif(c, 'accueil', 'dnf'),
+  'et-t-routes': c => actif(c, 'mobilite', 'routes'), 'et-t-pied': c => actif(c, 'mobilite', 'pied'), 'et-t-velo': c => actif(c, 'mobilite', 'velo'), 'et-t-ravel': c => actif(c, 'mobilite', 'ravel'),
+  'et-t-pont': c => actif(c, 'mobilite', 'ponts'), 'et-t-pont-c': c => actif(c, 'mobilite', 'ponts'),
+  'et-t-heb': c => actif(c, 'frequentation', 'heb'), 'et-t-loisirs': c => actif(c, 'jour', 'loisirs'), 'et-t-resto': c => actif(c, 'jour', 'resto'),
+  'et-t-nuit': c => !!c.trames.nuit?.on, 'et-t-pot': c => actif(c, 'nuit', 'poteaux'), 'et-t-pot-h': c => actif(c, 'nuit', 'poteaux'), 'et-t-eclair': c => actif(c, 'nuit', 'eclair'),
 };
 const BASE = ['et-fond', 'et-bois', 'et-eau', 'et-bati', 'et-riv', 'et-routes'];
 /* Le fond « Planche » s'ajoute aux autres fonds (onglet Fond) — on ne retire rien (13/12) :
-   choisi, il pose le fond blanc des planches ; sur les autres fonds, les trames gardent leurs couleurs de planche. */
+   choisi, il pose le fond blanc des planches. v3 (14/12) : dès qu'une trame est allumée en « Planche d'étude »,
+   le fond de planche se pose aussi (réglable par projet : c.fondPlanche = false le retire), comme sur les planches de l'Oneux. */
 let PL = false; try { PL = localStorage.getItem('bega-carto-planche') === '1'; } catch (_) {}
 function fondPlanche(v) { PL = v; try { localStorage.setItem('bega-carto-planche', v ? '1' : ''); } catch (_) {} marquerFond(); appliquer(); }
 function marquerFond() {
@@ -192,19 +251,68 @@ function marquerFond() {
   b.setAttribute('aria-pressed', String(PL));
   if (PL) for (const x of box.children) if (x !== b) x.setAttribute('aria-pressed', 'false');
 }
+// le périmètre du projet, toujours dans le même sens (anti-horaire) pour que les traits légers tombent à l'extérieur
+function perimGeo(c) {
+  const g = c && c.on !== false && c.zones?.p; if (!g || !g.coordinates?.[0]?.length) return null;
+  const r = g.coordinates[0].slice(); let a = 0; for (let i = 0; i < r.length - 1; i++) a += (r[i + 1][0] - r[i][0]) * (r[i + 1][1] + r[i][1]);
+  if (a > 0) r.reverse(); // a > 0 = sens horaire
+  return { type: 'Polygon', coordinates: [r] };
+}
 function planche(c) {
-  const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on));
-  if (!PL && !tr) { for (const id of [...BASE, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
+  const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on)), fond = PL || (tr && c.fondPlanche !== false);
+  if (!fond && !tr) { for (const id of [...BASE, ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
   couchesPlanche();
-  c = c || { trames: {} };
+  c = c || { trames: {}, dessins: [], chauds: [] };
   const nuit = !!c.trames.nuit?.on, P = (id, k, v) => map.getLayer(id) && map.setPaintProperty(id, k, v);
-  for (const id of BASE) map.setLayoutProperty(id, 'visibility', PL ? 'visible' : 'none');
+  for (const id of BASE) map.setLayoutProperty(id, 'visibility', fond ? 'visible' : 'none');
   P('et-fond', 'background-color', nuit ? '#121310' : '#ffffff'); P('et-bois', 'fill-color', nuit ? '#181E1A' : '#EAECE6');
   P('et-eau', 'fill-color', nuit ? '#1E2A30' : '#CDDCE2'); P('et-bati', 'fill-color', nuit ? '#1D1E1B' : '#DEDED8');
   P('et-riv', 'line-color', nuit ? '#2C3A42' : '#A9C2C7'); P('et-routes', 'line-color', nuit ? '#3A3C36' : (c.trames.mobilite?.on ? '#E3E3DF' : '#B9BAB3'));
+  P('et-o-bois', 'fill-color', nuit ? '#181E1A' : '#EAECE6'); P('et-o-eau', 'fill-color', nuit ? '#1E2A30' : '#CDDCE2'); P('et-o-bati', 'fill-color', nuit ? '#1D1E1B' : '#DEDED8');
+  P('et-o-routes', 'line-color', nuit ? '#2A2B27' : '#DDDDD7');
+  const g = perimGeo(c); map.getSource('et-perim-src')?.setData(g ? { type: 'Feature', properties: {}, geometry: g } : VIDE);
   for (const [id, f] of Object.entries(VIS)) map.setLayoutProperty(id, 'visibility', etude(c) && f(c) ? 'visible' : 'none');
   for (const t of TOUTES) for (const [k] of t.src) if (map.getLayer(lid(t.id, k))) map.moveLayer(lid(t.id, k), avant()); // les images SPW restantes (plan de secteur) au-dessus de la planche
   chargerSPW(c);
+  analyser(c);
+}
+/* ── analyses dans le périmètre (v3) : ce que l'Oneux dessinait dans le cœur d'étude ──
+   Berges : les cours d'eau et les rives des plans d'eau d'OpenStreetMap, coupés au périmètre, en bande de 14 m.
+   (Les sols ouverts se lisent directement dans le périmètre, voir couchesPlanche.) */
+function dansPoly([x, y], R) { let o = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [xi, yi] = R[i], [xj, yj] = R[j];
+  if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) o = !o; } return o; }
+function couperLigne(L, R) { // garde les morceaux d'une ligne qui sont dans le polygone R
+  const out = []; let cur = [];
+  const inter = (a, b) => { const pts = []; for (let i = 0; i < R.length - 1; i++) { const p = R[i], q = R[i + 1];
+    const d = (b[0] - a[0]) * (q[1] - p[1]) - (b[1] - a[1]) * (q[0] - p[0]); if (!d) continue;
+    const t = ((p[0] - a[0]) * (q[1] - p[1]) - (p[1] - a[1]) * (q[0] - p[0])) / d, u = ((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / d;
+    if (t > 0 && t < 1 && u >= 0 && u <= 1) pts.push(t); } return pts.sort((x, y) => x - y); };
+  for (let i = 0; i < L.length - 1; i++) {
+    const a = L[i], b = L[i + 1], ts = [0, ...inter(a, b), 1];
+    for (let k = 0; k < ts.length - 1; k++) {
+      const p = [a[0] + (b[0] - a[0]) * ts[k], a[1] + (b[1] - a[1]) * ts[k]], q = [a[0] + (b[0] - a[0]) * ts[k + 1], a[1] + (b[1] - a[1]) * ts[k + 1]];
+      const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      if (dansPoly(m, R)) { if (!cur.length) cur.push(p); cur.push(q); } else if (cur.length) { out.push(cur); cur = []; }
+    }
+  }
+  if (cur.length > 1) out.push(cur); return out;
+}
+let attAna = null;
+function analyser(c) {
+  clearTimeout(attAna);
+  attAna = setTimeout(() => {
+    const s = map.getSource('et-ana-berges'); if (!s) return;
+    const g = c && actif(c, 'verte', 'berges') && perimGeo(c);
+    if (!g || !map.getSource('et-osm')) { s.setData(VIDE); return; }
+    const R = g.coordinates[0], lignes = [];
+    const prendre = (geo) => { const L = geo.type === 'LineString' ? [geo.coordinates] : geo.type === 'MultiLineString' ? geo.coordinates
+      : geo.type === 'Polygon' ? geo.coordinates : geo.type === 'MultiPolygon' ? geo.coordinates.flat() : []; for (const l of L) lignes.push(...couperLigne(l, R)); };
+    try {
+      for (const f of map.querySourceFeatures('et-osm', { sourceLayer: 'waterway' })) prendre(f.geometry);
+      for (const f of map.querySourceFeatures('et-osm', { sourceLayer: 'water' })) prendre(f.geometry);
+    } catch (_) {}
+    s.setData({ type: 'FeatureCollection', features: lignes.map(l => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: l } })) });
+  }, 350);
 }
 // lecture des données SPW de la vue (avec une marge), relue seulement quand on sort de la zone déjà lue
 async function chargerSPW(c) {
@@ -221,10 +329,11 @@ async function chargerSPW(c) {
     const bb = [w - dx, s - dy, e + dx, n + dy], off = (360 / (512 * 2 ** z)) * 1.2;
     cache[k] = { ...(ca || {}), charge: true };
     try {
-      const fcs = await Promise.all(d.l.map(l => fetch(`${SPWQ}${d.s}/MapServer/${l}/query?where=1%3D1&geometry=${bb.map(v => v.toFixed(5)).join(',')}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=&returnGeometry=true&outSR=4326&maxAllowableOffset=${off.toFixed(7)}&resultRecordCount=2000&f=geojson`).then(r => r.json()).catch(() => VIDE)));
+      const fcs = await Promise.all(d.l.map(l => fetch(`${SPWQ}${d.s}/MapServer/${l}/query?where=${encodeURIComponent(d.w || '1=1')}&geometry=${bb.map(v => v.toFixed(5)).join(',')}&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=${d.f || ''}&returnGeometry=true&outSR=4326&maxAllowableOffset=${off.toFixed(7)}&resultRecordCount=2000&f=geojson`).then(r => r.json()).catch(() => VIDE)));
       const fc = { type: 'FeatureCollection', features: fcs.flatMap(x => (x && x.features) || []) };
       cache[k] = { bb, z, fc };
       const s2 = map.getSource('et-' + k); if (s2) s2.setData(fc);
+      legendePlusTard();
     } catch (_) { delete cache[k]; }
   }
 }
@@ -251,11 +360,11 @@ function placerChauds() {
   const p = projet(); if (!p) return;
   for (const d of visiblesD(conf(p))) { const q = ancre(d); if (!d.n || !q) continue;
     const pt = map.project(q), s = el('span', '', d.n);
-    s.style.cssText = `position:absolute;left:${pt.x + 9}px;top:${pt.y}px;transform:translateY(-50%);font-size:12px;background:rgba(255,255,255,.9);padding:1px 7px;border-radius:6px;white-space:nowrap;border-left:3px solid ${tr(d.t).c}`;
+    s.style.cssText = `position:absolute;left:${pt.x + 9}px;top:${pt.y}px;transform:translateY(-50%);font-size:12px;background:rgba(255,255,255,.9);padding:1px 7px;border-radius:6px;white-space:nowrap;border-left:3px solid ${colD(d)}`;
     couche.append(s); }
 }
 function ancre(d) { // où poser le nom d'un dessin
-  if (d.k === 'vue') return d.o;
+  if (d.o) return d.o;
   if (!d.g?.length) return null;
   if (d.k === 'trace') return d.g[Math.floor(d.g.length / 2)];
   const n = d.g.length - 1; return [d.g.slice(0, n).reduce((a, x) => a + x[0], 0) / n, d.g.slice(0, n).reduce((a, x) => a + x[1], 0) / n];
@@ -267,15 +376,27 @@ function attendrePose(t) { choisirOutil(t, 'point'); }
    Le périmètre du projet (dessiné dans l'onglet Projet, déjà lissé par la carte) se dessine comme le « cœur d'étude »
    des études : un trait fort et deux traits légers de part et d'autre. Le trait pointillé d'origine est caché. */
 function perimetre() {
-  if (!map || !map.getSource('perim-p')) return;
+  if (!map) return;
+  const p = projet(), c = p ? conf(p) : null, g = perimGeo(c);
+  if (!map.getSource('et-perim-src')) map.addSource('et-perim-src', { type: 'geojson', data: VIDE });
+  map.getSource('et-perim-src').setData(g ? { type: 'Feature', properties: {}, geometry: g } : VIDE);
   if (!map.getLayer('et-perim')) {
     const b = map.getLayer('noms-villes') ? 'noms-villes' : undefined;
-    for (const [id, off, w, op] of [['et-perim-a', 4.5, .7, .32], ['et-perim-b', -4.5, .7, .32], ['et-perim', 0, 1.5, 1]])
-      map.addLayer({ id, type: 'line', source: 'perim-p', layout: { 'line-join': 'round' }, paint: { 'line-color': '#151613', 'line-width': w, 'line-opacity': op, 'line-offset': off } }, b);
+    // anneau anti-horaire : à l'écran, la droite du trait est l'intérieur → décalage négatif = à l'extérieur
+    for (const [id, off, w, op] of [['et-perim-a', -3.6, .7, .38], ['et-perim-b', -7, .7, .38], ['et-perim', 0, 1.6, 1]])
+      map.addLayer({ id, type: 'line', source: 'et-perim-src', layout: { 'line-join': 'round' }, paint: { 'line-color': '#151613', 'line-width': w, 'line-opacity': op, 'line-offset': off } }, b);
   }
   if (map.getLayer('perim-p')) map.setLayoutProperty('perim-p', 'visibility', 'none');
-  const nuit = (() => { const p = projet(); return !!(p && conf(p).trames.nuit?.on); })();
+  const nuit = !!(c && c.trames.nuit?.on);
   for (const id of ['et-perim', 'et-perim-a', 'et-perim-b']) map.setPaintProperty(id, 'line-color', nuit ? '#EDEDE8' : '#151613');
+}
+function arrondirPerimetre(p, c) { // Chaikin sur l'anneau : les angles deviennent des courbes
+  const R = c.zones?.p?.coordinates?.[0]; if (!R || R.length < 4) return;
+  let a = R.slice(0, -1);
+  for (let it = 0; it < 2; it++) { const b = []; for (let i = 0; i < a.length; i++) { const P = a[i], Q = a[(i + 1) % a.length];
+    b.push([P[0] * .75 + Q[0] * .25, P[1] * .75 + Q[1] * .25], [P[0] * .25 + Q[0] * .75, P[1] * .25 + Q[1] * .75]); } a = b; }
+  a = a.map(q => q.map(v => +v.toFixed(6))); a.push(a[0]);
+  c.zones.p = { type: 'Polygon', coordinates: [a] }; garder(p); appliquer(); dessinerTrames(); toast('Périmètre arrondi.');
 }
 function dessinerPerimetre() { // le bouton « Dessiner » de l'onglet Projet, appelé d'ici
   const b = [...document.querySelectorAll('#ouvert button')].find(x => x.textContent.trim() === 'Dessiner');
@@ -326,13 +447,17 @@ function lisser(P, ferme) {
   return a;
 }
 const visiblesD = c => c.dessins.filter(d => c.trames[d.t]?.on);
+const colD = d => d.c || tr(d.t)?.c || '#151613';
+const STYLE0 = { point: 'plein', trace: 'plein', zone: 'leger', vue: '' };
+const styleD = d => d.s || STYLE0[d.k] || '';
 function geoDessins(c) {
   const F = [];
   for (const d of c ? visiblesD(c) : []) {
-    const col = tr(d.t)?.c || '#151613', P = { col, id: d.id };
+    const P = { col: colD(d), id: d.id, s: styleD(d) };
     if (d.k === 'vue') { F.push({ type: 'Feature', properties: { ...P, k: 'cone' }, geometry: { type: 'Polygon', coordinates: [cone(d)] } });
       F.push({ type: 'Feature', properties: { ...P, k: 'axe' }, geometry: { type: 'LineString', coordinates: [d.o, dest(d.o, d.a, d.r)] } });
       F.push({ type: 'Feature', properties: { ...P, k: 'org' }, geometry: { type: 'Point', coordinates: d.o } }); }
+    if (d.k === 'point' && d.o) F.push({ type: 'Feature', properties: { ...P, k: 'pt' }, geometry: { type: 'Point', coordinates: d.o } });
     if (d.k === 'trace' && d.g?.length > 1) F.push({ type: 'Feature', properties: { ...P, k: 'trace' }, geometry: { type: 'LineString', coordinates: d.g } });
     if (d.k === 'zone' && d.g?.length > 3) F.push({ type: 'Feature', properties: { ...P, k: 'zone' }, geometry: { type: 'Polygon', coordinates: [d.g] } });
   }
@@ -342,18 +467,45 @@ function dessins(c) {
   if (!map) return;
   if (!map.getSource('et-dessins')) map.addSource('et-dessins', { type: 'geojson', data: VIDE });
   if (!map.getLayer('et-d-zone')) {
-    const b = map.getLayer('et-perim-a') ? 'et-perim-a' : avant(), K = k => ['==', ['get', 'k'], k];
-    map.addLayer({ id: 'et-d-zone', type: 'fill', source: 'et-dessins', filter: K('zone'), paint: { 'fill-color': ['get', 'col'], 'fill-opacity': .2 } }, b);
-    map.addLayer({ id: 'et-d-zone-l', type: 'line', source: 'et-dessins', filter: K('zone'), layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 1.3 } }, b);
-    map.addLayer({ id: 'et-d-cone', type: 'fill', source: 'et-dessins', filter: K('cone'), paint: { 'fill-color': ['get', 'col'], 'fill-opacity': .1 } }, b);
-    map.addLayer({ id: 'et-d-cone-l', type: 'line', source: 'et-dessins', filter: K('cone'), layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 1.1, 'line-dasharray': [3, 2] } }, b);
-    map.addLayer({ id: 'et-d-axe', type: 'line', source: 'et-dessins', filter: K('axe'), paint: { 'line-color': ['get', 'col'], 'line-width': 1.4, 'line-dasharray': [1, 2] } }, b);
-    map.addLayer({ id: 'et-d-trace', type: 'line', source: 'et-dessins', filter: K('trace'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 2.6 } }, b);
-    map.addLayer({ id: 'et-d-org', type: 'circle', source: 'et-dessins', filter: K('org'), paint: { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': ['get', 'col'], 'circle-stroke-width': 2 } }, b);
-    map.addSource('et-brouillon', { type: 'geojson', data: VIDE });
+    const b = map.getLayer('et-perim-a') ? 'et-perim-a' : avant(), K = k => ['==', ['get', 'k'], k], S = (...v) => ['match', ['get', 's'], v, true, false];
+    const A = o => map.addLayer({ source: 'et-dessins', ...o }, b);
+    A({ id: 'et-d-zone', type: 'fill', filter: K('zone'), paint: { 'fill-color': ['get', 'col'], 'fill-opacity': ['match', ['get', 's'], 'fort', .6, 'leger', .25, 'points', .14, 'tirets', .08, .2] } });
+    A({ id: 'et-d-zone-l', type: 'line', filter: ['all', K('zone'), ['!', S('tirets', 'points')]], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 1.2 } });
+    A({ id: 'et-d-zone-lt', type: 'line', filter: ['all', K('zone'), S('tirets', 'points')], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 1.4, 'line-dasharray': [3, 2] } });
+    A({ id: 'et-d-cone', type: 'fill', filter: K('cone'), paint: { 'fill-color': ['get', 'col'], 'fill-opacity': .1 } });
+    A({ id: 'et-d-cone-l', type: 'line', filter: K('cone'), layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 1.1, 'line-dasharray': [3, 2] } });
+    A({ id: 'et-d-axe', type: 'line', filter: K('axe'), paint: { 'line-color': ['get', 'col'], 'line-width': 1.4, 'line-dasharray': [1, 2] } });
+    A({ id: 'et-d-trace', type: 'line', filter: ['all', K('trace'), ['!', S('tirets')]], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 2.6 } });
+    A({ id: 'et-d-trace-t', type: 'line', filter: ['all', K('trace'), S('tirets')], layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 2.4, 'line-dasharray': [2.5, 1.6] } });
+    A({ id: 'et-d-org', type: 'circle', filter: K('org'), paint: { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': ['get', 'col'], 'circle-stroke-width': 2 } });
+    A({ id: 'et-d-pt', type: 'circle', filter: K('pt'), paint: { 'circle-radius': 5.5, 'circle-color': ['match', ['get', 's'], 'anneau', '#ffffff', ['get', 'col']],
+      'circle-stroke-color': ['match', ['get', 's'], 'anneau', ['get', 'col'], '#ffffff'], 'circle-stroke-width': ['match', ['get', 's'], 'anneau', 2.2, 1.4] } });
+    if (!map.getSource('et-brouillon')) map.addSource('et-brouillon', { type: 'geojson', data: VIDE });
     map.addLayer({ id: 'et-brouillon', type: 'line', source: 'et-brouillon', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#E3B915', 'line-width': 3 } });
   }
   map.getSource('et-dessins').setData(geoDessins(c));
+}
+/* Ce qu'on peut dessiner dans chaque trame : les entrées de légende sont prévues d'avance (v3, 14/12).
+   [type, style, libellé, couleur si autre que la trame] — style : plein, anneau, tirets, fort, leger, points */
+const PRE = {
+  bleue: [['zone', 'leger', 'Zone humide'], ['trace', 'plein', 'Berge à ouvrir'], ['point', 'anneau', 'Accès à l’eau']],
+  verte: [['zone', 'points', 'Sol ouvert, potentiel vert'], ['trace', 'plein', 'Fauchage tardif'], ['trace', 'tirets', 'Liaison verte à créer']],
+  mobilite: [['trace', 'tirets', 'Nouvelle promenade'], ['trace', 'plein', 'Traversée à pied à créer'], ['point', 'anneau', 'Passerelle piétonne']],
+  patrimoine: [['vue', '', 'Percée de vue'], ['point', 'anneau', 'Point de vue'], ['zone', 'tirets', 'Ensemble à protéger']],
+  jour: [['point', 'plein', 'Lieu animé'], ['zone', 'leger', 'Centralité vécue']],
+  nuit: [['trace', 'plein', 'Traversée · lumière basse permanente', '#E3B915'], ['trace', 'tirets', 'Allumé seulement pour l’événement', '#E3B915'], ['zone', 'fort', 'Continuité sombre à garder', '#24323B']],
+  evenement: [['zone', 'fort', 'Sol en usage'], ['zone', 'leger', 'Autre sol apte à l’événement'], ['point', 'plein', 'Pancarte d’annonce']],
+  preservation: [['zone', 'tirets', 'Milieu à préserver'], ['trace', 'plein', 'Lit préservé']],
+  frequentation: [['zone', 'fort', 'Point chaud, saturé'], ['point', 'plein', 'Site très fréquenté'], ['trace', 'tirets', 'Report de fréquentation']],
+  accueil: [['zone', 'leger', 'Peut recevoir du public'], ['point', 'anneau', 'Accès public']],
+  saisons: [['zone', 'leger', 'Usage d’été'], ['zone', 'tirets', 'Usage d’hiver'], ['point', 'plein', 'Rendez-vous de saison']],
+};
+const LIBRE = [['point', 'plein', 'Point'], ['vue', '', 'Point de vue et percée'], ['trace', 'plein', 'Tracé'], ['zone', 'leger', 'Zone']];
+function swD(k, st, col) { // [type de pastille, couleur, opacité]
+  if (k === 'vue') return ['vue', col, 1];
+  if (k === 'point') return [st === 'anneau' ? 'ring' : 'dot', col, 1];
+  if (k === 'trace') return [st === 'tirets' ? 'dash' : 'line', col, 1];
+  return st === 'tirets' ? ['dashfill', col, 1] : st === 'points' ? ['dots', col, 1] : ['fill', col, st === 'fort' ? .6 : .25];
 }
 function brouillon(coords, ferme) {
   const s = map && map.getSource('et-brouillon'); if (!s) return;
@@ -363,11 +515,11 @@ function brouillon(coords, ferme) {
 /* outils : un seul actif à la fois — { t trame, k 'point' | 'vue' | 'trace' | 'zone', o origine d'une vue en cours } */
 let outil = null, ouvertD = null; // ouvertD = dessin dont les réglages sont dépliés
 const AIDE = { point: 'Touche la carte pour poser le point.', vue: 'Touche le point de vue, puis l’endroit regardé.', trace: 'Trace d’un seul geste, au stylet ou au doigt.', zone: 'Entoure la zone d’un seul geste.' };
-function choisirOutil(t, k) {
-  const meme = outil && outil.t === t && outil.k === k;
+function choisirOutil(t, k, pr = {}) {
+  const meme = outil && outil.t === t && outil.k === k && outil.l === pr.l;
   finOutil();
   if (meme) { dessinerTrames(); return; }
-  outil = { t, k }; pose = k === 'point' ? t : null;
+  outil = { t, k, s: pr.s, l: pr.l, c: pr.c }; pose = null;
   map.getCanvas().style.cursor = 'crosshair'; document.body.classList.add('dessine');
   if (k === 'trace' || k === 'zone') { map.dragPan.disable(); map.dragRotate.disable(); map.touchZoomRotate.disable(); }
   toast(AIDE[k]); dessinerTrames();
@@ -379,7 +531,7 @@ function finOutil() {
 }
 function ajouterDessin(d) {
   const p = projet(); if (!p) return;
-  const c = conf(p); d.id = Date.now().toString(36); d.n = ''; c.dessins.push(d);
+  const c = conf(p); d.id = Date.now().toString(36); d.n = ''; for (const k of ['s', 'l', 'c']) if (!d[k]) delete d[k]; c.dessins.push(d);
   ouvertD = d.id; garder(p); appliquer(); montrer('trames');
   setTimeout(() => { const i = document.querySelector(`#trames [data-d="${d.id}"] input`); i && i.focus(); }, 60);
 }
@@ -395,48 +547,85 @@ function mainLevee() {
     if (!L || L.length < (ferme ? 4 : 2)) { toast('Trace un peu plus grand.'); brouillon(null); return; }
     const g = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6)));
     if (ferme) g.push(g[0]);
-    const t = outil.t, k = outil.k; finOutil(); ajouterDessin({ t, k, g });
+    const { t, k, s: st, l, c } = outil; finOutil(); ajouterDessin({ t, k, g, s: st, l, c });
   }, true);
 }
 
 /* ── légende (v3) : la même à l'écran et sur la sortie ─────
    Chaque source allumée apporte ses entrées, dans le dessin exact de la carte ; les dessins d'une trame aussi. */
 const LEG = {
-  'bleue.hydro': [['line', '#3E7C9B', 1, 'Cours d’eau'], ['fill', '#3E7C9B', .45, 'Plans d’eau']],
-  'bleue.alea': [['fill', '#3E7C9B', .16, 'Aléa d’inondation']],
-  'verte.foret': [['fill', '#5E8456', .62, 'Bois et forêts']],
+  'bleue.hydro': [['fill', '#3E7C9B', .85, 'Lit des cours d’eau et plans d’eau'], ['line', '#3E7C9B', 1, 'Cours d’eau']],
+  'bleue.alea': [['fill', '#3E7C9B', .6, 'Aléa d’inondation élevé'], ['fill', '#3E7C9B', .35, 'Aléa moyen'], ['fill', '#3E7C9B', .18, 'Aléa faible']],
+  'bleue.zi': [['thin', '#3E7C9B', 1, 'Zones inondées relevées']],
+  'verte.foret': [['fill', '#5E8456', .55, 'Forêts et bosquets']],
+  'verte.pds': [['fill', '#5E8456', .22, 'Espaces verts au plan de secteur']],
+  'verte.ouvert': [['dots', '#5E8456', 1, 'Sols ouverts, potentiel vert (périmètre)']],
+  'verte.berges': [['band', '#5E8456', .8, 'Berges, bande de 14 m (périmètre)']],
   'verte.liaison': [['dash', '#5E8456', 1, 'Liaisons écologiques']],
-  'mobilite.routes': [['line', '#8E9089', 1, 'Routes principales']],
-  'mobilite.ravel': [['line', '#7A62A8', 1, 'RAVeL et véloroutes']],
-  'patrimoine.vues': [['dot', '#B0563F', 1, 'Point de vue remarquable'], ['dashfill', '#B0563F', 1, 'Périmètre d’intérêt paysager']],
-  'patrimoine.classe': [['fill', '#B0563F', .22, 'Biens classés']],
-  'patrimoine.ipic': [['ring', '#B0563F', 1, 'Inventaire du patrimoine']],
+  'mobilite.routes': [['lineb', '#8E9089', 1, 'Véhicules · nationales, flux principal'], ['line', '#B9BAB3', 1, 'Véhicules · voiries communales']],
+  'mobilite.pied': [['thin', '#7A62A8', 1, 'À pied · chemins, sentiers, quais']],
+  'mobilite.velo': [['dash', '#7A62A8', 1, 'À vélo · pistes cyclables']],
+  'mobilite.ravel': [['lineb', '#7A62A8', 1, 'RAVeL et véloroutes']],
+  'mobilite.ponts': [['casing', '#7A62A8', 1, 'Passerelles piétonnes existantes'], ['casing', '#8E9089', 1, 'Ponts routiers']],
+  'patrimoine.vues': [['ring', '#B0563F', 1, 'Point de vue remarquable'], ['fill', '#B0563F', .15, 'Intérêt paysager']],
+  'patrimoine.adesa': [['dash', '#B0563F', 1, 'Lignes de vue (ADESA)'], ['dashfill', '#B0563F', 1, 'Périmètres d’intérêt paysager (ADESA)']],
+  'patrimoine.classe': [['dot', '#B0563F', 1, 'Monuments classés'], ['fill', '#B0563F', .22, 'Sites et ensembles classés']],
+  'patrimoine.protect': [['hatch', '#B0563F', 1, 'Zone de protection']],
+  'patrimoine.ipic': [['dot', '#B0563F', 1, 'Inventaire du patrimoine']],
   'jour.centr': [['fill', '#E3B915', .2, 'Centralité']],
   'jour.resto': [['dot', '#E3B915', 1, 'Restauration']],
   'jour.loisirs': [['ring', '#151613', 1, 'Loisirs et découvertes']],
+  'nuit.noire': [['fill', '#24323B', 1, 'Trame noire · continuités sombres à garder']],
+  'nuit.poteaux': [['glow', '#E3B915', 1, 'Lumière des voiries (poteaux)']],
   'nuit.eclair': [['dot', '#F3D466', 1, 'Éclairage public']],
+  'evenement.loisirs': [['fill', '#C2577E', .35, 'Zones de loisirs (plan de secteur)']],
   'preservation.n2000': [['hatch', '#2F5A45', 1, 'Natura 2000']],
+  'preservation.lit': [['lineb', '#2F5A45', 1, 'Lit de la rivière préservé']],
   'frequentation.heb': [['dot', '#C0533A', 1, 'Hébergements touristiques']],
   'accueil.dnf': [['fill', '#4C8C8A', .25, 'Propriétés publiques (DNF)']],
   'secteur.pds': [['fill', '#C9C6B8', 1, 'Plan de secteur']],
 };
-const LEGT = { nuit: [['fill', '#E3B915', .8, 'Bâti éclairé (estimation)']] };
-const LEGD = { point: ['dot', 'Point'], vue: ['vue', 'Point de vue et percée'], trace: ['line', 'Tracé'], zone: ['fill', 'Zone'] };
+const LEGT = { nuit: [['fill', '#E3B915', .45, 'Bâti éclairé (estimation)']] };
+const LEGD = { point: 'Point', vue: 'Point de vue et percée', trace: 'Tracé', zone: 'Zone' };
+/* La légende ne montre que ce qui existe vraiment dans la vue (14/12) : données lues pour les couches régionales,
+   calques effectivement dessinés pour OpenStreetMap. En « Données SPW » (images), tout ce qui est allumé est montré. */
+const RQ = { // entrée de légende → calques à interroger [, test sur les propriétés]
+  'bleue.hydro': [['et-t-bleue-eau'], ['et-t-bleue']], 'verte.foret': [['et-t-verte']], 'verte.berges': [['et-t-berges']],
+  'mobilite.routes': [['et-t-routes', f => ['motorway', 'trunk', 'primary'].includes(f.properties.class)], ['et-t-routes', f => !['motorway', 'trunk', 'primary'].includes(f.properties.class)]],
+  'mobilite.pied': [['et-t-pied']], 'mobilite.velo': [['et-t-velo']],
+  'mobilite.ponts': [['et-t-pont', f => ['path', 'track', 'pedestrian'].includes(f.properties.class)], ['et-t-pont', f => !['path', 'track', 'pedestrian'].includes(f.properties.class)]],
+  'nuit.noire': [['et-t-noire']], 'preservation.lit': [['et-t-lit']],
+};
+const POLY = g => /Polygon/.test(g?.type || ''), LIGNE = g => /LineString/.test(g?.type || '');
+const SPWT = { // entrée de légende d'une source régionale → test sur ses objets
+  'bleue.alea': [f => f.properties.CODEALEA === 30, f => f.properties.CODEALEA === 20, f => ![20, 30].includes(f.properties.CODEALEA)],
+  'patrimoine.vues': [f => !POLY(f.geometry), f => POLY(f.geometry)], 'patrimoine.classe': [f => !POLY(f.geometry), f => POLY(f.geometry)],
+  'patrimoine.adesa': [f => LIGNE(f.geometry), f => POLY(f.geometry)],
+};
+function rendu(ids, test) { try { const L = ids.filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none'); if (!L.length) return false;
+  const F = map.queryRenderedFeatures({ layers: L }); return test ? F.some(test) : F.length > 0; } catch (_) { return true; } }
+function existe(c, key, i) {
+  if (!etude(c) || !map) return true;
+  if (key === 'verte.ouvert') return !!perimGeo(c);
+  if (RQ[key]) { const [id, test] = RQ[key][i] || RQ[key][0]; return rendu([id], test); }
+  const d = ET[key]; if (!d || d.osm) return true;
+  const fc = cache[key]?.fc; if (!fc?.features?.length) return false;
+  const tests = SPWT[key]; return tests ? fc.features.some(tests[i] || (() => true)) : true;
+}
+let attLeg = null; const legendePlusTard = () => { clearTimeout(attLeg); attLeg = setTimeout(majLegende, 250); };
 function donneesLegende(c) {
   const G = [];
   if (c && c.zones?.p && c.on !== false) G.push({ titre: '', items: [['perim', '#151613', 1, c.noms?.p && c.noms.p !== 'Dessin' ? 'Périmètre · ' + c.noms.p : 'Périmètre d’étude']] });
   if (!c) return G;
   for (const t of TOUTES) {
     const r = c.trames[t.id]; if (!r?.on) continue;
-    const it = [...(LEGT[t.id] || [])];
-    for (const [k] of t.src) if (r.src?.[k] ?? true) it.push(...(LEG[t.id + '.' + k] || []));
-    const kinds = new Set(c.dessins.filter(d => d.t === t.id).map(d => d.k));
-    if (c.chauds.some(h => h.t === t.id)) kinds.add('point');
-    for (const k of ['point', 'vue', 'trace', 'zone']) if (kinds.has(k)) {
-      const pts = [...c.dessins.filter(d => d.t === t.id && d.k === k), ...(k === 'point' ? c.chauds.filter(h => h.t === t.id) : [])];
-      const noms = pts.map(d => d.n).filter(Boolean);
-      it.push([LEGD[k][0], t.c, k === 'zone' ? .2 : 1, noms.length === 1 && pts.length === 1 ? noms[0] : LEGD[k][1]]);
-    }
+    const it = (LEGT[t.id] || []).filter(() => !etude(c) || rendu(['et-t-nuit']));
+    for (const [k] of t.src) if (r.src?.[k] ?? true) (LEG[t.id + '.' + k] || []).forEach((x, i) => { if (existe(c, t.id + '.' + k, i)) it.push(x); });
+    const grp = new Map();
+    for (const d of c.dessins.filter(d => d.t === t.id)) { const key = d.k + '|' + styleD(d) + '|' + (d.l || '') + '|' + colD(d); if (!grp.has(key)) grp.set(key, []); grp.get(key).push(d); }
+    for (const L of grp.values()) { const d = L[0], [ty, cc, o] = swD(d.k, styleD(d), colD(d));
+      it.push([ty, cc, o, d.l || (L.length === 1 && d.n ? d.n : LEGD[d.k])]); }
+    if (c.chauds.some(h => h.t === t.id)) it.push(['dot', t.c, 1, 'Point']);
     if (it.length) G.push({ titre: t.nom, c: t.c, items: it });
   }
   return G;
@@ -452,6 +641,12 @@ function swatch(type, col, op) { // 24 × 14, même dessin à l'écran et sur la
     case 'hatch': return S(`<defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${col}" stroke-width="1.2"/></pattern></defs><rect x="1" y="2" width="22" height="10" fill="url(#h)" stroke="${col}" stroke-width=".8"/>`);
     case 'dashfill': return S(`<rect x="1.5" y="2.5" width="21" height="9" fill="${col}" fill-opacity=".08" stroke="${col}" stroke-width="1" stroke-dasharray="3 1.6"/>`);
     case 'perim': return S(`<line x1="1" y1="7" x2="23" y2="7" stroke="#151613" stroke-width="1.6"/><line x1="1" y1="2.6" x2="23" y2="2.6" stroke="#151613" stroke-opacity=".32" stroke-width=".8"/><line x1="1" y1="11.4" x2="23" y2="11.4" stroke="#151613" stroke-opacity=".32" stroke-width=".8"/>`);
+    case 'thin': return S(`<line x1="1" y1="7" x2="23" y2="7" stroke="${col}" stroke-width="1.3" stroke-linecap="round"/>`);
+    case 'lineb': return S(`<line x1="1" y1="7" x2="23" y2="7" stroke="${col}" stroke-width="3.6" stroke-linecap="round"/>`);
+    case 'band': return S(`<rect x="1" y="4" width="22" height="6" rx="3" fill="${col}" fill-opacity="${op}"/>`);
+    case 'casing': return S(`<line x1="1" y1="7" x2="23" y2="7" stroke="#D9DAD5" stroke-width="7"/><line x1="1" y1="7" x2="23" y2="7" stroke="#fff" stroke-width="5"/><line x1="1" y1="7" x2="23" y2="7" stroke="${col}" stroke-width="2.6"/>`);
+    case 'glow': return S(`<circle cx="12" cy="7" r="6" fill="${col}" fill-opacity=".25"/><circle cx="12" cy="7" r="2.4" fill="${col}"/>`);
+    case 'dots': return S(`<rect x="1" y="2" width="22" height="10" fill="none" stroke="${col}" stroke-opacity=".35" stroke-width=".6"/>${[[4, 5], [10, 5], [16, 5], [7, 9], [13, 9], [19, 9]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.1" fill="${col}"/>`).join('')}`);
     case 'vue': return S(`<path d="M4 9 L22 2 L22 13 Z" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="1" stroke-dasharray="2.4 1.6"/><circle cx="4" cy="9" r="3" fill="#fff" stroke="${col}" stroke-width="1.6"/>`);
   }
   return S('');
@@ -475,9 +670,12 @@ const legCss = el('style'); legCss.textContent = `
 .dessin input[type=text]{flex:1;min-width:0;width:0;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 2px;font-size:12.5px;-webkit-user-select:text;user-select:text;outline:none}
 .dessin .dl button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 6px}
 .dessin .ligneR span{min-width:66px}.dessin .ligneR .v{min-width:50px;white-space:nowrap}
-.outilsT{flex-wrap:nowrap!important}
+
 .outilsT{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
-.outilsT .mini{padding:6px 9px;font-size:12px}
+.outilsT .mini{padding:5px 9px 5px 6px;font-size:12px;display:flex;align-items:center;gap:6px;text-align:left}
+.outilsT .mini svg{flex:none}
+.autreD{margin-top:6px}.autreD summary{cursor:pointer;color:var(--muted);font-size:12px;list-style:none}.autreD summary::-webkit-details-marker{display:none}
+.autreD summary::before{content:'+ '}
 .perimT{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .perimT span{flex:1;font-size:13px}.perimT small{display:block;color:var(--muted);font-size:11.5px}`;
 document.head.append(legCss); document.body.append(leg); leg.hidden = true;
@@ -506,11 +704,17 @@ function dessinerTrames() {
   for (const [v, n] of [['etude', 'Planche d’étude'], ['brut', 'Données SPW']]) { const b = el('button', '', n); b.setAttribute('aria-pressed', String((c.rendu || 'etude') === v));
     b.onclick = () => { c.rendu = v; garder(p); appliquer(); dessinerTrames(); }; sg.append(b); }
   box.append(sg);
+  if (etude(c)) { const fp = el('div', 'ohp'); fp.style.margin = '0 0 8px'; fp.append(el('span', 'astuce', 'Fond de planche (blanc, bois et bâti en gris)'));
+    const fb = el('button', 'interr'); fb.setAttribute('aria-pressed', String(c.fondPlanche !== false));
+    fb.onclick = () => { c.fondPlanche = c.fondPlanche === false ? undefined : false; if (c.fondPlanche === undefined) delete c.fondPlanche; garder(p); appliquer(); dessinerTrames(); };
+    fp.append(fb); box.append(fp); }
   const pr = el('div', 'perimT'), ps = el('span'); pr.insertAdjacentHTML('afterbegin', swatch('perim', '#151613', 1));
   ps.append(el('span', '', c.zones?.p ? (c.noms?.p && c.noms.p !== 'Dessin' ? c.noms.p : 'Périmètre d’étude') : 'Pas encore de périmètre'),
     el('small', '', c.zones?.p ? (c.on === false ? 'éteint · se rallume dans l’onglet Projet' : 'un trait fort, deux traits légers') : 'à tracer au stylet ou au doigt, il se lisse tout seul'));
   const pb = el('button', 'mini', c.zones?.p ? 'Redessiner' : 'Dessiner'); pb.onclick = dessinerPerimetre;
-  pr.append(ps, pb); box.append(pr);
+  pr.append(ps);
+  if (c.zones?.p) { const lb = el('button', 'mini', 'Arrondir'); lb.title = 'Arrondir le périmètre en courbe (spline)'; lb.onclick = () => arrondirPerimetre(p, c); pr.append(lb); }
+  pr.append(pb); box.append(pr);
   const ligne = t => {
     const r = c.trames[t.id] || {}, n = c.chauds.filter(h => h.t === t.id).length;
     const w = el('div', 'trame'), tl = el('div', 'tl'), i = el('i');
@@ -531,13 +735,16 @@ function dessinerTrames() {
           }
           d.append(pu);
         }
-        const lr = el('div', 'ligneR'); lr.append(el('span', '', 'Opacité'));
-        const rg = el('input'); rg.type = 'range'; rg.min = 10; rg.max = 100; rg.value = Math.round((r.op ?? 0.7) * 100);
-        const v = el('b', 'v', rg.value);
-        rg.oninput = () => { r.op = rg.value / 100; v.textContent = rg.value; c.trames[t.id] = r; appliquer(); };
-        rg.onchange = () => garder(p);
-        lr.append(rg, v); d.append(lr);
-      } else d.append(el('p', 'astuce', 'Pas de donnée régionale : elle se dessine sur place (points, vues, tracés, zones).'));
+        if (!etude(c) || t.filtre) { // l'opacité ne règle que les images WalOnMap (« Données SPW » et plan de secteur)
+          const lr = el('div', 'ligneR'); lr.append(el('span', '', 'Opacité'));
+          const rg = el('input'); rg.type = 'range'; rg.min = 10; rg.max = 100; rg.value = Math.round((r.op ?? 0.7) * 100);
+          const v = el('b', 'v', rg.value);
+          rg.oninput = () => { r.op = rg.value / 100; v.textContent = rg.value; c.trames[t.id] = r; appliquer(); };
+          rg.onchange = () => garder(p);
+          lr.append(rg, v); d.append(lr);
+        }
+        if (t.src.some(([, , sv]) => !sv) && !perimGeo(c) && etude(c)) d.append(el('p', 'astuce', 'Sols ouverts et berges se calculent dans le périmètre : dessine-le d’abord.'));
+      } else d.append(el('p', 'astuce', 'Pas de donnée régionale : elle se dessine sur place.'));
       if (!t.filtre) {
         for (const h of c.chauds.filter(h => h.t === t.id)) {
           const ch = el('div', 'chaud'), ii = el('i'); ii.style.cssText = `width:9px;height:9px;border-radius:50%;background:${t.c};flex:none`;
@@ -548,12 +755,15 @@ function dessinerTrames() {
           ch.append(ii, inp, vo, x); d.append(ch);
         }
         for (const x of c.dessins.filter(x => x.t === t.id)) d.append(ligneDessin(p, c, t, x));
-        const ot = el('div', 'outilsT');
-        for (const [k, n] of [['point', 'Point'], ['vue', 'Vue'], ['trace', 'Tracé'], ['zone', 'Zone']]) {
-          const on = outil && outil.t === t.id && outil.k === k, b = el('button', 'mini', on ? 'Annuler' : '+ ' + n);
-          b.setAttribute('aria-pressed', String(!!on)); b.onclick = () => choisirOutil(t.id, k); ot.append(b);
-        }
-        d.append(ot);
+        const chip = ([k, st, l, cc]) => { const lp = PRE[t.id]?.some(x => x[2] === l) ? l : undefined, on = outil && outil.t === t.id && outil.k === k && outil.l === lp;
+          const b = el('button', 'mini outil'); b.setAttribute('aria-pressed', String(!!on));
+          const [ty, col, o] = swD(k, st, cc || t.c); b.insertAdjacentHTML('afterbegin', swatch(ty, col, o)); b.append(el('span', '', on ? 'Annuler' : l));
+          b.onclick = () => choisirOutil(t.id, k, { s: st, l: lp, c: cc }); return b; };
+        const ot = el('div', 'outilsT'); for (const x of PRE[t.id] || []) ot.append(chip(x)); d.append(ot);
+        const au = el('details', 'autreD'); au.append(el('summary', '', 'Autre dessin'));
+        const o2 = el('div', 'outilsT'); for (const x of LIBRE) o2.append(chip(x)); au.append(o2);
+        if (outil && outil.t === t.id && !PRE[t.id]?.some(x => x[2] === outil.l)) au.open = true;
+        d.append(au);
       }
       w.append(d);
     }
@@ -566,13 +776,13 @@ function dessinerTrames() {
 
 function ligneDessin(p, c, t, x) {
   const w = el('div', 'dessin'); w.dataset.d = x.id;
-  const l = el('div', 'dl'); l.insertAdjacentHTML('afterbegin', swatch(LEGD[x.k][0], t.c, x.k === 'zone' ? .2 : 1));
-  const inp = el('input'); inp.type = 'text'; inp.value = x.n || ''; inp.placeholder = { vue: 'Nommer ce point de vue', trace: 'Nommer ce tracé', zone: 'Nommer cette zone' }[x.k];
+  const l = el('div', 'dl'), [ty, col, o] = swD(x.k, styleD(x), colD(x)); l.insertAdjacentHTML('afterbegin', swatch(ty, col, o));
+  const inp = el('input'); inp.type = 'text'; inp.value = x.n || ''; inp.placeholder = x.l ? x.l + ' · nommer' : { point: 'Nommer ce point', vue: 'Nommer ce point de vue', trace: 'Nommer ce tracé', zone: 'Nommer cette zone' }[x.k];
   inp.onchange = () => { x.n = inp.value.trim(); garder(p); placerChauds(); majLegende(); };
   l.append(inp);
   if (x.k === 'vue') { const r = el('button', '', ouvertD === x.id ? '⌃' : '⌄'); r.title = 'Régler la percée'; r.onclick = () => { ouvertD = ouvertD === x.id ? null : x.id; dessinerTrames(); }; l.append(r); }
   const vo = el('button', '', '◎'); vo.title = 'Centrer';
-  vo.onclick = () => { const q = ancre(x); if (x.k === 'vue') map.flyTo({ center: x.o, zoom: Math.max(map.getZoom(), 15) });
+  vo.onclick = () => { if (x.o) map.flyTo({ center: x.o, zoom: Math.max(map.getZoom(), 15) });
     else { const xs = x.g.map(v => v[0]), ys = x.g.map(v => v[1]); map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 17 }); } };
   const rm = el('button', '', '×'); rm.title = 'Retirer'; rm.onclick = () => { c.dessins.splice(c.dessins.indexOf(x), 1); garder(p); appliquer(); dessinerTrames(); };
   l.append(vo, rm); w.append(l);
@@ -655,7 +865,7 @@ async function composer() {
     const q = map.project(q0), x = m + (q.x * k - sx) * sc + 2.6 * PX, y = m + (q.y * k - sy) * sc;
     g.font = `500 ${3.2 * PX}px Poppins, sans-serif`; const tw = g.measureText(d.n).width;
     g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(x, y - 2.6 * PX, tw + 3 * PX, 5.2 * PX);
-    g.fillStyle = tr(d.t).c; g.fillRect(x, y - 2.6 * PX, .7 * PX, 5.2 * PX);
+    g.fillStyle = colD(d); g.fillRect(x, y - 2.6 * PX, .7 * PX, 5.2 * PX);
     g.fillStyle = '#1a1a1a'; g.textBaseline = 'middle'; g.fillText(d.n, x + 1.8 * PX, y + .1 * PX); }
   g.restore();
   g.strokeStyle = '#d9dad5'; g.lineWidth = .3 * PX; g.strokeRect(m, m, fw, fh);
@@ -714,15 +924,22 @@ function imprimer(d) {
   C = window.carteBEGA; A = window.BEGAcarto; map = C.map;
   map.on('move', placerChauds); mainLevee();
   map.on('mousemove', e => { if (outil && outil.k === 'vue' && outil.o) brouillon([outil.o, e.lngLat.toArray()]); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && outil) { finOutil(); dessinerTrames(); } }); map.on('resize', placerChauds); map.on('moveend', () => { const p = projet(); if (p) chargerSPW(conf(p)); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && outil) { finOutil(); dessinerTrames(); } }); map.on('resize', placerChauds); map.on('moveend', () => { const p = projet(); if (p) { chargerSPW(conf(p)); analyser(conf(p)); } });
+  map.on('sourcedata', e => { if (e.sourceId === 'et-osm' && e.isSourceLoaded) { const p = projet(); if (p) analyser(conf(p)); } });
+  map.on('idle', legendePlusTard);
   // un changement de fond peut effacer les calques ajoutés : on les remet, seulement s'il en manque
   map.on('styledata', () => { if (manque()) setTimeout(appliquer, 0); });
   map.on('click', e => {
     if (outil && outil.k === 'vue') {
       const q = [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)];
       if (!outil.o) { outil.o = q; toast('Touche maintenant l’endroit regardé.'); return; }
-      const o = outil.o, t = outil.t; finOutil();
-      ajouterDessin({ t, k: 'vue', o, a: Math.round(cap(o, q)), ov: 40, r: Math.min(3000, Math.max(20, Math.round(dist(o, q) / 10) * 10)) });
+      const { o, t, l, c } = outil; finOutil();
+      ajouterDessin({ t, k: 'vue', o, l, c, a: Math.round(cap(o, q)), ov: 40, r: Math.min(3000, Math.max(20, Math.round(dist(o, q) / 10) * 10)) });
+      return;
+    }
+    if (outil && outil.k === 'point') {
+      const { t, s: st, l, c } = outil; finOutil();
+      ajouterDessin({ t, k: 'point', o: [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)], s: st, l, c });
       return;
     }
     if (!pose) return;
