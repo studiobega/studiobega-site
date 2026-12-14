@@ -131,6 +131,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v14 (14/12) : Projet = une simple liste déroulante (aucun projet ou un projet), sans filtres ni état de synchronisation.
    v13 (14/12) : bloc Projet = sélecteur (on passe d'un projet à l'autre sans quitter la boîte à outils) ; Périmètre repliable ; en-têtes au nom seul ; couches réordonnées en les glissant ; Perspective sur le fond 3D (aquarelle, carte inclinée).
    v12 (14/12) : blocs Projet · Périmètre (Village, Commune, Dessiner arrondi ou en segments) · Trames (+ Perspective = repères Tour à Tour) · Couches · Fond · Réglages (impression comprise), chacun repliable ; la carte marche sans projet ; cadastre et courbes ne se lisent que dans le périmètre.
    v11 (14/12) : un seul panneau « Outils » : projet en tête, Trames (repliables), Couches avec le Fond en bas (blanc, aquarelle, couleur) ; Imprimer à part ; les réglages « Calques » du projet vont dans Réglages.
@@ -1333,18 +1334,22 @@ function dessinerTrames() {
 /* v12 · le bloc Périmètre : Village, Commune ou Dessiner (les boutons de l'app, rangés ici), le tracé arrondi ou en segments, la lecture IA */
 /* v13 · le bloc Projet : le nom du projet en cours ; déplié, la liste pour passer directement à un autre (le travail en cours reste) */
 let projListe = null; // null = automatique : liste ouverte sans projet, fermée dès qu'un projet est ouvert
-function dessinerProjet() {
+function dessinerProjet() { // v14 : « Projet » se déroule sur une simple liste — aucun projet, ou celui qu'on choisit
   const T = $('projTete'); if (!T) return;
   const p = projet(), ouverte = projListe ?? !!p.libre;
-  document.body.classList.toggle('projOuvert', ouverte);
-  const b = el('button', 'blocH projH'); b.append(el('span', '', 'Projet'), el('small', '', p.libre ? 'aucun · choisis-en un' : (p.code ? p.code + ' · ' : '') + p.nom), el('i', '', ouverte ? '▾' : '▸'));
+  const b = el('button', 'blocH projH'); b.append(el('span', '', 'Projet'), el('small', '', p.libre ? 'aucun' : (p.code ? p.code + ' · ' : '') + p.nom), el('i', '', ouverte ? '▾' : '▸'));
   b.onclick = () => { projListe = !ouverte; dessinerProjet(); };
-  T.replaceChildren(b);
-  if (!p.libre) { const ac = el('div', 'projAct'), voir = el('button', 'mini', 'Voir'), sans = el('button', 'mini', 'Sans projet');
-    voir.onclick = () => [...document.querySelectorAll('#ouvert .otete button')].find(x => x.textContent.trim() === 'Voir')?.click();
-    sans.onclick = () => { projListe = null; A?.fermer?.(); }; ac.append(voir, sans); T.append(ac);
-    if (ouverte && !$('liste')?.children.length) { const ch = el('button', 'mini', 'Afficher la liste des projets'); ch.onclick = () => { projListe = true; A?.fermer?.(); }; T.append(ch); } }
+  T.replaceChildren(b); if (!ouverte) return;
+  const L = el('div', 'projListe'), cur = p.libre ? '' : (p.code ? p.code + ' · ' : '') + p.nom;
+  const aucun = el('button', 'projItem' + (p.libre ? ' on' : ''), 'Aucun projet');
+  aucun.onclick = () => { projListe = false; if (!p.libre) A?.fermer?.(); else dessinerProjet(); }; L.append(aucun);
+  for (const it of $('liste')?.querySelectorAll('.proj') || []) { if (it.querySelector('.pt0.autre')) continue;
+    const nom = it.querySelector('b')?.textContent || ''; const x = el('button', 'projItem' + (nom === cur ? ' on' : ''), nom);
+    x.onclick = () => { projListe = false; if (nom !== cur) it.click(); dessinerProjet(); }; L.append(x); }
+  T.append(L);
 }
+// la liste de l'app : tous les projets (en cours et prospects), une fois
+function listeTous() { const f = $('filtre'); const b = f?.querySelector('[data-f="tous"]'); if (b && b.getAttribute('aria-pressed') !== 'true') b.click(); }
 function dessinerPerim(p, c) {
   const S = $('perimS'), N = $('perimNous'); if (!S || !N) return;
   S.hidden = !!p.libre; N.replaceChildren(); if (p.libre) return;
@@ -1556,6 +1561,8 @@ function imprimer(d) {
   let dernier = null;
   new MutationObserver(() => { rangerOuvert(); const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; projListe = null; dessinerProjet(); finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (imprOuvert) dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
     .observe($('ouvert'), { childList: true });
+  if ($('liste')) new MutationObserver(() => dessinerProjet()).observe($('liste'), { childList: true });
+  setTimeout(listeTous, 600);
   if ($('liste')) new MutationObserver(() => { const p = projet(); if (p.libre && dernier !== p.id) { dernier = p.id; dessinerProjet(); rangerOuvert(); finOutil(); appliquer(); dessinerTrames(); } }).observe($('liste'), { childList: true });
   const fb = $('fonds');
   if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !b.dataset.x) { FX = ''; PL = false; try { localStorage.setItem('bega-carto-fondx', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); dessinerFond(); }, 60); } }, true);

@@ -195,9 +195,10 @@ body.replie #panneau{display:none}
 #fenProj .corps{padding-top:0}
 .projH small{color:var(--ink)!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #projTete .blocH{border-top:0;margin-top:0}
-.projAct{display:flex;gap:6px;margin:2px 0 6px}
-body:not(.projOuvert) #fenProj #filtre,body:not(.projOuvert) #fenProj #liste{display:none!important}
-body.projOuvert #fenProj #filtre[hidden]{display:flex!important}body.projOuvert #fenProj #liste[hidden]{display:block!important}
+#fenProj #filtre,#fenProj #liste,#fenProj .etatS,#projN{display:none!important}
+.projListe{max-height:46vh;overflow:auto;margin:0 0 6px;border-top:1px solid var(--line)}
+.projItem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 2px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.projItem:hover{background:var(--chip)}.projItem.on{font-weight:500}.projItem.on::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:8px;vertical-align:1px}
 #ouvert .otete,#ouvert .otitre,#ouvert .osous{display:none!important}
 #perimApp .ohp{display:flex;align-items:center;justify-content:space-between}#perimApp .ohp h4{text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink);font-weight:400}
 .couche .grip{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:-2px;margin-right:2px;cursor:grab}
@@ -371,7 +372,7 @@ body.fondBlanc #eauR{display:none!important}
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
 <script src="app.js?v=20261211a" type="module"></script>
-<script src="trames.js?v=13" defer></script>
+<script src="trames.js?v=14" defer></script>
 <script src="tiroir.js?v=3" defer></script>
 </body>
 </html>
