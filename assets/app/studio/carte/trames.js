@@ -469,7 +469,7 @@ function rangerOuvert() { // les blocs du projet ouvert de l'app vont à leur pl
   const infos = kids.filter(x => x.classList.contains('oinfo')), large = infos.find(x => /Zone large/.test(x.textContent)), info = infos.find(x => x !== large);
   if (ohp) { const h4 = ohp.querySelector('h4'); if (h4) h4.textContent = 'Afficher le périmètre'; }
   if (info) { const sp = info.querySelector('span'); if (sp && sp.textContent === 'Dessin') sp.textContent = 'Dessiné à la main'; else if (sp && /éteint/.test(info.textContent) && /^Dessin/.test(info.textContent)) info.textContent = 'Dessiné à la main · éteint'; }
-  if (pa && (ohp || info || sg)) pa.replaceChildren(...[ohp, info].filter(Boolean)); // les boutons Village · Commune · Dessiner sont les nôtres (v15)
+  if (pa && (ohp || info)) pa.replaceChildren(...[ohp, info].filter(Boolean)); // les boutons Village · Commune · Dessiner sont les nôtres (v15)
   const cq = o.querySelector('.calques');
   if (rg && cq) { const h = kids.find(x => x.tagName === 'H4' && x.textContent === 'Calques'), voile = kids.find(x => x.classList.contains('ligneR') && x.firstChild?.textContent === 'Voile');
     rg.replaceChildren(el('h4', '', 'Fond 3D autour du périmètre'), el('p', 'astuce', 'Pour les fonds Aquarelle et Couleur : où montrer relief, photo, champs, eau, routes, bâti, ombres. — masqué · Zone (périmètre) · Large · Tout.'));
@@ -758,6 +758,8 @@ function lissageAuto() {
       c.zones[z] = { type: 'Polygon', coordinates: [a] }; garder(p); appliquer(); if (onglet === 'trames') dessinerTrames(); }, 120); }, true);
 }
 /* v15 · Village et Commune : la limite officielle (SPW) autour du projet, avec trois essais — WalOnMap répond parfois mal */
+// sur téléphone, le tiroir se range pour laisser la carte (dessin, projet choisi, limite trouvée)
+const rangerTiroir = () => { if (matchMedia('(max-width:640px)').matches) window.tiroirBEGA?.poser('bas'); };
 async function spwQ(svc, layer, prm) {
   for (let i = 0; i < 3; i++) {
     try { const r = await fetch(`${SPWQ}${svc}/MapServer/${layer}/query?` + new URLSearchParams({ f: 'json', outSR: '4326', ...prm }));
@@ -779,13 +781,13 @@ async function limite(k) {
     else { F = await spwQ('LIMITES/LIMITES_ADMINISTRATIVES', 3, { ...pt, outFields: 'NAMEFRE' }); if (!F.length) throw 0; nom = F[0].attributes.NAMEFRE; }
     const co = F.flatMap(f => (f.geometry?.rings || []).map(r => [r])); if (!co.length) throw 0;
     const c = conf(p); c.zones ||= {}; c.noms ||= {}; c.zones.p = { type: 'MultiPolygon', coordinates: co }; c.noms.p = (k === 'village' ? 'Village · ' : 'Commune · ') + nom; c.on = true;
-    garder(p); appliquer(); dessinerTrames(); toast(c.noms.p);
+    garder(p); appliquer(); dessinerTrames(); toast(c.noms.p); rangerTiroir();
   } catch (_) { toast('WalOnMap ne répond pas pour le moment. Réessaie dans un instant, ou dessine le périmètre.'); }
 }
 function dessinerPerimetre() { // le bouton « Dessiner » de l'onglet Projet, appelé d'ici
   const b = [...document.querySelectorAll('#perimApp button, #ouvert button')].find(x => x.textContent.trim() === 'Dessiner');
   if (!b) { toast('Ouvre d’abord un projet.'); return; }
-  b.click();
+  b.click(); rangerTiroir();
 }
 function toast(t) { const x = $('toast'); if (!x) return; x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => x.hidden = true, 3200); }
 
@@ -1403,7 +1405,7 @@ function dessinerProjet() { // v14 : « Projet » se déroule sur une simple lis
   aucun.onclick = () => { projListe = false; if (!p.libre) A?.fermer?.(); else dessinerProjet(); }; L.append(aucun);
   for (const it of $('liste')?.querySelectorAll('.proj') || []) { if (it.querySelector('.pt0.autre')) continue;
     const nom = it.querySelector('b')?.textContent || ''; const x = el('button', 'projItem' + (nom === cur ? ' on' : ''), nom);
-    x.onclick = () => { projListe = false; if (nom !== cur) it.click(); dessinerProjet(); }; L.append(x); }
+    x.onclick = () => { projListe = false; if (nom !== cur) { it.click(); rangerTiroir(); } dessinerProjet(); }; L.append(x); }
   T.append(L);
 }
 // la liste de l'app : tous les projets (en cours et prospects), une fois

@@ -29,6 +29,7 @@ function poser(e) {
   B.classList.toggle('tiroir-bas', mq.matches && e === 'bas');
   mesurer();
 }
+window.tiroirBEGA = { poser, etat: () => etat }; // v4 : la carte range le tiroir quand on dessine ou qu'on choisit un projet
 function mode() {
   if (mq.matches) { B.classList.remove('replie'); $('deplier').hidden = true; }
   poser(etat);
