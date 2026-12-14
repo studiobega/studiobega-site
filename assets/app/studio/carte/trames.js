@@ -131,6 +131,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v15 (14/12) : bilan UX — Village/Commune (MultiPolygon) enfin dessinés et cadrés, « Trames : dans le périmètre / partout » (voile dehors), périmètre éteint = trames éteintes, « Dessin à la main : courbe / droit » sans « Arrondir », Perspective = repères + ce qu'on voit + 3D, projet ouvert en jaune sur la carte.
    v14 (14/12) : Projet = une simple liste déroulante (aucun projet ou un projet), sans filtres ni état de synchronisation.
    v13 (14/12) : bloc Projet = sélecteur (on passe d'un projet à l'autre sans quitter la boîte à outils) ; Périmètre repliable ; en-têtes au nom seul ; couches réordonnées en les glissant ; Perspective sur le fond 3D (aquarelle, carte inclinée).
    v12 (14/12) : blocs Projet · Périmètre (Village, Commune, Dessiner arrondi ou en segments) · Trames (+ Perspective = repères Tour à Tour) · Couches · Fond · Réglages (impression comprise), chacun repliable ; la carte marche sans projet ; cadastre et courbes ne se lisent que dans le périmètre.
@@ -540,11 +541,20 @@ function dessinerCouches() {
 }
 // le périmètre du projet, toujours dans le même sens (anti-horaire) pour que les traits légers tombent à l'extérieur
 function perimGeo(c) {
-  const g = c && c.on !== false && c.zones?.p; if (!g || !g.coordinates?.[0]?.length) return null;
-  const r = g.coordinates[0].slice(); let a = 0; for (let i = 0; i < r.length - 1; i++) a += (r[i + 1][0] - r[i][0]) * (r[i + 1][1] + r[i][1]);
+  const g = c && c.on !== false && c.zones?.p; if (!g || !g.coordinates?.length) return null;
+  let r = null;
+  if (g.type === 'MultiPolygon') { let ba = -1; // v15 : Village et Commune arrivent en MultiPolygon — on garde la plus grande partie
+    for (const P of g.coordinates) { const R = P && P[0]; if (!R || R.length < 4) continue; let a = 0; for (let i = 0; i < R.length - 1; i++) a += R[i][0] * R[i + 1][1] - R[i + 1][0] * R[i][1];
+      if (Math.abs(a) > ba) { ba = Math.abs(a); r = R.slice(); } } }
+  else r = g.coordinates[0]?.slice();
+  if (!r || r.length < 4) return null;
+  let a = 0; for (let i = 0; i < r.length - 1; i++) a += (r[i + 1][0] - r[i][0]) * (r[i + 1][1] + r[i][1]);
   if (a > 0) r.reverse(); // a > 0 = sens horaire
   return { type: 'Polygon', coordinates: [r] };
 }
+// le périmètre existe mais est éteint : tout ce qui vit dans le périmètre s'éteint avec lui
+const perimEteint = c => !!(c && c.zones?.p && c.on === false);
+const masqueTrames = c => !!(c && c.portee !== 'partout' && perimEteint(c));
 function planche(c) {
   const tr = !!(c && etude(c) && TRAMES.some(t => c.trames[t.id]?.on)), fond = PL;
   if (!fond && !tr && !coucheOn()) { for (const id of [...BASE, ...FONDXL, ...Object.keys(COUCHES).map(k => 'et-c-' + k), ...Object.keys(VIS)]) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); return; }
@@ -563,7 +573,14 @@ function planche(c) {
   P('et-o-bois', 'fill-color', nuit ? '#181E1A' : '#EAECE6'); P('et-o-eau', 'fill-color', nuit ? '#1E2A30' : '#CDDCE2'); P('et-o-bati', 'fill-color', nuit ? '#1D1E1B' : '#DEDED8');
   P('et-o-routes', 'line-color', nuit ? '#2A2B27' : '#DDDDD7');
   const g = perimGeo(c); map.getSource('et-perim-src')?.setData(g ? { type: 'Feature', properties: {}, geometry: g } : VIDE);
-  for (const [id, f] of Object.entries(VIS)) map.setLayoutProperty(id, 'visibility', etude(c) && f(c) ? 'visible' : 'none');
+  const mq = masqueTrames(c);
+  for (const [id, f] of Object.entries(VIS)) map.setLayoutProperty(id, 'visibility', etude(c) && f(c) && !mq ? 'visible' : 'none');
+  // v15 : « Trames dans le périmètre » — dehors, un voile léger : on garde la carte, les trames s'effacent
+  const gv = perimGeo(c), vo = gv && tr && c.portee !== 'partout';
+  if (!map.getSource('et-voile-src')) map.addSource('et-voile-src', { type: 'geojson', data: VIDE });
+  if (!map.getLayer('et-voile')) map.addLayer({ id: 'et-voile', type: 'fill', source: 'et-voile-src', paint: { 'fill-color': '#ffffff', 'fill-opacity': .8 } }, avant());
+  map.getSource('et-voile-src').setData(vo ? { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], gv.coordinates[0].slice().reverse()] } } : VIDE);
+  map.setPaintProperty('et-voile', 'fill-color', FX === 'blanc' ? '#ffffff' : '#F4F2EC'); map.moveLayer('et-voile', avant());
   poserCouches();
   for (const t of TOUTES) for (const [k] of t.src) if (map.getLayer(lid(t.id, k))) map.moveLayer(lid(t.id, k), t.id === 'relief' && map.getLayer('et-t-ouvert') ? 'et-t-ouvert' : avant()); // les images SPW restantes (plan de secteur) au-dessus de la planche ; le relief juste sur le fond
   chargerSPW(c);
@@ -674,9 +691,23 @@ function attendrePose(t) { choisirOutil(t, 'point'); }
 /* ── périmètre au trait des planches (v3) ──────────────────
    Le périmètre du projet (dessiné dans l'onglet Projet, déjà lissé par la carte) se dessine comme le « cœur d'étude »
    des études : un trait fort et deux traits légers de part et d'autre. Le trait pointillé d'origine est caché. */
+let sigPerim = null;
+function cadrerPerim(g) {
+  const R = g.coordinates[0], xs = R.map(q => q[0]), ys = R.map(q => q[1]), pan = $('panneau'), large = innerWidth > 700 && pan && !document.body.classList.contains('replie');
+  map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: { top: 60, bottom: 60, right: 60, left: large ? pan.offsetWidth + 50 : 40 }, duration: 900, pitch: map.getPitch() });
+}
+function marquerProjets() {
+  if (!map?.getLayer('projets-pt')) return; const p = projet(), id = p.libre ? '' : p.id;
+  map.setPaintProperty('projets-pt', 'circle-color', ['case', ['==', ['get', 'id'], id], '#E3B915', ['match', ['get', 'g'], 'pros', '#ffffff', '#151613']]);
+  map.setPaintProperty('projets-pt', 'circle-stroke-color', ['case', ['==', ['get', 'id'], id], '#151613', ['match', ['get', 'g'], 'pros', '#55574F', '#ffffff']]);
+  map.setPaintProperty('projets-pt', 'circle-stroke-width', ['case', ['==', ['get', 'id'], id], 2.5, 1.6]);
+}
 function perimetre() {
   if (!map) return;
+  marquerProjets();
   const p = projet(), c = p ? conf(p) : null, g = perimGeo(c);
+  const sig = p.id + ':' + (g ? g.coordinates[0].length + ',' + g.coordinates[0][0] : '');
+  if (sig !== sigPerim) { const avant = sigPerim; sigPerim = sig; if (g && avant !== null) cadrerPerim(g); }
   if (!map.getSource('et-perim-src')) map.addSource('et-perim-src', { type: 'geojson', data: VIDE });
   map.getSource('et-perim-src').setData(g ? { type: 'Feature', properties: {}, geometry: g } : VIDE);
   if (!map.getLayer('et-perim')) {
@@ -808,7 +839,7 @@ function lisserFort(P, ferme) {
   out.push(a[a.length - 1]);
   return out;
 }
-const visiblesD = c => c.dessins.filter(d => c.trames[d.t]?.on);
+const visiblesD = c => masqueTrames(c) ? [] : c.dessins.filter(d => c.trames[d.t]?.on);
 const colD = d => d.c || tr(d.t)?.c || '#151613';
 const STYLE0 = { point: 'plein', trace: 'plein', zone: 'leger', vue: '' };
 const styleD = d => d.s || STYLE0[d.k] || '';
@@ -1279,7 +1310,7 @@ function dessinerTrames() {
         if (t.src.length > 1) {
           const pu = el('div', 'puces');
           for (const [k, nom] of t.src) {
-            const x = el('button', 'puce', nom); x.setAttribute('aria-pressed', String(r.src?.[k] ?? true)); if (ET[t.id + '.' + k]?.p || ET[t.id + '.' + k]?.ia) x.append(el('small', 'pm', 'périmètre'));
+            const x = el('button', 'puce', nom); x.setAttribute('aria-pressed', String(r.src?.[k] ?? true)); if (c.portee === 'partout' && (ET[t.id + '.' + k]?.p || ET[t.id + '.' + k]?.ia)) x.append(el('small', 'pm', 'périmètre'));
             x.onclick = () => { r.src = { ...(r.src || {}), [k]: !(r.src?.[k] ?? true) }; c.trames[t.id] = r; garder(p); appliquer(); dessinerTrames(); };
             pu.append(x);
           }
@@ -1355,16 +1386,16 @@ function dessinerPerim(p, c) {
   S.hidden = !!p.libre; N.replaceChildren(); if (p.libre) return;
   $('perimTete')?.replaceChildren(blocH('Périmètre', '', 'perim', () => dessinerPerim(projet(), conf(projet()))));
   N.hidden = !!PLIS.perim; if ($('perimApp')) $('perimApp').hidden = !!PLIS.perim; if (PLIS.perim) return;
-  const lp = el('div', 'ligneP'); lp.append(el('span', '', 'Tracé'));
-  const sg = el('div', 'seg'); for (const [v, n] of [['arrondi', 'Arrondi'], ['segments', 'Segments']]) { const b = el('button', '', n); b.setAttribute('aria-pressed', String(traceMode() === v));
-    b.onclick = () => { try { localStorage.setItem('bega-carto-trace', v); } catch (_) {} dessinerPerim(p, c); }; sg.append(b); }
-  lp.append(sg);
-  if (c.zones?.p) { const lb = el('button', 'mini', 'Arrondir'); lb.title = 'Arrondir le périmètre actuel en courbe'; lb.onclick = () => arrondirPerimetre(p, c); lp.append(lb); }
-  N.append(lp);
+  if (!c.zones?.p) N.append(el('p', 'astuce', 'Choisis Village ou Commune, ou dessine-le à la main, d’un seul geste.'));
+  const ligne = (nom, opts, val, f) => { const lp = el('div', 'ligneP'), sg = el('div', 'seg'); lp.append(el('span', '', nom));
+    for (const [v, n] of opts) { const b = el('button', '', n); b.setAttribute('aria-pressed', String(val === v)); b.onclick = () => f(v); sg.append(b); } lp.append(sg); N.append(lp); };
+  ligne('Dessin à la main', [['arrondi', 'Courbe'], ['segments', 'Droit']], traceMode(), v => { try { localStorage.setItem('bega-carto-trace', v); } catch (_) {} dessinerPerim(p, c); });
+  if (c.zones?.p) ligne('Trames', [['perimetre', 'Dans le périmètre'], ['partout', 'Partout']], c.portee === 'partout' ? 'partout' : 'perimetre',
+    v => { c.portee = v === 'partout' ? 'partout' : undefined; if (!c.portee) delete c.portee; garder(p); appliquer(); dessinerTrames(); });
   if (perimGeo(c)) N.append(barreIA());
 }
 /* v12 · la trame Perspective : les repères et la veille (Tour à Tour) — l'outil de l'app, rangé comme une trame */
-const POINTS = ['points-halo', 'points-pt', 'points-nom', 'points-sel', 'liens'];
+const POINTS = ['points-halo', 'points-pt', 'points-nom', 'points-sel'];
 function dessinerPersp(p, c) {
   const S = $('perspS'), T = $('perspTete'), H = $('perspHolder'); if (!S || !T || !H) return;
   S.hidden = !!p.libre || PLIS.trames; T.replaceChildren(); if (S.hidden) return;
@@ -1376,11 +1407,16 @@ function dessinerPersp(p, c) {
       const app = $('fonds'), cour = app && [...app.children].find(x => !x.dataset.x && x.getAttribute('aria-pressed') === 'true')?.dataset.f;
       if (FX || !['aquarelle', 'couleur', 'relief', 'photo'].includes(cour)) app?.querySelector('[data-f="aquarelle"]')?.click(); else appliquer();
       if (map && map.getPitch() < 25) map.easeTo({ pitch: 55, duration: 900 });
-    } else if (TRAMES.some(t => c.trames[t.id]?.on)) choisirFondX('blanc');
+      setTimeout(() => { const v = $('o_voit'); if (v && v.getAttribute('aria-pressed') !== 'true') v.click(); }, 300); // ce qu'on voit depuis les repères
+    } else {
+      const v = $('o_voit'); if (v && v.getAttribute('aria-pressed') === 'true') v.click();
+      if (map && map.getPitch() > 5) map.easeTo({ pitch: 0, duration: 700 });
+      if (TRAMES.some(t => c.trames[t.id]?.on)) choisirFondX('blanc'); }
     dessinerTrames(); };
   tl.append(b); w.append(tl); T.append(w);
   H.hidden = !r.on;
-  if (map) for (const id of POINTS) if (map.getLayer(id)) { if (r.on) map.setLayoutProperty(id, 'visibility', 'visible'); else if (r.on === false) map.setLayoutProperty(id, 'visibility', 'none'); }
+  if (map) { for (const id of POINTS) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', r.on ? 'visible' : 'none');
+    if (r.on && map.getLayer('veille')) map.moveLayer('veille', map.getLayer('et-voile') ? 'et-voile' : avant()); }
 }
 function ligneDessin(p, c, t, x) {
   const w = el('div', 'dessin'); w.dataset.d = x.id;

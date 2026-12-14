@@ -180,7 +180,7 @@ body.nuit .pt i{box-shadow:0 0 14px 6px rgba(255,226,122,.55)}
 #panneau .onglet{flex:1;min-height:0;overflow:auto}
 #panneau .onglet[hidden]{display:none!important}
 #panneau .corps{padding:4px 16px 18px}
-#fenTrames #fenCarte .corps{padding-bottom:2px}#fenTrames #fenCarte .plus{margin:6px 0 4px}#fenTrames #fenCarte+.corps{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+#fenTrames #fenCarte .corps{padding-bottom:2px}#fenTrames #fenCarte .plus{margin:6px 0 4px}
 #onglets{margin:12px 12px 6px;flex:none;align-items:center}
 #onglets button{font-size:12.5px;padding:7px 4px}
 #onglets #replier{flex:none;width:30px;background:none;box-shadow:none;color:var(--muted);display:grid;place-items:center}
@@ -192,6 +192,7 @@ body.replie #panneau{display:none}
 /* v11 : un seul panneau, le projet en tête */
 /* v12 : blocs repliables */
 /* v13 : projet en sélecteur, couches glissées */
+.reglages .plus{border-top:0;margin-top:0;padding-top:0}
 #fenProj .corps{padding-top:0}
 .projH small{color:var(--ink)!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #projTete .blocH{border-top:0;margin-top:0}
@@ -228,7 +229,7 @@ body.fondBlanc #eauR{display:none!important}
 #fenImpr .corps{padding:4px 18px 18px}#fenImpr .ih{display:flex;align-items:center;padding:12px 12px 0 18px}#fenImpr .ih b{flex:1;font-size:12px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 #fenImpr .ih button{border:0;background:none;font-size:20px;line-height:1;width:30px;height:30px;border-radius:8px;cursor:pointer;color:var(--muted)}
 @media (max-width:640px){#fenImpr{left:8px;right:8px;width:auto;bottom:calc(8px + var(--safe-b));max-height:70vh}#btnImpr{bottom:calc(166px + var(--safe-b) + var(--tir,0px))}}
-#couches{border-top:1px solid var(--line);margin-top:4px;padding-top:6px}#couches .tl .ordre{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:7px;cursor:pointer;padding:0;font-size:13px}#couches .tl .ordre:disabled{opacity:.25;cursor:default}#couches .tl .ordre:not(:disabled):hover{background:var(--chip);color:var(--ink)}#couches .td{margin:6px 0 2px 22px}.reglages{border-top:1px solid var(--line);padding-top:4px!important}
+#couches .tl .ordre{border:0;background:none;color:var(--muted);width:24px;height:24px;border-radius:7px;cursor:pointer;padding:0;font-size:13px}#couches .tl .ordre:disabled{opacity:.25;cursor:default}#couches .tl .ordre:not(:disabled):hover{background:var(--chip);color:var(--ink)}#couches .td{margin:6px 0 2px 22px}.reglages{border-top:1px solid var(--line);padding-top:4px!important}
 .solIA{margin:2px 0 12px}.solIA .k{font-size:11px;color:var(--muted);letter-spacing:.03em;margin-bottom:5px}.solIA .barre{display:flex;height:9px;border-radius:5px;overflow:hidden;gap:1px;background:var(--line)}.solIA .barre i{display:block;min-width:2px}.solIA .mots{display:flex;flex-wrap:wrap;gap:4px 10px;margin:6px 0 2px;font-size:12px}.solIA .mots span{display:flex;align-items:center;gap:5px}.solIA .mots i{width:8px;height:8px;border-radius:50%}.solIA small{color:var(--muted);font-size:11px}
 .trame{border-top:1px solid var(--line);padding:9px 0}
 .trame:first-of-type{border-top:0}
@@ -372,7 +373,7 @@ body.fondBlanc #eauR{display:none!important}
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
 <script src="app.js?v=20261211a" type="module"></script>
-<script src="trames.js?v=14" defer></script>
+<script src="trames.js?v=15" defer></script>
 <script src="tiroir.js?v=3" defer></script>
 </body>
 </html>
