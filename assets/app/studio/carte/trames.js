@@ -1397,6 +1397,7 @@ let projListe = null; // null = automatique : liste ouverte sans projet, fermée
 function dessinerProjet() { // v14 : « Projet » se déroule sur une simple liste — aucun projet, ou celui qu'on choisit
   const T = $('projTete'); if (!T) return;
   const p = projet(), ouverte = projListe ?? !!p.libre;
+  const tO = document.querySelector('#onglets .titreO'); if (tO) tO.textContent = p.libre ? 'Outils' : (p.code || p.nom); // tiroir rangé : on voit le projet en cours
   const b = el('button', 'blocH projH'); b.append(el('span', '', 'Projet'), el('small', '', p.libre ? 'aucun' : (p.code ? p.code + ' · ' : '') + p.nom), el('i', '', ouverte ? '▾' : '▸'));
   b.onclick = () => { projListe = !ouverte; dessinerProjet(); };
   T.replaceChildren(b); if (!ouverte) return;
