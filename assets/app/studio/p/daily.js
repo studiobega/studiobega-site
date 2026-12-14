@@ -98,7 +98,7 @@ const visible=t=>!t.fait||justDone.has(t.id);
 const recent=t=>t.fait&&!justDone.has(t.id)&&(t.faitLe||t.pour||t.created)>=plusDays(-7);
 
 /* ---------- dessin ---------- */
-function render(){if(!S||!EL)return;if(PAGE==="taches")return renderTaches();UI.vue="projet";
+function render(){if(!S||!EL)return;EL.querySelectorAll("textarea.dl-ta").forEach(x=>{if(TIM.has(x))commitTa(x)});if(PAGE==="taches")return renderTaches();UI.vue="projet";
  if(UI.vue!=="personne"&&UI.qui==="n")UI.qui="a";
  const all=S.tasks.filter(t=>t.nom.trim()||t.note.trim());
  const mine=all.filter(match);
@@ -262,6 +262,12 @@ function editSheet(t){const s=B.sheet(`<h2>La tâche</h2><div class="meta">${t.d
   B.closeSheet();if(Object.keys(ch).length)maj(t,ch,"Tâche modifiée : "+short(n))}}
 
 /* ---------- interactions (délégation) ---------- */
+/* 14/12 : une tâche ou sa remarque s'enregistre pendant la frappe (pause de 0,8 s), au changement et en quittant le champ.
+   Sur iPhone et iPad, toucher ailleurs ne quitte pas toujours le champ : on n'attend plus ce moment-là pour enregistrer. */
+const TIM=new WeakMap();
+function commitTa(x){clearTimeout(TIM.get(x));TIM.delete(x);const li=x.closest("[data-id]"),t=li&&S&&S.tasks.find(y=>y.id===li.dataset.id);if(!t)return;const k=x.dataset.f,v=x.value;
+ if(v===t[k])return;if(k==="nom"&&!v.trim())return;if(k==="note")x.parentNode.classList.toggle("empty",!v.trim());
+ maj(t,{[k]:v},(k==="nom"?"Tâche renommée : ":"Remarque de « ")+short(k==="nom"?v:t.nom)+(k==="nom"?"":" »"),false)}
 function wire(el){const ici=()=>{EL=el;PAGE=el.id==="p-taches"?"taches":"daily"};
  el.onclick=e=>{ici();const b=e.target.closest("[data-act]");if(!b||!el.contains(b))return;const act=b.dataset.act,li=b.closest("[data-id]"),t=li&&S.tasks.find(x=>x.id===li.dataset.id);
   if(act!=="del"&&confirmDel){confirmDel=null;const c=el.querySelector(".dl-del.c");if(c){c.textContent="×";c.classList.remove("c")}}
@@ -284,10 +290,10 @@ function wire(el){const ici=()=>{EL=el;PAGE=el.id==="p-taches"?"taches":"daily"}
    let doneD=false;const fin=()=>{if(doneD)return;doneD=true;const v=inp.value;if(v&&v!==t.pour)maj(t,{pour:v},"Échéance de « "+short(t.nom)+" » : "+sd(v));else render()};
    inp.onchange=()=>{if(inp.value)fin()};inp.onblur=fin;inp.onkeydown=k=>{if(k.key==="Enter")fin();if(k.key==="Escape"){doneD=true;render()}}}
  };
- el.oninput=e=>{ici();if(e.target.matches("textarea.dl-ta"))fit(e.target)};
+ el.oninput=e=>{ici();const x=e.target;if(x.matches("textarea.dl-ta")){fit(x);clearTimeout(TIM.get(x));TIM.set(x,setTimeout(()=>commitTa(x),800))}};
+ el.onchange=e=>{ici();if(e.target.matches("textarea.dl-ta"))commitTa(e.target)};
  el.onfocusout=e=>{ici();const x=e.target;
-  if(x.matches("textarea.dl-ta")){const li=x.closest("[data-id]"),t=li&&S.tasks.find(y=>y.id===li.dataset.id);if(!t)return;const k=x.dataset.f,v=x.value;
-   if(v!==t[k]){if(k==="note")x.parentNode.classList.toggle("empty",!v.trim());maj(t,{[k]:v},(k==="nom"?"Tâche renommée : ":"Remarque de « ")+short(k==="nom"?v:t.nom)+(k==="nom"?"":" »"),false)}}
+  if(x.matches("textarea.dl-ta"))commitTa(x)
   else if(x.matches("[data-add]")&&x.value.trim())ajouter(x)};
  el.onkeydown=e=>{ici();const x=e.target;
   if(x.matches("[data-add]")&&e.key==="Enter"){e.preventDefault();ajouter(x)}
