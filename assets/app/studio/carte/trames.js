@@ -65,16 +65,20 @@ const conf = p => { const c = A.conf(p); c.trames ||= {}; c.chauds ||= []; c.des
 const garder = p => A.garder(p);
 
 /* ── onglets ───────────────────────────────────────────── */
-let onglet = 'projet';
+/* v11 : plus d'onglets — un seul panneau « Outils » (le projet en tête, Trames, Couches, Réglages) ; Imprimer s'ouvre à part. */
+let onglet = 'trames', imprOuvert = false;
 function montrer(o) {
-  if (o === 'fond') o = 'trames'; // v7 : le fond vit dans « Calques »
-  onglet = o;
-  document.querySelectorAll('#onglets [data-o]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.o === o)));
-  document.querySelectorAll('#panneau .onglet').forEach(d => d.hidden = d.dataset.o !== o);
-  if (o === 'trames') { dessinerTrames(); dessinerCouches(); }
-  if (o === 'imprimer') dessinerImpr();
-  try { localStorage.setItem('bega-carte-onglet', o); } catch (_) {}
+  if (o === 'imprimer') { ouvrirImpr(true); return; }
+  onglet = 'trames';
+  document.querySelectorAll('#panneau .onglet').forEach(d => d.hidden = false);
+  dessinerTrames(); dessinerCouches();
 }
+function ouvrirImpr(v) {
+  imprOuvert = v; const f = $('fenImpr'), b = $('btnImpr'); if (!f) return;
+  f.hidden = !v; b && b.setAttribute('aria-pressed', String(v)); if (v) dessinerImpr();
+}
+if ($('btnImpr')) $('btnImpr').onclick = () => ouvrirImpr(!imprOuvert);
+if ($('fermerImpr')) $('fermerImpr').onclick = () => ouvrirImpr(false);
 document.querySelectorAll('#onglets [data-o]').forEach(b => b.onclick = () => montrer(b.dataset.o));
 $('replier').onclick = () => { document.body.classList.add('replie'); $('deplier').hidden = false; };
 $('deplier').onclick = () => { document.body.classList.remove('replie'); $('deplier').hidden = true; };
@@ -120,6 +124,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v11 (14/12) : un seul panneau « Outils » : projet en tête, Trames (repliables), Couches avec le Fond en bas (blanc, aquarelle, couleur) ; Imprimer à part ; les réglages « Calques » du projet vont dans Réglages.
    v10 (14/12) : Calques = Fond (blanc, couleur, aquarelle) · Trames · Couches (photo, relief, atlas des chemins, plan de secteur : ordre et transparence).
    v9 (14/12) : trames Relief (courbes IGN 1,25 à 10 m, ombrage et pentes LiDAR) et Cadastre ; ruissellement dans la bleue ; fonds Plan WalOnMap et Atlas des chemins.
    v8 (14/12) : lecture IA du sol (WALOUS 2023) dans le périmètre, par trame, avec surfaces et parts.
@@ -431,7 +436,7 @@ let PL = !!FX;
 const FONDSX = [['blanc', 'Fond blanc', 'linear-gradient(135deg,#fff 0 45%,#EAECE6 45% 70%,#CDDCE2 70%)']];
 const FONDXL = ['et-plan', 'et-atlas'];
 const CACHES = ['relief', 'photo', 'encre']; // v10 : dans « Fond », seulement blanc, couleur, aquarelle ; relief et photo deviennent des couches
-function choisirFondX(v) { FX = v || ''; PL = !!FX; try { localStorage.setItem('bega-carto-fondx', FX); } catch (_) {} marquerFond(); appliquer(); }
+function choisirFondX(v) { FX = v || ''; PL = !!FX; try { localStorage.setItem('bega-carto-fondx', FX); } catch (_) {} marquerFond(); appliquer(); dessinerCouches(); }
 function fondPlanche(v) { choisirFondX(v ? (FX || 'blanc') : ''); }
 function marquerFond() {
   const box = $('fonds'); if (!box) return;
@@ -442,6 +447,14 @@ function marquerFond() {
   if (box.children[0] !== B[0]) box.prepend(B[0]);
   for (const x of box.children) if (!x.dataset.x) x.hidden = CACHES.includes(x.dataset.f);
   for (const x of box.children) if (x.dataset.x) x.setAttribute('aria-pressed', String(x.dataset.x === FX)); else if (FX) x.setAttribute('aria-pressed', 'false');
+  document.body.classList.toggle('fondBlanc', FX === 'blanc');
+}
+function rangerOuvert() { // les réglages « Calques » du projet (où montrer relief, photo, champs… du fond 3D) vont dans les réglages
+  const o = $('ouvert'), dst = $('reglProj'); if (!o || !dst) return;
+  const cq = o.querySelector('.calques'); if (!cq) return;
+  const h = [...o.querySelectorAll('h4')].find(x => x.textContent === 'Calques'), voile = [...o.querySelectorAll('.ligneR')].find(x => x.firstChild?.textContent === 'Voile');
+  dst.replaceChildren(el('h4', '', 'Fond 3D autour du périmètre'), el('p', 'astuce', 'Pour les fonds Aquarelle et Couleur : où montrer le relief, la photo, les champs, l’eau, les routes, le bâti et les ombres. — masqué · Zone dans le périmètre · Large · Tout partout.'));
+  if (voile) dst.append(voile); dst.append(cq); h?.remove();
 }
 /* ── v10 · couches d'information, comme dans WalOnMap ─────────────
    Au-dessus du fond, sous les trames. L'ordre de la liste est l'ordre d'empilement (la première est au-dessus),
@@ -480,7 +493,14 @@ function dessinerCouches() {
       rg.onchange = gardeCO; lr.append(rg, v); w.append(lr); }
     box.append(w);
   });
-  box.append(el('p', 'astuce', 'Au-dessus du fond, sous les trames. La première de la liste passe au-dessus des autres.'));
+  const fr = el('div', 'trame couche'), ft = el('div', 'tl'), fi = el('i'); fi.style.background = '#fff'; fi.style.border = '1px solid var(--line)'; fi.style.borderRadius = '3px';
+  ft.append(fi, el('span', '', 'Fond')); fr.append(ft);
+  const sg = el('div', 'seg fondSeg'), app = $('fonds'), cour = app && [...app.children].find(x => !x.dataset.x && x.getAttribute('aria-pressed') === 'true')?.dataset.f;
+  for (const [f, n] of [['blanc', 'Blanc'], ['aquarelle', 'Aquarelle'], ['couleur', 'Couleur']]) {
+    const x = el('button', '', n); x.setAttribute('aria-pressed', String(f === 'blanc' ? FX === 'blanc' : !FX && cour === f));
+    x.onclick = () => { if (f === 'blanc') choisirFondX('blanc'); else app?.querySelector(`[data-f="${f}"]`)?.click(); }; sg.append(x); }
+  fr.append(sg); box.append(fr);
+  box.append(el('p', 'astuce', 'La première couche passe au-dessus des autres, le fond tout en dessous ; les trames restent toujours au-dessus. Allumer une trame remet le fond blanc.'));
 }
 // le périmètre du projet, toujours dans le même sens (anti-horaire) pour que les traits légers tombent à l'extérieur
 function perimGeo(c) {
@@ -1195,16 +1215,15 @@ async function imageSwatch(ty, c, o) { const im = new Image(); im.src = 'data:im
 function dessinerTrames() {
   const box = $('trames'); box.replaceChildren();
   const p = projet();
-  if (!p) { box.append(el('p', 'vide', 'Ouvre un projet dans l’onglet Projet : ses trames s’affichent ici et se gardent avec lui.')); return; }
+  if (!p) { box.append(el('p', 'vide', 'Choisis un projet ci-dessus : ses trames s’affichent ici et se gardent avec lui.')); return; }
   const c = conf(p);
-  box.append(el('h4', '', (p.code ? p.code + ' · ' : '') + p.nom));
   const pr = el('div', 'perimT'), ps = el('span'); pr.insertAdjacentHTML('afterbegin', swatch('perim', '#151613', 1));
   ps.append(el('span', '', c.zones?.p ? (c.noms?.p && c.noms.p !== 'Dessin' ? c.noms.p : 'Périmètre d’étude') : 'Pas encore de périmètre'),
-    el('small', '', c.zones?.p ? (c.on === false ? 'éteint · se rallume dans l’onglet Projet' : 'un trait fort, deux traits légers') : 'à tracer au stylet ou au doigt, il se lisse tout seul'));
+    el('small', '', c.zones?.p ? (c.on === false ? 'éteint · se rallume juste au-dessus' : 'un trait fort, deux traits légers') : 'Village, Commune ou Dessiner, juste au-dessus'));
   const pb = el('button', 'mini', c.zones?.p ? 'Redessiner' : 'Dessiner'); pb.onclick = dessinerPerimetre;
   pr.append(ps);
   if (c.zones?.p) { const lb = el('button', 'mini', 'Arrondir'); lb.title = 'Arrondir le périmètre en courbe (spline)'; lb.onclick = () => arrondirPerimetre(p, c); pr.append(lb); }
-  pr.append(pb); box.append(pr);
+  box.append(pr);
   if (perimGeo(c)) box.append(barreIA());
   const ligne = t => {
     const r = c.trames[t.id] || {}, n = c.chauds.filter(h => h.t === t.id).length;
@@ -1212,7 +1231,7 @@ function dessinerTrames() {
     i.style.background = t.c; tl.append(i, el('span', '', t.nom));
     if (n) tl.append(el('small', '', n + ' pt' + (n > 1 ? 's' : '')));
     const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!r.on)); b.title = r.on ? 'Éteindre' : 'Allumer';
-    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && t.id === 'relief' && !r.src) c.trames.relief.src = { pentes: false }; if (!r.on && pose) pose = null; garder(p); if (!r.on && !PL) fondPlanche(true); else appliquer(); dessinerTrames(); };
+    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && t.id === 'relief' && !r.src) c.trames.relief.src = { pentes: false }; if (!r.on && pose) pose = null; garder(p); if (!r.on && FX !== 'blanc') choisirFondX('blanc'); else appliquer(); dessinerTrames(); };
     tl.append(b); w.append(tl);
     if (r.on) {
       const d = el('div', 'td');
@@ -1265,7 +1284,14 @@ function dessinerTrames() {
     }
     return w;
   };
-  for (const t of TRAMES) box.append(ligne(t));
+  // les trames se déroulent ou se replient
+  let plie = false; try { plie = localStorage.getItem('bega-carte-trames') === 'plie'; } catch (_) {}
+  const nOn = TRAMES.filter(t => c.trames[t.id]?.on).length, th = el('button', 'tramesH');
+  th.append(el('span', '', 'Trames'), el('small', '', nOn ? nOn + ' allumée' + (nOn > 1 ? 's' : '') : 'aucune allumée'), el('i', '', plie ? '▸' : '▾'));
+  th.onclick = () => { try { localStorage.setItem('bega-carte-trames', plie ? '' : 'plie'); } catch (_) {} dessinerTrames(); };
+  box.append(th);
+  if (!plie) for (const t of TRAMES) box.append(ligne(t));
+  else for (const t of TRAMES) if (c.trames[t.id]?.on) box.append(ligne(t)); // repliées : seules les allumées restent
   box.append(el('p', 'astuce', 'Données : SPW, géoservices WalOnMap. Les points chauds et les réglages se gardent avec le projet.'));
 }
 
@@ -1446,15 +1472,14 @@ function imprimer(d) {
   });
   // le projet ouvert change (liste, carte) : les trames suivent
   let dernier = null;
-  new MutationObserver(() => { const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (onglet === 'imprimer') dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
+  new MutationObserver(() => { rangerOuvert(); const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (imprOuvert) dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
     .observe($('ouvert'), { childList: true });
   const fb = $('fonds');
-  if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !b.dataset.x && FX) { FX = ''; PL = false; try { localStorage.setItem('bega-carto-fondx', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); }, 50); } }, true);
+  if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !b.dataset.x) { FX = ''; PL = false; try { localStorage.setItem('bega-carto-fondx', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); dessinerCouches(); }, 60); } }, true);
     new MutationObserver(() => { if (!fb.querySelector('[data-x="blanc"]')) marquerFond(); }).observe(fb, { childList: true }); marquerFond(); setTimeout(marquerFond, 800); }
   appliquer();
-  let o = 'projet'; try { o = localStorage.getItem('bega-carte-onglet') || 'projet'; } catch (_) {}
-  montrer(o);
+  montrer('trames');
 })();
 // onglet visible avant que la carte soit prête
-montrer('projet');
+montrer('trames');
 })();

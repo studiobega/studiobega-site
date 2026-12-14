@@ -71,7 +71,7 @@ P.addEventListener('touchcancel', () => { if (g && g.on) { P.style.transition = 
 P.addEventListener('click', e => { if (avaler) { e.stopPropagation(); e.preventDefault(); avaler = false; } }, true);
 
 poignee.addEventListener('click', () => poser(etat === 'bas' ? 'haut' : 'bas'));
-nav.addEventListener('click', e => { if (mq.matches && etat === 'bas' && e.target.closest('[data-o]')) poser('haut'); });
+nav.addEventListener('click', e => { if (mq.matches && etat === 'bas' && e.target.closest('[data-o], .titreO')) poser('haut'); });
 
 // poser un point chaud : on range le tiroir pour libérer la carte
 new MutationObserver(() => { if (mq.matches && B.classList.contains('dessine') && etat === 'haut') poser('bas'); })
