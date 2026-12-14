@@ -74,14 +74,14 @@ function montrer(o) {
   if (o === 'imprimer') { ouvrirImpr(true); return; }
   onglet = 'trames';
   document.querySelectorAll('#panneau .onglet').forEach(d => d.hidden = false);
-  dessinerTrames(); dessinerCouches(); dessinerFond();
+  dessinerTrames(); dessinerCouches(); dessinerFond(); dessinerProjet();
 }
 function ouvrirImpr(v) { const d = $('reglagesD'); if (d && v) d.open = true; imprOuvert = !!(d ? d.open : v); if (imprOuvert) dessinerImpr(); }
 if ($('reglagesD')) $('reglagesD').addEventListener('toggle', () => { imprOuvert = $('reglagesD').open; if (imprOuvert) dessinerImpr(); });
 // blocs repliables du panneau (trames, couches, fond) — se souviennent de leur état sur l'appareil
-let PLIS = { trames: false, couches: true, fond: true }; try { PLIS = { ...PLIS, ...JSON.parse(localStorage.getItem('bega-carte-plis') || '{}') }; } catch (_) {}
+let PLIS = { trames: false, couches: true, fond: true, perim: false }; try { PLIS = { ...PLIS, ...JSON.parse(localStorage.getItem('bega-carte-plis') || '{}') }; } catch (_) {}
 function blocH(nom, info, cle, apres) {
-  const b = el('button', 'blocH'); b.append(el('span', '', nom), el('small', '', info || ''), el('i', '', PLIS[cle] ? '▸' : '▾'));
+  const b = el('button', 'blocH'); b.append(el('span', '', nom), el('small', '', info || ''), el('i', '', PLIS[cle] ? '▸' : '▾')); // info : seulement pour le projet
   b.onclick = () => { PLIS[cle] = !PLIS[cle]; try { localStorage.setItem('bega-carte-plis', JSON.stringify(PLIS)); } catch (_) {} apres(); };
   return b;
 }
@@ -131,6 +131,7 @@ function manque() {
    Le look des planches des études paysagères (Marche, P127) : fond blanc, bois et bâti en gris très clair, eau pâle,
    routes fines ; chaque trame allumée se dessine dans sa couleur, en vecteur, au-dessus. Les données SPW sont lues en
    GeoJSON (service query) puis peintes ici ; l'eau, les bois, les routes et le bâti viennent d'OpenStreetMap.
+   v13 (14/12) : bloc Projet = sélecteur (on passe d'un projet à l'autre sans quitter la boîte à outils) ; Périmètre repliable ; en-têtes au nom seul ; couches réordonnées en les glissant ; Perspective sur le fond 3D (aquarelle, carte inclinée).
    v12 (14/12) : blocs Projet · Périmètre (Village, Commune, Dessiner arrondi ou en segments) · Trames (+ Perspective = repères Tour à Tour) · Couches · Fond · Réglages (impression comprise), chacun repliable ; la carte marche sans projet ; cadastre et courbes ne se lisent que dans le périmètre.
    v11 (14/12) : un seul panneau « Outils » : projet en tête, Trames (repliables), Couches avec le Fond en bas (blanc, aquarelle, couleur) ; Imprimer à part ; les réglages « Calques » du projet vont dans Réglages.
    v10 (14/12) : Calques = Fond (blanc, couleur, aquarelle) · Trames · Couches (photo, relief, atlas des chemins, plan de secteur : ordre et transparence).
@@ -463,6 +464,7 @@ function rangerOuvert() { // les blocs du projet ouvert de l'app vont à leur pl
   const kids = [...o.children];
   const ohp = kids.find(x => x.classList.contains('ohp')), sg = kids.find(x => x.classList.contains('seg'));
   const infos = kids.filter(x => x.classList.contains('oinfo')), large = infos.find(x => /Zone large/.test(x.textContent)), info = infos.find(x => x !== large);
+  if (ohp) { const h4 = ohp.querySelector('h4'); if (h4) h4.textContent = 'Afficher le périmètre'; }
   if (pa && (ohp || sg)) pa.replaceChildren(...[ohp, sg, info].filter(Boolean));
   const cq = o.querySelector('.calques');
   if (rg && cq) { const h = kids.find(x => x.tagName === 'H4' && x.textContent === 'Calques'), voile = kids.find(x => x.classList.contains('ligneR') && x.firstChild?.textContent === 'Voile');
@@ -489,11 +491,27 @@ function poserCouches() {
     if (!map.getLayer(id)) map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-fade-duration': 150 } }, ref);
     map.setLayoutProperty(id, 'visibility', 'visible'); map.setPaintProperty(id, 'raster-opacity', CO.op[k] ?? 1); map.moveLayer(id, ref); }
 }
+// v13 : on change l'ordre des couches en les glissant (doigt, stylet ou souris), sans flèches
+function glisser(box, row, zone, i) {
+  zone.style.touchAction = 'none';
+  zone.addEventListener('pointerdown', e => {
+    if (e.target.closest('.interr') || e.button > 0) return;
+    const rows = [...box.querySelectorAll('.couche')], cs = rows.map(r => { const q = r.getBoundingClientRect(); return q.top + q.height / 2; }), h = row.getBoundingClientRect().height, y0 = e.clientY;
+    let cible = i, bouge = false; zone.setPointerCapture(e.pointerId);
+    const mv = ev => { const dy = ev.clientY - y0; if (!bouge && Math.abs(dy) < 4) return; bouge = true; row.classList.add('glisse'); row.style.transform = `translateY(${dy}px)`;
+      const c = cs[i] + dy; cible = rows.filter((r, j) => j !== i && cs[j] < c).length;
+      rows.forEach((r, j) => { if (j === i) return; const s = i < cible && j > i && j <= cible ? -h : i > cible && j < i && j >= cible ? h : 0; r.style.transform = s ? `translateY(${s}px)` : ''; }); };
+    const fin = () => { zone.removeEventListener('pointermove', mv); zone.removeEventListener('pointerup', fin); zone.removeEventListener('pointercancel', fin);
+      if (bouge && cible !== i) { const [k] = CO.ordre.splice(i, 1); CO.ordre.splice(cible, 0, k); gardeCO(); appliquer(); }
+      if (bouge) dessinerCouches(); };
+    zone.addEventListener('pointermove', mv); zone.addEventListener('pointerup', fin); zone.addEventListener('pointercancel', fin);
+  });
+}
 function dessinerFond() {
   const T = $('fondTete'), C2 = $('fondCorps'), S = $('fondSeg'); if (!T || !C2 || !S) return;
   const app = $('fonds'), cour = app && [...app.children].find(x => !x.dataset.x && x.getAttribute('aria-pressed') === 'true')?.dataset.f;
   const nom = FX === 'blanc' ? 'Blanc' : cour === 'aquarelle' ? 'Aquarelle' : cour === 'couleur' ? 'Couleur' : '—';
-  T.replaceChildren(blocH('Fond', nom, 'fond', dessinerFond)); C2.hidden = PLIS.fond; S.replaceChildren();
+  T.replaceChildren(blocH('Fond', '', 'fond', dessinerFond)); C2.hidden = PLIS.fond; S.replaceChildren();
   const sg = el('div', 'seg fondSeg');
   for (const [f, n] of [['blanc', 'Blanc'], ['aquarelle', 'Aquarelle'], ['couleur', 'Couleur']]) {
     const x = el('button', '', n); x.setAttribute('aria-pressed', String(f === 'blanc' ? FX === 'blanc' : !FX && cour === f));
@@ -503,18 +521,14 @@ function dessinerFond() {
 function dessinerCouches() {
   const box = $('couches'); if (!box) return; box.replaceChildren();
   const nC = CO.ordre.filter(k => CO.on[k]).length;
-  box.append(blocH('Couches', nC ? nC + ' allumée' + (nC > 1 ? 's' : '') : 'photo, relief, atlas, plan de secteur', 'couches', dessinerCouches));
+  box.append(blocH('Couches', '', 'couches', dessinerCouches));
   if (PLIS.couches) return;
   CO.ordre.forEach((k, i) => {
     const [nom, , , col] = COUCHES[k], w = el('div', 'trame couche'), tl = el('div', 'tl'), ic = el('i');
     ic.style.background = col; ic.style.borderRadius = '3px'; tl.append(ic, el('span', '', nom));
-    const mo = el('button', 'ordre', '↑'), de = el('button', 'ordre', '↓'); mo.title = 'Passer au-dessus'; de.title = 'Passer en dessous';
-    mo.disabled = i === 0; de.disabled = i === CO.ordre.length - 1;
-    const bouge = d => { const j = i + d; [CO.ordre[i], CO.ordre[j]] = [CO.ordre[j], CO.ordre[i]]; gardeCO(); appliquer(); dessinerCouches(); };
-    mo.onclick = () => bouge(-1); de.onclick = () => bouge(1);
     const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!CO.on[k]));
     b.onclick = () => { CO.on[k] = !CO.on[k]; gardeCO(); appliquer(); dessinerCouches(); };
-    tl.append(mo, de, b); w.append(tl);
+    tl.prepend(el('b', 'grip', '⋮⋮')); tl.append(b); w.append(tl); glisser(box, w, tl, i);
     if (CO.on[k]) { const lr = el('div', 'ligneR td'); lr.append(el('span', '', 'Opacité'));
       const rg = el('input'); rg.type = 'range'; rg.min = 10; rg.max = 100; rg.value = Math.round((CO.op[k] ?? 1) * 100); const v = el('b', 'v', rg.value);
       rg.oninput = () => { CO.op[k] = rg.value / 100; v.textContent = rg.value; if (map?.getLayer('et-c-' + k)) map.setPaintProperty('et-c-' + k, 'raster-opacity', CO.op[k]); };
@@ -1256,7 +1270,7 @@ function dessinerTrames() {
     i.style.background = t.c; tl.append(i, el('span', '', t.nom));
     if (n) tl.append(el('small', '', n + ' pt' + (n > 1 ? 's' : '')));
     const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!r.on)); b.title = r.on ? 'Éteindre' : 'Allumer';
-    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && t.id === 'relief' && !r.src) c.trames.relief.src = { pentes: false }; if (!r.on && pose) pose = null; garder(p); if (!r.on && FX !== 'blanc') choisirFondX('blanc'); else appliquer(); dessinerTrames(); };
+    b.onclick = () => { c.trames[t.id] = { ...r, on: !r.on }; if (!r.on && t.id === 'relief' && !r.src) c.trames.relief.src = { pentes: false }; if (!r.on && pose) pose = null; garder(p); if (!r.on && FX !== 'blanc' && !c.trames.perspective?.on) choisirFondX('blanc'); else appliquer(); dessinerTrames(); };
     tl.append(b); w.append(tl);
     if (r.on) {
       const d = el('div', 'td');
@@ -1311,15 +1325,31 @@ function dessinerTrames() {
   };
   // les trames se déroulent ou se replient
   const nOn = TRAMES.filter(t => c.trames[t.id]?.on).length + (c.trames.perspective?.on ? 1 : 0);
-  box.append(blocH('Trames', (nOn ? nOn + ' allumée' + (nOn > 1 ? 's' : '') : 'aucune allumée') + (p.libre ? ' · sans projet' : ''), 'trames', dessinerTrames));
+  box.append(blocH('Trames', '', 'trames', dessinerTrames));
   if (!PLIS.trames) for (const t of TRAMES) box.append(ligne(t));
   dessinerPerim(p, c); dessinerPersp(p, c);
 }
 
 /* v12 · le bloc Périmètre : Village, Commune ou Dessiner (les boutons de l'app, rangés ici), le tracé arrondi ou en segments, la lecture IA */
+/* v13 · le bloc Projet : le nom du projet en cours ; déplié, la liste pour passer directement à un autre (le travail en cours reste) */
+let projListe = null; // null = automatique : liste ouverte sans projet, fermée dès qu'un projet est ouvert
+function dessinerProjet() {
+  const T = $('projTete'); if (!T) return;
+  const p = projet(), ouverte = projListe ?? !!p.libre;
+  document.body.classList.toggle('projOuvert', ouverte);
+  const b = el('button', 'blocH projH'); b.append(el('span', '', 'Projet'), el('small', '', p.libre ? 'aucun · choisis-en un' : (p.code ? p.code + ' · ' : '') + p.nom), el('i', '', ouverte ? '▾' : '▸'));
+  b.onclick = () => { projListe = !ouverte; dessinerProjet(); };
+  T.replaceChildren(b);
+  if (!p.libre) { const ac = el('div', 'projAct'), voir = el('button', 'mini', 'Voir'), sans = el('button', 'mini', 'Sans projet');
+    voir.onclick = () => [...document.querySelectorAll('#ouvert .otete button')].find(x => x.textContent.trim() === 'Voir')?.click();
+    sans.onclick = () => { projListe = null; A?.fermer?.(); }; ac.append(voir, sans); T.append(ac);
+    if (ouverte && !$('liste')?.children.length) { const ch = el('button', 'mini', 'Afficher la liste des projets'); ch.onclick = () => { projListe = true; A?.fermer?.(); }; T.append(ch); } }
+}
 function dessinerPerim(p, c) {
   const S = $('perimS'), N = $('perimNous'); if (!S || !N) return;
   S.hidden = !!p.libre; N.replaceChildren(); if (p.libre) return;
+  $('perimTete')?.replaceChildren(blocH('Périmètre', '', 'perim', () => dessinerPerim(projet(), conf(projet()))));
+  N.hidden = !!PLIS.perim; if ($('perimApp')) $('perimApp').hidden = !!PLIS.perim; if (PLIS.perim) return;
   const lp = el('div', 'ligneP'); lp.append(el('span', '', 'Tracé'));
   const sg = el('div', 'seg'); for (const [v, n] of [['arrondi', 'Arrondi'], ['segments', 'Segments']]) { const b = el('button', '', n); b.setAttribute('aria-pressed', String(traceMode() === v));
     b.onclick = () => { try { localStorage.setItem('bega-carto-trace', v); } catch (_) {} dessinerPerim(p, c); }; sg.append(b); }
@@ -1336,7 +1366,13 @@ function dessinerPersp(p, c) {
   const r = c.trames.perspective || {}, w = el('div', 'trame'), tl = el('div', 'tl'), i = el('i'); i.style.background = '#E3B915';
   tl.append(i, el('span', '', 'Perspective'), el('small', '', 'repères, vues, veille'));
   const b = el('button', 'interr'); b.setAttribute('aria-pressed', String(!!r.on));
-  b.onclick = () => { c.trames.perspective = { ...r, on: !r.on }; garder(p); if (!r.on && FX !== 'blanc') choisirFondX('blanc'); dessinerTrames(); };
+  b.onclick = () => { c.trames.perspective = { ...r, on: !r.on }; garder(p);
+    if (!r.on) { // la perspective se lit en 3D, sur le fond de l'app : aquarelle, carte inclinée
+      const app = $('fonds'), cour = app && [...app.children].find(x => !x.dataset.x && x.getAttribute('aria-pressed') === 'true')?.dataset.f;
+      if (FX || !['aquarelle', 'couleur', 'relief', 'photo'].includes(cour)) app?.querySelector('[data-f="aquarelle"]')?.click(); else appliquer();
+      if (map && map.getPitch() < 25) map.easeTo({ pitch: 55, duration: 900 });
+    } else if (TRAMES.some(t => c.trames[t.id]?.on)) choisirFondX('blanc');
+    dessinerTrames(); };
   tl.append(b); w.append(tl); T.append(w);
   H.hidden = !r.on;
   if (map) for (const id of POINTS) if (map.getLayer(id)) { if (r.on) map.setLayoutProperty(id, 'visibility', 'visible'); else if (r.on === false) map.setLayoutProperty(id, 'visibility', 'none'); }
@@ -1518,9 +1554,9 @@ function imprimer(d) {
   });
   // le projet ouvert change (liste, carte) : les trames suivent
   let dernier = null;
-  new MutationObserver(() => { rangerOuvert(); const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (imprOuvert) dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
+  new MutationObserver(() => { rangerOuvert(); const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; projListe = null; dessinerProjet(); finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (imprOuvert) dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
     .observe($('ouvert'), { childList: true });
-  if ($('liste')) new MutationObserver(() => { const p = projet(); if (p.libre && dernier !== p.id) { dernier = p.id; rangerOuvert(); finOutil(); appliquer(); dessinerTrames(); } }).observe($('liste'), { childList: true });
+  if ($('liste')) new MutationObserver(() => { const p = projet(); if (p.libre && dernier !== p.id) { dernier = p.id; dessinerProjet(); rangerOuvert(); finOutil(); appliquer(); dessinerTrames(); } }).observe($('liste'), { childList: true });
   const fb = $('fonds');
   if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && !b.dataset.x) { FX = ''; PL = false; try { localStorage.setItem('bega-carto-fondx', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); dessinerFond(); }, 60); } }, true);
     new MutationObserver(() => { if (!fb.querySelector('[data-x="blanc"]')) marquerFond(); }).observe(fb, { childList: true }); marquerFond(); setTimeout(marquerFond, 800); }

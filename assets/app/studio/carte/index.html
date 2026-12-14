@@ -191,6 +191,18 @@ body.replie #panneau{display:none}
 /* trames */
 /* v11 : un seul panneau, le projet en tête */
 /* v12 : blocs repliables */
+/* v13 : projet en sélecteur, couches glissées */
+#fenProj .corps{padding-top:0}
+.projH small{color:var(--ink)!important;font-size:12.5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#projTete .blocH{border-top:0;margin-top:0}
+.projAct{display:flex;gap:6px;margin:2px 0 6px}
+body:not(.projOuvert) #fenProj #filtre,body:not(.projOuvert) #fenProj #liste{display:none!important}
+body.projOuvert #fenProj #filtre[hidden]{display:flex!important}body.projOuvert #fenProj #liste[hidden]{display:block!important}
+#ouvert .otete,#ouvert .otitre,#ouvert .osous{display:none!important}
+#perimApp .ohp{display:flex;align-items:center;justify-content:space-between}#perimApp .ohp h4{text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--ink);font-weight:400}
+.couche .grip{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:-2px;margin-right:2px;cursor:grab}
+.couche{transition:transform .15s;background:inherit}.couche.glisse{transition:none;position:relative;z-index:3;background:rgba(255,255,255,.96);box-shadow:0 6px 18px rgba(0,0,0,.12);border-radius:10px}
+.couche .tl{cursor:grab;user-select:none;-webkit-user-select:none}
 .puce .pm{margin-left:5px;font-size:10px;color:var(--muted)}
 .blocH{display:flex;width:100%;align-items:baseline;gap:8px;border:0;border-top:1px solid var(--line);background:none;padding:12px 0 4px;margin-top:6px;cursor:pointer;font:inherit;color:var(--ink);text-align:left}
 .blocH span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}.blocH small{flex:1;color:var(--muted);font-size:11.5px}.blocH i{font-style:normal;color:var(--muted)}
@@ -281,6 +293,7 @@ body.fondBlanc #eauR{display:none!important}
     <!-- v12 (14/12) : un seul panneau « Outils » : projet · périmètre · trames (+ perspective) · couches · fond · réglages (impression comprise), chaque bloc se replie -->
     <div id="fenTrames" class="onglet" data-o="trames">
     <div id="fenProj" class="fen"><span id="projN" hidden></span><div class="tete" hidden><button data-dock="g"></button><button data-plier></button></div><div class="corps">
+      <div id="projTete"></div>
       <div class="seg" id="filtre"><button data-f="cours" aria-pressed="true">En cours</button><button data-f="pros">Prospects</button><button data-f="tous">Tous</button></div>
       <div id="veille" class="veille" hidden>
         <div class="km"><div>Vu aujourd’hui<b id="couvE">–</b></div><div id="couvPw">Avec propositions<b id="couvP">–</b></div></div>
@@ -291,7 +304,7 @@ body.fondBlanc #eauR{display:none!important}
       <div class="etatS"><span id="syncD" class="pastille"></span><span id="syncT">Airtable…</span></div>
     
     </div></div>
-    <div class="corps" id="perimS" hidden><div id="perimApp"></div><div id="perimNous"></div></div>
+    <div class="corps" id="perimS" hidden><div id="perimTete"></div><div id="perimApp"></div><div id="perimNous"></div></div>
     <div class="corps" id="trames"></div>
     <div class="corps" id="perspS" hidden><div id="perspTete"></div><div id="perspHolder"></div></div>
     <div class="corps" id="couches"></div>
@@ -358,7 +371,7 @@ body.fondBlanc #eauR{display:none!important}
 </div>
 <div id="loading" hidden><div class="gbox"><div class="logo">BEGA<i></i></div><p id="loadingT">Ouverture…</p></div></div>
 <script src="app.js?v=20261211a" type="module"></script>
-<script src="trames.js?v=12" defer></script>
+<script src="trames.js?v=13" defer></script>
 <script src="tiroir.js?v=3" defer></script>
 </body>
 </html>
