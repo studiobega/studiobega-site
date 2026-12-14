@@ -7,6 +7,11 @@
    protection, vues ADESA, trame noire, lumière des voiries (poteaux), zones de loisirs ; deux traits légers à l'extérieur du
    périmètre ; « Arrondir » le périmètre ; dessins prévus par trame (avec leur entrée de légende) ; la légende ne montre que
    ce qui existe vraiment dans la vue.
+   v5 : un maximum de données libres par trame (SPW et OpenStreetMap), chacune masquable : zones humides, baignade, moulins,
+   prairies, cultures, parcs, cimetières, arbres et haies remarquables, anciennes voies ferrées, train, bus, parkings, covoiturage,
+   intérêt culturel, patrimoine exceptionnel, églises et châteaux, offices du tourisme, horeca, commerces, écoles et services,
+   jeux et sport, chauves-souris, campings, terrains de sport, réserves, cavités, parc naturel, parcelles publiques,
+   services publics, feuillus et résineux.
    La carte (app.js) reste le moteur : fonds, relief, projets, périmètres, veille.
    Ce fichier ajoute : les onglets du panneau unique (Projet · Trames · Fond · Imprimer), les trames d'un projet
    (données ouvertes SPW + points chauds posés à la main) et la sortie A4/A3.
@@ -19,18 +24,29 @@ const SPW = (s, ly) => `https://geoservices.wallonie.be/arcgis/rest/services/${s
 
 /* Les trames, dans l'ordre de la méthode : d'abord ce que la Région publie, ensuite ce qui se relève sur place.
    src = couches SPW (WalOnMap) ; une trame sans src se construit uniquement avec des points chauds. */
-const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetMap / calculé, couches WalOnMap]
-  { id: 'bleue', nom: 'Bleue', c: '#3E7C9B', src: [['hydro', 'Lit des cours d’eau', 'EAU/RES_HYDRO_WAL'], ['alea', 'Aléa inondation', 'EAU/ALEA_INOND', 'show:2'], ['zi', 'Zones inondées', 'EAU/ZONES_INONDEES', 'show:0']] },
-  { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['pds', 'Espaces verts (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['ouvert', 'Sols ouverts', null], ['berges', 'Berges 14 m', null], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
-  { id: 'mobilite', nom: 'Mobilité', c: '#7A62A8', src: [['routes', 'Routes', 'MOBILITE/RES_ROUTIER_REGIONAL'], ['pied', 'À pied', null], ['velo', 'À vélo', null], ['ponts', 'Ponts et passerelles', null], ['ravel', 'RAVeL', 'MOBILITE/RAVEL_VELOROUTES']] },
-  { id: 'patrimoine', nom: 'Patrimoine et vues', c: '#B0563F', src: [['vues', 'Vues (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,16,17'], ['adesa', 'Vues ADESA', 'AMENAGEMENT_TERRITOIRE/ADESA'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:0,1,2'], ['protect', 'Zones de protection', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:4'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC']] },
-  { id: 'jour', nom: 'Jour', c: '#E3B915', src: [['centr', 'Centralités', 'AMENAGEMENT_TERRITOIRE/CENTRALITES'], ['resto', 'Restauration', 'TOURISME/OFFRES_TOURISTIQUES', 'show:8'], ['loisirs', 'Loisirs', 'TOURISME/OFFRES_TOURISTIQUES', 'show:9,10,11']] },
-  { id: 'nuit', nom: 'Nuit', c: '#2F3A56', src: [['noire', 'Trame noire', null], ['poteaux', 'Lumière des voiries', 'MOBILITE/RES_ROUTIER_POT_ECL'], ['eclair', 'Éclairage public', 'MOBILITE/ECLAIR_PUB']] },
-  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [['loisirs', 'Zones de loisirs (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22']] },
-  { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000'], ['lit', 'Lit préservé', null]] },
-  { id: 'frequentation', nom: 'Fréquentation', c: '#C0533A', src: [['heb', 'Hébergements', 'TOURISME/OFFRES_TOURISTIQUES', 'show:1,3,4,5,7,13']] },
-  { id: 'accueil', nom: 'Accueil possible', c: '#4C8C8A', src: [['dnf', 'Propriétés publiques (DNF)', 'FAUNE_FLORE/LIMITES_DNF', 'show:0']] },
-  { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [] },
+const TRAMES = [ // src : [clé, nom, service SPW ou null si lu dans OpenStreetMap / calculé, couches WalOnMap] — tout ce qui est libre et disponible (v5)
+  { id: 'bleue', nom: 'Bleue', c: '#3E7C9B', src: [['hydro', 'Lit des cours d’eau', 'EAU/RES_HYDRO_WAL'], ['alea', 'Aléa inondation', 'EAU/ALEA_INOND', 'show:2'], ['zi', 'Zones inondées', 'EAU/ZONES_INONDEES', 'show:0'],
+    ['humide', 'Zones humides', null], ['baignade', 'Baignade', 'EAU/BAIGNADE', 'show:1,2'], ['moulins', 'Moulins', 'EAU/MOULINS_HYDRO']] },
+  { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['prairies', 'Prairies et cultures', null], ['parcs', 'Parcs, jardins, cimetières', null],
+    ['pds', 'Espaces verts (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['arbres', 'Arbres et haies remarquables', 'FAUNE_FLORE/AHREM', 'show:0,1,3'],
+    ['ouvert', 'Sols ouverts', null], ['berges', 'Berges 14 m', null], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
+  { id: 'mobilite', nom: 'Mobilité', c: '#7A62A8', src: [['routes', 'Routes', 'MOBILITE/RES_ROUTIER_REGIONAL'], ['pied', 'À pied', null], ['velo', 'À vélo', null], ['ponts', 'Ponts et passerelles', null],
+    ['ravel', 'RAVeL', 'MOBILITE/RAVEL_VELOROUTES'], ['anciennes', 'Anciennes voies ferrées', 'MOBILITE/LIGNES_SNCB_SNCV_DESAFFECT'], ['rail', 'Train', 'MOBILITE/AOT_RESEAUFER'],
+    ['bus', 'Arrêts de bus', null], ['parkings', 'Parkings', null], ['covoit', 'Covoiturage', 'MOBILITE/AIRES_COVOITURES', 'show:0']] },
+  { id: 'patrimoine', nom: 'Patrimoine et vues', c: '#B0563F', src: [['vues', 'Vues (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,16,17'], ['adesa', 'Vues ADESA', 'AMENAGEMENT_TERRITOIRE/ADESA'],
+    ['iche', 'Intérêt culturel (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:18'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:0,1,2'], ['exc', 'Patrimoine exceptionnel', 'AMENAGEMENT_TERRITOIRE/PAT_EXC'],
+    ['protect', 'Zones de protection', 'AMENAGEMENT_TERRITOIRE/BC_PAT', 'show:4'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC'], ['osm', 'Églises, châteaux, points de vue (OSM)', null]] },
+  { id: 'jour', nom: 'Jour', c: '#E3B915', src: [['centr', 'Centralités', 'AMENAGEMENT_TERRITOIRE/CENTRALITES'], ['resto', 'Restauration', 'TOURISME/OFFRES_TOURISTIQUES', 'show:8'], ['loisirs', 'Loisirs', 'TOURISME/OFFRES_TOURISTIQUES', 'show:9,10,11'],
+    ['office', 'Offices du tourisme', 'TOURISME/OFFRES_TOURISTIQUES', 'show:12'], ['horeca', 'Cafés et restaurants (OSM)', null], ['commerces', 'Commerces', null], ['equip', 'Écoles et services', null], ['jeux', 'Jeux, sport, pique-nique', null]] },
+  { id: 'nuit', nom: 'Nuit', c: '#2F3A56', src: [['noire', 'Trame noire', null], ['poteaux', 'Lumière des voiries', 'MOBILITE/RES_ROUTIER_POT_ECL'], ['eclair', 'Éclairage public', 'MOBILITE/ECLAIR_PUB'],
+    ['chiro', 'Chauves-souris', 'FAUNE_FLORE/PROBA_PRES_CHIROP', 'show:0']] },
+  { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [['loisirs', 'Zones de loisirs (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22'], ['campings', 'Campings', 'AMENAGEMENT_TERRITOIRE/CAMPING'], ['sport', 'Terrains de sport et de jeux', null]] },
+  { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000'], ['consnat', 'Réserves, zones humides, cavités', 'FAUNE_FLORE/CONSNAT', 'show:0,1,2,3,4'],
+    ['parc', 'Parc naturel', 'FAUNE_FLORE/CONSNAT', 'show:5'], ['osmres', 'Réserves (OSM)', null], ['lit', 'Lit préservé', null]] },
+  { id: 'frequentation', nom: 'Fréquentation', c: '#C0533A', src: [['heb', 'Hébergements', 'TOURISME/OFFRES_TOURISTIQUES', 'show:1,3,4,5,7,13'], ['attrac', 'Points d’intérêt touristiques', 'TOURISME/OFFRES_TOURISTIQUES', 'show:11'], ['parkings', 'Parkings', null]] },
+  { id: 'accueil', nom: 'Accueil possible', c: '#4C8C8A', src: [['dnf', 'Propriétés publiques (DNF)', 'FAUNE_FLORE/LIMITES_DNF', 'show:0'], ['public', 'Parcelles publiques', 'AMENAGEMENT_TERRITOIRE/UNIT_SECT_PUBLIC__2023'],
+    ['services', 'Services publics (PdS)', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:22']] },
+  { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [['baignade', 'Baignade (été)', 'EAU/BAIGNADE', 'show:1,2'], ['feuillus', 'Feuillus et résineux', null]] },
 ];
 const FILTRE = { id: 'secteur', nom: 'Plan de secteur', c: '#77776f', src: [['pds', 'Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS']], filtre: true };
 const TOUTES = [...TRAMES, FILTRE];
@@ -66,7 +82,7 @@ function appliquer() {
   const et = c && etude(c);
   for (const t of TOUTES) for (const [k, , s, ly] of t.src) {
     if (!s) continue; // calculé ou lu dans OpenStreetMap : pas d'image WalOnMap
-    const id = lid(t.id, k), r = c && c.trames[t.id], on = !!(r && r.on && (r.src?.[k] ?? true)) && !(et && ET[t.id + '.' + k]);
+    const id = lid(t.id, k), r = c && c.trames[t.id], E1 = ET[t.id + '.' + k], on = !!(r && r.on && (r.src?.[k] ?? true)) && !(et && E1 && !E1.img);
     if (!map.getLayer(id)) {
       if (!on) continue;
       if (!map.getSource(id)) map.addSource(id, { type: 'raster', tiles: [SPW(s, ly)], tileSize: 512, minzoom: 9, maxzoom: 20,
@@ -89,7 +105,7 @@ function manque() {
   if (map && PL && !map.getLayer('et-fond')) return true;
   const p = projet(); if (!p || !map) return false; const c = conf(p);
   if ((PL || (etude(c) && TRAMES.some(t => c.trames[t.id]?.on))) && !map.getLayer('et-fond')) return true;
-  return TOUTES.some(t => c.trames[t.id]?.on && t.src.some(([k, , sv]) => sv && (c.trames[t.id].src?.[k] ?? true) && !(etude(c) && ET[t.id + '.' + k]) && !map.getLayer(lid(t.id, k))));
+  return TOUTES.some(t => c.trames[t.id]?.on && t.src.some(([k, , sv]) => sv && (c.trames[t.id].src?.[k] ?? true) && !(etude(c) && ET[t.id + '.' + k] && !ET[t.id + '.' + k].img) && !map.getLayer(lid(t.id, k))));
 }
 
 /* ── rendu « planche d'étude » (13/12/2026) ─────────────
@@ -125,6 +141,19 @@ const ET = { // osm : lu dans OpenStreetMap ; s, l, z : service, couches, zoom m
   'evenement.loisirs': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [22], z: 11, w: "AFFECT='L01'" },
   'frequentation.heb': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [1, 3, 4, 5, 7, 13], z: 11 },
   'accueil.dnf': { s: 'FAUNE_FLORE/LIMITES_DNF', l: [0], z: 10 },
+  // v5 : tout ce qui est libre et disponible
+  'bleue.humide': { osm: 1 }, 'bleue.baignade': { s: 'EAU/BAIGNADE', l: [1, 2], z: 10 }, 'bleue.moulins': { s: 'EAU/MOULINS_HYDRO', l: [0], z: 11 },
+  'verte.prairies': { osm: 1 }, 'verte.parcs': { osm: 1 }, 'verte.arbres': { s: 'FAUNE_FLORE/AHREM', l: [0, 1, 3], z: 12 },
+  'mobilite.anciennes': { s: 'MOBILITE/LIGNES_SNCB_SNCV_DESAFFECT', l: [0], z: 9 }, 'mobilite.rail': { s: 'MOBILITE/AOT_RESEAUFER', l: [0, 1], z: 9 },
+  'mobilite.bus': { osm: 1 }, 'mobilite.parkings': { osm: 1 }, 'mobilite.covoit': { s: 'MOBILITE/AIRES_COVOITURES', l: [0], z: 10 },
+  'patrimoine.iche': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [18], z: 10 }, 'patrimoine.exc': { s: 'AMENAGEMENT_TERRITOIRE/PAT_EXC', l: [0, 1, 2], z: 10 }, 'patrimoine.osm': { osm: 1 },
+  'jour.office': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [12], z: 11 }, 'jour.horeca': { osm: 1 }, 'jour.commerces': { osm: 1 }, 'jour.equip': { osm: 1 }, 'jour.jeux': { osm: 1 },
+  'nuit.chiro': { img: 1 },
+  'evenement.campings': { s: 'AMENAGEMENT_TERRITOIRE/CAMPING', l: [0], z: 10 }, 'evenement.sport': { osm: 1 },
+  'preservation.consnat': { s: 'FAUNE_FLORE/CONSNAT', l: [0, 1, 2, 3, 4], z: 10 }, 'preservation.parc': { s: 'FAUNE_FLORE/CONSNAT', l: [5], z: 8 }, 'preservation.osmres': { osm: 1 },
+  'frequentation.attrac': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [11], z: 11 }, 'frequentation.parkings': { osm: 1 },
+  'accueil.public': { s: 'AMENAGEMENT_TERRITOIRE/UNIT_SECT_PUBLIC__2023', l: [0], z: 14 }, 'accueil.services': { s: 'AMENAGEMENT_TERRITOIRE/PDS', l: [22], z: 11, w: "AFFECT='P01'" },
+  'saisons.baignade': { s: 'EAU/BAIGNADE', l: [1, 2], z: 10 }, 'saisons.feuillus': { osm: 1 },
 };
 const VIDE = { type: 'FeatureCollection', features: [] };
 const cache = {}; // clé → { bb:[w,s,e,n], z, fc }
@@ -145,7 +174,7 @@ const VERTS = ['match', ['get', 'class'], ['grass', 'farmland', 'wetland', 'scru
 function couchesPlanche() {
   if (map.getLayer('et-fond')) return;
   if (!map.getSource('et-osm')) map.addSource('et-osm', { type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
-  for (const k in ET) if (!ET[k].osm && !map.getSource('et-' + k)) map.addSource('et-' + k, { type: 'geojson', data: cache[k]?.fc || VIDE });
+  for (const k in ET) if (!ET[k].osm && !ET[k].img && !map.getSource('et-' + k)) map.addSource('et-' + k, { type: 'geojson', data: cache[k]?.fc || VIDE });
   for (const id of ['et-perim-src', 'et-ana-berges']) if (!map.getSource(id)) map.addSource(id, { type: 'geojson', data: VIDE });
   motifs();
   const b = avant(), L = (o) => map.addLayer(o, b), osm = (id, sl, o) => L({ id, source: 'et-osm', 'source-layer': sl, ...o });
@@ -214,6 +243,53 @@ function couchesPlanche() {
   L({ id: 'et-t-heb', source: 'et-frequentation.heb', type: 'circle', paint: { 'circle-radius': 3, 'circle-color': '#C0533A', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
   L({ id: 'et-t-loisirs', source: 'et-jour.loisirs', type: 'circle', paint: { 'circle-radius': 3.2, 'circle-color': '#fff', 'circle-stroke-color': '#151613', 'circle-stroke-width': 1.3 } });
   L({ id: 'et-t-resto', source: 'et-jour.resto', type: 'circle', paint: { 'circle-radius': 3.6, 'circle-color': '#E3B915', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
+  // ── v5 : OpenStreetMap et données régionales en plus ──
+  const sub = (...v) => ['any', ['match', ['get', 'class'], v, true, false], ['match', ['coalesce', ['get', 'subclass'], ''], v, true, false]];
+  const pt = (r, fill, stroke, w = 1) => ({ 'circle-radius': r, 'circle-color': fill, 'circle-stroke-color': stroke, 'circle-stroke-width': w });
+  osm('et-t-humide', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wetland'], paint: { 'fill-color': '#3E7C9B', 'fill-opacity': .28 } });
+  L({ id: 'et-t-baign', source: 'et-bleue.baignade', type: 'fill', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'fill-color': '#3E7C9B', 'fill-opacity': .4 } });
+  L({ id: 'et-t-baign-l', source: 'et-bleue.baignade', type: 'line', filter: ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false], paint: { 'line-color': '#3E7C9B', 'line-width': 2.4, 'line-dasharray': [1, 1.5] } });
+  L({ id: 'et-t-moulins', source: 'et-bleue.moulins', type: 'circle', paint: pt(4, '#fff', '#3E7C9B', 1.8) });
+  osm('et-t-prairie', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'grass'], paint: { 'fill-color': '#5E8456', 'fill-opacity': .16 } });
+  osm('et-t-agri', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'farmland'], paint: { 'fill-color': '#A7B47E', 'fill-opacity': .22 } });
+  osm('et-t-parcs', 'landcover', { type: 'fill', filter: sub('park', 'garden', 'allotments', 'village_green', 'recreation_ground', 'orchard'), paint: { 'fill-color': '#5E8456', 'fill-opacity': .35 } });
+  osm('et-t-cimet', 'landuse', { type: 'fill', filter: ['==', ['get', 'class'], 'cemetery'], paint: { 'fill-color': '#5E8456', 'fill-opacity': .3 } });
+  L({ id: 'et-t-haies', source: 'et-verte.arbres', type: 'line', filter: ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#3F6B3A', 'line-width': 2.2 } });
+  L({ id: 'et-t-arbres-z', source: 'et-verte.arbres', type: 'line', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'line-color': '#3F6B3A', 'line-width': 1, 'line-dasharray': [2, 1.5] } });
+  L({ id: 'et-t-arbres', source: 'et-verte.arbres', type: 'circle', filter: ['match', ['geometry-type'], ['Point', 'MultiPoint'], true, false], paint: pt(3.4, '#3F6B3A', '#fff', .8) });
+  L({ id: 'et-t-anc', source: 'et-mobilite.anciennes', type: 'line', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#7A62A8', 'line-width': zw(2), 'line-dasharray': [.5, 1.6], 'line-opacity': .9 } });
+  osm('et-t-rail', 'transportation', { type: 'line', filter: ['==', ['get', 'class'], 'rail'], paint: { 'line-color': '#55574F', 'line-width': zw(1.4), 'line-dasharray': [4, 1.5] } });
+  L({ id: 'et-t-gares', source: 'et-mobilite.rail', type: 'circle', filter: ['match', ['geometry-type'], ['Point', 'MultiPoint'], true, false], paint: pt(5, '#55574F', '#fff', 1.4) });
+  osm('et-t-bus', 'poi', { type: 'circle', minzoom: 13, filter: sub('bus', 'bus_stop'), paint: pt(3, '#fff', '#7A62A8', 1.6) });
+  osm('et-t-park', 'poi', { type: 'circle', minzoom: 13, filter: sub('parking'), paint: pt(3.4, '#9A9C95', '#fff', .8) });
+  L({ id: 'et-t-covoit', source: 'et-mobilite.covoit', type: 'circle', paint: pt(4.4, '#fff', '#55574F', 1.8) });
+  L({ id: 'et-t-iche', source: 'et-patrimoine.iche', type: 'fill', paint: { 'fill-color': '#B0563F', 'fill-opacity': .1 } });
+  L({ id: 'et-t-iche-l', source: 'et-patrimoine.iche', type: 'line', paint: { 'line-color': '#B0563F', 'line-width': .8, 'line-dasharray': [1, 1.5] } });
+  L({ id: 'et-t-exc', source: 'et-patrimoine.exc', type: 'circle', paint: pt(6, '#B0563F', '#fff', 2) });
+  osm('et-t-culte', 'poi', { type: 'circle', minzoom: 12, filter: sub('place_of_worship', 'church', 'chapel', 'wayside_shrine', 'wayside_cross'), paint: pt(3, '#B0563F', '#fff', .8) });
+  osm('et-t-chateau', 'poi', { type: 'circle', minzoom: 12, filter: sub('castle', 'monument', 'memorial', 'museum', 'ruins', 'archaeological_site', 'fort'), paint: pt(3.6, '#fff', '#B0563F', 1.8) });
+  osm('et-t-pdv', 'poi', { type: 'circle', minzoom: 12, filter: sub('viewpoint'), paint: pt(4.4, '#fff', '#B0563F', 2.2) });
+  L({ id: 'et-t-office', source: 'et-jour.office', type: 'circle', paint: pt(4.6, '#fff', '#E3B915', 2.4) });
+  osm('et-t-horeca', 'poi', { type: 'circle', minzoom: 13, filter: sub('cafe', 'bar', 'pub', 'beer', 'restaurant', 'fast_food', 'ice_cream', 'biergarten'), paint: pt(2.8, '#E3B915', '#fff', .7) });
+  osm('et-t-shop', 'poi', { type: 'circle', minzoom: 13, filter: sub('shop', 'grocery', 'bakery', 'butcher', 'supermarket', 'clothing_store', 'convenience', 'alcohol_shop'), paint: pt(2.6, '#fff', '#C9A400', 1.4) });
+  osm('et-t-equip', 'poi', { type: 'circle', minzoom: 12, filter: sub('school', 'college', 'kindergarten', 'town_hall', 'library', 'post', 'hospital', 'pharmacy', 'doctors', 'police', 'fire_station'), paint: pt(3, '#151613', '#fff', .8) });
+  osm('et-t-jeux', 'poi', { type: 'circle', minzoom: 12, filter: sub('playground', 'pitch', 'sports', 'sports_centre', 'swimming', 'swimming_pool', 'stadium', 'picnic_site', 'park'), paint: pt(3, '#fff', '#151613', 1.2) });
+  L({ id: 'et-t-camping', source: 'et-evenement.campings', type: 'fill', paint: { 'fill-color': '#C2577E', 'fill-opacity': .2 } });
+  L({ id: 'et-t-camping-l', source: 'et-evenement.campings', type: 'line', paint: { 'line-color': '#C2577E', 'line-width': 1, 'line-dasharray': [2, 1.5] } });
+  osm('et-t-sport', 'landuse', { type: 'fill', filter: ['match', ['get', 'class'], ['pitch', 'stadium', 'playground', 'track', 'recreation_ground', 'theme_park'], true, false], paint: { 'fill-color': '#C2577E', 'fill-opacity': .45 } });
+  L({ id: 'et-t-consnat', source: 'et-preservation.consnat', type: 'fill', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'fill-color': '#2F5A45', 'fill-opacity': .3 } });
+  L({ id: 'et-t-consnat-l', source: 'et-preservation.consnat', type: 'line', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'line-color': '#2F5A45', 'line-width': 1.2 } });
+  L({ id: 'et-t-cavite', source: 'et-preservation.consnat', type: 'circle', filter: ['match', ['geometry-type'], ['Point', 'MultiPoint'], true, false], paint: pt(4, '#2F5A45', '#fff', 1.2) });
+  L({ id: 'et-t-parcnat', source: 'et-preservation.parc', type: 'line', paint: { 'line-color': '#2F5A45', 'line-width': 2.4, 'line-opacity': .5, 'line-dasharray': [6, 3] } });
+  osm('et-t-osmres', 'park', { type: 'line', paint: { 'line-color': '#2F5A45', 'line-width': 1.4, 'line-dasharray': [2, 2] } });
+  L({ id: 'et-t-attrac', source: 'et-frequentation.attrac', type: 'circle', paint: pt(4, '#fff', '#C0533A', 2) });
+  osm('et-t-fpark', 'poi', { type: 'circle', minzoom: 13, filter: sub('parking'), paint: pt(3.6, '#C0533A', '#fff', .8) });
+  L({ id: 'et-t-public', source: 'et-accueil.public', type: 'fill', paint: { 'fill-color': '#4C8C8A', 'fill-opacity': .18 } });
+  L({ id: 'et-t-public-l', source: 'et-accueil.public', type: 'line', paint: { 'line-color': '#4C8C8A', 'line-width': .5, 'line-opacity': .7 } });
+  L({ id: 'et-t-services', source: 'et-accueil.services', type: 'fill', paint: { 'fill-color': '#4C8C8A', 'fill-opacity': .12 } });
+  L({ id: 'et-t-services-l', source: 'et-accueil.services', type: 'line', paint: { 'line-color': '#4C8C8A', 'line-width': 1, 'line-dasharray': [2, 1.5] } });
+  L({ id: 'et-t-sbaign', source: 'et-saisons.baignade', type: 'fill', filter: ['match', ['geometry-type'], ['Polygon', 'MultiPolygon'], true, false], paint: { 'fill-color': '#8C7A5B', 'fill-opacity': .4 } });
+  osm('et-t-feuillus', 'landcover', { type: 'fill', filter: ['==', ['get', 'class'], 'wood'], paint: { 'fill-color': ['match', ['coalesce', ['get', 'subclass'], ''], ['forest'], '#3F5A3B', '#8C9A55'], 'fill-opacity': .35 } });
   // nuit : la lumière
   osm('et-t-nuit', 'building', { type: 'fill', minzoom: 12, paint: { 'fill-color': '#E3B915', 'fill-opacity': .45 } });
   L({ id: 'et-t-pot-h', source: 'et-nuit.poteaux', type: 'circle', paint: { 'circle-radius': 9, 'circle-color': '#E3B915', 'circle-opacity': .18, 'circle-blur': 1 } });
@@ -235,6 +311,20 @@ const VIS = { // calque → quand le montrer
   'et-t-routes': c => actif(c, 'mobilite', 'routes'), 'et-t-pied': c => actif(c, 'mobilite', 'pied'), 'et-t-velo': c => actif(c, 'mobilite', 'velo'), 'et-t-ravel': c => actif(c, 'mobilite', 'ravel'),
   'et-t-pont': c => actif(c, 'mobilite', 'ponts'), 'et-t-pont-c': c => actif(c, 'mobilite', 'ponts'),
   'et-t-heb': c => actif(c, 'frequentation', 'heb'), 'et-t-loisirs': c => actif(c, 'jour', 'loisirs'), 'et-t-resto': c => actif(c, 'jour', 'resto'),
+  'et-t-humide': c => actif(c, 'bleue', 'humide'), 'et-t-baign': c => actif(c, 'bleue', 'baignade'), 'et-t-baign-l': c => actif(c, 'bleue', 'baignade'), 'et-t-moulins': c => actif(c, 'bleue', 'moulins'),
+  'et-t-prairie': c => actif(c, 'verte', 'prairies'), 'et-t-agri': c => actif(c, 'verte', 'prairies'), 'et-t-parcs': c => actif(c, 'verte', 'parcs'), 'et-t-cimet': c => actif(c, 'verte', 'parcs'),
+  'et-t-haies': c => actif(c, 'verte', 'arbres'), 'et-t-arbres': c => actif(c, 'verte', 'arbres'), 'et-t-arbres-z': c => actif(c, 'verte', 'arbres'),
+  'et-t-anc': c => actif(c, 'mobilite', 'anciennes'), 'et-t-rail': c => actif(c, 'mobilite', 'rail'), 'et-t-gares': c => actif(c, 'mobilite', 'rail'), 'et-t-bus': c => actif(c, 'mobilite', 'bus'),
+  'et-t-park': c => actif(c, 'mobilite', 'parkings'), 'et-t-covoit': c => actif(c, 'mobilite', 'covoit'),
+  'et-t-iche': c => actif(c, 'patrimoine', 'iche'), 'et-t-iche-l': c => actif(c, 'patrimoine', 'iche'), 'et-t-exc': c => actif(c, 'patrimoine', 'exc'),
+  'et-t-culte': c => actif(c, 'patrimoine', 'osm'), 'et-t-chateau': c => actif(c, 'patrimoine', 'osm'), 'et-t-pdv': c => actif(c, 'patrimoine', 'osm'),
+  'et-t-office': c => actif(c, 'jour', 'office'), 'et-t-horeca': c => actif(c, 'jour', 'horeca'), 'et-t-shop': c => actif(c, 'jour', 'commerces'), 'et-t-equip': c => actif(c, 'jour', 'equip'), 'et-t-jeux': c => actif(c, 'jour', 'jeux'),
+  'et-t-camping': c => actif(c, 'evenement', 'campings'), 'et-t-camping-l': c => actif(c, 'evenement', 'campings'), 'et-t-sport': c => actif(c, 'evenement', 'sport'),
+  'et-t-consnat': c => actif(c, 'preservation', 'consnat'), 'et-t-consnat-l': c => actif(c, 'preservation', 'consnat'), 'et-t-cavite': c => actif(c, 'preservation', 'consnat'),
+  'et-t-parcnat': c => actif(c, 'preservation', 'parc'), 'et-t-osmres': c => actif(c, 'preservation', 'osmres'),
+  'et-t-attrac': c => actif(c, 'frequentation', 'attrac'), 'et-t-fpark': c => actif(c, 'frequentation', 'parkings'),
+  'et-t-public': c => actif(c, 'accueil', 'public'), 'et-t-public-l': c => actif(c, 'accueil', 'public'), 'et-t-services': c => actif(c, 'accueil', 'services'), 'et-t-services-l': c => actif(c, 'accueil', 'services'),
+  'et-t-sbaign': c => actif(c, 'saisons', 'baignade'), 'et-t-feuillus': c => actif(c, 'saisons', 'feuillus'),
   'et-t-nuit': c => !!c.trames.nuit?.on, 'et-t-pot': c => actif(c, 'nuit', 'poteaux'), 'et-t-pot-h': c => actif(c, 'nuit', 'poteaux'), 'et-t-eclair': c => actif(c, 'nuit', 'eclair'),
 };
 const BASE = ['et-fond', 'et-bois', 'et-eau', 'et-bati', 'et-riv', 'et-routes'];
@@ -319,7 +409,7 @@ async function chargerSPW(c) {
   if (!map || !c || !etude(c)) return;
   const z = map.getZoom(), b = map.getBounds(), w = b.getWest(), s = b.getSouth(), e = b.getEast(), n = b.getNorth(), dx = (e - w) * .5, dy = (n - s) * .5;
   for (const [k, d] of Object.entries(ET)) {
-    if (d.osm) continue;
+    if (d.osm || d.img) continue;
     const [t, sk] = k.split('.'); if (!actif(c, t, sk)) continue;
     const src = map.getSource('et-' + k); if (!src) continue;
     if (z < d.z) { src.setData(VIDE); continue; }
@@ -584,6 +674,38 @@ const LEG = {
   'frequentation.heb': [['dot', '#C0533A', 1, 'Hébergements touristiques']],
   'accueil.dnf': [['fill', '#4C8C8A', .25, 'Propriétés publiques (DNF)']],
   'secteur.pds': [['fill', '#C9C6B8', 1, 'Plan de secteur']],
+  // v5
+  'bleue.humide': [['fill', '#3E7C9B', .28, 'Zones humides']],
+  'bleue.baignade': [['fill', '#3E7C9B', .4, 'Zones de baignade'], ['dash', '#3E7C9B', 1, 'En amont des zones de baignade']],
+  'bleue.moulins': [['ring', '#3E7C9B', 1, 'Sites de moulins']],
+  'verte.prairies': [['fill', '#5E8456', .16, 'Prairies et pelouses'], ['fill', '#A7B47E', .22, 'Terres agricoles']],
+  'verte.parcs': [['fill', '#5E8456', .35, 'Parcs, jardins, vergers'], ['fill', '#5E8456', .3, 'Cimetières']],
+  'verte.arbres': [['dot', '#3F6B3A', 1, 'Arbres remarquables'], ['lineb', '#3F6B3A', 1, 'Haies et alignements remarquables'], ['dashfill', '#3F6B3A', 1, 'Sites d’arbres remarquables']],
+  'mobilite.anciennes': [['dash', '#7A62A8', 1, 'Anciennes lignes de chemin de fer et de tram']],
+  'mobilite.rail': [['dash', '#55574F', 1, 'Voies ferrées'], ['dot', '#55574F', 1, 'Gares']],
+  'mobilite.bus': [['ring', '#7A62A8', 1, 'Arrêts de bus']],
+  'mobilite.parkings': [['dot', '#9A9C95', 1, 'Parkings']],
+  'mobilite.covoit': [['ring', '#55574F', 1, 'Parkings de covoiturage']],
+  'patrimoine.iche': [['dashfill', '#B0563F', 1, 'Intérêt culturel, historique ou esthétique']],
+  'patrimoine.exc': [['dot', '#B0563F', 1, 'Patrimoine exceptionnel de Wallonie']],
+  'patrimoine.osm': [['dot', '#B0563F', 1, 'Églises, chapelles, croix'], ['ring', '#B0563F', 1, 'Châteaux, monuments, musées, ruines'], ['ring', '#B0563F', 1, 'Points de vue (OSM)']],
+  'jour.office': [['ring', '#E3B915', 1, 'Offices du tourisme']],
+  'jour.horeca': [['dot', '#E3B915', 1, 'Cafés, bars, restaurants']],
+  'jour.commerces': [['ring', '#C9A400', 1, 'Commerces']],
+  'jour.equip': [['dot', '#151613', 1, 'Écoles, maison communale, services']],
+  'jour.jeux': [['ring', '#151613', 1, 'Aires de jeux, sport, pique-nique']],
+  'nuit.chiro': [['fill', '#B58AA8', .6, 'Présence probable de la pipistrelle']],
+  'evenement.campings': [['dashfill', '#C2577E', 1, 'Campings']],
+  'evenement.sport': [['fill', '#C2577E', .45, 'Terrains de sport et de jeux']],
+  'preservation.consnat': [['fill', '#2F5A45', .3, 'Réserves naturelles et zones humides d’intérêt biologique'], ['dot', '#2F5A45', 1, 'Cavités d’intérêt scientifique']],
+  'preservation.parc': [['dash', '#2F5A45', 1, 'Parc naturel']],
+  'preservation.osmres': [['dash', '#2F5A45', 1, 'Réserves et zones protégées (OSM)']],
+  'frequentation.attrac': [['ring', '#C0533A', 1, 'Points d’intérêt touristiques']],
+  'frequentation.parkings': [['dot', '#C0533A', 1, 'Parkings (pression de fréquentation)']],
+  'accueil.public': [['fill', '#4C8C8A', .18, 'Parcelles publiques']],
+  'accueil.services': [['dashfill', '#4C8C8A', 1, 'Zones de services publics (plan de secteur)']],
+  'saisons.baignade': [['fill', '#8C7A5B', .4, 'Baignade, en été']],
+  'saisons.feuillus': [['fill', '#3F5A3B', .35, 'Forêt (persistant l’hiver)'], ['fill', '#8C9A55', .35, 'Bois (change avec les saisons)']],
 };
 const LEGT = { nuit: [['fill', '#E3B915', .45, 'Bâti éclairé (estimation)']] };
 const LEGD = { point: 'Point', vue: 'Point de vue et percée', trace: 'Tracé', zone: 'Zone' };
@@ -595,20 +717,28 @@ const RQ = { // entrée de légende → calques à interroger [, test sur les pr
   'mobilite.pied': [['et-t-pied']], 'mobilite.velo': [['et-t-velo']],
   'mobilite.ponts': [['et-t-pont', f => ['path', 'track', 'pedestrian'].includes(f.properties.class)], ['et-t-pont', f => !['path', 'track', 'pedestrian'].includes(f.properties.class)]],
   'nuit.noire': [['et-t-noire']], 'preservation.lit': [['et-t-lit']],
+  'bleue.humide': [['et-t-humide']], 'verte.prairies': [['et-t-prairie'], ['et-t-agri']], 'verte.parcs': [['et-t-parcs'], ['et-t-cimet']],
+  'mobilite.bus': [['et-t-bus']], 'mobilite.parkings': [['et-t-park']], 'patrimoine.osm': [['et-t-culte'], ['et-t-chateau'], ['et-t-pdv']],
+  'jour.horeca': [['et-t-horeca']], 'jour.commerces': [['et-t-shop']], 'jour.equip': [['et-t-equip']], 'jour.jeux': [['et-t-jeux']],
+  'evenement.sport': [['et-t-sport']], 'preservation.osmres': [['et-t-osmres']], 'frequentation.parkings': [['et-t-fpark']],
+  'saisons.feuillus': [['et-t-feuillus', f => f.properties.subclass === 'forest'], ['et-t-feuillus', f => f.properties.subclass !== 'forest']],
 };
 const POLY = g => /Polygon/.test(g?.type || ''), LIGNE = g => /LineString/.test(g?.type || '');
 const SPWT = { // entrée de légende d'une source régionale → test sur ses objets
   'bleue.alea': [f => f.properties.CODEALEA === 30, f => f.properties.CODEALEA === 20, f => ![20, 30].includes(f.properties.CODEALEA)],
   'patrimoine.vues': [f => !POLY(f.geometry), f => POLY(f.geometry)], 'patrimoine.classe': [f => !POLY(f.geometry), f => POLY(f.geometry)],
   'patrimoine.adesa': [f => LIGNE(f.geometry), f => POLY(f.geometry)],
+  'bleue.baignade': [f => POLY(f.geometry), f => LIGNE(f.geometry)], 'verte.arbres': [f => !POLY(f.geometry) && !LIGNE(f.geometry), f => LIGNE(f.geometry), f => POLY(f.geometry)],
+  'mobilite.rail': [() => false, f => !POLY(f.geometry) && !LIGNE(f.geometry)], 'preservation.consnat': [f => POLY(f.geometry), f => !POLY(f.geometry)],
 };
 function rendu(ids, test) { try { const L = ids.filter(id => map.getLayer(id) && map.getLayoutProperty(id, 'visibility') !== 'none'); if (!L.length) return false;
   const F = map.queryRenderedFeatures({ layers: L }); return test ? F.some(test) : F.length > 0; } catch (_) { return true; } }
 function existe(c, key, i) {
   if (!etude(c) || !map) return true;
   if (key === 'verte.ouvert') return !!perimGeo(c);
+  if (key === 'mobilite.rail' && i === 0) return rendu(['et-t-rail']);
   if (RQ[key]) { const [id, test] = RQ[key][i] || RQ[key][0]; return rendu([id], test); }
-  const d = ET[key]; if (!d || d.osm) return true;
+  const d = ET[key]; if (!d || d.osm || d.img) return true;
   const fc = cache[key]?.fc; if (!fc?.features?.length) return false;
   const tests = SPWT[key]; return tests ? fc.features.some(tests[i] || (() => true)) : true;
 }
@@ -676,8 +806,8 @@ const legCss = el('style'); legCss.textContent = `
 .outilsT .mini svg{flex:none}
 .autreD{margin-top:6px}.autreD summary{cursor:pointer;color:var(--muted);font-size:12px;list-style:none}.autreD summary::-webkit-details-marker{display:none}
 .autreD summary::before{content:'+ '}
-.perimT{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:9px 0;border-bottom:1px solid var(--line)}
-.perimT span{flex:1;font-size:13px}.perimT small{display:block;color:var(--muted);font-size:11.5px}`;
+.perimT{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:2px 0 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.perimT>span{flex:1 1 150px;font-size:13px}.perimT span span{font-size:13px}.perimT small{display:block;color:var(--muted);font-size:11.5px}`;
 document.head.append(legCss); document.body.append(leg); leg.hidden = true;
 let legFerme = false; try { legFerme = localStorage.getItem('bega-carte-legende') === 'ferme' || (matchMedia('(max-width:640px)').matches && localStorage.getItem('bega-carte-legende') !== 'ouvert'); } catch (_) {}
 function majLegende() {
