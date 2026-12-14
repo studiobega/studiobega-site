@@ -1,4 +1,7 @@
-/* Carte BEGA · panneau, trames et impression (11/12/2026)
+/* Carte BEGA · panneau, trames et impression (11/12/2026 · v3 14/12/2026)
+   v3 : onze trames comme les études (fréquentation, accueil possible, saisons en plus ; jour lu en données),
+   légende permanente à l'écran et dans la sortie, périmètre au trait des planches (un trait fort, deux traits légers),
+   dessins par trame : point, point de vue avec sa percée (direction, ouverture, portée), tracé et zone au stylet, lissés.
    La carte (app.js) reste le moteur : fonds, relief, projets, périmètres, veille.
    Ce fichier ajoute : les onglets du panneau unique (Projet · Trames · Fond · Imprimer), les trames d'un projet
    (données ouvertes SPW + points chauds posés à la main) et la sortie A4/A3.
@@ -14,12 +17,15 @@ const SPW = (s, ly) => `https://geoservices.wallonie.be/arcgis/rest/services/${s
 const TRAMES = [
   { id: 'bleue', nom: 'Bleue', c: '#3E7C9B', src: [['alea', 'Aléa inondation', 'EAU/ALEA_INOND'], ['hydro', 'Cours d’eau', 'EAU/RES_HYDRO_WAL']] },
   { id: 'verte', nom: 'Verte', c: '#5E8456', src: [['foret', 'Forêts', 'FORET/MASQUES_FORESTIERS'], ['liaison', 'Liaisons écologiques', 'AMENAGEMENT_TERRITOIRE/L_ECOLO']] },
-  { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000']] },
-  { id: 'patrimoine', nom: 'Patrimoine & vues', c: '#B0563F', src: [['vues', 'Vues remarquables', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,17'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC']] },
   { id: 'mobilite', nom: 'Mobilité', c: '#7A62A8', src: [['routes', 'Routes régionales', 'MOBILITE/RES_ROUTIER_REGIONAL'], ['ravel', 'RAVeL', 'MOBILITE/RAVEL_VELOROUTES']] },
-  { id: 'jour', nom: 'Jour', c: '#E3B915', src: [] },
+  { id: 'patrimoine', nom: 'Patrimoine et vues', c: '#B0563F', src: [['vues', 'Vues remarquables', 'AMENAGEMENT_TERRITOIRE/PDS', 'show:15,17'], ['classe', 'Biens classés', 'AMENAGEMENT_TERRITOIRE/BC_PAT'], ['ipic', 'Inventaire', 'AMENAGEMENT_TERRITOIRE/IPIC']] },
+  { id: 'jour', nom: 'Jour', c: '#E3B915', src: [['centr', 'Centralités', 'AMENAGEMENT_TERRITOIRE/CENTRALITES'], ['resto', 'Restauration', 'TOURISME/OFFRES_TOURISTIQUES', 'show:8'], ['loisirs', 'Loisirs', 'TOURISME/OFFRES_TOURISTIQUES', 'show:9,10,11']] },
   { id: 'nuit', nom: 'Nuit', c: '#2F3A56', src: [['eclair', 'Éclairage public', 'MOBILITE/ECLAIR_PUB']] },
   { id: 'evenement', nom: 'Événementielle', c: '#C2577E', src: [] },
+  { id: 'preservation', nom: 'Préservation', c: '#2F5A45', src: [['n2000', 'Natura 2000', 'FAUNE_FLORE/NATURA2000']] },
+  { id: 'frequentation', nom: 'Fréquentation', c: '#C0533A', src: [['heb', 'Hébergements', 'TOURISME/OFFRES_TOURISTIQUES', 'show:1,3,4,5,7,13']] },
+  { id: 'accueil', nom: 'Accueil possible', c: '#4C8C8A', src: [['dnf', 'Propriétés publiques (DNF)', 'FAUNE_FLORE/LIMITES_DNF', 'show:0']] },
+  { id: 'saisons', nom: 'Saisons', c: '#8C7A5B', src: [] },
 ];
 const FILTRE = { id: 'secteur', nom: 'Plan de secteur', c: '#77776f', src: [['pds', 'Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS']], filtre: true };
 const TOUTES = [...TRAMES, FILTRE];
@@ -27,7 +33,7 @@ const tr = id => TOUTES.find(t => t.id === id);
 
 let C = null, A = null, map = null, pose = null; // pose = id de la trame qui attend un clic sur la carte
 const projet = () => A && A.ouvert();
-const conf = p => { const c = A.conf(p); c.trames ||= {}; c.chauds ||= []; return c; };
+const conf = p => { const c = A.conf(p); c.trames ||= {}; c.chauds ||= []; c.dessins ||= []; return c; };
 const garder = p => A.garder(p);
 
 /* ── onglets ───────────────────────────────────────────── */
@@ -65,10 +71,15 @@ function appliquer() {
     if (on) map.setPaintProperty(id, 'raster-opacity', r.op ?? 0.7);
   }
   planche(c);
+  perimetre();
+  dessins(c);
   placerChauds();
+  majLegende();
 }
 
 function manque() {
+  if (map && map.getSource('perim-p') && !map.getLayer('et-perim')) return true;
+  if (map && !map.getLayer('et-d-zone')) return true;
   if (map && PL && !map.getLayer('et-fond')) return true;
   const p = projet(); if (!p || !map) return false; const c = conf(p);
   if ((PL || (etude(c) && TRAMES.some(t => c.trames[t.id]?.on))) && !map.getLayer('et-fond')) return true;
@@ -95,6 +106,11 @@ const ET = {
   'mobilite.routes': { osm: 1 },
   'mobilite.ravel': { s: 'MOBILITE/RAVEL_VELOROUTES', l: [5], z: 9 },
   'nuit.eclair': { s: 'MOBILITE/ECLAIR_PUB', l: [0], z: 14 },
+  'jour.centr': { s: 'AMENAGEMENT_TERRITOIRE/CENTRALITES', l: [0], z: 10 },
+  'jour.resto': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [8], z: 12 },
+  'jour.loisirs': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [9, 10, 11], z: 12 },
+  'frequentation.heb': { s: 'TOURISME/OFFRES_TOURISTIQUES', l: [1, 3, 4, 5, 7, 13], z: 11 },
+  'accueil.dnf': { s: 'FAUNE_FLORE/LIMITES_DNF', l: [0], z: 10 },
 };
 const VIDE = { type: 'FeatureCollection', features: [] };
 const cache = {}; // clé → { bb:[w,s,e,n], z, fc }
@@ -144,6 +160,13 @@ function couchesPlanche() {
   osm('et-t-nuit-halo', 'building', { type: 'line', minzoom: 12, paint: { 'line-color': '#E3B915', 'line-width': 6, 'line-blur': 6, 'line-opacity': .35 } });
   osm('et-t-nuit', 'building', { type: 'fill', minzoom: 12, paint: { 'fill-color': '#E3B915', 'fill-opacity': .8 } });
   L({ id: 'et-t-eclair', source: 'et-nuit.eclair', type: 'circle', paint: { 'circle-radius': 1.6, 'circle-color': '#F3D466', 'circle-blur': .6 } });
+  // jour, fréquentation, accueil possible (v3)
+  L({ id: 'et-t-centr', source: 'et-jour.centr', type: 'fill', paint: { 'fill-color': '#E3B915', 'fill-opacity': .2 } });
+  L({ id: 'et-t-dnf', source: 'et-accueil.dnf', type: 'fill', paint: { 'fill-color': '#4C8C8A', 'fill-opacity': .25 } });
+  L({ id: 'et-t-dnf-l', source: 'et-accueil.dnf', type: 'line', paint: { 'line-color': '#4C8C8A', 'line-width': .8 } });
+  L({ id: 'et-t-heb', source: 'et-frequentation.heb', type: 'circle', paint: { 'circle-radius': 3, 'circle-color': '#C0533A', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
+  L({ id: 'et-t-loisirs', source: 'et-jour.loisirs', type: 'circle', paint: { 'circle-radius': 3.2, 'circle-color': '#fff', 'circle-stroke-color': '#151613', 'circle-stroke-width': 1.3 } });
+  L({ id: 'et-t-resto', source: 'et-jour.resto', type: 'circle', paint: { 'circle-radius': 3.6, 'circle-color': '#E3B915', 'circle-stroke-color': '#fff', 'circle-stroke-width': .8 } });
 }
 const VIS = { // calque → quand le montrer
   'et-t-verte': c => actif(c, 'verte', 'foret'), 'et-t-liaison': c => actif(c, 'verte', 'liaison'),
@@ -153,6 +176,8 @@ const VIS = { // calque → quand le montrer
   'et-t-vues': c => actif(c, 'patrimoine', 'vues'), 'et-t-vues-z': c => actif(c, 'patrimoine', 'vues'), 'et-t-vues-zf': c => actif(c, 'patrimoine', 'vues'),
   'et-t-classe': c => actif(c, 'patrimoine', 'classe'), 'et-t-classe-f': c => actif(c, 'patrimoine', 'classe'), 'et-t-ipic': c => actif(c, 'patrimoine', 'ipic'),
   'et-t-nuit': c => !!c.trames.nuit?.on, 'et-t-nuit-halo': c => !!c.trames.nuit?.on, 'et-t-eclair': c => actif(c, 'nuit', 'eclair'),
+  'et-t-centr': c => actif(c, 'jour', 'centr'), 'et-t-resto': c => actif(c, 'jour', 'resto'), 'et-t-loisirs': c => actif(c, 'jour', 'loisirs'),
+  'et-t-heb': c => actif(c, 'frequentation', 'heb'), 'et-t-dnf': c => actif(c, 'accueil', 'dnf'), 'et-t-dnf-l': c => actif(c, 'accueil', 'dnf'),
 };
 const BASE = ['et-fond', 'et-bois', 'et-eau', 'et-bati', 'et-riv', 'et-routes'];
 /* Le fond « Planche » s'ajoute aux autres fonds (onglet Fond) — on ne retire rien (13/12) :
@@ -191,7 +216,7 @@ async function chargerSPW(c) {
     const src = map.getSource('et-' + k); if (!src) continue;
     if (z < d.z) { src.setData(VIDE); continue; }
     const ca = cache[k];
-    if (ca && ca.bb[0] <= w && ca.bb[1] <= s && ca.bb[2] >= e && ca.bb[3] >= n && Math.abs(ca.z - z) < 2.5) { src.setData(ca.fc); continue; }
+    if (ca && ca.bb && ca.bb[0] <= w && ca.bb[1] <= s && ca.bb[2] >= e && ca.bb[3] >= n && Math.abs(ca.z - z) < 2.5) { src.setData(ca.fc); continue; }
     if (ca && ca.charge) continue;
     const bb = [w - dx, s - dy, e + dx, n + dy], off = (360 / (512 * 2 ** z)) * 1.2;
     cache[k] = { ...(ca || {}), charge: true };
@@ -223,13 +248,252 @@ function placerChauds() {
     if (h.n) { const s = el('span', '', h.n); s.style.cssText = 'font-size:12px;background:rgba(255,255,255,.9);padding:1px 7px;border-radius:6px;transform:translateX(0)'; d.append(s); d.style.transform = 'translate(-7px,-50%)'; }
     couche.append(d);
   }
+  const p = projet(); if (!p) return;
+  for (const d of visiblesD(conf(p))) { const q = ancre(d); if (!d.n || !q) continue;
+    const pt = map.project(q), s = el('span', '', d.n);
+    s.style.cssText = `position:absolute;left:${pt.x + 9}px;top:${pt.y}px;transform:translateY(-50%);font-size:12px;background:rgba(255,255,255,.9);padding:1px 7px;border-radius:6px;white-space:nowrap;border-left:3px solid ${tr(d.t).c}`;
+    couche.append(s); }
 }
-function attendrePose(t) {
-  pose = pose === t ? null : t;
-  map.getCanvas().style.cursor = pose ? 'crosshair' : '';
-  document.body.classList.toggle('dessine', !!pose);
-  dessinerTrames();
+function ancre(d) { // où poser le nom d'un dessin
+  if (d.k === 'vue') return d.o;
+  if (!d.g?.length) return null;
+  if (d.k === 'trace') return d.g[Math.floor(d.g.length / 2)];
+  const n = d.g.length - 1; return [d.g.slice(0, n).reduce((a, x) => a + x[0], 0) / n, d.g.slice(0, n).reduce((a, x) => a + x[1], 0) / n];
 }
+function attendrePose(t) { choisirOutil(t, 'point'); }
+
+
+/* ── périmètre au trait des planches (v3) ──────────────────
+   Le périmètre du projet (dessiné dans l'onglet Projet, déjà lissé par la carte) se dessine comme le « cœur d'étude »
+   des études : un trait fort et deux traits légers de part et d'autre. Le trait pointillé d'origine est caché. */
+function perimetre() {
+  if (!map || !map.getSource('perim-p')) return;
+  if (!map.getLayer('et-perim')) {
+    const b = map.getLayer('noms-villes') ? 'noms-villes' : undefined;
+    for (const [id, off, w, op] of [['et-perim-a', 4.5, .7, .32], ['et-perim-b', -4.5, .7, .32], ['et-perim', 0, 1.5, 1]])
+      map.addLayer({ id, type: 'line', source: 'perim-p', layout: { 'line-join': 'round' }, paint: { 'line-color': '#151613', 'line-width': w, 'line-opacity': op, 'line-offset': off } }, b);
+  }
+  if (map.getLayer('perim-p')) map.setLayoutProperty('perim-p', 'visibility', 'none');
+  const nuit = (() => { const p = projet(); return !!(p && conf(p).trames.nuit?.on); })();
+  for (const id of ['et-perim', 'et-perim-a', 'et-perim-b']) map.setPaintProperty(id, 'line-color', nuit ? '#EDEDE8' : '#151613');
+}
+function dessinerPerimetre() { // le bouton « Dessiner » de l'onglet Projet, appelé d'ici
+  const b = [...document.querySelectorAll('#ouvert button')].find(x => x.textContent.trim() === 'Dessiner');
+  if (!b) { toast('Ouvre d’abord le projet dans l’onglet Projet.'); return; }
+  b.click();
+}
+function toast(t) { const x = $('toast'); if (!x) return; x.textContent = t; x.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => x.hidden = true, 3200); }
+
+/* ── dessins par trame (v3) ─────────────────────────────
+   conf.dessins : { id, t (trame), k : 'vue' | 'trace' | 'zone', n (nom),
+     vue : o [lon, lat] origine, a cap en degrés, ov ouverture en degrés, r portée en mètres ;
+     trace, zone : g [[lon, lat]…] lissé }. Tout part avec le projet (même enregistrement Airtable). */
+const R0 = 6371008.8, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function dest([lon, lat], a, d) {
+  const f1 = rad(lat), l1 = rad(lon), b = rad(a), dr = d / R0;
+  const f2 = Math.asin(Math.sin(f1) * Math.cos(dr) + Math.cos(f1) * Math.sin(dr) * Math.cos(b));
+  const l2 = l1 + Math.atan2(Math.sin(b) * Math.sin(dr) * Math.cos(f1), Math.cos(dr) - Math.sin(f1) * Math.sin(f2));
+  return [+deg(l2).toFixed(6), +deg(f2).toFixed(6)];
+}
+function cap([x1, y1], [x2, y2]) {
+  const f1 = rad(y1), f2 = rad(y2), dl = rad(x2 - x1);
+  return (deg(Math.atan2(Math.sin(dl) * Math.cos(f2), Math.cos(f1) * Math.sin(f2) - Math.sin(f1) * Math.cos(f2) * Math.cos(dl))) + 360) % 360;
+}
+function dist([x1, y1], [x2, y2]) {
+  const a = Math.sin(rad(y2 - y1) / 2) ** 2 + Math.cos(rad(y1)) * Math.cos(rad(y2)) * Math.sin(rad(x2 - x1) / 2) ** 2;
+  return 2 * R0 * Math.asin(Math.sqrt(a));
+}
+function cone(v) {
+  const pts = [v.o], n = Math.max(6, Math.round(v.ov / 3));
+  for (let i = 0; i <= n; i++) pts.push(dest(v.o, v.a - v.ov / 2 + v.ov * i / n, v.r));
+  pts.push(v.o); return pts;
+}
+// lissage d'un tracé à main levée : simplification (Douglas-Peucker) puis arrondi (Chaikin), en pixels écran
+function lisser(P, ferme) {
+  if (P.length < 3) return null;
+  const tol = 3.5, out = [P[0]];
+  (function dp(i, j) { let m = 0, k = -1; const [x1, y1] = P[i], [x2, y2] = P[j], L = Math.hypot(x2 - x1, y2 - y1) || 1;
+    for (let q = i + 1; q < j; q++) { const d = Math.abs((x2 - x1) * (y1 - P[q][1]) - (x1 - P[q][0]) * (y2 - y1)) / L; if (d > m) { m = d; k = q; } }
+    if (m > tol) { dp(i, k); out.push(P[k]); dp(k, j); } })(0, P.length - 1);
+  out.push(P[P.length - 1]);
+  let a = out;
+  for (let it = 0; it < 3; it++) {
+    const b = ferme ? [] : [a[0]], n = a.length;
+    for (let i = 0; i < (ferme ? n : n - 1); i++) { const p = a[i], q = a[(i + 1) % n];
+      b.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); }
+    if (!ferme) b.push(a[n - 1]); a = b;
+  }
+  return a;
+}
+const visiblesD = c => c.dessins.filter(d => c.trames[d.t]?.on);
+function geoDessins(c) {
+  const F = [];
+  for (const d of c ? visiblesD(c) : []) {
+    const col = tr(d.t)?.c || '#151613', P = { col, id: d.id };
+    if (d.k === 'vue') { F.push({ type: 'Feature', properties: { ...P, k: 'cone' }, geometry: { type: 'Polygon', coordinates: [cone(d)] } });
+      F.push({ type: 'Feature', properties: { ...P, k: 'axe' }, geometry: { type: 'LineString', coordinates: [d.o, dest(d.o, d.a, d.r)] } });
+      F.push({ type: 'Feature', properties: { ...P, k: 'org' }, geometry: { type: 'Point', coordinates: d.o } }); }
+    if (d.k === 'trace' && d.g?.length > 1) F.push({ type: 'Feature', properties: { ...P, k: 'trace' }, geometry: { type: 'LineString', coordinates: d.g } });
+    if (d.k === 'zone' && d.g?.length > 3) F.push({ type: 'Feature', properties: { ...P, k: 'zone' }, geometry: { type: 'Polygon', coordinates: [d.g] } });
+  }
+  return { type: 'FeatureCollection', features: F };
+}
+function dessins(c) {
+  if (!map) return;
+  if (!map.getSource('et-dessins')) map.addSource('et-dessins', { type: 'geojson', data: VIDE });
+  if (!map.getLayer('et-d-zone')) {
+    const b = map.getLayer('et-perim-a') ? 'et-perim-a' : avant(), K = k => ['==', ['get', 'k'], k];
+    map.addLayer({ id: 'et-d-zone', type: 'fill', source: 'et-dessins', filter: K('zone'), paint: { 'fill-color': ['get', 'col'], 'fill-opacity': .2 } }, b);
+    map.addLayer({ id: 'et-d-zone-l', type: 'line', source: 'et-dessins', filter: K('zone'), layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 1.3 } }, b);
+    map.addLayer({ id: 'et-d-cone', type: 'fill', source: 'et-dessins', filter: K('cone'), paint: { 'fill-color': ['get', 'col'], 'fill-opacity': .1 } }, b);
+    map.addLayer({ id: 'et-d-cone-l', type: 'line', source: 'et-dessins', filter: K('cone'), layout: { 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 1.1, 'line-dasharray': [3, 2] } }, b);
+    map.addLayer({ id: 'et-d-axe', type: 'line', source: 'et-dessins', filter: K('axe'), paint: { 'line-color': ['get', 'col'], 'line-width': 1.4, 'line-dasharray': [1, 2] } }, b);
+    map.addLayer({ id: 'et-d-trace', type: 'line', source: 'et-dessins', filter: K('trace'), layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ['get', 'col'], 'line-width': 2.6 } }, b);
+    map.addLayer({ id: 'et-d-org', type: 'circle', source: 'et-dessins', filter: K('org'), paint: { 'circle-radius': 5, 'circle-color': '#fff', 'circle-stroke-color': ['get', 'col'], 'circle-stroke-width': 2 } }, b);
+    map.addSource('et-brouillon', { type: 'geojson', data: VIDE });
+    map.addLayer({ id: 'et-brouillon', type: 'line', source: 'et-brouillon', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#E3B915', 'line-width': 3 } });
+  }
+  map.getSource('et-dessins').setData(geoDessins(c));
+}
+function brouillon(coords, ferme) {
+  const s = map && map.getSource('et-brouillon'); if (!s) return;
+  s.setData(coords && coords.length > 1 ? { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: ferme ? [...coords, coords[0]] : coords } } : VIDE);
+}
+
+/* outils : un seul actif à la fois — { t trame, k 'point' | 'vue' | 'trace' | 'zone', o origine d'une vue en cours } */
+let outil = null, ouvertD = null; // ouvertD = dessin dont les réglages sont dépliés
+const AIDE = { point: 'Touche la carte pour poser le point.', vue: 'Touche le point de vue, puis l’endroit regardé.', trace: 'Trace d’un seul geste, au stylet ou au doigt.', zone: 'Entoure la zone d’un seul geste.' };
+function choisirOutil(t, k) {
+  const meme = outil && outil.t === t && outil.k === k;
+  finOutil();
+  if (meme) { dessinerTrames(); return; }
+  outil = { t, k }; pose = k === 'point' ? t : null;
+  map.getCanvas().style.cursor = 'crosshair'; document.body.classList.add('dessine');
+  if (k === 'trace' || k === 'zone') { map.dragPan.disable(); map.dragRotate.disable(); map.touchZoomRotate.disable(); }
+  toast(AIDE[k]); dessinerTrames();
+}
+function finOutil() {
+  outil = null; pose = null;
+  if (map) { map.dragPan.enable(); map.dragRotate.enable(); map.touchZoomRotate.enable(); map.getCanvas().style.cursor = ''; brouillon(null); }
+  document.body.classList.remove('dessine');
+}
+function ajouterDessin(d) {
+  const p = projet(); if (!p) return;
+  const c = conf(p); d.id = Date.now().toString(36); d.n = ''; c.dessins.push(d);
+  ouvertD = d.id; garder(p); appliquer(); montrer('trames');
+  setTimeout(() => { const i = document.querySelector(`#trames [data-d="${d.id}"] input`); i && i.focus(); }, 60);
+}
+function mainLevee() {
+  const cont = map.getCanvasContainer(); let pts = null;
+  const xy = e => { const r = cont.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const libre = () => outil && (outil.k === 'trace' || outil.k === 'zone');
+  cont.addEventListener('pointerdown', e => { if (!libre()) return; e.preventDefault(); e.stopPropagation(); pts = [xy(e)]; cont.setPointerCapture(e.pointerId); }, true);
+  cont.addEventListener('pointermove', e => { if (!libre() || !pts) return; e.preventDefault(); e.stopPropagation();
+    const q = xy(e), l = pts[pts.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 3) { pts.push(q); brouillon(pts.map(x => map.unproject(x).toArray()), outil.k === 'zone'); } }, true);
+  cont.addEventListener('pointerup', e => { if (!libre() || !pts) return; e.preventDefault(); e.stopPropagation();
+    const ferme = outil.k === 'zone', L = lisser(pts, ferme); pts = null;
+    if (!L || L.length < (ferme ? 4 : 2)) { toast('Trace un peu plus grand.'); brouillon(null); return; }
+    const g = L.map(x => map.unproject(x).toArray().map(v => +v.toFixed(6)));
+    if (ferme) g.push(g[0]);
+    const t = outil.t, k = outil.k; finOutil(); ajouterDessin({ t, k, g });
+  }, true);
+}
+
+/* ── légende (v3) : la même à l'écran et sur la sortie ─────
+   Chaque source allumée apporte ses entrées, dans le dessin exact de la carte ; les dessins d'une trame aussi. */
+const LEG = {
+  'bleue.hydro': [['line', '#3E7C9B', 1, 'Cours d’eau'], ['fill', '#3E7C9B', .45, 'Plans d’eau']],
+  'bleue.alea': [['fill', '#3E7C9B', .16, 'Aléa d’inondation']],
+  'verte.foret': [['fill', '#5E8456', .62, 'Bois et forêts']],
+  'verte.liaison': [['dash', '#5E8456', 1, 'Liaisons écologiques']],
+  'mobilite.routes': [['line', '#8E9089', 1, 'Routes principales']],
+  'mobilite.ravel': [['line', '#7A62A8', 1, 'RAVeL et véloroutes']],
+  'patrimoine.vues': [['dot', '#B0563F', 1, 'Point de vue remarquable'], ['dashfill', '#B0563F', 1, 'Périmètre d’intérêt paysager']],
+  'patrimoine.classe': [['fill', '#B0563F', .22, 'Biens classés']],
+  'patrimoine.ipic': [['ring', '#B0563F', 1, 'Inventaire du patrimoine']],
+  'jour.centr': [['fill', '#E3B915', .2, 'Centralité']],
+  'jour.resto': [['dot', '#E3B915', 1, 'Restauration']],
+  'jour.loisirs': [['ring', '#151613', 1, 'Loisirs et découvertes']],
+  'nuit.eclair': [['dot', '#F3D466', 1, 'Éclairage public']],
+  'preservation.n2000': [['hatch', '#2F5A45', 1, 'Natura 2000']],
+  'frequentation.heb': [['dot', '#C0533A', 1, 'Hébergements touristiques']],
+  'accueil.dnf': [['fill', '#4C8C8A', .25, 'Propriétés publiques (DNF)']],
+  'secteur.pds': [['fill', '#C9C6B8', 1, 'Plan de secteur']],
+};
+const LEGT = { nuit: [['fill', '#E3B915', .8, 'Bâti éclairé (estimation)']] };
+const LEGD = { point: ['dot', 'Point'], vue: ['vue', 'Point de vue et percée'], trace: ['line', 'Tracé'], zone: ['fill', 'Zone'] };
+function donneesLegende(c) {
+  const G = [];
+  if (c && c.zones?.p && c.on !== false) G.push({ titre: '', items: [['perim', '#151613', 1, c.noms?.p && c.noms.p !== 'Dessin' ? 'Périmètre · ' + c.noms.p : 'Périmètre d’étude']] });
+  if (!c) return G;
+  for (const t of TOUTES) {
+    const r = c.trames[t.id]; if (!r?.on) continue;
+    const it = [...(LEGT[t.id] || [])];
+    for (const [k] of t.src) if (r.src?.[k] ?? true) it.push(...(LEG[t.id + '.' + k] || []));
+    const kinds = new Set(c.dessins.filter(d => d.t === t.id).map(d => d.k));
+    if (c.chauds.some(h => h.t === t.id)) kinds.add('point');
+    for (const k of ['point', 'vue', 'trace', 'zone']) if (kinds.has(k)) {
+      const pts = [...c.dessins.filter(d => d.t === t.id && d.k === k), ...(k === 'point' ? c.chauds.filter(h => h.t === t.id) : [])];
+      const noms = pts.map(d => d.n).filter(Boolean);
+      it.push([LEGD[k][0], t.c, k === 'zone' ? .2 : 1, noms.length === 1 && pts.length === 1 ? noms[0] : LEGD[k][1]]);
+    }
+    if (it.length) G.push({ titre: t.nom, c: t.c, items: it });
+  }
+  return G;
+}
+function swatch(type, col, op) { // 24 × 14, même dessin à l'écran et sur la sortie
+  const S = b => `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="14" viewBox="0 0 24 14">${b}</svg>`;
+  switch (type) {
+    case 'fill': return S(`<rect x="1" y="2" width="22" height="10" rx="1.5" fill="${col}" fill-opacity="${op}"${op < .3 ? ` stroke="${col}" stroke-opacity=".45" stroke-width=".6"` : ''}/>`);
+    case 'line': return S(`<line x1="1" y1="7" x2="23" y2="7" stroke="${col}" stroke-width="2.4" stroke-linecap="round"/>`);
+    case 'dash': return S(`<line x1="1" y1="7" x2="23" y2="7" stroke="${col}" stroke-width="2" stroke-dasharray="4 2.5"/>`);
+    case 'dot': return S(`<circle cx="12" cy="7" r="4.2" fill="${col}" stroke="#fff" stroke-width="1.2"/>`);
+    case 'ring': return S(`<circle cx="12" cy="7" r="4" fill="#fff" stroke="${col}" stroke-width="1.6"/>`);
+    case 'hatch': return S(`<defs><pattern id="h" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="4" stroke="${col}" stroke-width="1.2"/></pattern></defs><rect x="1" y="2" width="22" height="10" fill="url(#h)" stroke="${col}" stroke-width=".8"/>`);
+    case 'dashfill': return S(`<rect x="1.5" y="2.5" width="21" height="9" fill="${col}" fill-opacity=".08" stroke="${col}" stroke-width="1" stroke-dasharray="3 1.6"/>`);
+    case 'perim': return S(`<line x1="1" y1="7" x2="23" y2="7" stroke="#151613" stroke-width="1.6"/><line x1="1" y1="2.6" x2="23" y2="2.6" stroke="#151613" stroke-opacity=".32" stroke-width=".8"/><line x1="1" y1="11.4" x2="23" y2="11.4" stroke="#151613" stroke-opacity=".32" stroke-width=".8"/>`);
+    case 'vue': return S(`<path d="M4 9 L22 2 L22 13 Z" fill="${col}" fill-opacity=".14" stroke="${col}" stroke-width="1" stroke-dasharray="2.4 1.6"/><circle cx="4" cy="9" r="3" fill="#fff" stroke="${col}" stroke-width="1.6"/>`);
+  }
+  return S('');
+}
+const leg = el('div', 'verre'); leg.id = 'legende';
+const legCss = el('style'); legCss.textContent = `
+#legende{position:fixed;z-index:4;right:14px;top:calc(14px + var(--safe-t));width:236px;max-height:min(52vh,520px);display:flex;flex-direction:column;border-radius:16px;overflow:hidden;font-size:12px}
+#legende .lh{display:flex;align-items:center;gap:8px;border:0;background:none;padding:10px 12px;cursor:pointer;text-align:left;width:100%}
+#legende .lh b{flex:1;font-weight:500;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#77776f}
+#legende .lh svg{width:14px;height:14px;stroke:#77776f;fill:none;stroke-width:1.7;transition:transform .2s}
+#legende.ferme .lh svg{transform:rotate(-90deg)}#legende.ferme .lb{display:none}
+#legende .lb{overflow:auto;padding:0 12px 10px}
+#legende .lg{margin:2px 0 8px}#legende .lt{display:flex;align-items:center;gap:7px;font-weight:500;font-size:12px;margin:6px 0 3px}
+#legende .lt i{width:9px;height:9px;border-radius:50%;flex:none}
+#legende .li{display:flex;align-items:center;gap:8px;line-height:1.3;margin:3px 0}#legende .li svg{flex:none}
+#legende .ls{font-size:10.5px;color:#77776f;border-top:1px solid #e2e2dc;padding-top:6px;margin-top:4px}
+@media (max-width:640px){#legende{width:200px;right:8px;top:calc(8px + var(--safe-t));max-height:40vh}}
+.dessin{border-left:2px solid var(--line);padding:2px 0 2px 8px;margin:6px 0}
+.dessin .dl{display:flex;align-items:center;gap:6px}
+.dessin .dl svg{flex:none}
+.dessin input[type=text]{flex:1;min-width:0;width:0;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 2px;font-size:12.5px;-webkit-user-select:text;user-select:text;outline:none}
+.dessin .dl button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;padding:2px 6px}
+.dessin .ligneR span{min-width:66px}.dessin .ligneR .v{min-width:50px;white-space:nowrap}
+.outilsT{flex-wrap:nowrap!important}
+.outilsT{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.outilsT .mini{padding:6px 9px;font-size:12px}
+.perimT{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.perimT span{flex:1;font-size:13px}.perimT small{display:block;color:var(--muted);font-size:11.5px}`;
+document.head.append(legCss); document.body.append(leg); leg.hidden = true;
+let legFerme = false; try { legFerme = localStorage.getItem('bega-carte-legende') === 'ferme' || (matchMedia('(max-width:640px)').matches && localStorage.getItem('bega-carte-legende') !== 'ouvert'); } catch (_) {}
+function majLegende() {
+  const p = projet(), G = donneesLegende(p ? conf(p) : null);
+  leg.hidden = !G.length; if (!G.length) return;
+  leg.classList.toggle('ferme', legFerme);
+  leg.innerHTML = `<button class="lh" type="button"><b>Légende</b><svg viewBox="0 0 16 16"><path d="M4 6l4 4 4-4"/></svg></button><div class="lb">${G.map(g =>
+    `<div class="lg">${g.titre ? `<div class="lt"><i style="background:${g.c}"></i>${g.titre}</div>` : ''}${g.items.map(([ty, c, o, l]) =>
+      `<div class="li">${swatch(ty, c, o)}<span></span></div>`).join('')}</div>`).join('')}<div class="ls">SPW · géoservices WalOnMap, OpenStreetMap · relevés BEGA</div></div>`;
+  // libellés en texte (jamais en HTML : un nom de point peut contenir n'importe quoi)
+  const spans = leg.querySelectorAll('.li span'); let i = 0; for (const g of G) for (const it of g.items) spans[i++].textContent = it[3];
+  leg.querySelector('.lh').onclick = () => { legFerme = !legFerme; try { localStorage.setItem('bega-carte-legende', legFerme ? 'ferme' : 'ouvert'); } catch (_) {} leg.classList.toggle('ferme', legFerme); };
+}
+async function imageSwatch(ty, c, o) { const im = new Image(); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(swatch(ty, c, o)); await im.decode(); return im; }
 
 /* ── onglet Trames ─────────────────────────────────────── */
 function dessinerTrames() {
@@ -242,6 +506,11 @@ function dessinerTrames() {
   for (const [v, n] of [['etude', 'Planche d’étude'], ['brut', 'Données SPW']]) { const b = el('button', '', n); b.setAttribute('aria-pressed', String((c.rendu || 'etude') === v));
     b.onclick = () => { c.rendu = v; garder(p); appliquer(); dessinerTrames(); }; sg.append(b); }
   box.append(sg);
+  const pr = el('div', 'perimT'), ps = el('span'); pr.insertAdjacentHTML('afterbegin', swatch('perim', '#151613', 1));
+  ps.append(el('span', '', c.zones?.p ? (c.noms?.p && c.noms.p !== 'Dessin' ? c.noms.p : 'Périmètre d’étude') : 'Pas encore de périmètre'),
+    el('small', '', c.zones?.p ? (c.on === false ? 'éteint · se rallume dans l’onglet Projet' : 'un trait fort, deux traits légers') : 'à tracer au stylet ou au doigt, il se lisse tout seul'));
+  const pb = el('button', 'mini', c.zones?.p ? 'Redessiner' : 'Dessiner'); pb.onclick = dessinerPerimetre;
+  pr.append(ps, pb); box.append(pr);
   const ligne = t => {
     const r = c.trames[t.id] || {}, n = c.chauds.filter(h => h.t === t.id).length;
     const w = el('div', 'trame'), tl = el('div', 'tl'), i = el('i');
@@ -268,7 +537,7 @@ function dessinerTrames() {
         rg.oninput = () => { r.op = rg.value / 100; v.textContent = rg.value; c.trames[t.id] = r; appliquer(); };
         rg.onchange = () => garder(p);
         lr.append(rg, v); d.append(lr);
-      } else d.append(el('p', 'astuce', 'Pas de donnée régionale : elle se relève sur place, en points chauds.'));
+      } else d.append(el('p', 'astuce', 'Pas de donnée régionale : elle se dessine sur place (points, vues, tracés, zones).'));
       if (!t.filtre) {
         for (const h of c.chauds.filter(h => h.t === t.id)) {
           const ch = el('div', 'chaud'), ii = el('i'); ii.style.cssText = `width:9px;height:9px;border-radius:50%;background:${t.c};flex:none`;
@@ -278,9 +547,13 @@ function dessinerTrames() {
           const x = el('button', '', '×'); x.title = 'Retirer'; x.onclick = () => { c.chauds.splice(c.chauds.indexOf(h), 1); garder(p); placerChauds(); dessinerTrames(); };
           ch.append(ii, inp, vo, x); d.append(ch);
         }
-        const add = el('button', 'mini' + (pose === t.id ? '' : ''), pose === t.id ? 'Touche la carte… (annuler)' : '+ Point chaud');
-        add.setAttribute('aria-pressed', String(pose === t.id)); add.style.marginTop = '6px';
-        add.onclick = () => attendrePose(t.id); d.append(add);
+        for (const x of c.dessins.filter(x => x.t === t.id)) d.append(ligneDessin(p, c, t, x));
+        const ot = el('div', 'outilsT');
+        for (const [k, n] of [['point', 'Point'], ['vue', 'Vue'], ['trace', 'Tracé'], ['zone', 'Zone']]) {
+          const on = outil && outil.t === t.id && outil.k === k, b = el('button', 'mini', on ? 'Annuler' : '+ ' + n);
+          b.setAttribute('aria-pressed', String(!!on)); b.onclick = () => choisirOutil(t.id, k); ot.append(b);
+        }
+        d.append(ot);
       }
       w.append(d);
     }
@@ -289,6 +562,31 @@ function dessinerTrames() {
   for (const t of TRAMES) box.append(ligne(t));
   box.append(el('div', 'sep'), el('h4', '', 'Filtre'), ligne(FILTRE));
   box.append(el('p', 'astuce', 'Données : SPW, géoservices WalOnMap. Les points chauds et les réglages se gardent avec le projet.'));
+}
+
+function ligneDessin(p, c, t, x) {
+  const w = el('div', 'dessin'); w.dataset.d = x.id;
+  const l = el('div', 'dl'); l.insertAdjacentHTML('afterbegin', swatch(LEGD[x.k][0], t.c, x.k === 'zone' ? .2 : 1));
+  const inp = el('input'); inp.type = 'text'; inp.value = x.n || ''; inp.placeholder = { vue: 'Nommer ce point de vue', trace: 'Nommer ce tracé', zone: 'Nommer cette zone' }[x.k];
+  inp.onchange = () => { x.n = inp.value.trim(); garder(p); placerChauds(); majLegende(); };
+  l.append(inp);
+  if (x.k === 'vue') { const r = el('button', '', ouvertD === x.id ? '⌃' : '⌄'); r.title = 'Régler la percée'; r.onclick = () => { ouvertD = ouvertD === x.id ? null : x.id; dessinerTrames(); }; l.append(r); }
+  const vo = el('button', '', '◎'); vo.title = 'Centrer';
+  vo.onclick = () => { const q = ancre(x); if (x.k === 'vue') map.flyTo({ center: x.o, zoom: Math.max(map.getZoom(), 15) });
+    else { const xs = x.g.map(v => v[0]), ys = x.g.map(v => v[1]); map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 80, maxZoom: 17 }); } };
+  const rm = el('button', '', '×'); rm.title = 'Retirer'; rm.onclick = () => { c.dessins.splice(c.dessins.indexOf(x), 1); garder(p); appliquer(); dessinerTrames(); };
+  l.append(vo, rm); w.append(l);
+  if (x.k === 'vue' && ouvertD === x.id) {
+    for (const [k, n, mi, ma, st, u] of [['a', 'Direction', 0, 359, 1, '°'], ['ov', 'Ouverture', 10, 160, 1, '°'], ['r', 'Portée', 20, 3000, 10, ' m']]) {
+      const lr = el('div', 'ligneR'); lr.append(el('span', '', n));
+      const rg = el('input'); rg.type = 'range'; rg.min = mi; rg.max = ma; rg.step = st; rg.value = x[k];
+      const v = el('b', 'v', x[k] + u);
+      rg.oninput = () => { x[k] = +rg.value; v.textContent = x[k] + u; dessins(c); };
+      rg.onchange = () => garder(p);
+      lr.append(rg, v); w.append(lr);
+    }
+  }
+  return w;
 }
 
 /* ── onglet Imprimer ───────────────────────────────────── */
@@ -353,6 +651,12 @@ async function composer() {
       g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(x + r + PX, y - 2.6 * PX, tw + 2.4 * PX, 5.2 * PX);
       g.fillStyle = '#1a1a1a'; g.textBaseline = 'middle'; g.fillText(h.n, x + r + 2.2 * PX, y + .1 * PX); }
   }
+  for (const d of p ? visiblesD(conf(p)) : []) { const q0 = ancre(d); if (!d.n || !q0) continue;
+    const q = map.project(q0), x = m + (q.x * k - sx) * sc + 2.6 * PX, y = m + (q.y * k - sy) * sc;
+    g.font = `500 ${3.2 * PX}px Poppins, sans-serif`; const tw = g.measureText(d.n).width;
+    g.fillStyle = 'rgba(255,255,255,.92)'; g.fillRect(x, y - 2.6 * PX, tw + 3 * PX, 5.2 * PX);
+    g.fillStyle = tr(d.t).c; g.fillRect(x, y - 2.6 * PX, .7 * PX, 5.2 * PX);
+    g.fillStyle = '#1a1a1a'; g.textBaseline = 'middle'; g.fillText(d.n, x + 1.8 * PX, y + .1 * PX); }
   g.restore();
   g.strokeStyle = '#d9dad5'; g.lineWidth = .3 * PX; g.strokeRect(m, m, fw, fh);
   // bandeau : titre à gauche, légende au centre, BEGA à droite — fond blanc, rien de plein
@@ -363,23 +667,37 @@ async function composer() {
   const date = new Date().toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
   g.fillStyle = '#6B6D66'; g.font = `400 ${3 * PX}px Poppins, sans-serif`;
   g.fillText([p?.lieu, date, 'Données SPW · WalOnMap, OpenStreetMap'].filter(Boolean).join('  ·  '), m, yb + 8 * PX);
-  if (impr.leg && p) {
-    const c = conf(p), on = TOUTES.filter(t => c.trames[t.id]?.on);
-    let x = m + Math.max(fw * .42, g.measureText(titre).width + 20 * PX), y = yb - 1 * PX;
-    g.font = `400 ${3 * PX}px Poppins, sans-serif`;
-    for (const t of on) {
-      const lab = t.nom, tw = g.measureText(lab).width + 8 * PX;
-      if (x + tw > W - m - 40 * PX) { x = m + Math.max(fw * .42, 0); y += 5 * PX; }
-      g.beginPath(); g.arc(x + 1.5 * PX, y - 1 * PX, 1.5 * PX, 0, 7); g.fillStyle = t.c; g.fill();
-      g.fillStyle = '#151613'; g.fillText(lab, x + 4.5 * PX, y); x += tw;
-    }
-  }
+  if (impr.leg) await boiteLegende(g, p ? conf(p) : null, m, m + fh, fh, PX);
   g.font = `600 ${7 * PX}px Poppins, sans-serif`; g.fillStyle = '#151613';
   const bw = g.measureText('BEGA').width, bx = W - m - bw - 3.4 * PX;
   g.fillText('BEGA', bx, yb + 4 * PX);
   g.beginPath(); g.arc(W - m - 1.3 * PX, yb + 3.2 * PX, 1.3 * PX, 0, 7); g.fillStyle = '#E3B915'; g.fill();
   const nom = (p?.code ? p.code + '_' : '') + 'Carte_' + impr.f + '_' + new Date().toISOString().slice(0, 10);
   return { url: cv.toDataURL('image/png'), nom: nom.replace(/[^\w.-]+/g, '_'), f: impr.f, o: impr.o };
+}
+// la légende de la sortie : une boîte blanche dans le coin bas gauche de la carte, comme sur les planches d'étude
+async function boiteLegende(g, c, x0, ybas, fh, PX) {
+  const G = donneesLegende(c); if (!G.length) return;
+  const lh = 5 * PX, pad = 4 * PX, sw = [7 * PX, 4.1 * PX], fs = 3 * PX, col = 62 * PX;
+  const lignes = []; for (const gr of G) { if (gr.titre) lignes.push({ titre: gr.titre, c: gr.c }); for (const it of gr.items) lignes.push({ it }); }
+  const max = Math.max(4, Math.floor((fh * .62 - 2 * pad - 9 * PX) / lh)), nc = Math.ceil(lignes.length / max), parCol = Math.ceil(lignes.length / nc);
+  g.font = `400 ${fs}px Poppins, sans-serif`;
+  const larg = Math.min(col, Math.max(...lignes.map(l => g.measureText(l.titre || l.it[3]).width)) + sw[0] + 3 * PX);
+  const W = nc * larg + (nc - 1) * 5 * PX + 2 * pad, H = parCol * lh + 2 * pad + 13 * PX;
+  const x = x0 + 4 * PX, y = ybas - 4 * PX - H;
+  g.fillStyle = '#ffffff'; g.fillRect(x, y, W, H); g.strokeStyle = '#D9DAD5'; g.lineWidth = .3 * PX; g.strokeRect(x, y, W, H);
+  g.fillStyle = '#151613'; g.textBaseline = 'middle'; g.font = `500 ${3.2 * PX}px Poppins, sans-serif`; g.fillText('Légende', x + pad, y + pad + 1.6 * PX);
+  for (let i = 0; i < lignes.length; i++) {
+    const l = lignes[i], cx = x + pad + Math.floor(i / parCol) * (larg + 5 * PX), cy = y + pad + 8 * PX + (i % parCol) * lh + lh / 2;
+    if (l.titre) { g.beginPath(); g.arc(cx + 1.4 * PX, cy, 1.4 * PX, 0, 7); g.fillStyle = l.c; g.fill();
+      g.fillStyle = '#151613'; g.font = `500 ${fs}px Poppins, sans-serif`; g.fillText(l.titre, cx + 4 * PX, cy); continue; }
+    const [ty, cc, o, lab] = l.it, im = await imageSwatch(ty, cc, o);
+    g.drawImage(im, cx, cy - sw[1] / 2, sw[0], sw[1]);
+    g.fillStyle = '#151613'; g.font = `400 ${fs}px Poppins, sans-serif`; g.fillText(lab, cx + sw[0] + 2.5 * PX, cy);
+  }
+  g.fillStyle = '#6B6D66'; g.font = `400 ${2.5 * PX}px Poppins, sans-serif`;
+  g.fillText('SPW · WalOnMap, OpenStreetMap · relevés BEGA', x + pad, y + H - pad - .6 * PX);
+  g.textBaseline = 'alphabetic';
 }
 function imprimer(d) {
   const fr = el('iframe'); fr.style.cssText = 'position:fixed;width:0;height:0;border:0;right:0;bottom:0';
@@ -394,20 +712,29 @@ function imprimer(d) {
 (function attendre() {
   if (!window.carteBEGA || !window.BEGAcarto) return setTimeout(attendre, 200);
   C = window.carteBEGA; A = window.BEGAcarto; map = C.map;
-  map.on('move', placerChauds); map.on('resize', placerChauds); map.on('moveend', () => { const p = projet(); if (p) chargerSPW(conf(p)); });
+  map.on('move', placerChauds); mainLevee();
+  map.on('mousemove', e => { if (outil && outil.k === 'vue' && outil.o) brouillon([outil.o, e.lngLat.toArray()]); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && outil) { finOutil(); dessinerTrames(); } }); map.on('resize', placerChauds); map.on('moveend', () => { const p = projet(); if (p) chargerSPW(conf(p)); });
   // un changement de fond peut effacer les calques ajoutés : on les remet, seulement s'il en manque
   map.on('styledata', () => { if (manque()) setTimeout(appliquer, 0); });
   map.on('click', e => {
+    if (outil && outil.k === 'vue') {
+      const q = [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)];
+      if (!outil.o) { outil.o = q; toast('Touche maintenant l’endroit regardé.'); return; }
+      const o = outil.o, t = outil.t; finOutil();
+      ajouterDessin({ t, k: 'vue', o, a: Math.round(cap(o, q)), ov: 40, r: Math.min(3000, Math.max(20, Math.round(dist(o, q) / 10) * 10)) });
+      return;
+    }
     if (!pose) return;
     const p = projet(); if (!p) return;
     conf(p).chauds.push({ id: Date.now().toString(36), t: pose, lon: +e.lngLat.lng.toFixed(6), lat: +e.lngLat.lat.toFixed(6), n: '' });
-    const t = pose; pose = null; map.getCanvas().style.cursor = ''; document.body.classList.remove('dessine');
-    garder(p); placerChauds(); montrer('trames');
+    finOutil();
+    garder(p); appliquer(); montrer('trames');
     setTimeout(() => { const ins = [...document.querySelectorAll('#trames .chaud input')]; const last = ins[ins.length - 1]; last && last.focus(); }, 50);
   });
   // le projet ouvert change (liste, carte) : les trames suivent
   let dernier = null;
-  new MutationObserver(() => { const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; pose = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (onglet === 'imprimer') dessinerImpr(); } })
+  new MutationObserver(() => { const p = projet(), id = p ? p.id : null; if (id !== dernier) { dernier = id; finOutil(); ouvertD = null; appliquer(); if (onglet === 'trames') dessinerTrames(); if (onglet === 'imprimer') dessinerImpr(); } else { perimetre(); majLegende(); if (onglet === 'trames' && !outil) dessinerTrames(); } })
     .observe($('ouvert'), { childList: true });
   const fb = $('fonds');
   if (fb) { fb.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b && b.dataset.f !== 'planche' && PL) { PL = false; try { localStorage.setItem('bega-carto-planche', ''); } catch (_) {} setTimeout(() => { marquerFond(); appliquer(); }, 50); } }, true);
