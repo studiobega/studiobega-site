@@ -766,7 +766,7 @@ const FEv={nom:"fldm0dzG8KqO7kZRb",date:"fldKnxug9AhuMoCpA",h:"fldAimuJQsCZXi4Vq
 const FSt={nom:"fldQcQmV831jfbwLS",hor:"fldjLZe5yAxnhEaIA",amene:"fldCY2wkEJACQrmLG",avec:"fldLsew7Eo7fDeOxu",fait:"fldrQP7xVJe7gFT0t",pour:"fld6Hohox9lHx6ESZ",val:"fld23C3cl45AJz3FQ",qui:"fldeRgqJntEQanwQ6",temps:"fldXO9C3Nqay3BePu",type:"fldnWQuToZK77ZGPT",claude:"fldtJeMhd3wHVauru",vert:"fldqVpJ3WGAQWl7Jj",arch:"fldkAoajdkQwZ1Qx3"};
 const FTx={nom:"fldNBCpvbWDpol1ko",texte:"fldmH61ugvCO0TdNo",tags:"fldZgMFB1NEqoDPSO",vert:"fldhbpTJS5BGpxELL"};
 const FPr={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",statut:"fldDuGuSnzx4mA6XM",mstat:"fldUCqqmHjXtIP34i",loc:"fld85JRQb7iTxo0Jv",arch:"fldmQtcCQmkKWqvzy",hon:"fldX59dmpBfuiMJok",photos:"fldBkgAi6Se1YqZ3l",envoyee:"fldyEMUQJkUPfQQfn",suivi:"fldU0dvyoiviStlW6",depuis:"fldxQWajI0Le7fbNy",gest:"fldCjECgaoGG9zx9W",site:"fldstrWEqDYt1clsy",lieu:"fldY8WTSf8S7rSLpS"};
-const FEc={projet:"fldNGhqrruUTWZql9",statut:"fldOEtsAuyBwFTPdX",montant:"fld0QWi6revjgpkrL",date:"fldBzltthHgeZYkhO"};
+const FEc={projet:"fldNGhqrruUTWZql9",statut:"fldOEtsAuyBwFTPdX",montant:"fld0QWi6revjgpkrL",date:"fldBzltthHgeZYkhO",fin:"fldHQLP0nTNqlW1U7",decal:"fld9LveUHJruGNP7D",num:"fldPQp2KhodaevwsZ"};
 // offres : un prospect qui a des lignes « Potentiel » dans l'Échéancier a reçu une offre ; sans ligne, l'offre reste à faire
 async function offres(){const [pr,ec]=await Promise.all([
   lire(T.projets,{filterByFormula:`AND(NOT({${FPr.arch}}),OR({${FPr.statut}}='Prospect',{${FPr.statut}}='Offre en cours'))`}),
@@ -861,6 +861,10 @@ function garder(){try{localStorage.setItem("bega_undo",JSON.stringify(PILE.slice
 function majUndo(){const d=PILE[PILE.length-1];$("undo").disabled=!d;$("undoLab").textContent=d?d.label:"Rien à annuler";$("mundo").disabled=!d;$("mundo").title=d?"Revenir en arrière : "+d.label.toLowerCase()+" (⌘Z)":"Rien à annuler"}
 async function ecrire(t,id,fields,opt){ // opt : {label, prev (anciennes valeurs de ces champs), silence}
  opt=opt||{};let prev=opt.prev;
+ // Échéancier : quand la fin d'une étape change (ex. par Claude), la date de facture suit, sauf si la facture est déjà partie.
+ if(t===T.echeancier&&fields[FEc.fin]&&!(FEc.date in fields)){try{const r=await unRec(t,id),f=r.fields;
+  if(!f[FEc.num]&&["Potentiel","Engagé","À facturer"].includes(sel(f[FEc.statut]))){const d=new Date(String(fields[FEc.fin]).slice(0,10)+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+(+f[FEc.decal]||0));
+   fields=Object.assign({},fields,{[FEc.date]:d.toISOString().slice(0,10)});if(prev)prev=Object.assign({},prev,{[FEc.date]:f[FEc.date]||null})}}catch(_){}}
  if(!prev){try{const r=await unRec(t,id);prev={};Object.keys(fields).forEach(k=>prev[k]=r&&r.fields[k]!==undefined?r.fields[k]:null)}catch(_){prev=null}}
  else{prev=Object.assign({},prev);Object.keys(fields).forEach(k=>{if(prev[k]===undefined)prev[k]=null})}
  const j=await brut(t,"PATCH",{records:[{id,fields}],typecast:true,returnFieldsByFieldId:true});
@@ -1059,7 +1063,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-14b";
+const VERSION="2026-12-16a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

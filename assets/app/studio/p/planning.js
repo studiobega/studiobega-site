@@ -3,10 +3,11 @@
    et place par rapport à aujourd'hui, état du dossier déduit des faits (même logique que le Daily).
    Glisser une étape la décale et décale du même pas toutes celles qui en dépendent (sauf facturées/payées) ;
    bord droit = allonger. Sur iPhone : le Gantt défile au doigt, appui long sur une étape = la glisser, toucher = la fiche.
+   La date de facture (Date prévue, lue par Finances) suit la fin de l'étape, décalage de facture compris, tant que rien n'est facturé.
    Chaque écriture passe par B.ecrire ; un déplacement en chaîne s'annule d'un seul coup (B.grouper). */
 (()=>{const B=window.BEGA;
 const TE="tblG01HrZe3MMSw7N",TP="tbl8SvCW4xtd7LtuT";
-const F={label:"fldrNinhECDGM0KHT",group:"flduIC2BQskYPUH5n",start:"fldYwKp31C38VRtDX",end:"fldHQLP0nTNqlW1U7",status:"fldOEtsAuyBwFTPdX",amount:"fld0QWi6revjgpkrL",dep:"fldE1jQOM5mLY9KQS",projet:"fldNGhqrruUTWZql9"};
+const F={label:"fldrNinhECDGM0KHT",group:"flduIC2BQskYPUH5n",start:"fldYwKp31C38VRtDX",end:"fldHQLP0nTNqlW1U7",status:"fldOEtsAuyBwFTPdX",amount:"fld0QWi6revjgpkrL",dep:"fldE1jQOM5mLY9KQS",projet:"fldNGhqrruUTWZql9",date:"fldBzltthHgeZYkhO",decal:"fld9LveUHJruGNP7D",num:"fldPQp2KhodaevwsZ"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",statut:"fldDuGuSnzx4mA6XM",suivi:"fldU0dvyoiviStlW6",photos:"fldBkgAi6Se1YqZ3l",gest:"fldCjECgaoGG9zx9W",arch:"fldmQtcCQmkKWqvzy",site:"fldstrWEqDYt1clsy"};
 const DAY=864e5,MONTHS=["janv.","févr.","mars","avr.","mai","juin","juil.","août","sept.","oct.","nov.","déc."];
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
@@ -21,6 +22,8 @@ const toDay=v=>{if(typeof v!=="string"||v.length<10)return null;const y=+v.slice
 const toIso=d=>new Date(d*DAY).toISOString().slice(0,10);
 const fmt=d=>{const x=new Date(d*DAY);return x.getUTCDate()+" "+MONTHS[x.getUTCMonth()]+" "+String(x.getUTCFullYear()).slice(2)};
 const str=v=>Array.isArray(v)?v.map(x=>x&&typeof x==="object"?(x.name||""):x).filter(x=>x!=null&&x!=="").join(", "):B.sel(v)||"";
+// Date de facture voulue pour une étape qui finit le jour e (même règle que la tâche de nuit) ; null = facture déjà partie, on n'y touche pas.
+const factureAu=(st,e)=>!st.num&&["Potentiel","Engagé","À facturer"].includes(st.status)?e+st.decal:null;
 const done=st=>st==="Facturé"||st==="Payé"||st==="Réalisé";
 // Couleur d'une étape : selon son statut financier ET sa place par rapport à aujourd'hui (règle du TSX).
 function stepStyle(st,s,e,today){
@@ -135,7 +138,8 @@ async function lireTout(frais){
   const deps=(Array.isArray(f[F.dep])?f[F.dep]:[]).map(x=>typeof x==="string"?x:x&&x.id).filter(Boolean);
   const a=f[F.amount];
   info[r.id]={id:r.id,label:parts.length>2?parts.slice(2).join(" – "):full,full,group:str(f[F.group])||parts[0]||"Sans dossier",pid,
-   s:s0,e:Math.max(e0==null?s0:e0,s0),status:B.sel(f[F.status]),amount:typeof a==="number"?a:0,deps,raw:{s:f[F.start]||null,e:f[F.end]||null}};
+   s:s0,e:Math.max(e0==null?s0:e0,s0),status:B.sel(f[F.status]),amount:typeof a==="number"?a:0,deps,
+   decal:typeof f[F.decal]==="number"?f[F.decal]:0,num:String(f[F.num]||"").trim(),fact:toDay(f[F.date]),raw:{s:f[F.start]||null,e:f[F.end]||null,d:f[F.date]||null}};
   deps.forEach(d=>{(kids[d]=kids[d]||[]).push(r.id)})});
  // Dossiers archivés : plus visibles ni comptés (règle BEGA du 24 nov. 2026).
  Object.keys(info).forEach(id=>{const p=proj[info[id].pid];if(p&&p.arch)delete info[id]});
@@ -314,7 +318,7 @@ function tip(st,e){if(!TIP){TIP=document.createElement("div");TIP.className="pl-
  const y=stepStyle(st.status,st.s,st.e,D.today),et=V.etats[st.group]||{w:""};
  TIP.innerHTML=`<b>${B.esc(st.label)}</b><div style="color:var(--mut)">${B.esc(st.group.replace(/_/g," "))}</div>
  <div class="r" style="margin-top:4px"><span>du</span><span>${fmt(st.s)} → ${fmt(st.e)}</span></div><div class="r"><span>durée</span><span>${Math.round((st.e-st.s+1)/7)} sem.</span></div>
- <div class="r"><span>montant</span><b style="display:inline;font-size:12.5px">${B.eur(st.amount)}</b></div>
+ ${st.fact!=null&&!st.num?`<div class="r"><span>facture</span><span>${fmt(st.fact)}</span></div>`:""}<div class="r"><span>montant</span><b style="display:inline;font-size:12.5px">${B.eur(st.amount)}</b></div>
  <div style="margin-top:4px;display:flex;align-items:center;gap:6px"><i style="display:inline-block;width:16px;height:9px;border-radius:5px;background:${y.bg};border:${y.bd}"></i>${B.esc(st.status||"sans statut")} · dossier ${B.esc(String(et.w).toLowerCase())}</div>`;
  TIP.style.left=Math.min(e.clientX+14,window.innerWidth-256)+"px";TIP.style.top=Math.min(e.clientY+14,window.innerHeight-150)+"px";TIP.classList.add("on")}
 
@@ -325,6 +329,7 @@ function fiche(st){tip(null);const pr=D.proj[st.pid]||{},y=stepStyle(st.status,s
  <div class="r2"><span>Statut</span><span><i style="display:inline-block;width:16px;height:9px;border-radius:5px;background:${y.bg};border:${y.bd};margin-right:6px"></i>${B.esc(st.status||"sans statut")}</span></div>
  <div class="r2"><span>Dates</span><span>${fmt(st.s)} → ${fmt(st.e)} · ${Math.round((st.e-st.s+1)/7)} sem.</span></div>
  <div class="r2"><span>Montant</span><b>${B.eur(st.amount)} HTVA</b></div>
+ ${st.fact!=null&&!st.num?`<div class="r2"><span>Facture prévue</span><span>${fmt(st.fact)}${st.decal?` · ${Math.abs(st.decal)} j ${st.decal<0?"avant":"après"} la fin`:""}</span></div>`:""}
  ${deps.length?`<div class="r2"><span>Dépend de</span><span style="text-align:right">${deps.map(x=>B.esc(x.label)).join("<br>")}</span></div>`:""}
  ${nx.length?`<div class="r2"><span>Ensuite</span><span style="text-align:right">${nx.map(x=>B.esc(x.label)).join("<br>")}</span></div>`:""}
  <div class="meta" style="margin-top:14px">${fol.length?`Décaler cette étape décale aussi ${fol.length} étape${fol.length>1?"s":""} qui en dépend${fol.length>1?"ent":""}.`:"Aucune étape ne dépend de celle-ci."}</div>
@@ -337,6 +342,9 @@ function fiche(st){tip(null);const pr=D.proj[st.pid]||{},y=stepStyle(st.status,s
  sh.querySelector("#pl-ok").onclick=()=>{const s=toDay(sh.querySelector("#pl-ds").value),e=toDay(sh.querySelector("#pl-de").value);if(s==null||e==null){B.toast("Date incomplète");return}B.closeSheet();deplacer(st,s,Math.max(e,s))};
 }
 
+// Les dates à écrire pour une étape : début, fin, et la date de facture qui suit la fin.
+function champsDates(st,s,e){const fields={[F.start]:toIso(s),[F.end]:toIso(e)},prev={[F.start]:st.raw.s,[F.end]:st.raw.e},d=factureAu(st,e);
+ if(d!=null){fields[F.date]=toIso(d);prev[F.date]=st.raw.d}return{fields,prev}}
 // Enregistre l'étape déplacée et décale du même pas (= décalage de sa fin) toutes les étapes qui en dépendent.
 async function deplacer(st,s,e){
  if(s===st.s&&e===st.e){draw();return}
@@ -344,17 +352,23 @@ async function deplacer(st,s,e){
  if(shift!==0)followersOf(st.id).forEach(k=>{const i=D.info[k];if(i)ups.push({st:i,s:i.s+shift,e:i.e+shift})});
  ups.forEach(u=>S.pending[u.st.id]={s:u.s,e:u.e});draw();
  const sg=n=>(n>0?"+":"−")+Math.abs(n)+" j";
+ const libelle=`« ${st.label.slice(0,34)} » ${s!==st.s?sg(s-st.s):"fin "+sg(shift)}${ups.length>1?` · ${ups.length-1} suivante${ups.length>2?"s":""}`:""}${shift!==0&&factureAu(st,e)!=null?" · facture comprise":""}`;
  const err=EL.querySelector("#pl-err");if(err)err.innerHTML="";
- let ok=true;
+ let ok=true,faits=0;
  // les étapes qui suivent d'abord (sans bruit), l'étape bougée en dernier : « Revenir en arrière » la remet en premier.
  const ordre=ups.slice(1).concat([ups[0]]);
  for(const u of ordre){const main=u===ups[0];
-  try{await B.ecrire(TE,u.st.id,{[F.start]:toIso(u.s),[F.end]:toIso(u.e)},{prev:{[F.start]:u.st.raw.s,[F.end]:u.st.raw.e},silence:!main,
-   label:main?`« ${u.st.label.slice(0,34)} » ${u.s!==st.s?sg(u.s-st.s):"fin "+sg(shift)}${ups.length>1?` · ${ups.length-1} suivante${ups.length>2?"s":""}`:""}`:`« ${u.st.label.slice(0,34)} » suit (${sg(shift)})`})}
+  const c=champsDates(u.st,u.s,u.e);
+  try{await B.ecrire(TE,u.st.id,c.fields,{prev:c.prev,silence:!main,
+   label:main?libelle:`« ${u.st.label.slice(0,34)} » suit (${sg(shift)})`});faits++}
   catch(_){ok=false}}
- if(ok&&ups.length>1)B.grouper(ups.length);
  if(!ok&&err)err.innerHTML=`<div class="pl-err" role="alert">Le déplacement de « ${B.esc(st.label)} » n'a pas pu être enregistré en entier. Réessaie dans un instant.</div>`;
- try{await lireTout(true)}catch(_){}
+ try{await lireTout(true);
+  // Airtable peut avoir repoussé lui-même une étape du dossier : sa date de facture suit aussi.
+  for(const i of Object.values(D.info)){if(!st.pid||i.pid!==st.pid||!i.raw.e)continue;const d=factureAu(i,i.e);if(d==null||d===i.fact)continue;
+   try{await B.ecrire(TE,i.id,{[F.date]:toIso(d)},{prev:{[F.date]:i.raw.d},silence:true,label:"Date de facture"});i.fact=d;i.raw.d=toIso(d);faits++}catch(_){ok=false}}
+ }catch(_){}
+ if(faits>1)B.grouper(faits,libelle);
  S.pending={};draw();
  if(!ok){const e2=EL.querySelector("#pl-err");if(e2)e2.innerHTML=`<div class="pl-err" role="alert">Le déplacement de « ${B.esc(st.label)} » n'a pas pu être enregistré en entier. Réessaie dans un instant.</div>`}
 }
