@@ -29,7 +29,7 @@ svg.i{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stro
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 #stage{position:fixed;inset:0;overflow:hidden;touch-action:none}
-#world{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#world{display:none;position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 #world canvas{position:absolute;left:0;top:0;display:block}
 #gl{box-shadow:0 8px 40px rgba(21,22,19,.16)}
 #ann{pointer-events:none}
@@ -124,6 +124,7 @@ body.ann #strip{display:none}
 #empty p{color:var(--mut);margin:0 0 22px}
 #empty .duo{justify-content:center}
 #empty .duo button{flex:none;padding:0 20px;height:46px}
+body.doc #world{display:block}
 body.drag #empty .drop{box-shadow:0 0 0 3px var(--y),var(--sh)}
 
 #toast{left:50%;top:calc(70px + env(safe-area-inset-top));transform:translate(-50%,-20px);opacity:0;transition:.3s;padding:10px 16px;font-size:13px;border-radius:999px;pointer-events:none;z-index:9;white-space:nowrap}
@@ -302,7 +303,7 @@ function addDoc(img,name){
  docs.push(d);openDoc(d);
 }
 function openDoc(d){
- cur=d;$('empty').hidden=true;$('fname').textContent=d.name;
+ cur=d;$('empty').hidden=true;document.body.classList.add('doc');$('fname').textContent=d.name;
  R.load(d.work,d.w,d.h);HR.load(d.small,d.small.width,d.small.height);
  $('ann').width=d.w;$('ann').height=d.h;syncAll();fit();render();drawAnn();strip();legend();
 }
