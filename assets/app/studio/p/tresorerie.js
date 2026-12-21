@@ -9,7 +9,7 @@ const TB={w:"tblyT6Qq0w4xdqyPA",f:"tblU7IxRhqkKCbyog",c:"tblgd2JBmD3n2CiDt",p:"t
 const F={name:"fldjQwSlqhRqg5TUd",amount:"fld4fHDZuY176FtWb",freq:"fld0bMyZlIwGXNzNc",day:"flda3Y4wBtAecqnHs",months:"fldNDKPdj40UhwTEk",origin:"fldP6G1hzr5hddfEB",active:"fldnirDBG0SOamRIj",date:"fldxNlvLs4Z9T1DpG"};
 const FW={ligne:"fld37zPyEgiYPTfRS",date:"fld4HjfwMHRphgJr5",montant:"fldqKqI2A5jaR2dqT",code:"fldf1W0I5XgRQyPEi"};
 const FE={statut:"fldOEtsAuyBwFTPdX",montant:"fld0QWi6revjgpkrL",st:"fld2aKSOZQyNzyDzJ",date:"fldBzltthHgeZYkhO",libelle:"fldrNinhECDGM0KHT",dossier:"flduIC2BQskYPUH5n",projet:"fldNGhqrruUTWZql9"};
-const FF={statut:"fldgYLNceBuwOz9Xh",date:"fldjQzTvqasdt8XdF",phases:"fldpOnk8DeegRTTI3",ht:"fldc0sReU3BlsoOoK",client:"fldflrOKY9kC8iNr6",objet:"fldq9G2q1MDAefpsu",num:"fldSHGD4wPiMpqoGw",type:"fldZUWbJXHzKFsObo"};
+const FF={statut:"fldgYLNceBuwOz9Xh",date:"fldjQzTvqasdt8XdF",phases:"fldpOnk8DeegRTTI3",ht:"fldc0sReU3BlsoOoK",client:"fldflrOKY9kC8iNr6",objet:"fldq9G2q1MDAefpsu",num:"fldSHGD4wPiMpqoGw",type:"fldZUWbJXHzKFsObo",paye:"fldDEqi59YiQNMNlR",ttc:"fldOPRLZvW0t1fbbf"};
 const FP={chance:"fldPEBZJ7kuD66dnz",arch:"fldmQtcCQmkKWqvzy"};
 const FK={nom:"fldU1i1GYRrQMYd0k"};
 const FREQS=["Mensuel","Trimestriel","Annuel","Ponctuel"];
@@ -49,8 +49,8 @@ async function lireTout(){
   // Chance (%) des dossiers non archivés (dossier archivé = 0, comme dans le TSX)
   B.lire(TB.p,{filterByFormula:`AND({${FP.chance}}>0,NOT({${FP.arch}}))`,"fields[]":FP.chance}),
   B.lire(TB.k,{"fields[]":FK.nom}).catch(()=>[]),
-  // dernières factures payées (12 mois) : pour le bloc au-dessus des impayés seulement, hors calcul
-  B.lire(TB.f,{filterByFormula:`AND({${FF.statut}}='Payée',{${FF.type}}='Facture',IS_AFTER({${FF.date}},DATEADD(TODAY(),-12,'months')))`}).catch(()=>null)]);
+  // factures payées, avec leur date de paiement au relevé BNP : pour le bloc au-dessus des impayés seulement, hors calcul
+  B.lire(TB.f,{filterByFormula:`AND({${FF.type}}='Facture',{${FF.paye}},IS_AFTER({${FF.paye}},DATEADD(TODAY(),-12,'months')))`}).catch(()=>null)]);
  return{w,c,e,f,p,k,pay};
 }
 
@@ -305,17 +305,16 @@ const N3=3;
 const ligne3=x=>`<li><span class="w">${esc(x.nom)}${x.det?`<small>${esc(x.det)}</small>`:""}</span><span class="d"${x.rouge?' style="color:var(--red)"':""}>${fmtDate(x.d)}</span><span class="v">${euro(x.v)}</span></li>`;
 const plus3=(k,txt)=>`<button type="button" class="tr-more" data-more="${k}" aria-expanded="${!!S.open[k]}">${S.open[k]?"Réduire":txt}</button>`;
 const lie3=(box,k,redraw)=>{const b=box.querySelector(`[data-more="${k}"]`);if(b)b.onclick=()=>{S.open[k]=!S.open[k];redraw()}};
-// dernières factures payées. La base ne garde pas la date de paiement : tri sur la date de facture, puis le numéro.
+// dernières factures payées : ordre, date et montant (TVAC) du relevé de compte. « Payée le » est écrite par Make depuis Billit.
 function drawPayees(el){const box=el.querySelector("#tr-pay");if(!box)return;
  const tete=x=>`<div class="tr-gh"><h3>Dernières factures payées</h3><span>${x}</span></div>`;
  if(!RAW.pay){box.innerHTML=tete("")+`<div class="empty">Pas pu lire les factures payées.</div>`;return}
- const nom={},st={};for(const r of RAW.k)nom[r.id]=str(r.fields[FK.nom]);for(const r of RAW.e)st[r.id]=num(r.fields[FE.st]);
- const L=[];for(const r of RAW.pay){const f=r.fields,d=toDay(f[FF.date]);if(d===null)continue;
-  const sub=(Array.isArray(f[FF.phases])?f[FF.phases]:[]).reduce((a,l)=>a+(st[l]||0),0);
+ const nom={};for(const r of RAW.k)nom[r.id]=str(r.fields[FK.nom]);
+ const L=[];for(const r of RAW.pay){const f=r.fields,d=toDay(f[FF.paye]);if(d===null)continue;
   const who=(Array.isArray(f[FF.client])?f[FF.client]:[]).map(id=>nom[id]||"").filter(Boolean).join(", ")||str(f[FF.objet]);
-  L.push({d,n:str(f[FF.num]),nom:who||"—",det:str(f[FF.num]),v:num(f[FF.ht])-sub})}
+  L.push({d,n:str(f[FF.num]),nom:who||"—",det:str(f[FF.num]),v:num(f[FF.ttc])})}
  L.sort((a,b)=>b.d-a.d||b.n.localeCompare(a.n,"fr",{numeric:true}));
- box.innerHTML=tete("date de facture · HTVA")+(L.length?`<ul class="tr-ul tr-l3">${(S.open.pay?L:L.slice(0,N3)).map(ligne3).join("")}</ul>${L.length>N3?plus3("pay","Voir les 12 derniers mois · "+L.length):""}`:`<div class="empty">Aucune facture payée sur 12 mois.</div>`);
+ box.innerHTML=tete("relevé de compte · TVAC")+(L.length?`<ul class="tr-ul tr-l3">${(S.open.pay?L:L.slice(0,N3)).map(ligne3).join("")}</ul>${L.length>N3?plus3("pay","Voir plus"):""}`:`<div class="empty">Aucun paiement reçu sur 12 mois.</div>`);
  lie3(box,"pay",()=>drawPayees(el))}
 // prochaines factures : les étapes engagées de l'échéancier ; développé = tout l'horizon choisi
 function drawNextT(el){const box=el.querySelector("#tr-nx");if(!box)return;const today=S.M.today,hz=S.nx||90,o=!!S.open.nx;
