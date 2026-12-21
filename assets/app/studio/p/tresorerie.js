@@ -222,6 +222,7 @@ function css(){if(document.getElementById("css-"+PID))return;const s=document.cr
 .tr-gh h3{margin:0;font-size:15px;font-weight:700}
 .tr-gh b{font-variant-numeric:tabular-nums}.tr-gh span{color:var(--mut);font-size:13px}
 #p-tresorerie .tr-l3 li{flex-wrap:nowrap;align-items:center;gap:12px}#p-tresorerie .tr-l3 .w{flex:1 1 auto;order:0;min-width:0;white-space:nowrap}#p-tresorerie .tr-l3 .w small{white-space:nowrap}
+#p-tresorerie .tr-l3 li{padding:6px 2px}#p-tresorerie .tr-l3 .v{padding:0;background:none;border:0;min-width:76px}
 .tr-l3 .d{flex:none;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr-more{display:block;width:100%;min-height:40px;margin-top:4px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}.tr-more:hover{background:rgba(21,22,19,.04);color:var(--ink)}
 .tr-note{font-size:12.5px;color:var(--mut);margin-top:10px}
