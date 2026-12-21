@@ -9,7 +9,7 @@ const TB={w:"tblyT6Qq0w4xdqyPA",f:"tblU7IxRhqkKCbyog",c:"tblgd2JBmD3n2CiDt",p:"t
 const F={name:"fldjQwSlqhRqg5TUd",amount:"fld4fHDZuY176FtWb",freq:"fld0bMyZlIwGXNzNc",day:"flda3Y4wBtAecqnHs",months:"fldNDKPdj40UhwTEk",origin:"fldP6G1hzr5hddfEB",active:"fldnirDBG0SOamRIj",date:"fldxNlvLs4Z9T1DpG"};
 const FW={ligne:"fld37zPyEgiYPTfRS",date:"fld4HjfwMHRphgJr5",montant:"fldqKqI2A5jaR2dqT",code:"fldf1W0I5XgRQyPEi"};
 const FE={statut:"fldOEtsAuyBwFTPdX",montant:"fld0QWi6revjgpkrL",st:"fld2aKSOZQyNzyDzJ",date:"fldBzltthHgeZYkhO",libelle:"fldrNinhECDGM0KHT",dossier:"flduIC2BQskYPUH5n",projet:"fldNGhqrruUTWZql9"};
-const FF={statut:"fldgYLNceBuwOz9Xh",date:"fldjQzTvqasdt8XdF",phases:"fldpOnk8DeegRTTI3",ht:"fldc0sReU3BlsoOoK",client:"fldflrOKY9kC8iNr6",objet:"fldq9G2q1MDAefpsu",num:"fldSHGD4wPiMpqoGw"};
+const FF={statut:"fldgYLNceBuwOz9Xh",date:"fldjQzTvqasdt8XdF",phases:"fldpOnk8DeegRTTI3",ht:"fldc0sReU3BlsoOoK",client:"fldflrOKY9kC8iNr6",objet:"fldq9G2q1MDAefpsu",num:"fldSHGD4wPiMpqoGw",type:"fldZUWbJXHzKFsObo"};
 const FP={chance:"fldPEBZJ7kuD66dnz",arch:"fldmQtcCQmkKWqvzy"};
 const FK={nom:"fldU1i1GYRrQMYd0k"};
 const FREQS=["Mensuel","Trimestriel","Annuel","Ponctuel"];
@@ -41,15 +41,17 @@ const S={view:"m",hover:null,pin:false,open:{},M:null,el:null};
 
 /* ---------- lecture ---------- */
 async function lireTout(){
- const [w,c,e,f,p,k]=await Promise.all([
+ const [w,c,e,f,p,k,pay]=await Promise.all([
   B.lire(TB.w,{}),
   B.lire(TB.c,{}),
   B.lire(TB.e,{}),
   B.lire(TB.f,{filterByFormula:`OR({${FF.statut}}='Émise',{${FF.statut}}='Envoyée – en attente')`}),
   // Chance (%) des dossiers non archivés (dossier archivé = 0, comme dans le TSX)
   B.lire(TB.p,{filterByFormula:`AND({${FP.chance}}>0,NOT({${FP.arch}}))`,"fields[]":FP.chance}),
-  B.lire(TB.k,{"fields[]":FK.nom}).catch(()=>[])]);
- return{w,c,e,f,p,k};
+  B.lire(TB.k,{"fields[]":FK.nom}).catch(()=>[]),
+  // dernières factures payées (12 mois) : pour le bloc au-dessus des impayés seulement, hors calcul
+  B.lire(TB.f,{filterByFormula:`AND({${FF.statut}}='Payée',{${FF.type}}='Facture',IS_AFTER({${FF.date}},DATEADD(TODAY(),-12,'months')))`}).catch(()=>null)]);
+ return{w,c,e,f,p,k,pay};
 }
 
 function parseCharges(recs){const out=[];
@@ -219,6 +221,9 @@ function css(){if(document.getElementById("css-"+PID))return;const s=document.cr
 .tr-gh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line);margin-bottom:4px}
 .tr-gh h3{margin:0;font-size:15px;font-weight:700}
 .tr-gh b{font-variant-numeric:tabular-nums}.tr-gh span{color:var(--mut);font-size:13px}
+#p-tresorerie .tr-l3 li{flex-wrap:nowrap;align-items:center;gap:12px}#p-tresorerie .tr-l3 .w{flex:1 1 auto;order:0;min-width:0;white-space:nowrap}#p-tresorerie .tr-l3 .w small{white-space:nowrap}
+.tr-l3 .d{flex:none;color:var(--mut);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tr-more{display:block;width:100%;min-height:40px;margin-top:4px;border:0;border-radius:8px;background:none;color:var(--mut);font:inherit;font-size:13.5px;font-weight:500;cursor:pointer}.tr-more:hover{background:rgba(21,22,19,.04);color:var(--ink)}
 .tr-note{font-size:12.5px;color:var(--mut);margin-top:10px}
 .tr-cg{font-size:14px;font-variant-numeric:tabular-nums}
 .tr-r{display:grid;grid-template-columns:34px minmax(0,1fr) 128px 110px 110px 110px 36px;gap:0 6px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)}
@@ -287,22 +292,47 @@ function draw(el){
    <span><i style="display:inline-block;width:14px;height:9px;border-radius:2px;background:${COL.extra};vertical-align:middle"></i> trimestriel, annuel, ponctuel</span>
    <span><i style="display:inline-block;width:14px;height:9px;border-radius:2px;background:${COL.tvaF};border:1.2px dashed ${COL.tva};vertical-align:middle"></i> TVA</span></div>
  </div>
+ <div class="card" id="tr-pay" style="margin-top:14px"></div>
  <div class="card" id="tr-imp" style="margin-top:14px"></div>
- <details class="tr-dd" id="tr-nxd"><summary><b>Prochaines factures</b><span id="tr-nxs"></span></summary><div class="card" id="tr-nx"></div></details>
- <details class="tr-dd"><summary><b>Charges</b><span>modifiables ici</span></summary><div class="card" id="tr-rec"></div></details>`;
+ <div class="card" id="tr-nx" style="margin-top:14px"></div>
+ <div class="card" id="tr-ch3" style="margin-top:14px"><div id="tr-chn"></div><div id="tr-rec" hidden></div><div id="tr-chp"></div></div>`;
  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{S.view=b.dataset.v;S.hover=null;S.pin=false;el.querySelectorAll("[data-v]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===S.view));drawChart(el)});
- drawChart(el);drawImpayes(el);drawNextT(el);drawRec(el);
+ drawChart(el);drawPayees(el);drawImpayes(el);drawNextT(el);drawRec(el);drawCharges(el);
 }
-// prochaines factures : les étapes engagées de l'échéancier, à facturer dans l'horizon choisi (venu d'Activité & rentabilité)
-function drawNextT(el){const box=el.querySelector("#tr-nx");if(!box)return;const today=S.M.today,hz=S.nx||90;
- const L=[];for(const r of RAW.e||[]){const f=r.fields,st=str(f[FE.statut]);if(st!=="Engagé"&&st!=="À facturer")continue;
-  const net=num(f[FE.montant])-num(f[FE.st]),d=toDay(f[FE.date]);if(net<=0||d===null||d>today+hz)continue;
-  const full=str(f[FE.libelle]),parts=full.split(" – ");L.push({d,v:net,dossier:str(f[FE.dossier]).replace(/_/g," ")||parts[0],step:parts.length>2?parts.slice(2).join(" – "):full,late:d<today})}
- L.sort((a,b)=>a.d-b.d);const sum=L.reduce((a,x)=>a+x.v,0);
- el.querySelector("#tr-nxs").textContent=`${L.length} étapes · ${euro(sum)} HTVA`;
- box.innerHTML=`<div class="tr-gh"><div class="seg" role="group" aria-label="Horizon">${[30,90,180].map(o=>`<button type="button" data-nx="${o}" aria-pressed="${hz===o}">${o} j</button>`).join("")}</div>${L.some(x=>x.late)?`<span style="color:var(--red)">${L.filter(x=>x.late).length} en retard</span>`:""}</div>
- ${L.length?`<ul class="tr-ul">${L.map(x=>`<li><span class="w">${esc(x.dossier)}</span><span class="n"><i>${esc(x.step)}</i></span><span class="d" style="${x.late?"color:var(--red)":""}">${fmtDate(x.d)}</span><span class="v">${euro(x.v)}</span></li>`).join("")}</ul>`:`<div class="empty">Rien à facturer dans les ${hz} jours.</div>`}`;
- box.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>{S.nx=+b.dataset.nx;drawNextT(el)})}
+/* ---------- blocs « 3 lignes puis développer » : payées, prochaines factures, prochaines charges ---------- */
+const N3=3;
+const ligne3=x=>`<li><span class="w">${esc(x.nom)}${x.det?`<small>${esc(x.det)}</small>`:""}</span><span class="d"${x.rouge?' style="color:var(--red)"':""}>${fmtDate(x.d)}</span><span class="v">${euro(x.v)}</span></li>`;
+const plus3=(k,txt)=>`<button type="button" class="tr-more" data-more="${k}" aria-expanded="${!!S.open[k]}">${S.open[k]?"Réduire":txt}</button>`;
+const lie3=(box,k,redraw)=>{const b=box.querySelector(`[data-more="${k}"]`);if(b)b.onclick=()=>{S.open[k]=!S.open[k];redraw()}};
+// dernières factures payées. La base ne garde pas la date de paiement : tri sur la date de facture, puis le numéro.
+function drawPayees(el){const box=el.querySelector("#tr-pay");if(!box)return;
+ const tete=x=>`<div class="tr-gh"><h3>Dernières factures payées</h3><span>${x}</span></div>`;
+ if(!RAW.pay){box.innerHTML=tete("")+`<div class="empty">Pas pu lire les factures payées.</div>`;return}
+ const nom={},st={};for(const r of RAW.k)nom[r.id]=str(r.fields[FK.nom]);for(const r of RAW.e)st[r.id]=num(r.fields[FE.st]);
+ const L=[];for(const r of RAW.pay){const f=r.fields,d=toDay(f[FF.date]);if(d===null)continue;
+  const sub=(Array.isArray(f[FF.phases])?f[FF.phases]:[]).reduce((a,l)=>a+(st[l]||0),0);
+  const who=(Array.isArray(f[FF.client])?f[FF.client]:[]).map(id=>nom[id]||"").filter(Boolean).join(", ")||str(f[FF.objet]);
+  L.push({d,n:str(f[FF.num]),nom:who||"—",det:str(f[FF.num]),v:num(f[FF.ht])-sub})}
+ L.sort((a,b)=>b.d-a.d||b.n.localeCompare(a.n,"fr",{numeric:true}));
+ box.innerHTML=tete("date de facture · HTVA")+(L.length?`<ul class="tr-ul tr-l3">${(S.open.pay?L:L.slice(0,N3)).map(ligne3).join("")}</ul>${L.length>N3?plus3("pay","Voir les 12 derniers mois · "+L.length):""}`:`<div class="empty">Aucune facture payée sur 12 mois.</div>`);
+ lie3(box,"pay",()=>drawPayees(el))}
+// prochaines factures : les étapes engagées de l'échéancier ; développé = tout l'horizon choisi
+function drawNextT(el){const box=el.querySelector("#tr-nx");if(!box)return;const today=S.M.today,hz=S.nx||90,o=!!S.open.nx;
+ const T=[];for(const r of RAW.e||[]){const f=r.fields,st=str(f[FE.statut]);if(st!=="Engagé"&&st!=="À facturer")continue;
+  const net=num(f[FE.montant])-num(f[FE.st]),d=toDay(f[FE.date]);if(net<=0||d===null)continue;
+  const full=str(f[FE.libelle]),parts=full.split(" – ");T.push({d,v:net,nom:str(f[FE.dossier]).replace(/_/g," ")||parts[0],det:parts.length>2?parts.slice(2).join(" – "):full,rouge:d<today})}
+ T.sort((a,b)=>a.d-b.d);const L=T.filter(x=>x.d<=today+hz),sum=L.reduce((a,x)=>a+x.v,0),late=T.filter(x=>x.rouge).length,vis=o?L:T.slice(0,N3);
+ box.innerHTML=`<div class="tr-gh"><h3>Prochaines factures</h3><span>${late?`<i style="font-style:normal;color:var(--red)">${late} en retard</i> · `:""}${hz} j · <b style="color:var(--ink)">${euro(sum)}</b> HTVA</span></div>
+ ${o?`<div class="seg" role="group" aria-label="Horizon" style="margin:8px 0 4px">${[30,90,180].map(h=>`<button type="button" data-nx="${h}" aria-pressed="${hz===h}">${h} j</button>`).join("")}</div>`:""}
+ ${vis.length?`<ul class="tr-ul tr-l3">${vis.map(ligne3).join("")}</ul>`:`<div class="empty">Rien à facturer${o?` dans les ${hz} jours`:""}.</div>`}${o||T.length>N3?plus3("nx","Voir plus"):""}`;
+ box.querySelectorAll("[data-nx]").forEach(b=>b.onclick=()=>{S.nx=+b.dataset.nx;drawNextT(el)});
+ lie3(box,"nx",()=>drawNextT(el))}
+// prochaines charges : les 3 prochaines sorties (TVA comprise) ; développé = toute la liste, modifiable
+function drawCharges(el){const M=S.M,o=!!S.open.ch,rec=el.querySelector("#tr-rec"),tete=el.querySelector("#tr-chn"),pied=el.querySelector("#tr-chp");if(!rec)return;
+ const L=M.sim.sorties.slice().sort((a,b)=>a.day-b.day||b.v-a.v).slice(0,N3).map(x=>({d:x.day,v:x.v,nom:x.label}));
+ tete.innerHTML=`<div class="tr-gh"><h3>${o?"Charges":"Prochaines charges"}</h3><span><b style="color:var(--ink)">${euro(M.chM)}</b> par mois</span></div>${o?"":L.length?`<ul class="tr-ul tr-l3">${L.map(ligne3).join("")}</ul>`:`<div class="empty">Aucune charge prévue.</div>`}`;
+ rec.hidden=!o;pied.innerHTML=plus3("ch","Voir et modifier toutes les charges");
+ lie3(pied,"ch",()=>drawCharges(el))}
 
 function setCases(el){
  const M=S.M,bs=S.B||[],hb=S.hover!==null?bs[S.hover]:null,v=S.view;
