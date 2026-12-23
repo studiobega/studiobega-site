@@ -156,7 +156,7 @@ function chart(){const el=S.el,M=S.M,box=el&&el.querySelector("#pv-svg");if(!box
  const pas=max>60000?20000:max>25000?10000:5000;for(let v=pas;v<max;v+=pas)s+=`<line x1="${PL}" x2="${W-PR}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(21,22,19,.07)"/><text x="${W-PR+6}" y="${y(v)+3.5}" font-size="10.5" fill="#8A8C85">${v/1000} k</text>`;
  const ep=Math.max(1,Math.ceil((mob?46:52)/bw));
  L.forEach((d,i)=>{let b=0;[["fait",K.facture],["eng",K.engage],["pot",K.potentiel]].forEach(([k,c])=>{if(d[k]<=0)return;s+=`<rect x="${(x(d.mi)+bw*.18).toFixed(1)}" width="${(bw*.64).toFixed(1)}" y="${y(b+d[k]).toFixed(1)}" height="${(y(b)-y(b+d[k])).toFixed(1)}" fill="${c}"/>`;b+=d[k]});
-  if(!((d.mi-M.cur)%ep))s+=`<text x="${Math.min(W-24,Math.max(22,x(d.mi)+bw/2)).toFixed(1)}" y="${H-7}" font-size="10.5" text-anchor="middle" fill="#8A8C85">${d.mi===M.cur?"ce mois":mois(d.mi)}</text>`});
+  if(!((d.mi-M.cur)%ep)&&(i>0||bw>=34))s+=`<text x="${Math.min(W-24,Math.max(22,x(d.mi)+bw/2)).toFixed(1)}" y="${H-7}" font-size="10.5" text-anchor="middle" fill="#8A8C85">${d.mi===M.cur?"ce mois":mois(d.mi)}</text>`});
  s+=`<line x1="${PL}" x2="${W-PR}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(21,22,19,.25)"/>`;
  // le projet = la bande entre les deux lignes, à partir du mois prochain
  const xa=x(M.cur+1);s+=`<rect x="${xa}" width="${W-PR-xa}" y="${y(M.avec)}" height="${Math.max(0,y(M.pm)-y(M.avec))}" fill="${K.alerte}" opacity=".12"/>
