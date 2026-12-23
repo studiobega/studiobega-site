@@ -1088,7 +1088,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23c";
+const VERSION="2026-12-23d";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1608,8 +1608,7 @@ function drawStudio(el){
   <div class="org-2"><div><div class="org-t">Le site</div><div class="tb-l">${site.map(bl).join("")||'<div class="meta">—</div>'}</div></div>
   <div><div class="org-t">Le dossier de presse</div><div class="tb-l">${presse.map(bl).join("")||'<div class="meta">—</div>'}</div></div></div>
  </section></div>
- ${RF.length?`<section class="add"><h2 class="sec">Addendum <span class="n">${RF.length}</span></h2><div class="meta">Les réflexions ajoutées depuis le réacteur de base, par date.</div>
- ${RF.map((x,i)=>`<button class="add-r" data-add="${x.r.id}"><span class="add-d">${i&&RF[i-1].date===x.date?"":esc(x.date)}</span><span class="add-b"><b>${esc(x.titre)}</b><i>${esc(phraseCle(x.r.fields[FTx.texte]))}</i>${vertsDe(x.r).length?`<small>${vertsDe(x.r).length>1?"Chapitres":"Chapitre"} ${vertsDe(x.r).map(numDe).sort().join(" · ")}</small>`:""}</span></button>`).join("")}</section>`:""}`;
+`;
  ongB();
  el.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>reflexion(b.dataset.add,el));
  el.querySelectorAll("[data-c]").forEach(b=>{b.onclick=()=>chapitre(+b.dataset.c,el);
@@ -1691,7 +1690,7 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
  ${appr.length?`<div class="rx-sh">Ce qu'on y développe</div>${appr.map(r=>`<details class="rx-a"><summary>${esc(String(r.fields[FTx.nom]).replace(/^Approche\s*·\s*/,""))}</summary>${String(r.fields[FTx.texte]||"").split("\n").filter(x=>x.trim()).map(l=>`<p>${esc(l)}</p>`).join("")}</details>`).join("")}`:""}
  <div class="rx-sh">Pistes</div><div class="rx-l">${P.map(r=>`<div class="rx-i"><div><b>${esc(r.fields[FSt.nom])}</b>${r.fields[FSt.amene]?`<span>${esc(String(r.fields[FSt.amene]).slice(0,120))}</span>`:""}</div><button class="btn rx-go" data-op="${r.id}">→ Créer</button></div>`).join("")||'<div class="meta">Aucune piste.</div>'}</div>
  <form class="rx-add" id="c-p"><input id="c-pn" placeholder="+ Une piste (un nom, un podcast…)"><button class="btn" type="submit">Ajouter</button></form>
- <form class="rx-add" id="c-r"><input id="c-rn" placeholder="+ Une réflexion du jour (va dans l'addendum)"><button class="btn" type="submit">Noter</button></form>`);
+ <form class="rx-add" id="c-r"><input id="c-rn" placeholder="+ Une réflexion du jour (va dans le réacteur futur, en dessous)"><button class="btn" type="submit">Noter</button></form>`);
  const re=()=>{closeSheet();drawStudio(el);chapitre(i,el)};
  const apres=async()=>{const n=await marquerLies(v);if(n)toast(`${n} texte${n>1?"s":""} du site ou du dossier de presse à relire`,true)};
  s.querySelector("#c-ok").onclick=async()=>{const nv=s.querySelector("#c-b").value;if(!base){toast("Texte de base introuvable");return}if(nv===String(base.fields[FTx.texte]||""))return;
@@ -1702,8 +1701,11 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
    ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+" » est dans Opportunités",true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
  s.querySelector("#c-p").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-pn").value.trim();if(!n)return;
   try{const r=await creer(T.etapes,{[FSt.nom]:n,[FSt.type]:"Piste",[FSt.vert]:v},{label:"Piste ajoutée"});ST.push(r);re()}catch(_){toast("Pas pu ajouter")}};
- s.querySelector("#c-r").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-rn").value.trim();if(!n)return;const d=new Date();
-  try{const r=await creer(T.textes,{[FTx.nom]:`Réflexion · ${d.getDate()} ${Ms[d.getMonth()]} ${d.getFullYear()} · ${n.slice(0,50)}`,[FTx.texte]:n,[FTx.vert]:[v]},{label:"Réflexion notée"});TX.push(r);re();toast("Notée dans l'addendum, en bas du réacteur",true)}catch(_){toast("Pas pu noter")}};
+ s.querySelector("#c-r").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-rn").value.trim();if(!n)return;const d=new Date(),li=`- ${d.getDate()} ${Ms[d.getMonth()]} ${d.getFullYear()} · ${v.replace(/^\d+\s*·\s*/,"")} : ${n.replace(/\n+/g," ")}`;
+  try{let rec=TX.find(x=>x.fields[FTx.nom]===RF_NOM);if(rec){const old=String(rec.fields[FTx.texte]||""),nv=/^##\s*EN DESSOUS/m.test(old)?old.replace(/\s*$/,"")+"\n"+li+"\n":old.replace(/\s*$/,"")+"\n\n## EN DESSOUS\n"+li+"\n";
+   await ecrire(T.textes,rec.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:old},label:"Réflexion notée"});rec.fields[FTx.texte]=nv}
+   else{rec=await creer(T.textes,{[FTx.nom]:RF_NOM,[FTx.texte]:"## EN DESSOUS\n"+li+"\n"},{label:"Réflexion notée"});TX.push(rec)}
+   re();toast("Notée dans le réacteur futur, en dessous du schéma",true)}catch(_){toast("Pas pu noter")}};
 }
 
 /* ---------- Claude, depuis n'importe quelle page (bouton flottant, ⌘K) ----------
