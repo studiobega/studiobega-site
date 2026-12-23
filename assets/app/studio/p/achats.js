@@ -2,7 +2,7 @@
    Aucune donnée ici (dépôt public) : tout vient de la table « À faire », lignes hors dossier dont la Note commence par
      « Achat »          → une ligne du tableau. Lignes lues dans la Note : Prix TVAC · Où · Lien · Photo · Pourquoi · Option (oui = pas compté)
      « Achat · étape »  → une chose à faire. Le reste de la Note s'affiche en dessous.
-   Cocher = « Fait » dans Airtable (annulable). Les mêmes lignes se voient dans Tâches. HTVA = TVAC / 1,21. */
+   Barrer une étape = elle quitte la liste (« Fait » dans Airtable, annulable) ; un achat reste au tableau, marqué « Acheté ». Les mêmes lignes se voient dans Tâches. HTVA = TVAC / 1,21. */
 (()=>{const B=window.BEGA,PID="achats",T="tbloVXzfGfWUXzs1s";
 const A={nom:"fld0lz2Vof4I5RR5Q",dossier:"fldaKecye4WvUyMWs",pour:"fld6lczkAXxaWDJUB",fait:"fldhCQKDuj3Wt8FOC",note:"fldLlBod3wrSVFqBO"};
 const S={el:null,L:[]},esc=s=>B.esc(s);
@@ -48,8 +48,8 @@ function css(){if(document.getElementById("css-"+PID))return;const s=document.cr
 @media(max-width:600px){#p-achats .acht-k{gap:8px}#p-achats .acht-c{padding:11px 12px}#p-achats .acht-t{padding:0}#p-achats .acht-k b{font-size:20px}}
 `;document.head.appendChild(s)}
 const photo=x=>`<div class="acht-p">${x.img?`<img src="${esc(x.img)}" alt="${esc(x.nom)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:""}</div>`;
-function draw(){const el=S.el,P=S.L.filter(x=>!x.etape).sort((a,b)=>a.opt-b.opt||b.prix-a.prix),E=S.L.filter(x=>x.etape).sort((a,b)=>a.fait-b.fait||(a.pour||"9").localeCompare(b.pour||"9"));
- const C=P.filter(x=>!x.opt),tot=C.reduce((a,x)=>a+x.prix,0),auj=B.iso(new Date()),rest=E.filter(x=>!x.fait).length;
+function draw(){const el=S.el,P=S.L.filter(x=>!x.etape).sort((a,b)=>a.opt-b.opt||b.prix-a.prix),E=S.L.filter(x=>x.etape&&!x.fait).sort((a,b)=>(a.pour||"9").localeCompare(b.pour||"9"));
+ const C=P.filter(x=>!x.opt),tot=C.reduce((a,x)=>a+x.prix,0),auj=B.iso(new Date()),rest=E.length;
  el.innerHTML=`<div class="ph"><h1>Achats</h1></div>`+(S.L.length?`
  <div class="acht-k"><div class="acht-c"><span>Total HTVA</span><b>${euro(tot/1.21)}</b></div><div class="acht-c"><span>Total TVAC</span><b>${euro(tot)}</b></div><div class="acht-c"><span>Étapes à faire</span><b>${rest}</b></div></div>
  <div class="acht-c acht-t"><div class="acht-r acht-h"><span></span><span>Produit</span><span>Où</span><span class="acht-n">HTVA</span><span class="acht-n">TVAC</span><span></span></div>
@@ -60,7 +60,7 @@ function draw(){const el=S.el,P=S.L.filter(x=>!x.etape).sort((a,b)=>a.opt-b.opt|
  <h2>À faire</h2><div class="acht-c acht-t acht-fin">${E.map(x=>`<div class="acht-e${x.fait?" ok":""}"><button type="button" role="checkbox" data-id="${x.id}" aria-checked="${x.fait}" aria-label="${esc(x.nom)}"><i><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></i></button>
   <div class="acht-d"><b>${esc(x.nom)}</b>${x.txt?`<small>${esc(x.txt)}</small>`:""}</div>${x.pour?`<time class="${!x.fait&&x.pour<auj?"late":""}">${jour(x.pour)}</time>`:"<span></span>"}</div>`).join("")||'<div class="empty" style="padding:14px 16px">Rien à faire.</div>'}</div>`
  :'<div class="empty">Aucun achat prévu. Dis-le à Claude, en bas à droite.</div>');
- el.querySelectorAll("[data-id]").forEach(b=>b.onclick=async()=>{const x=S.L.find(y=>y.id===b.dataset.id),v=!x.fait;b.disabled=true;
-  try{await B.ecrire(T,x.id,{[A.fait]:v},{label:x.etape?(v?"Étape faite":"Étape à refaire"):(v?"Acheté":"À acheter"),prev:{[A.fait]:x.fait}});x.fait=v;draw()}catch(e){console.error(e);b.disabled=false;B.toast("Pas enregistré, réessaie")}})}
+ el.querySelectorAll("[data-id]").forEach(b=>b.onclick=async()=>{const x=S.L.find(y=>y.id===b.dataset.id),v=!x.fait;b.disabled=true;if(x.etape)b.closest(".acht-e").classList.add("ok");
+  try{await B.ecrire(T,x.id,{[A.fait]:v},{label:x.etape?"Étape retirée":(v?"Acheté":"À acheter"),prev:{[A.fait]:x.fait}});x.fait=v;draw()}catch(e){console.error(e);b.disabled=false;B.toast("Pas enregistré, réessaie")}})}
 B.page(PID,{charger:async el=>{S.el=el;css();S.L=(await B.lire(T,{"fields[]":Object.values(A)},{frais:1})).map(ligne).filter(Boolean);draw()}});
 })();

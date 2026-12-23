@@ -727,38 +727,34 @@ aside .undo{display:none!important}
 .chip,.btn{font-size:14px!important;font-weight:500!important;border-radius:999px!important}
 .card,.gb-off,.gb-tile,.publications-t,.org-t,.ac,.pf-wcard,.dl-blk,.ol-g>*{border-radius:var(--r)!important;border:.5px solid var(--sep)!important;box-shadow:none!important;background:#fff}
 .gb-et{border-radius:10px;border-color:var(--sep)}
-/* réacteur futur : cercles qu'on fait tourner, mots qu'on touche */
+/* réacteur futur : un cœur, des branches numérotées */
 .rf-tabs{margin-left:auto}
-.rf-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.rf-chip{border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:#fff;color:var(--ink);border-radius:999px;padding:5px 12px 5px 10px;font:inherit;font-size:13.5px;font-weight:550;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .15s}
-.rf-chip:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
-.rf-chip:hover{background:color-mix(in srgb,var(--c) 8%,#fff)}.rf-chip[aria-pressed=true]{background:var(--c);color:#fff;border-color:var(--c)}.rf-chip[aria-pressed=true]:before{background:#fff}
-.rf-box{position:relative;height:min(78vh,880px);min-height:480px;background:radial-gradient(circle at 50% 50%,#fff 0,#FBFBF8 70%);border:1px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
-.rf-box:active{cursor:grabbing}.rf-svg{width:100%;height:100%;display:block}
-.rf-band{cursor:alias;transition:filter .2s}.rf-band:hover{filter:saturate(1.6) brightness(.98)}
-.rf-ring{fill:none;stroke-opacity:.45;stroke-width:1.5}
-.rf-core{cursor:pointer}.rf-cc{fill:#FCEFB4;stroke:#E3B915;stroke-width:2.5;transition:all .25s}.rf-cc2{fill:none;stroke:#fff;stroke-opacity:.7;stroke-width:1.5}
-.rf-core:hover .rf-cc,.rf-core.on .rf-cc{fill:#F8E28A}
-.rf-ct{font-weight:700;fill:var(--ink)}.rf-cl{fill:#8A6E00;font-weight:650;letter-spacing:.16em}.rf-cl2{fill:#8A6E00;opacity:.7}
-.rf-el{font-weight:650;letter-spacing:.1em}
-.rf-it{cursor:pointer}.rf-pill{fill:#fff;stroke:var(--c);stroke-width:1.6;filter:drop-shadow(0 2px 6px rgba(21,22,19,.08));transition:all .2s}
-.rf-k{font-weight:650;fill:var(--ink);pointer-events:none}
-.rf-it:hover .rf-pill{fill:color-mix(in srgb,var(--c) 10%,#fff)}
-.rf-it.on .rf-pill{fill:var(--c);stroke-width:2.5}.rf-it.on .rf-k{fill:#fff}.rf-it.on circle{fill:#fff}
-.rf-ctl{position:absolute;left:12px;top:12px;display:flex;flex-direction:column;gap:6px;z-index:2}.rf-ctl .btn{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.92)}
-.rf-hint{position:absolute;left:14px;bottom:12px;font-size:12.5px;color:var(--mut);background:rgba(255,255,255,.88);border-radius:8px;padding:3px 9px}
-.rf-pan{position:absolute;right:14px;top:14px;max-height:calc(100% - 28px);width:min(380px,40%);overflow:auto;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-top:4px solid var(--c);border-radius:16px;padding:20px 22px;box-shadow:0 10px 30px rgba(21,22,19,.10);z-index:3;animation:rfin .25s ease}
-@keyframes rfin{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-.rf-pan[hidden]{display:none}.rf-pan h3{margin:6px 0 10px;font-size:24px;line-height:1.2}.rf-pan>p{margin:0 0 14px;font-size:16px;line-height:1.55;color:#34362f}
-.rf-pe{padding-right:26px;font-size:12px;font-weight:650;letter-spacing:.12em;color:var(--c)}
-.rf-x{position:absolute;right:10px;top:8px;border:0;background:none;font-size:24px;color:var(--mut);cursor:pointer}
-.rf-pg{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}.rf-pgt{font-size:12.5px;font-weight:650;color:var(--mut);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
-.rf-pgi{font-size:14.5px;line-height:1.5;margin:0 0 8px;color:#34362f}.rf-pgi b{color:var(--ink)}
+.rv{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 300px minmax(0,1fr);align-items:start;gap:56px 0;padding:44px 40px;background:#fff;border:.5px solid var(--sep);border-radius:var(--r);overflow:hidden}
+.rv-l{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.rv-l .o{fill:none;stroke:rgba(29,29,31,.07)}
+.rv-l .f{fill:none;stroke:rgba(29,29,31,.2);stroke-width:1.2;transition:stroke .25s,stroke-width .25s}.rv-l .f.on{stroke:#E3B915;stroke-width:2.4}
+.rv-l .p{fill:none;stroke:#E3B915;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:22 1200;animation:rvp 5s linear infinite}
+@keyframes rvp{from{stroke-dashoffset:22}to{stroke-dashoffset:-620}}
+.rv-c{grid-column:2;grid-row:1/span var(--n);justify-self:center;align-self:center;position:relative;width:236px;height:236px;border-radius:50%;border:0;background:var(--y);color:#1D1D1F;font:inherit;cursor:pointer;display:grid;place-content:center;gap:8px;padding:26px;text-align:center;transition:transform .3s}
+.rv-c:hover{transform:scale(1.025)}
+.rv-c small{font-size:13px;font-weight:600}.rv-c b{font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:33px;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+.rv-b{position:relative;min-width:0;transition:opacity .25s}.rv.foc .rv-b:not(.on){opacity:.35}
+.rv-b.g{grid-column:1;text-align:right;padding-right:26px}.rv-b.d{grid-column:3;padding-left:26px}
+.rv-h{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:inherit;cursor:pointer;display:block;width:100%}
+.rv-h b{display:block;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em}
+.rv-h small{display:block;font-size:14px;color:var(--mut);margin-top:3px}
+.rv-b ul{list-style:none;margin:12px 0 0;padding:0}
+.rv-i{border:0;background:none;font:inherit;font-size:17px;font-weight:600;line-height:1.3;color:var(--ink);padding:7px 0;min-height:38px;text-align:inherit;cursor:pointer;background-image:linear-gradient(#E3B915,#E3B915);background-size:0 2px;background-repeat:no-repeat;background-position:0 calc(100% - 5px);transition:background-size .25s}
+.rv-b.g .rv-i{background-position:100% calc(100% - 5px)}.rv-i:hover{background-size:100% 2px}
+.rv-c:focus-visible,.rv-h:focus-visible,.rv-i:focus-visible{outline:2px solid #1D1D1F;outline-offset:3px;border-radius:6px}.rv-c:focus-visible{border-radius:50%}
+.rv-s p{font-size:17px;line-height:1.55;margin:10px 0 0}.rv-s h3{font-size:17px;margin:22px 0 0}.rv-s h4{font-size:14px;color:var(--mut);font-weight:600;margin:26px 0 0;padding-top:16px;border-top:.5px solid var(--sep)}.rv-s div p{font-size:15.5px}
 .rf-intro{margin:14px 2px 0;max-width:820px}
 .rf-des{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}.rf-di{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rf-di b{font-size:15px}.rf-di p{margin:6px 0 0;font-size:14px;color:#4a4c45;line-height:1.5}
-@media (max-width:700px){.rf-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.rf-chips::-webkit-scrollbar{display:none}.rf-chip{flex:none}.rf-box{height:auto;aspect-ratio:1/1.12;min-height:0}.rf-pan{left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:58%;border-top-width:4px}.rf-hint{display:none}
- @keyframes rfin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}}
-@media (prefers-reduced-motion:reduce){.rf-pan{animation:none}}
+@media (max-width:1080px){.rv{grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr);padding:34px 22px}.rv-c{width:186px;height:186px;padding:18px}.rv-c b{font-size:26px}.rv-h b{font-size:28px}.rv-i{font-size:15.5px}.rv-b.g{padding-right:16px}.rv-b.d{padding-left:16px}}
+@media (max-width:760px){.rv{display:block;padding:26px 20px 14px}.rv-l{display:none}.rv-c{width:200px;height:200px;margin:0 auto 10px}.rv-c b{font-size:28px}
+ .rv-b,.rv-b.g,.rv-b.d{text-align:left;padding:22px 0 6px 22px;border-left:1.5px solid var(--y)}.rv-b:before{content:"";position:absolute;left:-6px;top:36px;width:10px;height:10px;border-radius:50%;background:var(--y)}
+ .rv-i{font-size:16.5px;min-height:44px;padding:9px 0;background-image:none;display:block;width:100%}}
+@media (prefers-reduced-motion:reduce){.rv-l .p{display:none}.rv-c,.rv-b{transition:none}}
 </style>
 </head>
 <body>
@@ -1107,7 +1103,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23g";
+const VERSION="2026-12-23h";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1316,7 +1312,8 @@ const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort
 // un média (type Presse) a son journaliste et son mail : fiche complète, sauf s'il n'a encore ni l'un ni l'autre
 const campagne=r=>sel(r.fields[FO.type])==="Campagne"||(sel(r.fields[FO.type])==="Presse"&&!r.fields[FO.email]&&!r.fields[FO.contact])||(sel(r.fields[FO.type])==="Communes"&&/Texte\s*:/i.test(r.fields[FO.notes]||"")&&!r.fields[FO.email]);
 const FURG="fldEu011KrscxjUsC";
-const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Partenariats",["Partenaire"],"Aucun partenaire à approcher."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Média",["Presse"],"Aucun média à approcher."],["Prise de parole",["Prise de parole","Événement"],"Aucune prise de parole à préparer."]];
+// 23/12 (soir) : les partenariats vivent dans Publications (tiroir Partenariat) ; Média ne s'affiche que s'il reste une fiche à traiter
+const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Média",["Presse"],""],["Prise de parole",["Prise de parole","Événement"],"Aucune prise de parole à préparer."]];
 // le mail d'une fiche : son propre texte, sinon le modèle lié dans Textes (« Texte : … » dans Notes)
 function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",corps:f[FO.mail],modele:false};
  const m=String(f[FO.notes]||"").match(/Texte\s*:\s*(.+)/i);if(!m)return{objet:f[FO.objet]||"",corps:"",modele:false};
@@ -1382,6 +1379,7 @@ function drawOpp(el){
   ${m.corps?`<div class="ob-mail"><b>${esc(m.objet||"Sans objet")}</b><span>${esc(m.corps.slice(0,320))}</span></div>`:`<div class="ob-mail vide">Le mail n'est pas encore écrit.</div>`}
   <div class="ob-f"><span class="pill ${e.c}">${esc(e.t)}</span>${!campagne(r)?`<span class="ob-c${f[FO.email]||f[FO.tel]?"":" manque"}">${esc(f[FO.contact]||"contact à trouver")}</span>`:""}</div></div>`};
  const ligne=(titre,types,vide)=>{const G=OP.filter(r=>types.includes(sel(r.fields[FO.type]))).sort((a,b)=>(!!b.fields[FURG]-!!a.fields[FURG])||String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
+  if(!G.length&&!vide)return"";
   return `<section class="ol"><h2 class="sec">${titre}</h2><div class="ol-g">${G.map(bloc).join("")||`<div class="empty">${vide}</div>`}</div></section>`};
  el.innerHTML=`<div class="ph"><h1>Opportunités</h1></div>
  <section class="ol"><h2 class="sec">Marchés publics</h2>
@@ -1517,15 +1515,13 @@ function drawAgenda(el){
    Les réflexions ajoutées après coup (Textes « Réflexion · date · titre ») ne touchent plus aux chapitres : elles sont en addendum, tout en bas, par date. ---------- */
 let ST=[],TX=[];
 const FREV="fldoKOXXE4QBJeSx0";
-/* ---------- Le réacteur futur (23 déc. 2026) ----------
+/* ---------- Le réacteur futur (23 déc. 2026, redessiné le soir même) ----------
    Onglet à côté du réacteur actuel, qui ne change pas. Source : Textes › « Réacteur futur ».
-   Cercles concentriques (pourquoi, comment, quoi, où ça se voit). On fait tourner un cercle au doigt ou à la souris,
-   on zoome (molette, pincer), on clique un mot : il vient en haut et sa fiche s'ouvre, lisible, avec les renvois vers le détail.
+   Un cœur (pourquoi), des branches numérotées qui en partent (comment, quoi, où, avec qui) ; tout se lit sans rien toucher.
+   Toucher un mot, une branche ou le cœur ouvre la fiche, avec les renvois vers le détail du dessous.
    Format : « # POURQUOI · titre » + « > phrase » ; « ## ÉTIQUETTE · titre » + « - Mot : détail [→ Groupe ; Groupe] » ;
    « ## EN DESSOUS » avec « ### Groupe ». */
 const RF_NOM="Réacteur futur";
-const RFC=["#4F7CA8","#4E8A5E","#9067B4","#2E8C8C","#D9822B","#B5658A"];
-const RFF=["rgba(79,124,168,.07)","rgba(78,138,94,.07)","rgba(144,103,180,.07)","rgba(46,140,140,.07)"];
 function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],dessous:[]};let grp=null,mode="intro";
  const maj=t=>t?t[0].toUpperCase()+t.slice(1):t;
  const it=l=>{let s=l.replace(/^[-•]\s*/,""),ln=[];const m=s.match(/\[→\s*([^\]]+)\]\s*$/);if(m){ln=m[1].split(";").map(x=>x.trim()).filter(Boolean);s=s.slice(0,m.index).trim()}
@@ -1540,81 +1536,31 @@ function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Po
   const tgt=mode==="an"?o.an[o.an.length-1].items:grp.items;
   if(/^[-•]/.test(l))tgt.push(it(l));else if(tgt.length)tgt[tgt.length-1].d+=" "+l}
  o.dessous=o.dessous.filter(g=>g.items.length);o.dessous.forEach((g,i)=>g.id="rf-gr-"+i);return o}
-let RF_CV=null;
-function rfMesure(txt,px,w,poids){if(!RF_CV)RF_CV=document.createElement("canvas").getContext("2d");RF_CV.font=`${poids||400} ${px}px -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif`;
- const mots=String(txt).split(/\s+/).filter(Boolean),out=[];let ligne="";for(const m of mots){const e=ligne?ligne+" "+m:m;if(RF_CV.measureText(e).width>w&&ligne){out.push(ligne);ligne=m}else ligne=e}if(ligne)out.push(ligne);return out}
-function rfTexte(x,y,lignes,px,cls,lh,anc){return `<text class="${cls}" x="${x}" y="${y}" font-size="${px}" text-anchor="${anc||"middle"}">${lignes.map((l,i)=>`<tspan x="${x}" dy="${i?lh:0}">${esc(l)}</tspan>`).join("")}</text>`}
-const RF_G={R0:160,PAS:195};
-function rfDonut(r1,r2){return `M${r2} 0A${r2} ${r2} 0 1 0 ${-r2} 0A${r2} ${r2} 0 1 0 ${r2} 0ZM${r1} 0A${r1} ${r1} 0 1 1 ${-r1} 0A${r1} ${r1} 0 1 1 ${r1} 0Z`}
-function rfSVG(o){const {R0,PAS}=RF_G,n=o.an.length;let s="",it="",eti="";
- for(let i=n-1;i>=0;i--){const r1=R0+i*PAS,r2=r1+PAS;s+=`<path d="${rfDonut(r1,r2)}" fill-rule="evenodd" class="rf-band" data-r="${i}" style="fill:${RFF[i%RFF.length]}"/><circle r="${r2}" class="rf-ring" style="stroke:${RFC[i%RFC.length]}"/>`}
- const tl=rfMesure(o.coeur.titre,34,240,700);
- s+=`<g class="rf-core" data-core="1"><circle r="${R0}" class="rf-cc"/><circle r="${R0-10}" class="rf-cc2"/>
-  <text y="${-(tl.length-1)*17-30}" font-size="13" text-anchor="middle" class="rf-cl">● ${esc(String(o.coeur.eti).toUpperCase())}</text>${rfTexte(0,-(tl.length-1)*19+10,tl,34,"rf-ct",38)}
-  <text y="${(tl.length-1)*17+46}" font-size="12" text-anchor="middle" class="rf-cl2">toucher pour lire</text></g>`;
- o.an.forEach((a,i)=>{const col=RFC[i%RFC.length],ro=R0+(i+1)*PAS,lab=String(a.eti||"").toUpperCase()+(a.titre?" · "+a.titre:"");
-  RF_CV||rfMesure("x",10,10);RF_CV.font=`650 18px -apple-system,system-ui,sans-serif`;const lw=RF_CV.measureText(lab).width+lab.length*1.6+34;
-  eti+=`<g class="rf-eti"><rect x="${-lw/2}" y="${ro-18}" width="${lw}" height="36" rx="18" fill="#fff" stroke="${col}"/><text y="${ro+6}" font-size="18" text-anchor="middle" style="fill:${col}" class="rf-el">${esc(lab)}</text></g>`;
-  a.items.forEach((x,j)=>{const kl=rfMesure(x.k,27,230,650),w=Math.max(...kl.map(l=>(RF_CV.font=`650 27px -apple-system,system-ui,sans-serif`,RF_CV.measureText(l).width)))+52,h=kl.length*32+26;
-   it+=`<g class="rf-it" data-r="${i}" data-j="${j}" style="--c:${col}"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${Math.min(h/2,22)}" class="rf-pill"/><circle cx="${-w/2+19}" cy="0" r="6" fill="${col}"/>
-    ${rfTexte(9,-h/2+13+24,kl,27,"rf-k",32)}</g>`})});
- return s+it+eti}
+const rvCas=t=>{t=String(t||"").toLowerCase();return t?t[0].toUpperCase()+t.slice(1):""};
 function rfVue(el,rec){const o=rfParse(rec&&rec.fields[FTx.texte]);
- const chips=[`<button class="rf-chip" data-sel="c" style="--c:#C9A10F">${esc(o.coeur.titre)}</button>`].concat(o.an.flatMap((a,i)=>a.items.map((x,j)=>`<button class="rf-chip" data-sel="${i}-${j}" style="--c:${RFC[i%RFC.length]}">${esc(x.k)}</button>`))).join("");
- const h=`<div class="rf-wrap"><div class="rf-chips">${chips}</div>
-  <div class="rf-box" id="rf-box"><svg id="rf-svg" class="rf-svg"><g id="rf-g">${rfSVG(o)}</g></svg>
-  <div class="rf-ctl"><button class="btn" data-z="1" aria-label="Zoomer">+</button><button class="btn" data-z="-1" aria-label="Dézoomer">−</button><button class="btn" data-z="0" aria-label="Tout voir">◎</button></div>
-  <div class="rf-hint">Fais tourner un cercle · touche un mot pour le lire · pincer ou molette pour zoomer</div>
-  <div class="rf-pan" id="rf-pan" hidden></div></div>
+ const h=`<div class="rf-wrap"><div class="rv" id="rv" style="--n:${Math.max(1,Math.ceil(o.an.length/2))}"><svg class="rv-l" id="rv-l" aria-hidden="true"></svg>
+  <button class="rv-c" id="rv-c"><small>${esc(rvCas(o.coeur.eti))}</small><b>${esc(o.coeur.titre)}</b></button>
+  ${o.an.map((a,i)=>`<section class="rv-b ${i%2?"d":"g"}" data-b="${i}" style="grid-row:${Math.floor(i/2)+1}"><button class="rv-h"><b>${esc(rvCas(a.eti)||a.titre)}</b>${a.eti&&a.titre?`<small>${esc(a.titre)}</small>`:""}</button>
+   <ul>${a.items.map((x,j)=>`<li><button class="rv-i" data-j="${j}">${esc(x.k)}</button></li>`).join("")}</ul></section>`).join("")}</div>
   ${o.intro.length?`<p class="meta rf-intro">${o.intro.map(esc).join(" ")}</p>`:""}
   ${o.dessous.map(g=>`<h2 class="sec" id="${g.id}">${esc(g.t||"En dessous")}</h2><div class="rf-des">${g.items.map(x=>`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`).join("")}
   <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button></div></div>`;
  return {h,bind:()=>rfBind(el,rec,o)}}
-function rfBind(el,rec,o){const box=el.querySelector("#rf-box"),svg=el.querySelector("#rf-svg"),g=el.querySelector("#rf-g"),pan=el.querySelector("#rf-pan");if(!svg)return;
- const {R0,PAS}=RF_G,n=o.an.length,red=matchMedia("(prefers-reduced-motion: reduce)").matches;
- const rot=o.an.map((_,i)=>i*0.35),dir=o.an.map((_,i)=>i%2?-1:1);let derive=!red,sel=null,cible=null,fit=1,k=1,tx=0,ty=0,anim=0;
- const items=[...el.querySelectorAll(".rf-it")];
- const angle=(i,j)=>-Math.PI/2+rot[i]+j*2*Math.PI/o.an[i].items.length;
- const place=()=>{items.forEach(e=>{const i=+e.dataset.r,j=+e.dataset.j,r=R0+i*PAS+PAS/2,a=angle(i,j);e.setAttribute("transform",`translate(${(Math.cos(a)*r).toFixed(1)} ${(Math.sin(a)*r).toFixed(1)})`)})};
- const W=()=>box.clientWidth,H=()=>box.clientHeight;
- const set=()=>g.setAttribute("transform",`translate(${tx} ${ty}) scale(${k})`);
- const tout=()=>{if(!W()||!H())return;const ext=R0+n*PAS+30,pw=pan.hidden||W()<700?0:Math.min(380,W()*.4);fit=Math.min((W()-pw-40)/(ext*2),(H()-40)/(ext*2));k=fit;tx=(W()-pw)/2;ty=H()/2;set()};
- const vers=(nk,nx,ny)=>{cancelAnimationFrame(anim);const k0=k,x0=tx,y0=ty,t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);k=k0+(nk-k0)*e;tx=x0+(nx-x0)*e;ty=y0+(ny-y0)*e;set();if(p<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)};
- const zoomA=(f,px,py)=>{const nk=Math.max(fit*.6,Math.min(fit*8,k*f));tx=px-(px-tx)*nk/k;ty=py-(py-ty)*nk/k;k=nk;set()};
- // la boucle : dérive lente des cercles tant qu'on n'y a pas touché ; amène le mot choisi en haut
- let last=performance.now();const boucle=t=>{if(!el.isConnected||!box.isConnected)return;const dt=Math.min(50,t-last);last=t;let bouge=false;
-  if(derive&&!sel){o.an.forEach((_,i)=>rot[i]+=dir[i]*dt*0.00004);bouge=true}
-  if(cible){const [i,j]=cible,tgt=-j*2*Math.PI/o.an[i].items.length;let d=((tgt-rot[i])%(2*Math.PI)+3*Math.PI)%(2*Math.PI)-Math.PI;if(Math.abs(d)<.002){rot[i]=tgt;cible=null}else rot[i]+=d*Math.min(1,dt*0.008);bouge=true}
-  if(bouge)place();requestAnimationFrame(boucle)};
- place();tout();requestAnimationFrame(boucle);
- // la fiche
- const fiche=(i,j)=>{derive=false;items.forEach(e=>e.classList.toggle("on",+e.dataset.r===i&&+e.dataset.j===j));el.querySelector(".rf-core").classList.toggle("on",i==="c");
-  el.querySelectorAll(".rf-chip").forEach(c=>c.setAttribute("aria-pressed",c.dataset.sel===(i==="c"?"c":i+"-"+j)));
-  let eti,col,tit,d,ln=[];if(i==="c"){eti=o.coeur.eti;col="#C9A10F";tit=o.coeur.titre;d=o.coeur.d}else{const a=o.an[i],x=a.items[j];eti=a.eti+(a.titre?" · "+a.titre:"");col=RFC[i%RFC.length];tit=x.k;d=x.d;ln=x.ln;cible=[i,j]}
-  const grs=ln.map(t=>o.dessous.find(gg=>gg.t.toLowerCase()===t.toLowerCase())).filter(Boolean);
-  pan.style.setProperty("--c",col);pan.innerHTML=`<button class="rf-x" aria-label="Fermer">×</button><div class="rf-pe">${esc(String(eti).toUpperCase())}</div><h3>${esc(tit)}</h3><p>${esc(d||"")}</p>
-   ${grs.map(gg=>`<div class="rf-pg"><div class="rf-pgt">${esc(gg.t)}</div>${gg.items.map(x=>`<div class="rf-pgi">${x.d?`<b>${esc(x.k)}</b> ${esc(x.d)}`:esc(x.k)}</div>`).join("")}</div>`).join("")}`;
-  const etait=pan.hidden;pan.hidden=false;sel=[i,j];if(etait&&W()>=700){const k0=k,x0=tx,y0=ty;tout();const nk=k,nx=tx,ny=ty;k=k0;tx=x0;ty=y0;vers(nk,nx,ny)}
-  pan.querySelector(".rf-x").onclick=()=>{pan.hidden=true;sel=null;items.forEach(e=>e.classList.remove("on"));el.querySelector(".rf-core").classList.remove("on");el.querySelectorAll(".rf-chip").forEach(c=>c.setAttribute("aria-pressed","false"));const k0=k,x0=tx,y0=ty;tout();const nk=k,nx=tx,ny=ty;k=k0;tx=x0;ty=y0;vers(nk,nx,ny)}};
- el.querySelectorAll(".rf-chip").forEach(c=>c.onclick=()=>{const v=c.dataset.sel;if(v==="c")fiche("c",0);else{const [i,j]=v.split("-").map(Number);fiche(i,j)}});
- // gestes : tourner un cercle, déplacer, pincer, toucher un mot
- box.addEventListener("wheel",e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomA(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0012)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
- const P=new Map();let mode=null,ring=-1,a0=0,dist=0,mv=0,cible0=null;
- const local=(cx,cy)=>{const r=box.getBoundingClientRect();return [(cx-r.left-tx)/k,(cy-r.top-ty)/k]};
- box.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault()});
- box.addEventListener("pointerdown",e=>{if(e.target.closest(".rf-ctl,.rf-pan"))return;box.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});mv=0;
-  cible0=e.target.closest(".rf-it,.rf-core");if(P.size===2){const [a,b]=[...P.values()];dist=Math.hypot(a.x-b.x,a.y-b.y);mode="pinch";return}
-  const [x,y]=local(e.clientX,e.clientY),r=Math.hypot(x,y);ring=r>R0&&r<R0+n*PAS&&e.button!==1?Math.floor((r-R0)/PAS):-1;mode=ring>=0?"rot":"pan";a0=Math.atan2(y,x)});
- box.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);mv+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(mode==="pinch"&&P.size===2){const r=box.getBoundingClientRect(),[a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(dist)zoomA(d/dist,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);dist=d;return}
-  if(mv<5)return;derive=false;cible=null;
-  if(mode==="rot"){const [x,y]=local(e.clientX,e.clientY),a=Math.atan2(y,x);let d=a-a0;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;rot[ring]+=d;a0=a;place()}
-  else if(mode==="pan"){tx+=e.clientX-p.x;ty+=e.clientY-p.y;set()}});
- const fin=e=>{const un=P.size===1&&P.has(e.pointerId);P.delete(e.pointerId);if(P.size<2)dist=0;
-  if(un&&e.type==="pointerup"&&mv<6&&cible0){if(cible0.classList.contains("rf-core"))fiche("c",0);else fiche(+cible0.dataset.r,+cible0.dataset.j)}if(!P.size)mode=null};
- box.addEventListener("pointerup",fin);box.addEventListener("pointercancel",fin);
- el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(!z){const k0=k,x0=tx,y0=ty;tout();const nk=k,nx=tx,ny=ty;k=k0;tx=x0;ty=y0;vers(nk,nx,ny)}else{const nk=Math.max(fit*.6,Math.min(fit*8,k*(z>0?1.5:1/1.5)));vers(nk,W()/2-(W()/2-tx)*nk/k,H()/2-(H()/2-ty)*nk/k)}});
- let RT=0;new ResizeObserver(()=>{clearTimeout(RT);RT=setTimeout(tout,120)}).observe(box);
+function rfBind(el,rec,o){const box=el.querySelector("#rv"),svg=el.querySelector("#rv-l"),c=el.querySelector("#rv-c"),B=[...el.querySelectorAll(".rv-b")];
+ // les fils : du cœur vers le titre de chaque branche, mesurés sur la page
+ const fils=()=>{if(!box.isConnected||!box.clientWidth)return;const R=box.getBoundingClientRect(),k=c.getBoundingClientRect(),cx=k.left+k.width/2-R.left,cy=k.top+k.height/2-R.top,r=k.width/2;
+  svg.setAttribute("viewBox",`0 0 ${R.width} ${R.height}`);
+  svg.innerHTML=[1.32,1.75,2.3,3,3.9].map(f=>`<circle class="o" cx="${cx}" cy="${cy}" r="${r*f}"/>`).join("")+B.map((b,i)=>{const g=b.classList.contains("g"),t=b.querySelector(".rv-h b").getBoundingClientRect(),x=g?t.right-R.left+12:t.left-R.left-12,y=t.top+t.height/2-R.top;
+   const a=Math.atan2(y-cy,x-cx),x0=cx+Math.cos(a)*(r+6),y0=cy+Math.sin(a)*(r+6),m=(x+x0)/2,d=`M${x0} ${y0}C${m} ${y0} ${m} ${y} ${x} ${y}`;
+   return `<path class="f" data-f="${i}" d="${d}"/><path class="p" d="${d}" style="animation-delay:${i*.9}s"/>`}).join("")};
+ fils();let RT=0;if(window.ResizeObserver)new ResizeObserver(()=>{clearTimeout(RT);RT=setTimeout(fils,60)}).observe(box);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fils);
+ const foc=i=>{box.classList.toggle("foc",i!=null);B.forEach((b,j)=>b.classList.toggle("on",j===i));svg.querySelectorAll(".f").forEach(f=>f.classList.toggle("on",+f.dataset.f===i))};
+ const lies=ln=>(ln||[]).map(t=>o.dessous.find(g=>g.t.toLowerCase()===t.toLowerCase())).filter(Boolean).map(g=>`<h4>${esc(g.t)}</h4><div>${g.items.map(x=>`<p>${x.d?`<b>${esc(x.k)}</b> · ${esc(x.d)}`:esc(x.k)}</p>`).join("")}</div>`).join("");
+ const voir=(m,t,h)=>sheet(`<div class="meta">${esc(m)}</div><h2>${esc(t)}</h2><div class="rv-s">${h}</div>`);
+ c.onclick=()=>voir(rvCas(o.coeur.eti),o.coeur.titre,`<p>${esc(o.coeur.d)}</p>`);
+ B.forEach((b,i)=>{const a=o.an[i],m=rvCas(a.eti)+(a.eti&&a.titre?" · "+a.titre:"");b.onmouseenter=()=>foc(i);b.onmouseleave=()=>foc(null);
+  b.querySelector(".rv-h").onclick=()=>voir(a.titre&&a.eti?a.titre:"",rvCas(a.eti)||a.titre,a.items.map(x=>`<h3>${esc(x.k)}</h3><p>${esc(x.d)}</p>`).join(""));
+  b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=a.items[+q.dataset.j];voir(m,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
  const ed=el.querySelector("#rf-ed");if(ed)ed.onclick=()=>{const t=String(rec?rec.fields[FTx.texte]||"":"");
   const s=sheet(`<div class="meta">Le réacteur futur · « # POURQUOI · titre » + « > phrase », « ## ÉTIQUETTE · titre », lignes « - Mot : détail [→ Groupe] », « ## EN DESSOUS » et « ### Groupe »</div><h2>Le réacteur futur</h2>
   <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
@@ -1743,9 +1689,11 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
  s.querySelector("#c-ok").onclick=async()=>{const nv=s.querySelector("#c-b").value;if(!base){toast("Texte de base introuvable");return}if(nv===String(base.fields[FTx.texte]||""))return;
   try{await ecrire(T.textes,base.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:base.fields[FTx.texte]||""},label:"Chapitre "+(i+1)+" enregistré"});base.fields[FTx.texte]=nv;await apres();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
  s.querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.op),f=r.fields;
-  try{await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast|conf[ée]rence|salon|soir[ée]e/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Prise de parole":/s'entourer/.test(v)?"Partenaire":/commune|province/i.test(f[FSt.nom])?"Communes":"Client pro",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
-   await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+" » → Opportunités");
-   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+" » est dans Opportunités",true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
+  const part=/s'entourer/.test(v);
+  try{if(part)await creer("tblof4gKtY01Sa8Jx",{fldFAM97RZtGdpdjD:"Collab avec "+f[FSt.nom],fldXfppK4faUXW5kR:"BEGA & Partenaire",fldJELbu4lUgbXT5w:"Idée",fldZbUhrFgnfsRtDW:f[FSt.amene]||null,fldiFCI8TWv28qo6p:"[Twist : à trouver avec le partenaire]",fldnnN6jDPP3sPl6z:"Benjamin"},{silence:true,label:"Publication créée"});
+   else await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast|conf[ée]rence|salon|soir[ée]e/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Prise de parole":/commune|province/i.test(f[FSt.nom])?"Communes":"Client pro",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
+   await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:part?"Piste passée en publication":"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+(part?" » → Publications":" » → Opportunités"));
+   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+(part?" » est dans Publications · Partenariat":" » est dans Opportunités"),true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
  s.querySelector("#c-p").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-pn").value.trim();if(!n)return;
   try{const r=await creer(T.etapes,{[FSt.nom]:n,[FSt.type]:"Piste",[FSt.vert]:v},{label:"Piste ajoutée"});ST.push(r);re()}catch(_){toast("Pas pu ajouter")}};
  s.querySelector("#c-r").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-rn").value.trim();if(!n)return;const d=new Date(),li=`- ${d.getDate()} ${Ms[d.getMonth()]} ${d.getFullYear()} · ${v.replace(/^\d+\s*·\s*/,"")} : ${n.replace(/\n+/g," ")}`;

@@ -1,5 +1,5 @@
 /* Publications — les posts BEGA proposés (porté de l'interface Airtable « Publications », publications.tsx), version simplifiée du 4 déc. 2026.
-   Table Publications (tblof4gKtY01Sa8Jx). La page = uniquement des tuiles : image (média, sinon photo du dossier, sinon gris uni),
+   Table Publications (tblof4gKtY01Sa8Jx). La page = des tiroirs par type (23 déc.), et dedans des tuiles : image (média, sinon photo du dossier, sinon gris uni),
    titre, phrase d'appel (1re ligne du texte), extrait, un seul statut (Idée · À valider · Validé). TOUTES les publications non publiées
    sont affichées, avec ou sans date — sauf celles sans texte (pas de tuile). Tuiles verticales 4:5 ; sans visuel, vignette générée
    (teinte paysage stable selon l'id, phrase d'appel en Bodoni italique, BEGA + point jaune). Les publiées : section repliée en bas. Clic = fiche (texte complet, actions annulables). */
@@ -10,6 +10,12 @@ const F={titre:"fldFAM97RZtGdpdjD",serie:"fldXfppK4faUXW5kR",statut:"fldJELbu4lU
  aPublier:"fldJLjjwL6tpVyCAZ",detail:"fldop6akJzSvNYk3U",texteOk:"fldcInQNJgraxyuDv",photoOk:"fldnJLd9Jw4rMnhit",retouche:"fldarknh7Yvn1bPgV",kdrive:"fldqwOH30K4rEde89",gest:"fldnnN6jDPP3sPl6z"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",photos:"fldBkgAi6Se1YqZ3l"};
 const GEST={"Héloïse":{c:"var(--blue)",g:["#C9D6E6","#5E7F9A"],soft:"rgba(94,127,154,.13)"},"Benjamin":{c:"#C9784A",g:["#F0C3A5","#C9784A"],soft:"rgba(201,120,74,.13)"}};
+// les tiroirs (23/12) : un type de publication par tiroir = la Série d'Airtable, sous le nom que Benjamin lui donne.
+// v:1 = le tiroir sépare les vidéos des photos (lecture de lieu, projet).
+const TYPES=[{s:"BEGA & Partenaire",n:"Partenariat"},{s:"Projet",n:"Projet",v:1},{s:"Révéler le lieu",n:"Lecture de lieu",v:1},{s:"Proposition de lieu",n:"Proposition de lieu"},{s:"L'intérieur",n:"Intérieur"},{s:"Presse",n:"Presse"},{s:"Hors série",n:"Hors série"}];
+const typeDe=r=>{const x=sel(r.fields[F.serie]);if((!x||x==="Hors série")&&/^Lieu du jour/i.test(String(r.fields[F.titre]||"")))return TYPES[2];return TYPES.find(t=>t.s===x)||TYPES[TYPES.length-1]};
+const enVideo=r=>/vid[ée]o/i.test(sel(r.fields[F.format])||"");
+let FERMES=(()=>{try{return JSON.parse(localStorage.getItem("bega_pub_tiroirs")||"{}")}catch(_){return{}}})();
 const RESEAUX=["LinkedIn","Instagram","Facebook"];
 const esc=B.esc,sel=B.sel;
 const S={ouvert:null,reseau:"LinkedIn",quand:"maintenant",dateChoisie:"",prompt:"",publies:false,qui:(()=>{try{return localStorage.getItem("bega_pub_qui")||null}catch(_){return null}})()};
@@ -44,6 +50,13 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 .publications-t h3{margin:0;font-size:12.5px;font-weight:500;color:var(--faint);line-height:1.3;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .publications-t .st{flex:none;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;background:rgba(21,22,19,.06);color:var(--mut)}
 .publications-t .st.y{background:#F8EDC2;color:#6b5500}.publications-t .st.g{background:#E3EADF;color:#4D6553}
+.pub-ti{border-top:.5px solid var(--sep)}.pub-ti>summary{cursor:pointer;list-style:none;min-height:60px;display:flex;align-items:center;gap:12px;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.pub-ti>summary::-webkit-details-marker{display:none}.pub-ti>summary em{font-style:normal;font-size:14px;font-weight:500;color:var(--mut);letter-spacing:0}
+.pub-ti>summary::after{content:"";width:8px;height:8px;border-right:1.8px solid var(--mut);border-bottom:1.8px solid var(--mut);transform:rotate(-45deg);margin:0 6px 0 auto;transition:transform .2s}.pub-ti[open]>summary::after{transform:rotate(45deg)}
+.pub-ti>div{padding:4px 0 34px}.pub-ti h3.pub-sg{font-size:14px;font-weight:600;color:var(--mut);margin:0 0 10px}.pub-ti h3.pub-sg:not(:first-child){margin-top:26px}.pub-ti .pub-r{color:var(--mut);font-size:15px;margin:0}
+.pd-r select{font:inherit;font-size:15.5px;border:0;background:transparent;text-align:right;min-height:40px;color:var(--ink);cursor:pointer}
+.publications-t .pub-q{top:10px;left:10px;right:auto;bottom:auto}.publications-t .ac{border:0!important;border-radius:0!important;background:none}
+@media (min-width:701px){.pub-ti .publications-g{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.pub-ti .publications-t .im{aspect-ratio:1/1}}
 .publications-pub{margin-top:34px;border-top:1px solid rgba(21,22,19,.09);padding-top:6px}
 .publications-pub summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--mut)}
 .publications-pub summary::-webkit-details-marker{display:none}
@@ -166,7 +179,7 @@ function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r),gq=gestion(r);
  return `<button class="publications-t" data-id="${r.id}"><span class="pub-q" style="background:${GEST[gq].c}" title="${gq}">${gq[0]}</span><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
   <div class="bd"><h3 class="sj">${esc(txt(r,F.titre)||"Sans titre")}</h3>${(()=>{const ph=a.ph.trim(),brouillon=/^\[/.test(ph),idee=ph.replace(/^\[|\]$/g,"").replace(/^twist\s*(à écrire)?\s*:?\s*/i,"").trim();
    return !ph?`<div class="ac vide">Texte à écrire</div>`:brouillon?`<div class="ac vide">Texte à écrire · ${esc(idee)}</div>`:`<div class="ac">« ${esc(ph)} »</div>`})()}
-  <div class="ft"><span class="mt">${esc([sel(r.fields[F.serie]),r.fields[F.date]?B.fShort(r.fields[F.date]):""].filter(Boolean).join(" · ")||"Pas encore daté")}</span><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
+  <div class="ft"><span class="mt">${esc([r.fields[F.date]?B.fShort(r.fields[F.date]):"Pas encore daté",enVideo(r)?"vidéo":""].filter(Boolean).join(" · "))}</span><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
 
 /* ---------- la fiche d'un post ---------- */
 function telephone(r){const R=S.reseau,tM=txt(r,F.meta),tL=txt(r,F.li);const texte=R==="LinkedIn"?tL||tM:tM||tL;
@@ -205,11 +218,13 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
  return `<div class="pd">
  <div class="pd-h">
   <label class="sr" style="position:absolute;left:-9999px" for="pub-tt">Titre de travail</label><textarea id="pub-tt" class="tt" rows="1" data-f="${F.titre}"${dis}>${esc(txt(r,F.titre))}</textarea>
-  <div class="pd-meta"><span class="pill ${e.p}">${esc(e.nom)}</span>${[sel(f[F.serie]),sel(f[F.format])].filter(Boolean).map(x=>`<span class="pd-mut">${esc(x)}</span>`).join('<span class="pd-mut">·</span>')}</div>
+  <div class="pd-meta"><span class="pill ${e.p}">${esc(e.nom)}</span>${[typeDe(r).n,sel(f[F.format])].filter(Boolean).map(x=>`<span class="pd-mut">${esc(x)}</span>`).join('<span class="pd-mut">·</span>')}</div>
   <div class="pd-prog" aria-label="Avancement">${etapes.map(([t,o])=>`<span class="${o?"on":""}">${o?OK:""}${t}</span>`).join("")}</div>
  </div>
  <div class="pd-body"><div class="pd-col">
   ${sec(1,"L'idée",idee?ok(""):"",`${champ("Ce que tu veux raconter","",`<textarea rows="2" data-f="${F.idee}" placeholder="Quelques mots suffisent"${dis}>${esc(idee)}</textarea>`)}
+   <label class="pd-r"><span>Type</span><select data-type${dis}>${TYPES.map(t=>`<option value="${esc(t.s)}"${typeDe(r)===t?" selected":""}>${esc(t.n)}</option>`).join("")}</select></label>
+   <div class="pd-r"><span>Format</span><div class="seg">${[["Photo","Photo"],["Carrousel","Carrousel"],["Vidéo courte (reel)","Vidéo"]].map(([k,l])=>`<button data-fmt="${k}" aria-pressed="${sel(f[F.format])===k||(l==="Vidéo"&&enVideo(r))}"${dis}>${l}</button>`).join("")}</div></div>
    <div class="pd-r pd-gest"><span>Gestion</span><div class="seg">${Object.keys(GEST).map(n=>`<button data-gest="${n}" aria-pressed="${g===n}"><i style="background:${GEST[n].c}"></i>${n}</button>`).join("")}</div></div>
    ${choix.map(c=>`<button class="pd-r pd-ck" data-canal="${esc(c)}" aria-pressed="${canaux.includes(c)}"${dis}><span>${esc(c)}</span>${canaux.includes(c)?OK:""}</button>`).join("")}`,"Claude tire une proposition de texte de l'idée à son prochain passage.")}
   ${sec(2,"Le texte",tEtat,`${champ("LinkedIn","Vide, LinkedIn reprend le texte Facebook et Instagram.",`<textarea rows="5" data-f="${F.li}" data-tx${dis}>${esc(tL)}</textarea>`)}
@@ -239,10 +254,13 @@ B.page("publications",{charger:async(el,B)=>{css();
   const nonPub=avecTexte.filter(r=>sel(r.fields[F.statut])!=="Publié").sort(ordre);
   const publies=avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié").sort((a,b)=>(b.fields[F.date]||"").localeCompare(a.fields[F.date]||""));
   el.innerHTML=`<div class="ph"><h1>Publications</h1></div>
-  ${nonPub.length?`<div class="publications-g">${nonPub.map(r=>tuile(r,pp)).join("")}</div>`:`<div class="empty">Aucune publication proposée.</div>`}
+  ${TYPES.map(t=>{const L=nonPub.filter(r=>typeDe(r)===t),g=l=>`<div class="publications-g">${l.map(r=>tuile(r,pp)).join("")}</div>`,V=L.filter(enVideo),Ph=L.filter(r=>!enVideo(r));
+   const corps=t.v?`<h3 class="pub-sg">Vidéos</h3>${V.length?g(V):'<p class="pub-r">Aucune vidéo pour l\'instant.</p>'}${Ph.length?`<h3 class="pub-sg">Photos</h3>${g(Ph)}`:""}`:L.length?g(L):'<p class="pub-r">Rien pour l\'instant.</p>';
+   return `<details class="pub-ti" data-ti="${esc(t.s)}"${(t.s in FERMES?!FERMES[t.s]:L.length)?" open":""}><summary>${esc(t.n)}<em>${L.length||""}</em></summary><div>${corps}</div></details>`}).join("")}
   ${publies.length?`<details class="publications-pub"${S.publies?" open":""}><summary>Publiées · ${publies.length}</summary><div class="publications-g">${publies.map(r=>tuile(r,pp)).join("")}</div></details>`:""}`;
   el.querySelectorAll(".publications-t").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-del]");if(x){e.stopPropagation();suppr(x.dataset.del);return}ouvrir(b.dataset.id)});
   
+  el.querySelectorAll(".pub-ti>summary").forEach(x=>x.onclick=()=>{const d=x.parentNode;FERMES[d.dataset.ti]=d.open;try{localStorage.setItem("bega_pub_tiroirs",JSON.stringify(FERMES))}catch(_){}});
   const d=el.querySelector(".publications-pub");if(d)d.ontoggle=()=>{S.publies=d.open};
  }
 
@@ -271,6 +289,8 @@ B.page("publications",{charger:async(el,B)=>{css();
    const fl={[k]:t.value};let lab="Angle modifié";if(t.hasAttribute("data-tx")){fl[F.texteOk]=false;lab=(k===F.li?"Texte LinkedIn":"Texte Facebook et Instagram")+" modifié"}maj(r,fl,lab)});
   s.querySelectorAll("[data-canal]").forEach(b=>b.onclick=()=>{const c=b.dataset.canal,cur=(r.fields[F.canaux]||[]).map(sel);const on=cur.includes(c);
    maj(r,{[F.canaux]:on?cur.filter(x=>x!==c):cur.concat([c])},(on?"Canal retiré : ":"Canal ajouté : ")+c)});
+  const ty=s.querySelector("[data-type]");if(ty)ty.onchange=()=>maj(r,{[F.serie]:ty.value},"Type : "+TYPES.find(t=>t.s===ty.value).n);
+  s.querySelectorAll("[data-fmt]").forEach(b=>b.onclick=()=>{if(b.getAttribute("aria-pressed")!=="true")maj(r,{[F.format]:b.dataset.fmt},"Format : "+b.textContent)});
   s.querySelectorAll("[data-gest]").forEach(b=>b.onclick=()=>{if(sel(r.fields[F.gest])===b.dataset.gest)return;maj(r,{[F.gest]:b.dataset.gest},"Gestionnaire : "+b.dataset.gest)});
   const pr=s.querySelector("[data-prompt]");if(pr)pr.oninput=()=>{S.prompt=pr.value;const b=s.querySelector('[data-act="retouche"]');if(b)b.disabled=!S.prompt.trim()};
   s.querySelectorAll("[data-quand]").forEach(b=>b.onclick=()=>{S.quand=b.dataset.quand;if(S.quand==="date"&&!S.dateChoisie&&r.fields[F.date])S.dateChoisie=r.fields[F.date];ouvrir(id,true)});

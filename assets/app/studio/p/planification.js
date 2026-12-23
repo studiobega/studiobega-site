@@ -7,7 +7,7 @@
 (()=>{const B=window.BEGA;
 const TE="tblG01HrZe3MMSw7N",TP="tbl8SvCW4xtd7LtuT";
 const F={libelle:"fldrNinhECDGM0KHT",projet:"fldNGhqrruUTWZql9",dossier:"flduIC2BQskYPUH5n",phase:"fldu2O54lh2K2Orf1",statut:"fldOEtsAuyBwFTPdX",
- debut:"fldYwKp31C38VRtDX",fin:"fldHQLP0nTNqlW1U7",heures:"fldRBRu2sOzxBKgQ9",part:"fldCBsSVKGbSYbpyP",blocs:"fldTq2l9WE6aOp1Jo"};
+ debut:"fldYwKp31C38VRtDX",fin:"fldHQLP0nTNqlW1U7",heures:"fldRBRu2sOzxBKgQ9",part:"fldCBsSVKGbSYbpyP",blocs:"fldTq2l9WE6aOp1Jo",montant:"fld0QWi6revjgpkrL"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy",gest:"fldCjECgaoGG9zx9W"};
 const KC=Object.assign({facture:"#4D6553",engage:"#E3B915",potentiel:"#9FB0B4",benjamin:"#C9784A",heloise:"#5E7F9A",alerte:"#C2410C",neutre:"#C8CBC2",tva:"#8E6FA6"},B.COUL||{});
 const HB=4,JOURS_VUS=420,RED=KC.alerte;
@@ -15,6 +15,13 @@ const HB=4,JOURS_VUS=420,RED=KC.alerte;
 const PH_COURT={"Permis d'urbanisme":"Permis","Dossier d'exécution":"Exécution","Suivi de chantier":"Chantier"};
 const QUI={B:{nom:"Benjamin",c:KC.benjamin},H:{nom:"Héloïse",c:KC.heloise}};
 
+// la reprise (23/12/2026) : rien n'est placé avant ce jour ; une fois la date passée, cette ligne n'a plus d'effet
+const REPRISE="2027-01-04";
+// heures potentielles : tant qu'une étape n'a pas d'heures, on en place une estimation (repérée « ≈ »), jamais écrite dans Airtable.
+// Base de Benjamin : esquisse 40 h, avant-projet 20 h, permis 10 h. Le reste est une hypothèse, plafonnée par les honoraires (95 €/h).
+const BASE_H={"Relevé":12,"Faisabilité":20,"Esquisse":40,"Avant-projet":20,"Permis d'urbanisme":10,"Dossier d'exécution":40,"Suivi de chantier":24,"Réception":4};
+const FIXES=["Esquisse","Avant-projet","Permis d'urbanisme"];
+function estime(phase,lib,m){if(/acompte/i.test(lib)||!(m>0))return 0;const b=BASE_H[phase]||16;return FIXES.includes(phase)?b:Math.max(4,Math.round(Math.min(b,m/95)/4)*4)}
 const jour=s=>new Date(s+"T12:00:00");
 const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 function ouvrables(debut,fin){const out=[];if(!debut||!fin||debut>fin)return out;const d=jour(debut),f=jour(fin);let g=0;
@@ -127,6 +134,7 @@ function css(){if(document.getElementById("css-planification"))return;const s=do
 #p-planification .pf-ev:hover{filter:brightness(.97)}#p-planification .pf-ev:active{transform:scale(.98)}
 #p-planification .pf-ev b{display:block;font-size:13px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #p-planification .pf-ev small{display:block;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#p-planification .pf-ev.est{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--bc) 16%,#fff) 0 6px,color-mix(in srgb,var(--bc) 6%,#fff) 6px 12px)}
 #p-planification .pf-ev.dep b:after{content:" ●";color:var(--bc)}
 /* iPhone */
 #p-planification .pf-strip{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(6px + env(safe-area-inset-top)) 16px 10px;background:rgba(255,255,255,.82);backdrop-filter:blur(20px) saturate(1.8);-webkit-backdrop-filter:blur(20px) saturate(1.8);border-bottom:.5px solid var(--sep)}
@@ -213,7 +221,7 @@ async function lireTout(frais){const o={frais:frais?1:0};
   if(pr.arch)return; // dossier archivé : plus compté (règle BEGA du 24 nov. 2026)
   const code=pr.code||"",dossier=str(f[F.dossier])||code,h=f[F.heures],p=f[F.part];
   out.push({id:r.id,pid,code,dossier,nom:nomDossier(dossier||"",code),libelle:String(f[F.libelle]||""),phase:B.sel(f[F.phase]),
-   debut:String(f[F.debut]||"").slice(0,10),fin:String(f[F.fin]||"").slice(0,10),heures:typeof h==="number"?h:null,
+   debut:String(f[F.debut]||"").slice(0,10),fin:String(f[F.fin]||"").slice(0,10),heures:typeof h==="number"?h:null,est:typeof h==="number"?0:estime(B.sel(f[F.phase]),String(f[F.libelle]||""),f[F.montant]),
    part:typeof p==="number"?Math.min(100,Math.max(0,p)):0,deplaces:lireDeplaces(String(f[F.blocs]||"")),
    raw:{heures:typeof h==="number"?h:null,part:typeof p==="number"?p:null,blocs:f[F.blocs]||null},photo:pr.photo||""})});
  out.sort((a,b)=>(a.fin||"9999").localeCompare(b.fin||"9999")||a.code.localeCompare(b.code));
@@ -222,28 +230,30 @@ async function lireTout(frais){const o={frais:frais?1:0};
 
 /* ---------- placement (identique au TSX) ---------- */
 function calc(){
- const auj=iso(new Date()),dv=new Date();dv.setDate(dv.getDate()+JOURS_VUS);const finVue=iso(dv);
+ const reel=iso(new Date()),auj=reel<REPRISE?REPRISE:reel,dv=new Date();dv.setDate(dv.getDate()+JOURS_VUS);const finVue=iso(dv);
  const couleurs={};
  const occ={},blocs=[],enRetard=[],prepa=[];
- ET.forEach(e=>{if(!e.heures||!e.debut||!e.fin)return;if(e.fin<auj){enRetard.push(e);return}
-  const depart=e.debut>auj?e.debut:auj,jours=ouvrables(depart,e.fin);if(!jours.length)return;
+ ET.forEach(e=>{const hT=e.heures===null?e.est:e.heures;if(!hT||!e.debut||!e.fin)return;if(e.fin<reel&&reel>=REPRISE){enRetard.push(e);return}
+  // échéance pendant le congé, ou un week-end : l'étape se fait la semaine de la reprise
+  const fin=e.fin<=auj?iso(new Date(jour(auj).getTime()+4*864e5)):e.fin;
+  const depart=e.debut>auj?e.debut:auj,jours=ouvrables(depart,fin);if(!jours.length)return;
   const slots=[];jours.forEach(j=>{slots.push(j+"|AM");slots.push(j+"|PM")});
-  const hH=e.heures*e.part/100;prepa.push({e,depart,slots,parts:[["B",e.heures-hH],["H",hH]]})});
+  const hH=hT*e.part/100;prepa.push({e,depart,fin,slots,parts:[["B",hT-hH],["H",hH]]})});
  // 1) d'abord les blocs placés à la main
  prepa.forEach(({e,slots,parts})=>parts.forEach(([q,h])=>{const n=Math.ceil(h/HB-.001);for(let i=0;i<n;i++){const f=e.deplaces[q+i];if(f&&slots.indexOf(f)>=0)occ[q+f]=(occ[q+f]||0)+1}}));
  // 2) puis le reste, en suivant
- prepa.forEach(({e,depart,slots,parts})=>parts.forEach(([q,h])=>{const n=Math.ceil(h/HB-.001);let cur=0;
+ prepa.forEach(({e,depart,fin,slots,parts})=>parts.forEach(([q,h])=>{const n=Math.ceil(h/HB-.001);let cur=0;
   for(let i=0;i<n;i++){const k=q+i;let slot="",dep=false;const force=e.deplaces[k];
    if(force&&slots.indexOf(force)>=0){slot=force;dep=true}
    else{let t=-1;for(let x=cur;x<slots.length;x++)if(!occ[q+slots[x]]){t=x;break}
     if(t<0){let best=slots.length-1;for(let x=0;x<slots.length;x++)if((occ[q+slots[x]]||0)<(occ[q+slots[best]]||0))best=x;t=best}else cur=t+1;
     slot=slots[t]||"";occ[q+slot]=(occ[q+slot]||0)+1}
-   blocs.push({cle:e.id+"|"+k,recId:e.id,qui:q,index:i,code:e.code,nom:e.nom,phase:e.phase,debut:depart,fin:e.fin,slot,deplace:dep,couleur:QUI[q].c,heures:e.heures})}}));
+   blocs.push({cle:e.id+"|"+k,recId:e.id,qui:q,index:i,code:e.code,nom:e.nom,phase:e.phase,debut:depart,fin,slot,deplace:dep,couleur:QUI[q].c,heures:e.heures===null?e.est:e.heures,est:e.heures===null})}}));
  const parSlot={};blocs.forEach(b=>{(parSlot[b.qui+b.slot]=parSlot[b.qui+b.slot]||[]).push(b)});
  const joursVus=ouvrables(auj,finVue),m={},ordre=[];
  joursVus.forEach(j=>{const l=lundi(j);if(!m[l]){m[l]=[];ordre.push(l)}m[l].push(j)});
  const semaines=ordre.map(l=>{const jours=m[l],h={B:0,H:0};jours.forEach(j=>["AM","PM"].forEach(d=>{h.B+=(parSlot["B"+j+"|"+d]||[]).length*HB;h.H+=(parSlot["H"+j+"|"+d]||[]).length*HB}));return{lundi:l,jours,h,cap:jours.length*8}});
- return{auj,finVue,blocs,parSlot,enRetard,semaines,couleurs}}
+ return{auj,reel,finVue,blocs,parSlot,enRetard,semaines,couleurs}}
 
 /* ---------- dessin ---------- */
 let K=null;
@@ -253,6 +263,7 @@ function draw(){css();const el=EL;K=calc();const{blocs,enRetard,semaines,auj}=K;
  let h=`<div class="ph"><h1>Planning</h1><div class="pf-bar tris"><div class="seg" role="tablist" aria-label="Vue">${[["planning","Planning"],["heures","Heures par étape"+(sansHeures?" ("+sansHeures+" à renseigner)":"")]].map(([k,l])=>`<button data-vue="${k}" aria-pressed="${S.vue===k}" class="${k==="heures"&&sansHeures?"alerte":""}">${l}</button>`).join("")}</div>
  ${S.vue==="planning"?`<div class="seg pf-cv" role="group" aria-label="Affichage">${[["jour","Jour"],["semaine","Semaine"],["mois","Mois"],["annee","Année"]].map(([k,l])=>`<button data-cal="${k}" aria-pressed="${S.cal===k}">${l}</button>`).join("")}</div><button class="btn pf-auj" data-today>Aujourd'hui</button>`:""}</div></div>`;
  if(S.vue==="planning"){
+  if(blocs.some(b=>b.est))h+=`<p class="meta" style="margin:0 0 12px">≈ et hachuré : heures estimées, à confirmer dans « Heures par étape ».</p>`;
   if(!blocs.length)h+=`<div class="card empty">Aucune étape engagée n'a à la fois des heures et des dates. Renseigne-les dans « Heures par étape » et dans « Planning projet ».</div>`;
   else h+=qui()+(S.cal==="jour"?`<div class="pf-jw">${agenda(auj)}</div>`:S.cal==="mois"?vueMois(S.nbMois,auj):S.cal==="annee"?vueAnnee(S.nbAns,auj):vueSemaines(S.nbSem,auj)+`<div class="pf-more" data-more="nbSem"></div>`);
   if(enRetard.length)h+=`<div class="pf-late"><b>Échéance dépassée, à replanifier</b> · ${enRetard.map(e=>B.esc((e.nom||e.code)+" "+e.phase)).join(", ")} · <button class="pf-lk" data-go="planning">ouvrir le planning projet</button></div>`;
@@ -278,7 +289,7 @@ function ligneTemps(nb,auj){const l0=jour(lundi(auj)),we=[0,6].includes(new Date
   const cols=`var(--pf-who,116px) repeat(${jours.length*2},minmax(0,1fr))`;
   h+=`<section class="card pf-gc pf-band${iso(d)===lundi(auj)?" cur":""}"><div class="pf-g" style="grid-template-columns:${cols};min-width:0">
   <div class="pf-hd pf-wkn" style="border-left:0">${iso(d)===lundi(auj)||(we&&w===0&&S.dec===0)?(we?"Semaine qui vient":"Cette semaine"):"Sem. du "+d.toLocaleDateString("fr-BE",{day:"numeric",month:"short"})}</div>`;
-  jours.forEach(j=>{h+=`<div class="pf-hd${j===auj?" auj":""}${j<auj?" passe":""}" style="grid-column:span 2">${jour(j).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}<small><span>matin</span><span>ap.-m.</span></small></div>`});
+  jours.forEach(j=>{h+=`<div class="pf-hd${j===K.reel?" auj":""}${j<auj?" passe":""}" style="grid-column:span 2">${jour(j).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}<small><span>matin</span><span>ap.-m.</span></small></div>`});
   ["B","H"].forEach(q=>{h+=`<div class="pf-who"><i style="background:${QUI[q].c}"></i><span class="nm">${QUI[q].nom}</span><span class="ini">${q}</span></div>`;
    jours.forEach(j=>["AM","PM"].forEach(dm=>{h+=j<auj?`<div class="pf-c passe ${dm==="AM"?"am":"pm"}"></div>`:cellule(j,dm,q)}))});
   h+=`</div></section>`}
@@ -288,7 +299,7 @@ function semaine(s,auj,first){
  const jg=(v,c)=>`<span class="pf-j"><i><u style="width:${Math.min(100,v/s.cap*100)}%;background:${v>s.cap?RED:c}"></u></i><b style="font-weight:600;color:${v>s.cap?RED:"inherit"}">${v} h</b></span>`;
  let h=`<section class="pf-wk${first?" first":""}"><div class="pf-wh"><h2>Semaine du ${jour(s.lundi).toLocaleDateString("fr-BE",{day:"numeric",month:"long"})}</h2><div style="display:flex;gap:14px;flex-wrap:wrap"><span class="pf-j" style="color:${QUI.B.c}">Benjamin</span>${jg(s.h.B,QUI.B.c)}<span class="pf-j" style="color:${QUI.H.c}">Héloïse</span>${jg(s.h.H,QUI.H.c)}</div></div>
  <div class="card pf-gc"><div class="pf-sc"><div class="pf-g" style="grid-template-columns:${cols};min-width:${window.innerWidth<640?46+s.jours.length*210:Math.min(660,80+s.jours.length*132)}px"><div class="pf-hd" style="border-left:0;position:sticky;left:0;z-index:3"></div>`;
- s.jours.forEach(j=>{h+=`<div class="pf-hd${j===auj?" auj":""}" style="grid-column:span 2">${jour(j).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}<small><span>matin</span><span>ap.-m.</span></small></div>`});
+ s.jours.forEach(j=>{h+=`<div class="pf-hd${j===K.reel?" auj":""}" style="grid-column:span 2">${jour(j).toLocaleDateString("fr-BE",{weekday:"short",day:"numeric"})}<small><span>matin</span><span>ap.-m.</span></small></div>`});
  ["B","H"].forEach(q=>{h+=`<div class="pf-who"><i style="background:${QUI[q].c}"></i><span class="nm">${QUI[q].nom}</span><span class="ini">${q}</span></div>`;
   s.jours.forEach(j=>["AM","PM"].forEach(d=>{h+=cellule(j,d,q)}))});
  return h+`</div></div></div></section>`}
@@ -320,16 +331,16 @@ const PH=ph=>PH_COURT[ph]||ph||"";
 function vueSemaines(nb,auj){const we=[0,6].includes(jour(auj).getDay());const l0=jour(lundi(auj));l0.setDate(l0.getDate()+(we?7:0));
  let h=`<div class="pf-pile">`;
  for(let w=0;w<nb;w++){const d=new Date(l0);d.setDate(d.getDate()+w*7);const l=iso(d),jours=joursSemaine(l),cap=jours.length*8;
-  const titre=l===lundi(auj)?"Cette semaine":w===0&&we&&S.dec===0?"Semaine qui vient":"Semaine du "+d.toLocaleDateString("fr-BE",{day:"numeric",month:"long"});
+  const titre=l===lundi(K.reel)?"Cette semaine":l===lundi(REPRISE)&&K.reel<REPRISE?"La reprise, semaine du 4 janvier":w===0&&we&&S.dec===0?"Semaine qui vient":"Semaine du "+d.toLocaleDateString("fr-BE",{day:"numeric",month:"long"});
   h+=`<section class="pf-wcard"><header class="pf-wt"><h2>${titre}</h2><div class="pf-wl">${["B","H"].filter(montre).map(q=>`<span class="pf-lp"><span class="pf-wn"><i style="background:${QUI[q].c}"></i>${QUI[q].nom}</span>${jauge(heuresSem(jours,q),cap,QUI[q].c)}</span>`).join("")}</div></header>
   <div class="pf-cal" style="grid-template-columns:var(--pfw,92px) repeat(${jours.length*2},minmax(0,1fr))"><div class="pf-ch0"></div>`;
-  jours.forEach(j=>{const dj=jour(j);h+=`<div class="pf-ch${j===auj?" auj":""}${j<auj?" passe":""}" style="grid-column:span 2"><span>${dj.toLocaleDateString("fr-BE",{weekday:"short"}).replace(".","")}</span><b>${dj.getDate()}</b></div>`});
+  jours.forEach(j=>{const dj=jour(j);h+=`<div class="pf-ch${j===K.reel?" auj":""}${j<auj?" passe":""}" style="grid-column:span 2"><span>${dj.toLocaleDateString("fr-BE",{weekday:"short"}).replace(".","")}</span><b>${dj.getDate()}</b></div>`});
   let row=2;
   ["B","H"].filter(montre).forEach(q=>{const{bars,n}=barres(jours,q);
    h+=`<div class="pf-cw" style="grid-row:${row}/span ${n}"><i style="background:${QUI[q].c}"></i><span>${QUI[q].nom}</span></div>`;
    jours.forEach((j,i)=>["AM","PM"].forEach((dm,k)=>{const c=2+2*i+k,sur=(K.parSlot[q+j+"|"+dm]||[]).length>1;
-    h+=`<div class="pf-cc ${dm==="AM"?"am":"pm"}${j<auj?" passe":""}${j===auj?" auj":""}${sur?" sur":""}" style="grid-row:${row}/span ${n};grid-column:${c}"></div>`}));
-   bars.forEach(r=>{h+=`<button class="pf-ev${r.dep?" dep":""}" data-bar="${r.blocs.map(b=>b.cle).join(",")}" style="--bc:${r.c};grid-row:${row+r.lane};grid-column:${2+r.a}/${3+r.z}" title="${B.esc(r.nom+" · "+r.phase+" · "+QUI[q].nom+" · "+r.blocs.length*HB+" h")}"><b>${B.esc(r.nom)}</b><small>${B.esc(PH(r.phase))} · ${r.blocs.length*HB} h</small></button>`});
+    h+=`<div class="pf-cc ${dm==="AM"?"am":"pm"}${j<auj?" passe":""}${j===K.reel?" auj":""}${sur?" sur":""}" style="grid-row:${row}/span ${n};grid-column:${c}"></div>`}));
+   bars.forEach(r=>{h+=`<button class="pf-ev${r.dep?" dep":""}${r.blocs[0].est?" est":""}" data-bar="${r.blocs.map(b=>b.cle).join(",")}" style="--bc:${r.c};grid-row:${row+r.lane};grid-column:${2+r.a}/${3+r.z}" title="${B.esc(r.nom+" · "+r.phase+" · "+QUI[q].nom+" · "+r.blocs.length*HB+" h")}"><b>${B.esc(r.nom)}</b><small>${B.esc(PH(r.phase))} · ${r.blocs[0].est?"≈ ":""}${r.blocs.length*HB} h</small></button>`});
    row+=n});
   h+=`</div></section>`}
  return h+`</div>`}
@@ -341,7 +352,7 @@ function vueMois(nb,auj){const t=jour(auj);let h=`<div class="pf-pile">`;
   h+=`<section class="pf-mcard" id="pf-m-${y}-${mo}"><h2>${nom.charAt(0).toUpperCase()+nom.slice(1)}</h2><div class="pf-mg"><div class="pf-mh">Lun</div><div class="pf-mh">Mar</div><div class="pf-mh">Mer</div><div class="pf-mh">Jeu</div><div class="pf-mh">Ven</div>`;
   const w1=(d0.getDay()+6)%7;let nc=0;for(let i=0;i<Math.min(w1,5);i++){h+=`<div class="pf-md vide"></div>`;nc++}
   for(let dd=1;dd<=dern;dd++){const dt=new Date(y,mo,dd),w=dt.getDay();if(w===0||w===6)continue;const j=iso(dt),E=j>=auj?entreesJour(j):[];nc++;
-   h+=`<button class="pf-md${j===auj?" auj":""}${j<auj?" passe":""}" data-voir-jour="${j}"${j<auj?" disabled":""}><b>${dd}</b>${E.slice(0,3).map(({b,n})=>`<span style="--bc:${b.couleur}"><i></i>${B.esc(b.nom||b.code)}${n>1?`<small>${n*HB} h</small>`:""}</span>`).join("")}${E.length>3?`<em>+${E.length-3}</em>`:""}</button>`}
+   h+=`<button class="pf-md${j===K.reel?" auj":""}${j<auj?" passe":""}" data-voir-jour="${j}"${j<auj?" disabled":""}><b>${dd}</b>${E.slice(0,3).map(({b,n})=>`<span style="--bc:${b.couleur}"><i></i>${B.esc(b.nom||b.code)}${n>1?`<small>${n*HB} h</small>`:""}</span>`).join("")}${E.length>3?`<em>+${E.length-3}</em>`:""}</button>`}
   while(nc%5){h+=`<div class="pf-md vide"></div>`;nc++}
   h+=`</div></section>`}
  return h+`</div><div class="pf-more" data-more="nbMois"></div>`}
@@ -364,7 +375,7 @@ function agenda(auj){if(!S.jour||S.jour<auj){const d=jour(auj),w=d.getDay();if(w
  const mois=dj.toLocaleDateString("fr-BE",{month:"long",year:"numeric"});
  let h=`<div class="pf-strip"><div class="pf-sh"><b>${mois.charAt(0).toUpperCase()+mois.slice(1)}</b><div class="pf-sn"><button data-wk="-1" aria-label="Semaine précédente"${l<=lundi(auj)?" disabled":""}>‹</button>${l!==lundi(auj)?`<button data-wk="0">Aujourd'hui</button>`:""}<button data-wk="1" aria-label="Semaine suivante">›</button></div></div>
  <div class="pf-days">${jours.map(j=>{const d=jour(j),dots=["B","H"].filter(q=>montre(q)&&SLOTS(j).some(s=>(K.parSlot[q+s]||[]).length)).map(q=>`<i style="background:${QUI[q].c}"></i>`).join("");
-  return `<button class="pf-day${j===S.jour?" on":""}${j===auj?" auj":""}" data-jour="${j}"${j<auj?" disabled":""}><span>${d.toLocaleDateString("fr-BE",{weekday:"short"}).replace(".","")}</span><b>${d.getDate()}</b><em>${dots}</em></button>`}).join("")}</div>
+  return `<button class="pf-day${j===S.jour?" on":""}${j===K.reel?" auj":""}" data-jour="${j}"${j<auj?" disabled":""}><span>${d.toLocaleDateString("fr-BE",{weekday:"short"}).replace(".","")}</span><b>${d.getDate()}</b><em>${dots}</em></button>`}).join("")}</div>
  <div class="pf-load">${["B","H"].filter(montre).map(q=>`<span class="pf-lp"><span class="pf-wn"><i style="background:${QUI[q].c}"></i>${QUI[q].nom}</span>${jauge(heuresSem(jours,q),cap,QUI[q].c)}</span>`).join("")}</div></div>
  <h2 class="pf-dt">${dj.toLocaleDateString("fr-BE",{weekday:"long",day:"numeric",month:"long"}).replace(/^./,c=>c.toUpperCase())}</h2>
  <div class="pf-ag">`;
@@ -381,7 +392,7 @@ function ficheBarre(cles){const L=cles.split(",").map(c=>K.blocs.find(b=>b.cle==
   const s=B.sheet(`<div class="pf-fi"><div class="meta">${B.esc([e.code,e.phase].filter(Boolean).join(" · "))}</div><h2>${B.esc(e.nom||e.code)}</h2>
   <div class="pf-gl"><div class="pf-kv"><span>Personne</span><b><i style="background:${QUI[b.qui].c}"></i>${QUI[b.qui].nom}</b></div>
    <div class="pf-kv"><span>${L.length>1?"Cette série":"Ce bloc"}</span><b>${L.length>1?L.length+" demi-journées · "+L.length*HB+" h":quand(b.slot)+" · 4 h"}</b></div>
-   <div class="pf-kv"><span>L'étape</span><b>${e.heures||"?"} h · du ${dateCourte(b.debut).replace(/\.$/,"")} au ${dateCourte(b.fin).replace(/\.$/,"")}</b></div>
+   <div class="pf-kv"><span>L'étape</span><b>${e.heures===null?"≈ "+e.est+" h, estimées":e.heures+" h"} · du ${dateCourte(b.debut).replace(/\.$/,"")} au ${dateCourte(b.fin).replace(/\.$/,"")}</b></div>
    <div class="pf-kv"><span>Part Héloïse</span><b>${e.part} %</b></div></div>
   <h3 class="pf-fh">Déplacer 4 h${L.length>1?" de cette série":""}</h3>
   <div class="seg" style="display:flex;margin-bottom:10px">${["B","H"].map(q=>`<button style="flex:1" data-vers="${q}" aria-pressed="${vers===q}"><i style="background:${QUI[q].c}"></i>${q===b.qui?"Chez ":"Confier à "}${QUI[q].nom}</button>`).join("")}</div>
@@ -410,7 +421,7 @@ async function dicter(){const t=EL.querySelector("#pf-dt").value.trim();if(!t){B
  catch(_){B.toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent="Proposer avec Claude"}
 function heures(){
  if(!ET.length)return`<div class="card empty">Aucune étape engagée dans l'Échéancier.</div>`;
- return ET.map(e=>{let al=null;if(e.heures===null)al="Heures à renseigner";else if(e.heures>0&&(!e.debut||!e.fin))al="Dates manquantes dans « Planning projet »";
+ return ET.map(e=>{let al=null;if(e.heures===null)al=e.est?"Heures à renseigner · ≈ "+e.est+" h placées en attendant":"Heures à renseigner";else if(e.heures>0&&(!e.debut||!e.fin))al="Dates manquantes dans « Planning projet »";
   const titre=(e.nom?e.nom+" · "+e.code:e.dossier||e.code)+" · "+(e.phase||e.libelle);
   const sous=e.debut&&e.fin?"Du "+dateCourte(e.debut)+" au "+dateCourte(e.fin):e.libelle;
   return `<div class="card pf-h" data-rec="${e.id}"><div class="t"><div><b>${B.esc(titre)}</b><small class="${al?"al":""}">${B.esc(al||sous)}</small></div></div>

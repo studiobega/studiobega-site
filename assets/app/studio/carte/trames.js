@@ -7,7 +7,7 @@
 (() => {
 const $ = id => document.getElementById(id);
 const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
-const SPW = (s, ly) => `https://geoservices.wallonie.be/arcgis/rest/services/${s}/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=png32&transparent=true${ly ? '&layers=' + ly : ''}&f=image`;
+const SPW = (s, ly) => `${/^https:/.test(s) ? s : "https://geoservices.wallonie.be/arcgis/rest/services/" + s}/MapServer/export?bbox={bbox-epsg-3857}&bboxSR=3857&imageSR=3857&size=512,512&format=png32&transparent=true${ly ? '&layers=' + ly : ''}&f=image`;
 
 /* Les trames, dans l'ordre de la méthode : d'abord ce que la Région publie, ensuite ce qui se relève sur place.
    src = couches SPW (WalOnMap) ; une trame sans src se construit uniquement avec des points chauds. */
@@ -440,9 +440,11 @@ function marquerFond() {
    Au-dessus du fond, sous les trames. L'ordre de la liste est l'ordre d'empilement (la première est au-dessus),
    chacune a sa transparence. Réglage de l'appareil (sur site comme au bureau), pas du projet. */
 const COUCHES = { photo: ['Photo aérienne', 'IMAGERIE/ORTHO_LAST', '', '#8A8F7A'], relief: ['Relief LiDAR 50 cm', 'RELIEF/WALLONIE_MNT_2021_2022_HILLSHADE', '', '#9A9C95'],
-  atlas: ['Atlas des chemins (1841)', 'PLAN_REGLEMENT/ATLAS_VV_MODIF', 'show:3', '#55574F'], pds: ['Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS', '', '#C9B98F'] };
-let CO = { ordre: ['pds', 'atlas', 'relief', 'photo'], on: {}, op: { photo: 1, relief: .45, atlas: .85, pds: .55 } };
-try { const x = JSON.parse(localStorage.getItem('bega-carto-couches') || 'null'); if (x) CO = { ordre: (x.ordre || []).filter(k => COUCHES[k]).concat(CO.ordre.filter(k => !(x.ordre || []).includes(k))), on: x.on || {}, op: { ...CO.op, ...(x.op || {}) } }; } catch (_) {}
+  atlas: ['Atlas des chemins (1841)', 'PLAN_REGLEMENT/ATLAS_VV_MODIF', 'show:3', '#55574F'], pds: ['Plan de secteur', 'AMENAGEMENT_TERRITOIRE/PDS', '', '#C9B98F'],
+  // PASH (plan d'assainissement) : serveur de la SPGE, celui que lit WalOnMap ; régime, égouts, collecteurs, stations. À titre indicatif.
+  pash: ['Égouttage (PASH)', 'https://sig.digiteaux.be/digiserver/rest/services/SPGE/WebPASH', 'show:0,1,2,3,5,6', '#004DA8'] };
+let CO = { ordre: ['pash', 'pds', 'atlas', 'relief', 'photo'], on: {}, op: { photo: 1, relief: .45, atlas: .85, pds: .55, pash: .85 } };
+try { const x = JSON.parse(localStorage.getItem('bega-carto-couches') || 'null'); if (x) CO = { ordre: CO.ordre.filter(k => !(x.ordre || []).includes(k)).concat((x.ordre || []).filter(k => COUCHES[k])), on: x.on || {}, op: { ...CO.op, ...(x.op || {}) } }; } catch (_) {}
 try { if (localStorage.getItem('bega-carto-fondx') === 'atlas') CO.on.atlas = true; } catch (_) {}
 const gardeCO = () => { try { localStorage.setItem('bega-carto-couches', JSON.stringify(CO)); } catch (_) {} };
 const coucheOn = () => CO.ordre.some(k => CO.on[k]);
@@ -450,7 +452,7 @@ function poserCouches() {
   const ref = map.getLayer('et-t-ouvert') ? 'et-t-ouvert' : avant();
   for (const k of [...CO.ordre].reverse()) { const id = 'et-c-' + k, [, sv, ly] = COUCHES[k];
     if (!CO.on[k]) { if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', 'none'); continue; }
-    if (!map.getSource(id)) map.addSource(id, { type: 'raster', tiles: [SPW(sv, ly)], tileSize: 512, minzoom: 7, maxzoom: 20, attribution: '© SPW – WalOnMap' });
+    if (!map.getSource(id)) map.addSource(id, { type: 'raster', tiles: [SPW(sv, ly)], tileSize: 512, minzoom: k === 'pash' ? 11 : 7, maxzoom: 20, attribution: k === 'pash' ? '© SPGE – PASH' : '© SPW – WalOnMap' });
     if (!map.getLayer(id)) map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-fade-duration': 150 } }, ref);
     map.setLayoutProperty(id, 'visibility', 'visible'); map.setPaintProperty(id, 'raster-opacity', CO.op[k] ?? 1); map.moveLayer(id, ref); }
 }
@@ -1172,7 +1174,8 @@ function donneesLegende(c) {
   const G = [];
   if (c && c.zones?.p && c.on !== false) G.push({ titre: '', items: [['perim', '#151613', 1, c.noms?.p && c.noms.p !== 'Dessin' ? 'Périmètre · ' + c.noms.p : 'Périmètre d’étude']] });
   const CL = { photo: ['fill', '#8A8F7A', .5], relief: ['fill', '#9A9C95', .45], atlas: ['thin', '#55574F', 1], pds: ['fill', '#C9B98F', .6] };
-  const cou = CO.ordre.filter(k => CO.on[k]).map(k => [...CL[k], COUCHES[k][0]]);
+  const PASH = [['fill', '#FFDCDC', 1, 'Égouttage · régime collectif'], ['fill', '#CBCBCB', 1, 'Régime autonome'], ['fill', '#FFDCB4', 1, 'Régime transitoire'], ['thin', '#004DA8', 1, 'Égout ou collecteur existant'], ['thin', '#E69800', 1, 'À l’étude'], ['dot', '#005CE6', 1, 'Station d’épuration']];
+  const cou = CO.ordre.filter(k => CO.on[k]).flatMap(k => k === 'pash' ? PASH : [[...CL[k], COUCHES[k][0]]]);
   if (!c) { if (cou.length) G.push({ titre: 'Couches', c: '#9A9C95', items: cou }); return G; }
   for (const t of masqueTrames(c) ? [] : TOUTES) {
     const r = c.trames[t.id]; if (!r?.on) continue;
