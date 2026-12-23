@@ -1313,9 +1313,10 @@ let PDOS=[]; // les potentiels (P) : « À remettre offre »
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
 const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
 // une campagne = un modèle de mail envoyé à plusieurs (pas un seul destinataire) : pas de contact à trouver
-const campagne=r=>["Campagne","Presse"].includes(sel(r.fields[FO.type]))||(sel(r.fields[FO.type])==="Communes"&&/Texte\s*:/i.test(r.fields[FO.notes]||"")&&!r.fields[FO.email]);
+// un média (type Presse) a son journaliste et son mail : fiche complète, sauf s'il n'a encore ni l'un ni l'autre
+const campagne=r=>sel(r.fields[FO.type])==="Campagne"||(sel(r.fields[FO.type])==="Presse"&&!r.fields[FO.email]&&!r.fields[FO.contact])||(sel(r.fields[FO.type])==="Communes"&&/Texte\s*:/i.test(r.fields[FO.notes]||"")&&!r.fields[FO.email]);
 const FURG="fldEu011KrscxjUsC";
-const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Partenariats",["Partenaire"],"Aucun partenaire à approcher."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Événements",["Événement","Presse"],"Aucun événement à saisir."]];
+const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Partenariats",["Partenaire"],"Aucun partenaire à approcher."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Média",["Presse"],"Aucun média à approcher."],["Événements",["Événement"],"Aucun événement à saisir."]];
 // le mail d'une fiche : son propre texte, sinon le modèle lié dans Textes (« Texte : … » dans Notes)
 function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",corps:f[FO.mail],modele:false};
  const m=String(f[FO.notes]||"").match(/Texte\s*:\s*(.+)/i);if(!m)return{objet:f[FO.objet]||"",corps:"",modele:false};
