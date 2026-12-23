@@ -82,8 +82,8 @@ def hdr(r): return f'<div class="hdr"><span class="logo s">BEGA<i></i></span><sp
 today = date.today(); QUAND = f'{MOIS[today.month - 1]} {today.year}'
 cover = next((p['photos'][0] for p in PJ if p['photos'] and p['code'] == '23.14'), next((p['photos'][0] for p in PJ if p['photos']), ''))
 
-page(f"""<div class="covtxt"><div class="logo">BEGA<i></i></div><div class="covimg"><img src="build/{cover}"></div><h1>Tout est déjà là.</h1>
-<p class="kick">Lire un lieu. Imaginer sa clé. Le réaliser.</p>
+page(f"""<div class="covtxt"><div class="logo">BEGA<i></i></div><div class="covimg"><img src="build/{cover}"></div><h1>Chaque lieu a<br>son histoire.</h1>
+<p class="kick">Un projet fait mouche quand il la transcende.</p>
 <p class="date">Studio BEGA · architectes à Hotton · Dossier de presse, {QUAND}</p></div>""")
 
 chiffres = ''.join(f'<tr><td>{e(a.strip())}</td><td>{e(b.strip())}</td></tr>' for a, b in (l.split('|', 1) for l in T('En chiffres').splitlines() if '|' in l))
@@ -108,7 +108,7 @@ page(f"""{hdr('Sujets pour la presse')}<p class="eyebrow">Sujets pour la presse<
 {f'<div class="q"><blockquote>« {e(cit_b)} »<br><small>Benjamin Gaspard, à propos de l’esplanade de Bouillon</small></blockquote></div>' if cit_b else ''}</div>
 {next((f'<div class="strip"><img src="build/{p["photos"][0]}"></div><p class="credit c">{e(p["nom"])}, {e(p["lieu"])} · Studio BEGA</p>' for p in PJ if p['code'] == '26.60' and p['photos']), '')}""")
 
-page(f"""{hdr('Le studio')}<p class="eyebrow">Le studio</p><h2>Chaque lieu a sa clé.</h2>
+page(f"""{hdr('Le studio')}<p class="eyebrow">Le studio</p><h2>Deux regards sur chaque lieu.</h2>
 <figure class="duo1"><img src="static/duo.jpg"><figcaption>Héloïse Collin et Benjamin Gaspard</figcaption></figure>
 <div class="cols2"><div><h3>Benjamin Gaspard · architecte, fondateur</h3><p>{e(T('Bio · Benjamin Gaspard'))}</p></div>
 <div><h3>Héloïse Collin · architecte d'intérieur</h3><p>{e(T('Bio · Héloïse Collin'))}</p><p>Studio BEGA travaille en Wallonie, à Bruxelles et au Luxembourg, de l'espace public à la maison.</p></div></div>""")
@@ -189,7 +189,7 @@ blockquote{{margin:4mm 0;padding-left:4mm;border-left:3px solid {Y_};font-size:1
 .com p{{font-size:10.5pt}}.manif2{{columns:2;column-gap:10mm;font-size:11pt;line-height:1.5}}.manif2 p{{margin:0 0 4mm;break-inside:avoid}}.manif2 p:last-child{{font-weight:600}}
 /* photos : toujours entières, centrées, du blanc autour ; jamais rognées ni plein cadre (23/12/2026) */
 .covimg{{display:flex;justify-content:center;margin:30mm 0 24mm}}.covimg img{{max-width:162mm;max-height:122mm;display:block}}
-.kick{{font-size:11pt}}.date{{font-size:9pt;color:#777;margin-top:6mm}}
+.kick{{font-size:13pt}}.date{{font-size:9pt;color:#777;margin-top:6mm}}
 figure{{margin:0}}.duo1{{margin:4mm 0 12mm;text-align:center}}.duo1 img{{max-width:140mm;max-height:110mm;display:block;margin:0 auto}}figcaption{{font-size:8pt;color:#777;margin-top:1.5mm}}
 .hero{{height:104mm;display:flex;align-items:center;justify-content:center;margin:0 0 11mm}}.hero img{{max-width:150mm;max-height:104mm;display:block}}
 .lab{{font-size:7.5pt;text-transform:uppercase;letter-spacing:.12em;color:#888;margin:4mm 0 1mm}}.lab:first-child{{margin-top:0}}
