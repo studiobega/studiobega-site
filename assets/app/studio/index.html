@@ -727,6 +727,21 @@ aside .undo{display:none!important}
 .chip,.btn{font-size:14px!important;font-weight:500!important;border-radius:999px!important}
 .card,.gb-off,.gb-tile,.publications-t,.org-t,.ac,.pf-wcard,.dl-blk,.ol-g>*{border-radius:var(--r)!important;border:.5px solid var(--sep)!important;box-shadow:none!important;background:#fff}
 .gb-et{border-radius:10px;border-color:var(--sep)}
+/* réacteur futur : diagramme radial qu'on zoome */
+.rf-tabs{margin-left:auto}
+.rf-box{position:relative;height:min(78vh,860px);min-height:460px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.rf-box:active{cursor:grabbing}.rf-svg{width:100%;height:100%;display:block}
+.rf-core{fill:#FBF8EC;stroke:#E3B915;stroke-width:2}
+.rf-ct{font-weight:650;fill:var(--ink)}.rf-cl{fill:#8A6E00;font-weight:600;letter-spacing:.14em}
+.rf-k{font-weight:600;fill:var(--ink)}.rf-bn{font-weight:650;fill:var(--ink)}
+.rf-d{fill:#4a4c45;opacity:var(--det,0)}
+.rf-lc{fill:#FAFAF7;stroke:var(--c);stroke-opacity:.45;stroke-width:1}
+.rf-b{cursor:pointer}.rf-b:hover rect{fill:#FBF8EC}
+.rf-ctl{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px}.rf-ctl .btn{width:38px;height:38px;padding:0;display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.9)}
+.rf-hint{position:absolute;left:14px;bottom:12px;font-size:12.5px;color:var(--mut);background:rgba(255,255,255,.85);border-radius:8px;padding:3px 9px;transition:opacity .3s}.rf-zoom .rf-hint{opacity:0}
+.rf-intro{margin:14px 2px 0;max-width:820px}
+.rf-des{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}.rf-di{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rf-di b{font-size:15px}.rf-di p{margin:6px 0 0;font-size:14px;color:#4a4c45;line-height:1.5}
+@media (max-width:640px){.rf-box{height:auto;aspect-ratio:1/1.08;min-height:0}.rf-hint{font-size:11.5px;right:60px}}
 </style>
 </head>
 <body>
@@ -1073,7 +1088,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23a";
+const VERSION="2026-12-23b";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1482,6 +1497,82 @@ function drawAgenda(el){
    Les réflexions ajoutées après coup (Textes « Réflexion · date · titre ») ne touchent plus aux chapitres : elles sont en addendum, tout en bas, par date. ---------- */
 let ST=[],TX=[];
 const FREV="fldoKOXXE4QBJeSx0";
+/* ---------- Le réacteur futur (23 déc. 2026) ----------
+   Un onglet à côté du réacteur actuel, qui ne change pas. Source : Textes › « Réacteur futur ».
+   Format du texte : « # CŒUR · titre », puis « ## Branche », lignes « - Mot clé : détail » ; « ## EN DESSOUS » = ce qui ne tient pas dans le diagramme.
+   Diagramme radial : le cœur au centre, les branches autour. De loin les mots clés, on zoome pour lire le détail. */
+const RF_NOM="Réacteur futur";
+const RFC=["#5E7F9A","#4D6553","#8E6FA6","#3F8A8C","#E8833A","#B5658A","#6B6D66","#D4A90F"];
+function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{titre:"Le cœur",items:[]},br:[],dessous:[]};let cur=o.intro;
+ const maj=t=>t?t[0].toUpperCase()+t.slice(1):t,it=l=>{const s=l.replace(/^[-•]\s*/,""),i=s.indexOf(" : ");return i>0?{k:s.slice(0,i).trim(),d:maj(s.slice(i+3).trim())}:{k:s.trim(),d:""}};
+ for(const raw of L){const l=raw.trim();if(!l)continue;
+  if(/^#\s/.test(l)&&!/^##/.test(l)){o.coeur.titre=l.replace(/^#\s*/,"").replace(/^C[ŒO]E?UR\s*·\s*/i,"")||"Le cœur";cur=o.coeur.items;continue}
+  if(/^##\s/.test(l)){const n=l.replace(/^##\s*/,"");if(/^EN DESSOUS/i.test(n)){cur=o.dessous}else{const b={nom:n,items:[]};o.br.push(b);cur=b.items}continue}
+  if(cur===o.intro){o.intro.push(l)}else if(/^[-•]/.test(l)){cur.push(it(l))}else if(cur.length){cur[cur.length-1].d+=(cur[cur.length-1].d?" ":"")+l}}
+ return o}
+let RF_CV=null;
+function rfMesure(txt,px,w,poids){if(!RF_CV)RF_CV=document.createElement("canvas").getContext("2d");RF_CV.font=`${poids||400} ${px}px -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif`;
+ const mots=String(txt).split(/\s+/).filter(Boolean),out=[];let ligne="";for(const m of mots){const e=ligne?ligne+" "+m:m;if(RF_CV.measureText(e).width>w&&ligne){out.push(ligne);ligne=m}else ligne=e}if(ligne)out.push(ligne);return out}
+function rfTexte(x,y,lignes,px,cls,lh,anc){return `<text class="${cls}" x="${x}" y="${y}" font-size="${px}" text-anchor="${anc||"middle"}">${lignes.map((l,i)=>`<tspan x="${x}" dy="${i?lh:0}">${esc(l)}</tspan>`).join("")}</text>`}
+function rfSVG(o){let s="",fils="";const NB=o.br.length||1,RC=248,RB=390;
+ // le cœur
+ s+=`<circle cx="0" cy="0" r="${RC}" class="rf-core"/>`;
+ const tl=rfMesure(o.coeur.titre,25,215,650),th=(tl.length-1)*30;s+=rfTexte(0,-th/2+16,tl,25,"rf-ct",30);
+ s+=`<circle cx="-34" cy="${-th/2-22}" r="5" fill="#E3B915"/><text class="rf-cl" x="6" y="${-th/2-18}" font-size="11.5" text-anchor="middle">LE CŒUR</text>`;
+ const nc=o.coeur.items.length;o.coeur.items.forEach((x,i)=>{const a=-Math.PI/2+(i+.5)*2*Math.PI/nc,r=172,cx=Math.cos(a)*r,cy=Math.sin(a)*r;
+  const kl=rfMesure(x.k,15.5,100,600),dl=x.d?rfMesure(x.d,4.1,100):[],h=kl.length*18+dl.length*5.1;const y0=cy-h/2+12;
+  s+=`<g class="rf-ci">${rfTexte(cx,y0,kl,15.5,"rf-k",18)}${dl.length?rfTexte(cx,y0+kl.length*18-8,dl,4.1,"rf-d",5.1):""}</g>`});
+ // les branches
+ o.br.forEach((b,bi)=>{const a=-Math.PI/2+bi*2*Math.PI/NB,ux=Math.cos(a),uy=Math.sin(a),col=RFC[bi%RFC.length],bx=ux*RB,by=uy*RB;
+  const nl=rfMesure(b.nom,21,230,650),pw=Math.max(...nl.map(l=>(RF_CV.measureText(l).width)))+36,ph=nl.length*25+18;
+  // la grille des mots clés : deux colonnes, posée au-delà de l'étiquette
+  const CW=196,G=14,cols=b.items.length>2?2:1,cells=b.items.map(x=>{const kl=rfMesure(x.k,17,CW-20,600),dl=x.d?rfMesure(x.d,6,CW-20):[];return{kl,dl,h:kl.length*20+(dl.length?dl.length*7.6+6:0)+16}});
+  const rows=Math.ceil(cells.length/cols),rh=[...Array(rows)].map((_,r)=>Math.max(...cells.filter((_,i)=>Math.floor(i/cols)===r).map(c=>c.h)));
+  const GW=cols*CW+(cols-1)*G,GH=rh.reduce((p,v)=>p+v,0)+(rows-1)*G,ext=Math.abs(ux)*GW/2+Math.abs(uy)*GH/2,pext=Math.abs(ux)*pw/2+Math.abs(uy)*ph/2;
+  const gx=bx+ux*(pext+42+ext),gy=by+uy*(pext+42+ext),x0=gx-GW/2,y0=gy-GH/2;
+  fils+=`<line x1="${ux*RC}" y1="${uy*RC}" x2="${bx-ux*pext}" y2="${by-uy*pext}" stroke="${col}" stroke-width="1.6"/>`;
+  let yy=y0;for(let r=0;r<rows;r++){for(let c=0;c<cols;c++){const i=r*cols+c;if(i>=cells.length)continue;const C=cells[i],x=x0+c*(CW+G),y=yy;
+    const sx=bx+ux*pext,sy=by+uy*pext,ax=Math.max(x,Math.min(x+CW,sx)),ay=Math.max(y,Math.min(y+C.h,sy));
+    fils+=`<path d="M${sx} ${sy} Q${sx+ux*40} ${sy+uy*40} ${ax} ${ay}" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="4 4" opacity=".35"/>`;
+    s+=`<g class="rf-leaf"><rect x="${x}" y="${y}" width="${CW}" height="${C.h}" rx="10" class="rf-lc" style="--c:${col}"/><circle cx="${ax}" cy="${ay}" r="3.6" fill="#fff" stroke="${col}" stroke-width="1.6"/>
+     ${rfTexte(x+10,y+24,C.kl,17,"rf-k",20,"start")}${C.dl.length?rfTexte(x+10,y+22+C.kl.length*20,C.dl,6,"rf-d",7.6,"start"):""}</g>`}yy+=rh[r]+G}
+  const ux0=Math.min(x0,bx-pw/2),uy0=Math.min(y0,by-ph/2),ux1=Math.max(x0+GW,bx+pw/2),uy1=Math.max(y0+GH,by+ph/2);
+  s+=`<g class="rf-b" data-b="${bi}" data-x="${(ux0+ux1)/2}" data-y="${(uy0+uy1)/2}" data-w="${ux1-ux0}" data-h="${uy1-uy0}"><rect x="${bx-pw/2}" y="${by-ph/2}" width="${pw}" height="${ph}" rx="${ph/2}" fill="#fff" stroke="${col}" stroke-width="2"/>
+   ${rfTexte(bx,by-ph/2+9+20,nl,21,"rf-bn",25)}</g>`});
+ return `<g class="rf-fils">${fils}</g>${s}`}
+function rfVue(el,rec){const o=rfParse(rec&&rec.fields[FTx.texte]);
+ const h=`<div class="rf-wrap"><div class="rf-box" id="rf-box"><svg id="rf-svg" class="rf-svg"><g id="rf-g">${rfSVG(o)}</g></svg>
+  <div class="rf-ctl"><button class="btn" data-z="1" aria-label="Zoomer">+</button><button class="btn" data-z="-1" aria-label="Dézoomer">−</button><button class="btn" data-z="0" aria-label="Tout voir">◎</button></div>
+  <div class="rf-hint">Zoome pour lire le détail · clique une branche pour y aller</div></div>
+  ${o.intro.length?`<p class="meta rf-intro">${o.intro.map(esc).join(" ")}</p>`:""}
+  ${o.dessous.length?`<h2 class="sec">En dessous</h2><div class="rf-des">${o.dessous.map(x=>`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`:""}
+  <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button></div></div>`;
+ return {h,bind:()=>rfBind(el,rec)}}
+function rfBind(el,rec){const box=el.querySelector("#rf-box"),svg=el.querySelector("#rf-svg"),g=el.querySelector("#rf-g");if(!svg)return;
+ let bb=null;const pad=30;let fit=1,k=1,tx=0,ty=0,anim=0;
+ const W=()=>box.clientWidth,H=()=>box.clientHeight;
+ const set=()=>{g.setAttribute("transform",`translate(${tx} ${ty}) scale(${k})`);const z=k/fit,d=Math.max(0,Math.min(1,(k-1.1)/.7));svg.style.setProperty("--det",d);box.classList.toggle("rf-zoom",d>.2)};
+ const tout=()=>{if(!W()||!H())return;bb=g.getBBox();if(!bb.width)return;fit=Math.min((W()-pad*2)/bb.width,(H()-pad*2)/bb.height);k=fit;tx=W()/2-(bb.x+bb.width/2)*k;ty=H()/2-(bb.y+bb.height/2)*k;set()};
+ const vers=(nk,nx,ny)=>{cancelAnimationFrame(anim);const k0=k,x0=tx,y0=ty,t0=performance.now();const st=t=>{const p=Math.min(1,(t-t0)/450),e=1-Math.pow(1-p,3);k=k0+(nk-k0)*e;tx=x0+(nx-x0)*e;ty=y0+(ny-y0)*e;set();if(p<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st)};
+ const zoomA=(f,px,py)=>{const nk=Math.max(fit*.6,Math.min(fit*14,k*f));tx=px-(px-tx)*nk/k;ty=py-(py-ty)*nk/k;k=nk;set()};
+ tout();
+ box.addEventListener("wheel",e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomA(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0012)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ const aller=b=>{const x=+b.dataset.x,y=+b.dataset.y,w=+b.dataset.w,h=+b.dataset.h,nk=Math.min(2.4,(W()-60)/w,(H()-60)/h);vers(nk,W()/2-x*nk,H()/2-y*nk)};
+ const P=new Map();let last=null,dist=0,bouge=0;
+ box.addEventListener("pointerdown",e=>{if(e.target.closest(".rf-ctl"))return;box.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});bouge=0;if(P.size===2){const [a,b]=[...P.values()];dist=Math.hypot(a.x-b.x,a.y-b.y)}});
+ box.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId),r=box.getBoundingClientRect();
+  if(P.size===1){tx+=e.clientX-p.x;ty+=e.clientY-p.y;bouge+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);P.set(e.pointerId,{x:e.clientX,y:e.clientY});set()}
+  else if(P.size===2){P.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(dist)zoomA(d/dist,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);dist=d;bouge=99}});
+ const fin=e=>{const un=P.size===1&&P.has(e.pointerId);P.delete(e.pointerId);if(P.size<2)dist=0;if(un&&e.type==="pointerup"&&bouge<6){const t=document.elementFromPoint(e.clientX,e.clientY),b=t&&t.closest&&t.closest(".rf-b");if(b)aller(b)}};box.addEventListener("pointerup",fin);box.addEventListener("pointercancel",fin);
+ el.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{const z=+b.dataset.z;if(!z){const k0=k,x0=tx,y0=ty;tout();const nk=k,nx=tx,ny=ty;k=k0;tx=x0;ty=y0;vers(nk,nx,ny)}else{const nk=Math.max(fit*.6,Math.min(fit*14,k*(z>0?1.6:1/1.6)));vers(nk,W()/2-(W()/2-tx)*nk/k,H()/2-(H()/2-ty)*nk/k)}});
+ let RT=0;new ResizeObserver(()=>{clearTimeout(RT);RT=setTimeout(tout,120)}).observe(box);
+ const ed=el.querySelector("#rf-ed");if(ed)ed.onclick=()=>{const t=String(rec?rec.fields[FTx.texte]||"":"");
+  const s=sheet(`<div class="meta">Le réacteur futur · « # CŒUR · titre », « ## Branche », lignes « - Mot clé : détail », « ## EN DESSOUS »</div><h2>Le réacteur futur</h2>
+  <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
+  s.querySelector("#rf-sv").onclick=async()=>{const v=s.querySelector("#rf-tx").value;try{if(rec){await ecrire(T.textes,rec.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"Réacteur futur enregistré"});rec.fields[FTx.texte]=v}
+   else{const r=await creer(T.textes,{[FTx.nom]:RF_NOM,[FTx.texte]:v,[FTx.ordre||"fldek2TMUB5EnrUoU"]:950},{label:"Réacteur futur créé"});TX.push(r)}closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}}};
+}
+
 BEGA.page("studio",{charger:async(el)=>{
  [ST,TX]=await Promise.all([lire(T.etapes,{filterByFormula:`AND(NOT({${FSt.arch}}),NOT({${FSt.fait}}),{${FSt.type}}='Piste')`}),lire(T.textes,{},{frais:1})]);drawStudio(el)}});
 const txR=n=>TX.find(x=>x.fields[FTx.nom]===n);
@@ -1496,6 +1587,10 @@ const phraseCle=t=>{const m=String(t||"").match(/^\*([^*\n]+)\*\s*$/m);if(m)retu
 const sansRegle=t=>String(t||"").split("\n").filter(l=>!l.trim().startsWith("→")).join("\n").trim();
 const lies=v=>TX.filter(r=>vertsDe(r).includes(v)&&(tagsDe(r).includes("Site")||tagsDe(r).includes("Presse")));
 function drawStudio(el){
+ let ong="actuel";try{ong=localStorage.getItem("rx-onglet")||"actuel"}catch(_){}
+ const ongl=`<div class="seg rf-tabs"><button data-ong="actuel" aria-pressed="${ong!=="futur"}">Le réacteur</button><button data-ong="futur" aria-pressed="${ong==="futur"}">Le réacteur futur</button></div>`;
+ const ongB=()=>el.querySelectorAll("[data-ong]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("rx-onglet",b.dataset.ong)}catch(_){}drawStudio(el)});
+ if(ong==="futur"){const rec=TX.find(x=>x.fields[FTx.nom]===RF_NOM),v=rfVue(el,rec);el.innerHTML=`<div class="ph"><h1>Le réacteur</h1>${ongl}</div>`+v.h;ongB();v.bind();return}
  const chap=(v,i)=>{const r=txR("Vertèbre · "+(i+1)),L=sansRegle(r&&r.fields[FTx.texte]).split("\n").filter(x=>x.trim());
   const sous=TX.filter(x=>tagsDe(x).includes("Approche")&&vertsDe(x).includes(v)).map(x=>String(x.fields[FTx.nom]).replace(/^Approche\s*·\s*/,""));
   return `<button class="mv" data-c="${i}" data-v="${esc(v)}"><span class="mv-n">${i+1}</span><div><b>${esc(v.replace(/^\d+\s*·\s*/,""))}</b>${L[0]?`<i>${esc(L[0])}</i>`:""}${L[1]?`<p>${esc(L[1])}</p>`:""}
@@ -1505,7 +1600,7 @@ function drawStudio(el){
  const S_=TX.filter(r=>tagsDe(r).includes("Site")),P_=TX.filter(r=>tagsDe(r).includes("Presse"));
  const com=S_.filter(r=>tagsDe(r).includes("Presse")),site=S_.filter(r=>!tagsDe(r).includes("Presse")),presse=P_.filter(r=>!tagsDe(r).includes("Site"));
  const nRev=TX.filter(r=>r.fields[FREV]).length,RF=reflexions();
- el.innerHTML=`<div class="ph"><h1>Le réacteur</h1>${nRev?`<span class="pill r">${nRev} texte${nRev>1?"s":""} à relire</span>`:""}</div>
+ el.innerHTML=`<div class="ph"><h1>Le réacteur</h1>${nRev?`<span class="pill r">${nRev} texte${nRev>1?"s":""} à relire</span>`:""}${ongl}</div>
  <div class="r4"><section class="mvc"><h2 class="sec">Mémoire vive</h2><div class="mv-l">${VERT.map(chap).join("")}</div></section>
  <section class="org"><h2 class="sec">Ce qu'on en montre</h2>
   ${com.length?`<div class="org-c"><div class="org-t">Commun au site et au dossier de presse</div><div class="tb-l">${com.map(bl).join("")}</div></div><div class="org-f" aria-hidden="true"><i></i></div>`:""}
@@ -1514,6 +1609,7 @@ function drawStudio(el){
  </section></div>
  ${RF.length?`<section class="add"><h2 class="sec">Addendum <span class="n">${RF.length}</span></h2><div class="meta">Les réflexions ajoutées depuis le réacteur de base, par date.</div>
  ${RF.map((x,i)=>`<button class="add-r" data-add="${x.r.id}"><span class="add-d">${i&&RF[i-1].date===x.date?"":esc(x.date)}</span><span class="add-b"><b>${esc(x.titre)}</b><i>${esc(phraseCle(x.r.fields[FTx.texte]))}</i>${vertsDe(x.r).length?`<small>${vertsDe(x.r).length>1?"Chapitres":"Chapitre"} ${vertsDe(x.r).map(numDe).sort().join(" · ")}</small>`:""}</span></button>`).join("")}</section>`:""}`;
+ ongB();
  el.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>reflexion(b.dataset.add,el));
  el.querySelectorAll("[data-c]").forEach(b=>{b.onclick=()=>chapitre(+b.dataset.c,el);
   // survol d'un chapitre : les textes qu'il nourrit ressortent en pointillé
