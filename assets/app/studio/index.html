@@ -1316,7 +1316,7 @@ const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort
 // un média (type Presse) a son journaliste et son mail : fiche complète, sauf s'il n'a encore ni l'un ni l'autre
 const campagne=r=>sel(r.fields[FO.type])==="Campagne"||(sel(r.fields[FO.type])==="Presse"&&!r.fields[FO.email]&&!r.fields[FO.contact])||(sel(r.fields[FO.type])==="Communes"&&/Texte\s*:/i.test(r.fields[FO.notes]||"")&&!r.fields[FO.email]);
 const FURG="fldEu011KrscxjUsC";
-const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Partenariats",["Partenaire"],"Aucun partenaire à approcher."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Média",["Presse"],"Aucun média à approcher."],["Événements",["Événement"],"Aucun événement à saisir."]];
+const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Partenariats",["Partenaire"],"Aucun partenaire à approcher."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Média",["Presse"],"Aucun média à approcher."],["Prise de parole",["Prise de parole","Événement"],"Aucune prise de parole à préparer."]];
 // le mail d'une fiche : son propre texte, sinon le modèle lié dans Textes (« Texte : … » dans Notes)
 function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",corps:f[FO.mail],modele:false};
  const m=String(f[FO.notes]||"").match(/Texte\s*:\s*(.+)/i);if(!m)return{objet:f[FO.objet]||"",corps:"",modele:false};
@@ -1505,7 +1505,7 @@ function drawAgenda(el){
   ${f[FEv.pq]?`<pre>${esc(f[FEv.pq])}</pre>`:""}
   <div class="row">${["À voir","Inscrits","On passe"].map(x=>`<button class="chip" data-s="${x}" aria-pressed="${sel(f[FEv.statut])===x}">${x}</button>`).join("")}</div>
   <div class="row">${f[FEv.lien]?`<a class="btn" href="${esc(f[FEv.lien])}" target="_blank" rel="noopener">La page de l'événement ↗</a>`:""}<button class="btn" id="toopp">En faire une opportunité</button></div>`);
-  s.querySelector("#toopp").onclick=async()=>{try{await creer(TOP,{[FO.cible]:f[FEv.nom],[FO.type]:"Événement",[FO.statut]:"Idée",[FO.pq]:f[FEv.pq]||null,[FO.lien]:f[FEv.lien]||null,[FO.pour]:f[FEv.avant]||null,[FO.notes]:f[FEv.interv]?"Texte : Mail · conférence":null},{label:"Opportunité « "+String(f[FEv.nom]).slice(0,30)+" » créée"});closeSheet()}catch(_){toast("Pas pu créer")}};
+  s.querySelector("#toopp").onclick=async()=>{try{await creer(TOP,{[FO.cible]:f[FEv.nom],[FO.type]:"Prise de parole",[FO.statut]:"Idée",[FO.pq]:f[FEv.pq]||null,[FO.lien]:f[FEv.lien]||null,[FO.pour]:f[FEv.avant]||null,[FO.notes]:f[FEv.interv]?"Texte : Mail · conférence":null},{label:"Opportunité « "+String(f[FEv.nom]).slice(0,30)+" » créée"});closeSheet()}catch(_){toast("Pas pu créer")}};
   s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const old=sel(f[FEv.statut])||null;f[FEv.statut]=c.dataset.s;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c));const rp=el.querySelector(`.ac[data-id="${r.id}"] [data-resa]`);if(rp){const on=c.dataset.s==="Inscrits";rp.setAttribute("aria-pressed",on);rp.textContent=on?"Réservé":"Pas réservé"}
    try{await ecrire(T.events,r.id,{[FEv.statut]:c.dataset.s},{prev:{[FEv.statut]:old},label:c.dataset.s+" · "+String(f[FEv.nom]).slice(0,36)})}catch(_){f[FEv.statut]=old;toast("Pas pu enregistrer")}});
  });
@@ -1743,7 +1743,7 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
  s.querySelector("#c-ok").onclick=async()=>{const nv=s.querySelector("#c-b").value;if(!base){toast("Texte de base introuvable");return}if(nv===String(base.fields[FTx.texte]||""))return;
   try{await ecrire(T.textes,base.id,{[FTx.texte]:nv},{prev:{[FTx.texte]:base.fields[FTx.texte]||""},label:"Chapitre "+(i+1)+" enregistré"});base.fields[FTx.texte]=nv;await apres();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}};
  s.querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.op),f=r.fields;
-  try{await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast|conf[ée]rence|salon|soir[ée]e/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Événement":/s'entourer/.test(v)?"Partenaire":/commune|province/i.test(f[FSt.nom])?"Communes":"Client pro",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
+  try{await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast|conf[ée]rence|salon|soir[ée]e/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Prise de parole":/s'entourer/.test(v)?"Partenaire":/commune|province/i.test(f[FSt.nom])?"Communes":"Client pro",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
    await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+" » → Opportunités");
    ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+" » est dans Opportunités",true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
  s.querySelector("#c-p").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-pn").value.trim();if(!n)return;
