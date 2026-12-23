@@ -379,9 +379,6 @@ h2.sec{margin:22px 0 10px}
 .rf{border:2px solid var(--red);border-radius:12px;padding:12px 14px;margin:16px 0}.rf-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}.rf-h b{font-size:14.5px}
 .rf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:14.5px;line-height:1.5}.rf-p{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
 
-.mj-s{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:10px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
-.mj{flex:none;scroll-snap-align:start}.mj-d{font-size:13px;color:var(--mut);margin:0 0 8px 2px;font-weight:600}
-.mj-t{display:flex;gap:12px}.mj-t .ob{width:280px;flex:none}
 .ob.urgent{border:2px solid #C2410C!important;animation:urg 1.6s ease-in-out infinite}
 @keyframes urg{0%,100%{box-shadow:0 0 0 0 rgba(194,65,12,.0)}50%{box-shadow:0 0 0 6px rgba(194,65,12,.18)}}
 @media (prefers-reduced-motion:reduce){.ob.urgent{animation:none}}
@@ -458,7 +455,6 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 .crs::after{content:"";position:absolute;top:0;right:0;bottom:10px;width:56px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);pointer-events:none;transition:opacity .2s}.crs.fin::after{opacity:0}
 .crs-a{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(21,22,19,.14);background:#fff;box-shadow:0 2px 10px rgba(20,22,18,.1);font-size:24px;line-height:1;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:opacity .2s}
 .crs-a.g{left:-14px}.crs-a.d{right:-14px}.crs-a.off{opacity:0;pointer-events:none}
-.mj-t .ob{width:var(--cw,280px)!important}
 /* marchés : couleur d'intérêt (vert haut, jaune potentiel, orange faible, rouge hors BEGA) */
 .mq{--ic:#E8833A;border:1.5px solid color-mix(in srgb,var(--ic) 55%,#fff)!important}.mq.it-f{--ic:#4D6553}.mq.it-m{--ic:#E3B915}.mq.it-b{--ic:#E8833A}.mq.it-h{--ic:#C2410C}
 .mq .pill.it{background:color-mix(in srgb,var(--ic) 16%,#fff);color:color-mix(in srgb,var(--ic) 80%,#151613);font-weight:600}.mq .pill.it::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ic);margin-right:6px;vertical-align:1px}
@@ -468,13 +464,12 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 .au-5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .au-src{font-size:12.5px;color:var(--mut)}
 /* L'actu : tuiles verticales, une belle image et un vrai titre */
-@media (min-width:761px){#au-actu.au-5{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}}
+#au-actu.au-5{display:flex;align-items:stretch;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}#au-actu .au-t{flex:none;width:var(--cw,250px);scroll-snap-align:start}#au-n .crs::after{display:none}
 #au-actu .au-t.nw{height:auto;min-height:0;padding:0 0 16px;gap:8px;border-radius:14px}
 #au-actu .au-t.nw .au-ti{height:auto;aspect-ratio:1/1;margin:0;border-radius:14px 14px 0 0;overflow:hidden}
 #au-actu .au-t.nw .au-ti img{transition:transform .5s ease}#au-actu .au-t.nw:hover .au-ti img{transform:scale(1.04)}
 #au-actu .au-t.nw span{padding:6px 16px 0;font-size:11.5px;letter-spacing:.02em;text-transform:uppercase}
 #au-actu .au-t.nw b{padding:0 16px;font-size:17px;line-height:1.28;font-weight:650;-webkit-line-clamp:5}
-@media (max-width:760px){#au-actu .au-t.nw{--cw:250px}}
 .ar{max-width:720px;margin:0 auto}.ar-i{width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;margin:6px 0 14px}.ar-m{font-size:12.5px;color:var(--mut)}.ar h2{font-size:22px;line-height:1.25;margin:6px 0 14px}
 .ar-b p{font-size:16px;line-height:1.65;margin:0 0 14px;color:#2c2e29}.ar-b .ar-c{font-weight:500;color:var(--ink)}.ar-n{font-size:13px;color:var(--mut)}.ar-x{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}.au-pm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:italic 600 20px/1.2 Georgia,serif;color:var(--ink);background:#f4f3ef;padding:12px;text-align:center}.au-t.pin .au-ti{position:relative}.au-t.pin .au-ti::after{content:"";position:absolute;top:10px;right:10px;width:9px;height:9px;border-radius:50%;background:#f5c400}
 .au-t{display:flex;flex-direction:column;gap:5px;text-align:left;height:200px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;font:inherit;color:inherit;cursor:pointer;overflow:hidden}
@@ -1104,7 +1099,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23j";
+const VERSION="2026-12-23k";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1272,6 +1267,17 @@ async function lireArticle(a){
   const b=s.querySelector(".ar-b");if(!b)return;
   b.innerHTML=ps.length?ps.map(x=>`<p>${esc(x)}</p>`).join(""):`<p class="ar-c">${esc(a.ds)}</p><p class="ar-n">La suite n'a pas pu être lue ici.</p>`}
  catch(_){const b=s.querySelector(".ar-b");if(b)b.innerHTML=`<p class="ar-c">${esc(a.ds)}</p><p class="ar-n">L'article n'a pas pu être chargé.</p>`}}
+/* ---------- LES MARCHÉS PUBLICS (Café) : première ligne, du plus récent au plus ancien, les plus intéressants d'abord dans la journée ---------- */
+let MA=[];
+const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
+const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
+const tuileMarche=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
+  return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
+  <div class="ob-m">${esc(f[FMa.lieu]||"")}${lim?`<br>remise le ${fShort(lim)}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
+  ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).slice(0,260))}</p>`:""}
+  <div class="ob-f">${f[FMa.recu]?`<span class="pill dt">${fShort(f[FMa.recu])}</span>`:""}<span class="pill it">${{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
+async function marches(){MA=await lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`});
+ return [...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse().slice(0,10).flatMap(dayList)}
 BEGA.page("aujourdhui",{charger:async(el)=>{
  const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
  const moi=MOI();
@@ -1289,31 +1295,33 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  // de bonne humeur, toujours : une phrase du jour qui tourne
  const BH=["Belle journée pour lire un lieu.","Le café est chaud, les idées aussi.","Un lieu nous attend quelque part.","On avance, un projet après l'autre.","Aujourd'hui, on dessine ce qui compte.","Il y a de la lumière sur les versants.","Chaque lieu a son histoire. On l'écoute.","Bonne énergie au studio ce matin.","Une bonne idée peut tomber à tout moment.","On fait de beaux lieux, et ça se voit."],
   jour=Math.floor(Date.now()/864e5),bh=BH[jour%BH.length];
- // l'actu du jour et de la veille qui touche au métier (territoire, logement, décisions publiques) — plus d'opportunités ni d'événements ici
+ // 23/12 : deux lignes qui défilent et c'est tout — les marchés publics, puis l'actualité qui touche au métier
  $("au-n").innerHTML=`<div class="au-mot"><div>${esc(bh)}</div></div>
- <section class="au-l"><div class="au-sh"><b>L'actu</b><span class="au-src">L'Avenir · RTBF</span></div><div class="au-5" id="au-actu"><div class="sk" style="height:200px;grid-column:1/-1"></div></div></section>`;
+ <section class="au-l"><div class="au-sh"><b>Marchés publics</b></div><div class="ol-g ol-h" id="au-ma"><div class="sk" style="height:240px;flex:1"></div></div></section>
+ <section class="au-l"><div class="au-sh"><b>Actualité</b><span class="au-src">L'Avenir · RTBF</span></div><div class="au-5 ol-h" id="au-actu"><div class="sk" style="height:200px;flex:1"></div></div></section>`;
+ const garde=()=>{try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}};
+ const dessMa=async()=>{const L=await marches(),x=$("au-ma");if(!x)return;const sl=x.scrollLeft;x.innerHTML=L.map(tuileMarche).join("")||'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>';
+  x.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(r=>r.id===b.dataset.m),dessMa));if(L.length)carrousel(x,innerWidth<760?240:290);x.scrollLeft=sl;garde()};
+ dessMa().catch(()=>{const x=$("au-ma");if(x)x.innerHTML='<div class="empty">Les marchés ne répondent pas pour le moment.</div>'});
  Promise.all([aLire(),actu()]).then(([P,A])=>{const x=$("au-actu");if(!x)return;const L=P.concat(A);
   x.innerHTML=L.length?L.map((a,k)=>`<button class="au-t nw${a.pin?" pin":""}" data-a="${k}"${a.pin?` data-pin="${a.id}"`:""}><div class="au-ti">${a.img?`<img src="${esc(a.img)}" alt="" loading="lazy" onerror="this.remove()">`:a.pin?`<i class="au-pm">${esc(a.src)}</i>`:""}</div><span>${esc(a.src)} · ${a.pin?"à lire":esc(quand(a.d))}</span><b>${esc(a.t)}</b></button>`).join(""):'<div class="empty">Rien de marquant pour le métier aujourd\'hui.</div>';
   x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>lireArticle(L[+b.dataset.a]));
-  if(innerWidth<760)carrousel(x,240);
-  try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}).catch(()=>{const x=$("au-actu");if(x)x.innerHTML='<div class="empty">L\'actu ne répond pas pour le moment.</div>'});
+  if(L.length)carrousel(x,innerWidth<760?240:250);garde()}).catch(()=>{const x=$("au-actu");if(x)x.innerHTML='<div class="empty">L\'actu ne répond pas pour le moment.</div>'});
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;if(b.querySelector("img"))return;const img=await ogImage(u);if(img){b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`);try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}});
 }});
 
-/* ---------- OPPORTUNITÉS : quatre lignes (marchés publics, mailing, offres, projets à développer), des blocs comme les publications ---------- */
+/* ---------- PROSPECTION : trois lignes (mailing, offres, projets à développer), des blocs comme les publications ---------- */
 const TOP="tbl6uPh1Xi9D6fFSA";
 const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",notes:"fld5Qj8jEsOSqpdiv"};
-let MA=[],DAYS=[],di=0,OP=[],TXO=[],OPDOS=[];
+let OP=[],TXO=[],OPDOS=[];
 // Opportunités : les dernières lignes OP de Projets
 const FOPD={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",snom:"fldstrWEqDYt1clsy",slieu:"fldY8WTSf8S7rSLpS",loc:"fld85JRQb7iTxo0Jv",prog:"fldewSEHLOjqMniXn",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy",statut:"fldDuGuSnzx4mA6XM",prio:"fldt50P3NMyjLofl0",chance:"fldPEBZJ7kuD66dnz",com:"fldLE7wvVk8ZgFruH",gps:"fldLF1aL42GcrsSJV",prec:"fld5ZV52GcQslDkQI",suivi:"fldU0dvyoiviStlW6",depuis:"fldxQWajI0Le7fbNy"};
 let PDOS=[]; // les potentiels (P) : « À remettre offre »
-const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
-const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
 // une campagne = un modèle de mail envoyé à plusieurs (pas un seul destinataire) : pas de contact à trouver
 // un média (type Presse) a son journaliste et son mail : fiche complète, sauf s'il n'a encore ni l'un ni l'autre
 const campagne=r=>sel(r.fields[FO.type])==="Campagne"||(sel(r.fields[FO.type])==="Presse"&&!r.fields[FO.email]&&!r.fields[FO.contact])||(sel(r.fields[FO.type])==="Communes"&&/Texte\s*:/i.test(r.fields[FO.notes]||"")&&!r.fields[FO.email]);
 const FURG="fldEu011KrscxjUsC";
-// 23/12 : quatre titres et c'est tout — Marchés publics, Mailing, Offres, Projets à développer. Une idée de quelqu'un à contacter = une fiche dans Mailing ; les partenariats vivent dans Publications.
+// 23/12 : trois titres et c'est tout — Mailing, Offres, Projets à développer (les marchés publics sont dans Un petit café). Une idée de quelqu'un à contacter = une fiche dans Mailing ; les partenariats vivent dans Publications.
 const typeMail=t=>/podcast|conf[ée]rence|salon|soir[ée]e/i.test(t)?"Prise de parole":/commune|province/i.test(t)?"Communes":"Client pro";
 // le mail d'une fiche : son propre texte, sinon le modèle lié dans Textes (« Texte : … » dans Notes)
 function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",corps:f[FO.mail],modele:false};
@@ -1328,10 +1336,10 @@ function etatOpp(r){const f=r.fields,st=sel(f[FO.statut]),m=mailDe(r);
  if(!campagne(r)&&!f[FO.email])return{t:f[FO.tel]?"Mail à trouver · on peut appeler":"Contact à trouver",c:"r"};
  return{t:campagne(r)?"Modèle prêt":"Prête à partir",c:"y"}}
 BEGA.page("opportunites",{charger:async(el)=>{
- [OPDOS,MA,OP,TXO]=await Promise.all([lire(T.projets,{filterByFormula:`AND(LEFT({${FOPD.code}},2)='OP',NOT({${FOPD.arch}}))`}).catch(()=>[]),lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`}),
+ [OPDOS,OP,TXO]=await Promise.all([lire(T.projets,{filterByFormula:`AND(LEFT({${FOPD.code}},2)='OP',NOT({${FOPD.arch}}))`}).catch(()=>[]),
   lire(TOP,{filterByFormula:`{${FO.statut}}!='Classé'`}),lire(T.textes,{})]);
  PDOS=await lire(T.projets,{filterByFormula:`AND(REGEX_MATCH({${FOPD.code}},'^P[0-9]'),NOT({${FOPD.arch}}),OR({${FOPD.statut}}='Prospect',{${FOPD.statut}}='Offre en cours'))`}).catch(()=>[]);
- DAYS=[...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse();if(di>=DAYS.length)di=0;drawOpp(el)}});
+ drawOpp(el)}});
 const imgDe=a=>Array.isArray(a)&&a[0]?((a[0].thumbnails&&a[0].thumbnails.large&&a[0].thumbnails.large.url)||a[0].url):"";
 const PIN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.4"/></svg>';
 // orthophoto SPW (la plus récente) : plus on connaît le lieu, plus on zoome (parcelle ~150 m, adresse ~300 m, village ~600 m, commune ~2,5 km)
@@ -1365,13 +1373,6 @@ function ligneP(){const pr=r=>{const v=r.fields[FOPD.prio];return typeof v==="nu
    pas,relance:chaud&&a&&n>=10,txt:chaud?com:String(f[FOPD.prog]||"").split("\n")[0].slice(0,110),src:imgDe(f[FOPD.photos]),ortho:orthoDe(f),chaud:chaud&&!a,attend:chaud&&a})});
  return `<section class="ol"><h2 class="sec">Offres</h2><div class="ol-g">${L.join("")||'<div class="empty">Aucun potentiel en cours.</div>'}</div></section>`}
 function drawOpp(el){
- const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
-  return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
-  <div class="ob-m">${esc(f[FMa.lieu]||"")}${lim?`<br>remise le ${fShort(lim)}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
-  ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).slice(0,260))}</p>`:""}
-  <div class="ob-f">${f[FMa.recu]?`<span class="pill dt">${fShort(f[FMa.recu])}</span>`:""}<span class="pill it">${{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
- // les marchés publics : une bande qui défile au doigt, du plus récent au plus ancien, jour par jour
- const jours=DAYS.slice(0,10).map(d=>dayList(d).map(mk).join("")).join("");const jours2=jours?`<div class="mj"><div class="mj-t">${jours}</div></div>`:"";
  const bloc=r=>{const f=r.fields,m=mailDe(r),e=etatOpp(r),n=f[FO.pour]?days(f[FO.pour]):null;
   const urg=!!f[FURG]&&!["Envoyé","Réponse","Classé"].includes(sel(f[FO.statut]));
   return `<div class="card ob${e.c==="y"?" pret":""}${urg?" urgent":""}" data-o="${r.id}" role="button" tabindex="0">${urg?`<div class="ob-u">Urgent · à confirmer</div>`:""}<div class="ob-k">${esc(sel(f[FO.type]))}${f[FO.pour]?` · ${n<0?"échéance passée":"pour le "+fShort(f[FO.pour])}`:""}</div>
@@ -1382,16 +1383,12 @@ function drawOpp(el){
  const ML=OP.filter(r=>sel(r.fields[FO.type])!=="Partenaire").sort((a,b)=>(!!b.fields[FURG]-!!a.fields[FURG])||String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
  const mailing=`<section class="ol"><h2 class="sec">Mailing</h2><form class="rx-add" id="ml-f" style="margin:0 0 12px;max-width:560px"><input id="ml-n" aria-label="Quelqu'un à contacter" placeholder="+ Quelqu'un à contacter"><button class="btn" type="submit">Ajouter</button></form><div class="ol-g">${ML.map(bloc).join("")||'<div class="empty">Personne à contacter pour le moment.</div>'}</div></section>`;
  el.innerHTML=`<div class="ph"><h1>Prospection</h1></div>
- <section class="ol"><h2 class="sec">Marchés publics</h2>
- ${jours?`<div class="mj-s">${jours2}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
  ${mailing}
  ${ligneP()}
  ${ligneOP()}`;
  el.querySelector("#ml-f").onsubmit=async e=>{e.preventDefault();const n=el.querySelector("#ml-n").value.trim();if(!n)return;const b=e.target.querySelector("button");if(b.disabled)return;b.disabled=true;
   try{const r=await creer(TOP,{[FO.cible]:n,[FO.type]:typeMail(n),[FO.statut]:"Idée"},{label:"« "+n.slice(0,30)+" » ajouté au mailing"});OP.push(r);drawOpp(el);fiche(r,el)}catch(_){b.disabled=false;toast("Pas pu ajouter")}};
  orthoAsync(el);
- el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
- carrousel(el.querySelector(".mj-s"));
  // téléphone : chaque catégorie défile en bande horizontale, comme les marchés publics
  // chaque thématique tient sur une seule ligne (téléphone, iPad, écran) : ce qui dépasse s'efface en fondu, on fait défiler
  el.querySelectorAll(".ol-g").forEach(x=>{if(x.querySelector(".ob")){x.classList.add("ol-h");carrousel(x,innerWidth<760?240:290)}});
@@ -1433,7 +1430,7 @@ function fiche(r,el,rediger){if(!r)return;const f=r.fields,m=mailDe(r),e=etatOpp
  s.querySelector("#f-cl").onclick=async()=>{const old=sel(f[FO.statut])||null;try{await ecrire(TOP,r.id,{[FO.statut]:"Classé"},{prev:{[FO.statut]:old},label:"« "+String(f[FO.cible]).slice(0,30)+" » classé"});OP=OP.filter(x=>x!==r);closeSheet();drawOpp(el)}catch(_){toast("Pas pu classer")}};
  if(rediger)s.querySelector("#f-ia").click();
 }
-function marche(r,el){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
+function marche(r,re){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
  const s=sheet(`<div class="meta">${esc([f[FMa.pa],f[FMa.lieu]].filter(Boolean).join(" · "))}</div><h2>${esc(f[FMa.nom])}</h2>
  <div class="meta" style="margin-top:6px">${[f[FMa.recu]?"reçu le "+fShort(f[FMa.recu]):"",f[FMa.lim]?"remise le "+fDay(f[FMa.lim]):"","intérêt "+(sel(f[FMa.int])||"—").toLowerCase(),f[FMa.ref]?"réf. "+f[FMa.ref]:""].filter(Boolean).join(" · ")}</div>
  ${f[FMa.ten]?`<pre>${esc(f[FMa.ten])}</pre>`:""}${f[FMa.avis]?`<div class="rules">${esc(f[FMa.avis])}</div>`:""}
@@ -1449,7 +1446,7 @@ function marche(r,el){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
  const v=id=>s.querySelector(id).value.trim();
  s.querySelector("#m-ask").onclick=ask;s.querySelector("#m-q").onkeydown=e=>{if(e.key==="Enter")ask()};
  s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const nv=c.getAttribute("aria-pressed")==="true"?null:c.dataset.s,old=sel(f[FMa.suite])||null;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c&&!!nv));
-  try{await ecrire(T.marches,r.id,{[FMa.suite]:nv},{prev:{[FMa.suite]:old},label:(nv||"Décision retirée")+" · "+String(f[FMa.nom]).slice(0,36)});f[FMa.suite]=nv;drawOpp(el)}catch(_){toast("Pas pu enregistrer")}});
+  try{await ecrire(T.marches,r.id,{[FMa.suite]:nv},{prev:{[FMa.suite]:old},label:(nv||"Décision retirée")+" · "+String(f[FMa.nom]).slice(0,36)});f[FMa.suite]=nv;if(re)re()}catch(_){toast("Pas pu enregistrer")}});
 }
 
 /* ---------- ACTUALITÉ (ex-Agenda) : les rendez-vous des clubs en tuiles avec photo, et ce qui se lit chez Paperjam ---------- */
@@ -1709,7 +1706,7 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
    Claude reçoit : la page ouverte, ce qu'elle affiche, le schéma des tables de la page et les lignes visibles.
    Il répond par une réponse, un plan d'écritures dans Airtable (montré, appliqué d'un geste, annulable en un coup),
    ou une demande de modification de l'app (rangée dans « À faire », catégorie Logiciels & IA, avec tout le contexte). */
-const CTX={soumission:["soumis","projets"],aujourdhui:["afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],flux:["etapes","projets"],opportunites:["opps","marches","projets"],agenda:["events"],
+const CTX={soumission:["soumis","projets"],aujourdhui:["marches","afaire","events","etapes"],daily:["afaire","etapes","projets"],planning:["etapes","projets"],flux:["etapes","projets"],opportunites:["opps","projets"],agenda:["events"],
  planification:["etapes","echeancier","projets"],publications:["publications"],studio:["etapes","textes"],activite:["factures","echeancier","projets"],tresorerie:["factures","charges"],prospection:["projets","publications"],contacts:["contacts"],
  taches:["afaire","projets"],surmesure:["tbl7F1lMv0lhqRuZK","projets"]};
 let SCH=null;
