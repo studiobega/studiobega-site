@@ -137,7 +137,7 @@ function renderTaches(){
   (ID===null?`<p class="tk-v">Les idées ne répondent pas pour le moment.</p>`:ID.length?`<ul class="tk-il">${ID.map(ideeHTML).join("")}</ul>`:`<p class="tk-v">Aucune idée en attente. Le bouton Claude en bas à droite : « note à l'arrache : … ».</p>`)+
   (ID&&ID.length?`<div class="tk-f"><button data-act="ranger">Ranger avec Claude</button></div>`:"")+`</section></div></div>`;
  const y=window.scrollY;EL.innerHTML=h;window.scrollTo(0,y);
- const r=EL.querySelector('[data-act="ranger"]');if(r)r.onclick=e=>{e.stopPropagation();B.claude(`Page « Tâches » de l'app BEGA : propose-moi où ranger chacune des ${ID.length} idées à l'arrache (À faire, Opportunités, Publications, Mémoire d'un dossier, Vision), montre-moi ce que tu vas changer et attends mon « go » avant d'écrire quoi que ce soit.`)};
+ const r=EL.querySelector('[data-act="ranger"]');if(r)r.onclick=e=>{e.stopPropagation();B.claude(`Page « Tâches » de l'app BEGA : propose-moi où ranger chacune des ${ID.length} idées à l'arrache (À faire, Prospection, Publications, Mémoire d'un dossier, Vision), montre-moi ce que tu vas changer et attends mon « go » avant d'écrire quoi que ce soit.`)};
  fitAll()}
 function fitAll(){if(!EL)return;if(!EL.offsetParent){clearTimeout(fitAll.t);fitAll.t=setTimeout(fitAll,120);return}EL.querySelectorAll("textarea.dl-ta").forEach(fit)}
 const fit=t=>{t.style.height="auto";if(t.scrollHeight)t.style.height=t.scrollHeight+"px"};

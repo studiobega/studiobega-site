@@ -1,4 +1,4 @@
-/* BEGA · Prospection (19 déc. 2026, demandé par Benjamin) — 3e rubrique de Finances (Activité · Trésorerie · Prospection).
+/* BEGA · Opportunités (ex-Prospection, nom affiché changé le 23 déc. ; 19 déc. 2026, demandé par Benjamin) — 3e rubrique de Finances (Activité · Trésorerie · Prospection).
    Une seule vue : sentir l'oscillation de la prospection et la riposter.
    - au-dessus de l'axe : chaque demande entrée, dans le mois de sa première trace (offre, mail, dossier), bulle = honoraires,
      plein vert = signé · contour jaune = en cours · gris = perdu / sans réponse · terracotta = signé puis arrêté ;
@@ -131,7 +131,7 @@ function lecture(M){
  </div>`}
 
 function draw(){const el=S.el,D=S.D;if(!el||!D)return;const M=calc(D);S.M=M;
- el.innerHTML=`<div class="ph"><div><h1>Prospection</h1></div></div>${kpis(M)}
+ el.innerHTML=`<div class="ph"><div><h1>Opportunités</h1></div></div>${kpis(M)}
  <div class="pr-box" id="pr-box"><div class="pr-set">${[["6","6 mois"],["12","12 mois"],["tout","Depuis mai 2025"]].map(([k,t])=>`<button data-h="${k}" class="${S.h===k?"on":""}">${t}</button>`).join("")}</div><div id="pr-svg"></div><div class="pr-tip" hidden></div></div>
  <div class="pr-leg"><span><i style="background:${C.sig}"></i>signé</span><span><i style="border:1.5px solid ${C.cours}"></i>en cours</span><span><i style="border:1.5px solid ${C.perdu}"></i>perdu / sans réponse</span><span><i style="border:1.5px solid ${C.stop}"></i>signé puis arrêté</span><span><i style="background:${C.com};border-radius:2px"></i>com' publiée</span><span class="pr-desk">— entré · </span><span><b style="color:${C.sig}">—</b> signé (3 mois) · <b style="color:${C.sig}">┄</b> écho ~${ECHO} mois</span></div>
  ${lecture(M)}`;
@@ -210,7 +210,7 @@ Propose une riposte en 5 lignes max : 2 gestes de conversion (quels dossiers, qu
 
 let rz;const RO=window.ResizeObserver?new ResizeObserver(en=>{const w=Math.round(en[0].contentRect.width);if(!w||Math.abs((S.lastW||0)-w)<=4)return;clearTimeout(rz);rz=setTimeout(()=>{S.lastW=w;chart()},S.lastW?120:0)}):null;
 B.page(PID,{charger:async(el)=>{css();S.el=el;
- if(!S.D)el.innerHTML=`<div class="ph"><div><h1>Prospection</h1></div></div><div class="card sk" style="height:420px"></div>`;
+ if(!S.D)el.innerHTML=`<div class="ph"><div><h1>Opportunités</h1></div></div><div class="card sk" style="height:420px"></div>`;
  S.D=await lireTout();draw();
  const w=el.querySelector("#pr-svg");S.lastW=w?w.clientWidth:0;if(RO&&w){RO.disconnect();RO.observe(w)}
 }});

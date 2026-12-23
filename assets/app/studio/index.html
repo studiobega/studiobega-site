@@ -1013,8 +1013,9 @@ function claude(prompt){try{navigator.clipboard.writeText(prompt)}catch(_){}wind
 
 /* ---------- pages : déclarées ici, code dans ce fichier ou dans p/<id>.js ---------- */
 const PAGES=[
+ // 23/12 : noms inversés à la demande de Benjamin — l'id "opportunites" s'affiche « Prospection », l'id "prospection" (Finances) s'affiche « Opportunités ». Les id ne changent pas.
  {id:"aujourdhui",titre:"Un petit café",g:"cafe",groupe:""},
- {id:"opportunites",titre:"Opportunités",g:"marche",groupe:""},
+ {id:"opportunites",titre:"Prospection",g:"marche",groupe:""},
  {id:"agenda",titre:"Événementiel",g:"cal",groupe:""},
  {id:"daily",titre:"Projets",g:"projet",groupe:"Le studio",ext:1},
  {id:"planning",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
@@ -1025,7 +1026,7 @@ const PAGES=[
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"activite",titre:"Finances",sous:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
- {id:"prospection",titre:"Prospection",g:"courbe",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
+ {id:"prospection",titre:"Opportunités",g:"courbe",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
  {id:"achats",titre:"Achats",g:"achat",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
@@ -1074,7 +1075,7 @@ function sousNav(p){const s=$("subnav");if(!s)return;const root=p.parent||p.id;
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
- const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Opportunités",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Finances",tresorerie:"Trésorerie",prospection:"Prospection",contacts:"Contacts",carte:"Carte",retouche:"Retouche",machinerie:"Machinerie",gabarits:"Gabarits"};
+ const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"Prospection",agenda:"Événements",planification:"Planning",publications:"Publications",studio:"Réacteur",surmesure:"Sur mesure",activite:"Finances",tresorerie:"Trésorerie",prospection:"Opportunités",contacts:"Contacts",carte:"Carte",retouche:"Retouche",machinerie:"Machinerie",gabarits:"Gabarits"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
@@ -1103,7 +1104,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23i";
+const VERSION="2026-12-23j";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1380,7 +1381,7 @@ function drawOpp(el){
   <div class="ob-f"><span class="pill ${e.c}">${esc(e.t)}</span>${!campagne(r)?`<span class="ob-c${f[FO.email]||f[FO.tel]?"":" manque"}">${esc(f[FO.contact]||"contact à trouver")}</span>`:""}</div></div>`};
  const ML=OP.filter(r=>sel(r.fields[FO.type])!=="Partenaire").sort((a,b)=>(!!b.fields[FURG]-!!a.fields[FURG])||String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
  const mailing=`<section class="ol"><h2 class="sec">Mailing</h2><form class="rx-add" id="ml-f" style="margin:0 0 12px;max-width:560px"><input id="ml-n" aria-label="Quelqu'un à contacter" placeholder="+ Quelqu'un à contacter"><button class="btn" type="submit">Ajouter</button></form><div class="ol-g">${ML.map(bloc).join("")||'<div class="empty">Personne à contacter pour le moment.</div>'}</div></section>`;
- el.innerHTML=`<div class="ph"><h1>Opportunités</h1></div>
+ el.innerHTML=`<div class="ph"><h1>Prospection</h1></div>
  <section class="ol"><h2 class="sec">Marchés publics</h2>
  ${jours?`<div class="mj-s">${jours2}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
  ${mailing}
@@ -1503,8 +1504,8 @@ function drawAgenda(el){
   <div class="meta" style="margin-top:6px">${f[FEv.date]?cap(fDay(f[FEv.date])):""}${f[FEv.h]?" · "+esc(f[FEv.h]):""}${f[FEv.lieu]?" · "+esc(f[FEv.lieu]):""}</div>
   ${f[FEv.pq]?`<pre>${esc(f[FEv.pq])}</pre>`:""}
   <div class="row">${["À voir","Inscrits","On passe"].map(x=>`<button class="chip" data-s="${x}" aria-pressed="${sel(f[FEv.statut])===x}">${x}</button>`).join("")}</div>
-  <div class="row">${f[FEv.lien]?`<a class="btn" href="${esc(f[FEv.lien])}" target="_blank" rel="noopener">La page de l'événement ↗</a>`:""}<button class="btn" id="toopp">En faire une opportunité</button></div>`);
-  s.querySelector("#toopp").onclick=async()=>{try{await creer(TOP,{[FO.cible]:f[FEv.nom],[FO.type]:"Prise de parole",[FO.statut]:"Idée",[FO.pq]:f[FEv.pq]||null,[FO.lien]:f[FEv.lien]||null,[FO.pour]:f[FEv.avant]||null,[FO.notes]:f[FEv.interv]?"Texte : Mail · conférence":null},{label:"Opportunité « "+String(f[FEv.nom]).slice(0,30)+" » créée"});closeSheet()}catch(_){toast("Pas pu créer")}};
+  <div class="row">${f[FEv.lien]?`<a class="btn" href="${esc(f[FEv.lien])}" target="_blank" rel="noopener">La page de l'événement ↗</a>`:""}<button class="btn" id="toopp">Ajouter à la prospection</button></div>`);
+  s.querySelector("#toopp").onclick=async()=>{try{await creer(TOP,{[FO.cible]:f[FEv.nom],[FO.type]:"Prise de parole",[FO.statut]:"Idée",[FO.pq]:f[FEv.pq]||null,[FO.lien]:f[FEv.lien]||null,[FO.pour]:f[FEv.avant]||null,[FO.notes]:f[FEv.interv]?"Texte : Mail · conférence":null},{label:"« "+String(f[FEv.nom]).slice(0,30)+" » ajouté à la prospection"});closeSheet()}catch(_){toast("Pas pu créer")}};
   s.querySelectorAll("[data-s]").forEach(c=>c.onclick=async()=>{const old=sel(f[FEv.statut])||null;f[FEv.statut]=c.dataset.s;s.querySelectorAll("[data-s]").forEach(x=>x.setAttribute("aria-pressed",x===c));const rp=el.querySelector(`.ac[data-id="${r.id}"] [data-resa]`);if(rp){const on=c.dataset.s==="Inscrits";rp.setAttribute("aria-pressed",on);rp.textContent=on?"Réservé":"Pas réservé"}
    try{await ecrire(T.events,r.id,{[FEv.statut]:c.dataset.s},{prev:{[FEv.statut]:old},label:c.dataset.s+" · "+String(f[FEv.nom]).slice(0,36)})}catch(_){f[FEv.statut]=old;toast("Pas pu enregistrer")}});
  });
@@ -1692,9 +1693,9 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
  s.querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.op),f=r.fields;
   const part=/s'entourer/.test(v);
   try{if(part)await creer("tblof4gKtY01Sa8Jx",{fldFAM97RZtGdpdjD:"Collab avec "+f[FSt.nom],fldXfppK4faUXW5kR:"BEGA & Partenaire",fldJELbu4lUgbXT5w:"Idée",fldZbUhrFgnfsRtDW:f[FSt.amene]||null,fldiFCI8TWv28qo6p:"[Twist : à trouver avec le partenaire]",fldnnN6jDPP3sPl6z:"Benjamin"},{silence:true,label:"Publication créée"});
-   else await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:typeMail(f[FSt.nom]+" "+(f[FSt.amene]||"")),fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
-   await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:part?"Piste passée en publication":"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+(part?" » → Publications":" » → Opportunités"));
-   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+(part?" » est dans Publications · Partenariat":" » est dans Opportunités · Mailing"),true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
+   else await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:typeMail(f[FSt.nom]+" "+(f[FSt.amene]||"")),fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Ajouté à la prospection"});
+   await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:part?"Piste passée en publication":"Piste passée en prospection"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+(part?" » → Publications":" » → Prospection"));
+   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+(part?" » est dans Publications · Partenariat":" » est dans Prospection · Mailing"),true);re()}catch(_){toast("Pas pu ajouter à la prospection")}});
  s.querySelector("#c-p").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-pn").value.trim();if(!n)return;
   try{const r=await creer(T.etapes,{[FSt.nom]:n,[FSt.type]:"Piste",[FSt.vert]:v},{label:"Piste ajoutée"});ST.push(r);re()}catch(_){toast("Pas pu ajouter")}};
  s.querySelector("#c-r").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-rn").value.trim();if(!n)return;const d=new Date(),li=`- ${d.getDate()} ${Ms[d.getMonth()]} ${d.getFullYear()} · ${v.replace(/^\d+\s*·\s*/,"")} : ${n.replace(/\n+/g," ")}`;
