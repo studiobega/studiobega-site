@@ -946,6 +946,7 @@ majUndo();
 
 /* ---------- vignettes ---------- */
 const G={ // glyphes (traits)
+ achat:'<path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',
  retouche:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m4.5 17 4.5-4 3 2.5"/><path d="m13 15.5 6.5-6.5a1.6 1.6 0 0 1 2.2 2.2L15.2 17.7l-3 .8z"/>',
  carte:'<path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
  machine:'<circle cx="9" cy="9" r="2.6"/><path d="M9 3.5v2M9 12.5v2M3.5 9h2M12.5 9h2M5.1 5.1l1.4 1.4M11.5 11.5l1.4 1.4M5.1 12.9l1.4-1.4M11.5 6.5l1.4-1.4"/><circle cx="16.5" cy="16.5" r="2"/><path d="M16.5 12.5v1.5M16.5 19v1.5M12.5 16.5H14M19 16.5h1.5"/>',
@@ -1030,6 +1031,7 @@ const PAGES=[
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
  {id:"prospection",titre:"Prospection",g:"courbe",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
+ {id:"achats",titre:"Achats",g:"achat",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
  {id:"gabarits",titre:"Gabarits",sous:"Études architecturales",g:"grille",groupe:"L'administratif",ext:1,src:"documents"},
  {id:"docoffres",titre:"Offres & contrats",g:"offre",groupe:"L'administratif",ext:1,src:"documents",cache:1},
@@ -1105,7 +1107,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23f";
+const VERSION="2026-12-23g";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
