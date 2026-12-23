@@ -1,0 +1,32 @@
+name: Dossier de presse, essai
+on:
+  push:
+    branches: [dossier-essai]
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install --quiet requests pillow
+      - env:
+          AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+        run: |
+          python3 fetch_airtable.py || true
+          python3 - <<'P'
+          import re,json
+          s=open('press.py').read()
+          s=s.replace("T = lambda k:","json.dump({'textes':TX,'projets':PJ},open(ROOT/'press'/'essai.json','w'),ensure_ascii=False)\nT = lambda k:",1)
+          open('press_dump.py','w').write(s)
+          P
+          python3 press_dump.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dossier
+          retention-days: 1
+          path: |
+            press/build
+            press/essai.json
+            dist/presse
+            data/projets.json
