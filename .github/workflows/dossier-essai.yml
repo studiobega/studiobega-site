@@ -2,6 +2,8 @@ name: Dossier de presse, essai
 on:
   push:
     branches: [dossier-essai]
+permissions:
+  contents: write
 jobs:
   essai:
     runs-on: ubuntu-latest
@@ -21,12 +23,7 @@ jobs:
           open('press_dump.py','w').write(s)
           P
           python3 press_dump.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dossier
-          retention-days: 1
-          path: |
-            press/build
-            press/essai.json
-            dist/presse
-            data/projets.json
+      - run: |
+          mkdir /tmp/o && cp -r press/build press/essai.json dist/presse data/projets.json /tmp/o/ && cd /tmp/o
+          git init -q -b dossier-donnees && git add -A && git -c user.name=robot -c user.email=robot@studiobega.be commit -qm donnees
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dossier-donnees
