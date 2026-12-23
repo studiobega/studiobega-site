@@ -5,10 +5,12 @@
 (()=>{const B=window.BEGA;
 const T="tbl8azyiLCt376VFn",TP="tbl8SvCW4xtd7LtuT";
 const C={nom:"fldU1i1GYRrQMYd0k",famille:"flda9l2grlncBC8hs",prenom:"fld2lk8TMD2VsM2Oy",org:"fld6LpZYDoEBXJP4s",type:"fldM1BbnVtHBh1Fy4",role:"fldykW3cOMkVDoWBf",
- email:"fldOOvuOStWeeyPE7",tel:"fldq42Gzy25OxL7Bj",loc:"fldKMsoiAdAb7PRy7",projets:"fldkdg693qncJgQIE",adr:"fldgCQLj9I1MgJywy",cp:"fldSC9ekmTbo0kvRT",notes:"fldijCdfkiTz2lnUb"};
+ email:"fldOOvuOStWeeyPE7",tel:"fldq42Gzy25OxL7Bj",loc:"fldKMsoiAdAb7PRy7",projets:"fldkdg693qncJgQIE",adr:"fldgCQLj9I1MgJywy",cp:"fldSC9ekmTbo0kvRT",notes:"fldijCdfkiTz2lnUb",secteur:"fldVIi3ffTy9hqT6W",site:"fldfm0ahWDsfgIbrX"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF"};
-const T_BUREAU="Intervenant",T_CHANTIER="Intervenant chantier",INTER="Intervenants",TOUS="Tous";
-const S={filtre:TOUS,q:""};
+const T_BUREAU="Intervenant",T_CHANTIER="Intervenant chantier",INTER="Intervenants",TOUS="Tous",PROS="Prospect";
+// 23/12 : le listing des prospects (province de Luxembourg, plus de mille fiches) ne se charge que quand on ouvre sa puce ; « Tous » reste l'annuaire de BEGA
+const SECT=["Hôtel","Château et domaine","Site touristique et loisirs","Producteur","Camping","Gîte et chambres d'hôtes","Restaurant","Immobilier","Entreprise","Café et bar","Commerce"];
+const S={filtre:TOUS,q:"",sect:SECT[0],mail:false};
 const esc=B.esc;
 const fold=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
 const str=v=>v==null?"":typeof v==="string"?v:typeof v==="number"?String(v):B.sel(v);
@@ -84,24 +86,34 @@ function parEntreprise(recs,pn){const g=new Map();
 B.page("contacts",{charger:async(el,B)=>{css();
  if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Contacts</h1></div><div class="sk" style="height:520px;border-radius:12px"></div>`;
  const [recs,projs]=await Promise.all([
-  B.lire(T,{"fields[]":Object.values(C)}),
+  B.lire(T,{"fields[]":Object.values(C),filterByFormula:"{"+C.type+"}!='"+PROS+"'"}),
   B.lire(TP,{"fields[]":[P.code,P.nom]}).catch(()=>[])]);
  const pn={};projs.forEach(p=>{const c=str(p.fields[P.code]),n=str(p.fields[P.nom]);pn[p.id]=c&&n?c+" "+n.split(/\s+[–-]\s+/)[0]:c||n});
  const all=recs.filter(r=>str(r.fields[C.nom]).trim()||str(r.fields[C.org]).trim());
  const typeOf=r=>str(r.fields[C.type]);
  const chipOf=r=>{const t=typeOf(r);return t===T_BUREAU||t===T_CHANTIER?INTER:t||"Sans type"};
  const keys=new Set(all.map(chipOf));keys.delete(INTER);
- const chips=[TOUS,INTER,...[...keys].sort(tri)];
+ const chips=[TOUS,PROS,INTER,...[...keys].sort(tri)];const lib=c=>c===PROS?"Prospects · province de Luxembourg":c;
  if(!chips.includes(S.filtre))S.filtre=TOUS;
- const types=[...new Set(all.map(typeOf).filter(t=>t&&t.trim()))];if(!types.includes(T_BUREAU))types.push(T_BUREAU);if(!types.includes(T_CHANTIER))types.push(T_CHANTIER);types.sort(tri);
+ const types=[...new Set(all.map(typeOf).filter(t=>t&&t.trim()))];if(!types.includes(T_BUREAU))types.push(T_BUREAU);if(!types.includes(T_CHANTIER))types.push(T_CHANTIER);if(!types.includes(PROS))types.push(PROS);types.sort(tri);
 
  el.innerHTML=`<div class="ph"><h1>Contacts</h1></div>
   <div class="contacts-top"><label class="contacts-q"><input type="search" placeholder="Chercher" aria-label="Chercher un contact" value="${esc(S.q)}"></label></div>
-  <div class="contacts-chips tris" role="group" aria-label="Filtrer par type">${chips.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.filtre===c}">${esc(c)}</button>`).join("")}</div>
+  <div class="contacts-chips tris" role="group" aria-label="Filtrer par type">${chips.map(c=>`<button class="chip" data-c="${esc(c)}" aria-pressed="${S.filtre===c}">${esc(lib(c))}</button>`).join("")}</div>
   <div class="contacts-res"></div>`;
  const res=el.querySelector(".contacts-res");
 
- function dessiner(){const q=fold(S.q.trim());
+ let pros=null,prosP=null;
+ function dessinerPros(){const q=fold(S.q.trim());
+  if(!pros){res.innerHTML=`<div class="sk" style="height:420px;border-radius:12px"></div>`;
+   if(!prosP)prosP=B.lire(T,{"fields[]":Object.values(C),filterByFormula:"{"+C.type+"}='"+PROS+"'"}).then(L=>{pros=L;if(S.filtre===PROS)dessiner()}).catch(()=>{prosP=null;if(S.filtre===PROS)res.innerHTML=`<div class="empty">Le listing n'a pas pu se charger. Touche la puce pour réessayer.</div>`});return}
+  const sec=r=>str(r.fields[C.secteur])||"Autre",n={};pros.forEach(r=>{n[sec(r)]=(n[sec(r)]||0)+1});const ks=[...SECT.filter(k=>n[k]),...Object.keys(n).filter(k=>!SECT.includes(k)).sort(tri)];
+  if(!ks.includes(S.sect))S.sect=ks[0]||"";
+  const L=pros.filter(r=>(q?fold([r.fields[C.nom],r.fields[C.secteur],r.fields[C.loc],r.fields[C.adr],r.fields[C.email],r.fields[C.notes]].map(str).join(" ")).includes(q):sec(r)===S.sect)&&(!S.mail||str(r.fields[C.email]))).sort((a,b)=>tri(str(a.fields[C.nom]),str(b.fields[C.nom])));
+  res.innerHTML=`<div class="contacts-chips" role="group" aria-label="Filtrer par secteur">${ks.map(k=>`<button class="chip" data-k="${esc(k)}" aria-pressed="${!q&&S.sect===k}">${esc(k)} ${n[k]}</button>`).join("")}<button class="chip" data-mail aria-pressed="${S.mail}">Avec mail</button></div>${L.length?`<div class="contacts-tb">${ENTETE}${L.map(r=>ligne(r,pn)).join("")}</div>`:`<div class="empty">Aucun prospect.</div>`}`;
+  res.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{S.sect=b.dataset.k;S.q=inp.value="";dessiner()});res.querySelector("[data-mail]").onclick=()=>{S.mail=!S.mail;dessiner()};
+  res.querySelectorAll(".contacts-r[data-id]").forEach(c=>{const o=e=>{if(e.target.closest("a"))return;fiche(pros.find(r=>r.id===c.dataset.id))};c.onclick=o;c.onkeydown=e=>{if(e.key==="Enter")o(e)}})}
+ function dessiner(){if(S.filtre===PROS)return dessinerPros();const q=fold(S.q.trim());
   const match=r=>{if(!q)return true;const f=r.fields;return fold([f[C.nom],f[C.org],f[C.role],f[C.loc],f[C.email],f[C.tel],...(f[C.projets]||[]).map(id=>pn[id])].map(str).join(" ")).includes(q)};
   const shown=all.filter(r=>(S.filtre===TOUS||chipOf(r)===S.filtre)&&match(r));
   const key=r=>str(r.fields[C.famille]).trim()||str(r.fields[C.nom]).trim()||str(r.fields[C.org]).trim();
@@ -124,6 +136,7 @@ B.page("contacts",{charger:async(el,B)=>{css();
    <div class="contacts-det">
     ${tel?`<a class="btn" href="${esc(telHref(tel))}">Appeler · ${esc(tel)}</a>`:""}
     ${email?`<a class="btn" href="mailto:${esc(email)}">${esc(email)}</a>`:""}
+    ${/^https?:/.test(str(f[C.site]))?`<a class="btn" href="${esc(str(f[C.site]))}" target="_blank" rel="noopener">Le site ↗</a>`:""}
     ${adr?`<a class="btn" href="https://maps.apple.com/?q=${encodeURIComponent(adr)}" target="_blank" rel="noopener">${esc(adr)}</a>`:""}
     ${pr.length?`<div class="ln"><small>dossiers</small>${esc(pr.join(" · "))}</div>`:""}
     ${str(f[C.notes])?`<div class="ln"><small>notes</small><span style="white-space:pre-wrap">${esc(str(f[C.notes]))}</span></div>`:""}

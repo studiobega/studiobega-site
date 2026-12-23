@@ -172,7 +172,7 @@ function vigP(){return""} // plus de photo : trop petite
 async function lireTout(frais){const o=frais?{frais:1}:undefined;
  const [ech,proj,chg,ctc,fac]=await Promise.all([
   B.lire(T.ech,{"fields[]":Object.values(FE)},o),B.lire(T.proj,{"fields[]":Object.values(FP)},o),B.lire(T.charges,{"fields[]":Object.values(FC)},o),
-  B.lire(T.contacts,{"fields[]":[NOM_CONTACT]},o),B.lire(T.fact,{"fields[]":Object.values(FF)},o)]);
+  B.lire(T.contacts,{"fields[]":[NOM_CONTACT],filterByFormula:"{fldM1BbnVtHBh1Fy4}!='Prospect'"},o),B.lire(T.fact,{"fields[]":Object.values(FF)},o)]);
  return {ech,proj,chg,ctc,fac}}
 
 function calculer(R){
