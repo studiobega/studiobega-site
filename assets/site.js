@@ -353,3 +353,29 @@
   if (mq.addEventListener) mq.addEventListener('change', petit); else if (mq.addListener) mq.addListener(petit);
   pj.querySelector('.vws').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) { v = b.getAttribute('data-v'); apply(); haut(); } });
 })();
+
+/* ---- parutions : le lien de presse ouvre la page dans une fenêtre ; un clic sur la page l'agrandit. Sans JS, le lien ouvre le PDF. ---- */
+(function () {
+  var d, last;
+  function shut() { if (!d || !d.classList.contains('on')) return; d.classList.remove('on', 'gd'); d.setAttribute('aria-hidden', 'true'); document.documentElement.classList.remove('lock'); if (last) last.focus({ preventScroll: true }); }
+  function make() {
+    d = document.createElement('div'); d.className = 'paru'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<div class="paru-s"><img alt=""></div><p class="paru-l"><span></span><a target="_blank" rel="noopener">PDF</a></p><button type="button" class="paru-x" aria-label="Fermer">×</button>';
+    document.body.appendChild(d);
+    var s = d.querySelector('.paru-s');
+    d.addEventListener('click', function (ev) {
+      if (ev.target.closest('a')) return;
+      if (ev.target.tagName !== 'IMG') { if (!ev.target.closest('.paru-l')) shut(); return; }
+      var r = ev.target.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width, y = (ev.clientY - r.top) / r.height;
+      if (d.classList.toggle('gd')) { s.scrollLeft = x * s.scrollWidth - s.clientWidth / 2; s.scrollTop = y * s.scrollHeight - s.clientHeight / 2; }
+    });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') shut(); });
+  }
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[data-page]'); if (!a || ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+    ev.preventDefault(); if (!d) make(); last = a;
+    var i = d.querySelector('img'); i.src = a.getAttribute('data-page'); i.alt = a.textContent; d.setAttribute('aria-label', a.textContent);
+    d.querySelector('.paru-l span').textContent = a.getAttribute('data-legende') || ''; d.querySelector('.paru-l a').href = a.href;
+    d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('lock'); d.querySelector('.paru-x').focus({ preventScroll: true });
+  });
+})();
