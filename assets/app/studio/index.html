@@ -1088,7 +1088,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23b";
+const VERSION="2026-12-23c";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1543,7 +1543,7 @@ function rfSVG(o){let s="",fils="";const NB=o.br.length||1,RC=248,RB=390;
 function rfVue(el,rec){const o=rfParse(rec&&rec.fields[FTx.texte]);
  const h=`<div class="rf-wrap"><div class="rf-box" id="rf-box"><svg id="rf-svg" class="rf-svg"><g id="rf-g">${rfSVG(o)}</g></svg>
   <div class="rf-ctl"><button class="btn" data-z="1" aria-label="Zoomer">+</button><button class="btn" data-z="-1" aria-label="Dézoomer">−</button><button class="btn" data-z="0" aria-label="Tout voir">◎</button></div>
-  <div class="rf-hint">Zoome pour lire le détail · clique une branche pour y aller</div></div>
+  <div class="rf-hint">Molette ou pincer pour zoomer · glisser pour se déplacer · clic sur une branche pour y aller</div></div>
   ${o.intro.length?`<p class="meta rf-intro">${o.intro.map(esc).join(" ")}</p>`:""}
   ${o.dessous.length?`<h2 class="sec">En dessous</h2><div class="rf-des">${o.dessous.map(x=>`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`:""}
   <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button></div></div>`;
@@ -1559,7 +1559,8 @@ function rfBind(el,rec){const box=el.querySelector("#rf-box"),svg=el.querySelect
  box.addEventListener("wheel",e=>{e.preventDefault();const r=box.getBoundingClientRect();zoomA(Math.exp(-e.deltaY*(e.ctrlKey?.01:.0012)),e.clientX-r.left,e.clientY-r.top)},{passive:false});
  const aller=b=>{const x=+b.dataset.x,y=+b.dataset.y,w=+b.dataset.w,h=+b.dataset.h,nk=Math.min(2.4,(W()-60)/w,(H()-60)/h);vers(nk,W()/2-x*nk,H()/2-y*nk)};
  const P=new Map();let last=null,dist=0,bouge=0;
- box.addEventListener("pointerdown",e=>{if(e.target.closest(".rf-ctl"))return;box.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});bouge=0;if(P.size===2){const [a,b]=[...P.values()];dist=Math.hypot(a.x-b.x,a.y-b.y)}});
+ box.addEventListener("mousedown",e=>{if(e.button===1)e.preventDefault()});box.addEventListener("auxclick",e=>{if(e.button===1)e.preventDefault()});
+ box.addEventListener("pointerdown",e=>{if(e.target.closest(".rf-ctl"))return;if(e.button===1)e.preventDefault();box.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});bouge=0;if(P.size===2){const [a,b]=[...P.values()];dist=Math.hypot(a.x-b.x,a.y-b.y)}});
  box.addEventListener("pointermove",e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId),r=box.getBoundingClientRect();
   if(P.size===1){tx+=e.clientX-p.x;ty+=e.clientY-p.y;bouge+=Math.abs(e.clientX-p.x)+Math.abs(e.clientY-p.y);P.set(e.pointerId,{x:e.clientX,y:e.clientY});set()}
   else if(P.size===2){P.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...P.values()],d=Math.hypot(a.x-b.x,a.y-b.y);if(dist)zoomA(d/dist,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);dist=d;bouge=99}});
