@@ -1103,7 +1103,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23h";
+const VERSION="2026-12-23i";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1299,7 +1299,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;if(b.querySelector("img"))return;const img=await ogImage(u);if(img){b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`);try{localStorage.setItem("bega_cafe",$("au-n").innerHTML)}catch(_){}}});
 }});
 
-/* ---------- OPPORTUNITÉS : une ligne par famille (marchés publics, prospection ciblée, campagnes et presse, événements), des blocs comme les publications ---------- */
+/* ---------- OPPORTUNITÉS : quatre lignes (marchés publics, mailing, offres, projets à développer), des blocs comme les publications ---------- */
 const TOP="tbl6uPh1Xi9D6fFSA";
 const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",notes:"fld5Qj8jEsOSqpdiv"};
 let MA=[],DAYS=[],di=0,OP=[],TXO=[],OPDOS=[];
@@ -1312,8 +1312,8 @@ const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort
 // un média (type Presse) a son journaliste et son mail : fiche complète, sauf s'il n'a encore ni l'un ni l'autre
 const campagne=r=>sel(r.fields[FO.type])==="Campagne"||(sel(r.fields[FO.type])==="Presse"&&!r.fields[FO.email]&&!r.fields[FO.contact])||(sel(r.fields[FO.type])==="Communes"&&/Texte\s*:/i.test(r.fields[FO.notes]||"")&&!r.fields[FO.email]);
 const FURG="fldEu011KrscxjUsC";
-// 23/12 (soir) : les partenariats vivent dans Publications (tiroir Partenariat) ; Média ne s'affiche que s'il reste une fiche à traiter
-const LIGNES=[["Clientèle professionnelle",["Client pro","Ciblée"],"Aucune entreprise ciblée."],["Communes et pouvoirs publics",["Communes","Campagne"],"Rien vers les communes."],["Média",["Presse"],""],["Prise de parole",["Prise de parole","Événement"],"Aucune prise de parole à préparer."]];
+// 23/12 : quatre titres et c'est tout — Marchés publics, Mailing, Offres, Projets à développer. Une idée de quelqu'un à contacter = une fiche dans Mailing ; les partenariats vivent dans Publications.
+const typeMail=t=>/podcast|conf[ée]rence|salon|soir[ée]e/i.test(t)?"Prise de parole":/commune|province/i.test(t)?"Communes":"Client pro";
 // le mail d'une fiche : son propre texte, sinon le modèle lié dans Textes (« Texte : … » dans Notes)
 function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",corps:f[FO.mail],modele:false};
  const m=String(f[FO.notes]||"").match(/Texte\s*:\s*(.+)/i);if(!m)return{objet:f[FO.objet]||"",corps:"",modele:false};
@@ -1362,7 +1362,7 @@ function ligneP(){const pr=r=>{const v=r.fields[FOPD.prio];return typeof v==="nu
   const pas=!chaud?"":a?`On attend${d?" · depuis le "+fShort(d)+(n>0?" · "+n+" j":""):""}`:`À toi${d?" · depuis le "+fShort(d):""}`;
   return tuileOP({k:String(f[FOPD.code]||"P").split("\n")[0]+(chaud?"":(f[FOPD.chance]?" · "+Math.round(f[FOPD.chance]*100)+" %":"")),titre:String(f[FOPD.nom]||"").split("\n")[0],lieu:String(f[FOPD.loc]||"").split("\n")[0],
    pas,relance:chaud&&a&&n>=10,txt:chaud?com:String(f[FOPD.prog]||"").split("\n")[0].slice(0,110),src:imgDe(f[FOPD.photos]),ortho:orthoDe(f),chaud:chaud&&!a,attend:chaud&&a})});
- return `<section class="ol"><h2 class="sec">À remettre offre</h2><div class="ol-g">${L.join("")||'<div class="empty">Aucun potentiel en cours.</div>'}</div></section>`}
+ return `<section class="ol"><h2 class="sec">Offres</h2><div class="ol-g">${L.join("")||'<div class="empty">Aucun potentiel en cours.</div>'}</div></section>`}
 function drawOpp(el){
  const mk=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
   return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
@@ -1378,15 +1378,16 @@ function drawOpp(el){
   ${f[FO.pq]?`<p class="ob-p">${esc(f[FO.pq])}</p>`:""}
   ${m.corps?`<div class="ob-mail"><b>${esc(m.objet||"Sans objet")}</b><span>${esc(m.corps.slice(0,320))}</span></div>`:`<div class="ob-mail vide">Le mail n'est pas encore écrit.</div>`}
   <div class="ob-f"><span class="pill ${e.c}">${esc(e.t)}</span>${!campagne(r)?`<span class="ob-c${f[FO.email]||f[FO.tel]?"":" manque"}">${esc(f[FO.contact]||"contact à trouver")}</span>`:""}</div></div>`};
- const ligne=(titre,types,vide)=>{const G=OP.filter(r=>types.includes(sel(r.fields[FO.type]))).sort((a,b)=>(!!b.fields[FURG]-!!a.fields[FURG])||String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
-  if(!G.length&&!vide)return"";
-  return `<section class="ol"><h2 class="sec">${titre}</h2><div class="ol-g">${G.map(bloc).join("")||`<div class="empty">${vide}</div>`}</div></section>`};
+ const ML=OP.filter(r=>sel(r.fields[FO.type])!=="Partenaire").sort((a,b)=>(!!b.fields[FURG]-!!a.fields[FURG])||String(a.fields[FO.pour]||"9").localeCompare(String(b.fields[FO.pour]||"9")));
+ const mailing=`<section class="ol"><h2 class="sec">Mailing</h2><form class="rx-add" id="ml-f" style="margin:0 0 12px;max-width:560px"><input id="ml-n" aria-label="Quelqu'un à contacter" placeholder="+ Quelqu'un à contacter"><button class="btn" type="submit">Ajouter</button></form><div class="ol-g">${ML.map(bloc).join("")||'<div class="empty">Personne à contacter pour le moment.</div>'}</div></section>`;
  el.innerHTML=`<div class="ph"><h1>Opportunités</h1></div>
  <section class="ol"><h2 class="sec">Marchés publics</h2>
  ${jours?`<div class="mj-s">${jours2}</div>`:'<div class="empty">Le brief arrive chaque matin vers 6 h.</div>'}</section>
- ${LIGNES.map(([t,ty,v])=>ligne(t,ty,v)).join("")}
+ ${mailing}
  ${ligneP()}
  ${ligneOP()}`;
+ el.querySelector("#ml-f").onsubmit=async e=>{e.preventDefault();const n=el.querySelector("#ml-n").value.trim();if(!n)return;const b=e.target.querySelector("button");if(b.disabled)return;b.disabled=true;
+  try{const r=await creer(TOP,{[FO.cible]:n,[FO.type]:typeMail(n),[FO.statut]:"Idée"},{label:"« "+n.slice(0,30)+" » ajouté au mailing"});OP.push(r);drawOpp(el);fiche(r,el)}catch(_){b.disabled=false;toast("Pas pu ajouter")}};
  orthoAsync(el);
  el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>marche(MA.find(x=>x.id===b.dataset.m),el));
  carrousel(el.querySelector(".mj-s"));
@@ -1691,9 +1692,9 @@ function chapitre(i,el){const v=VERT[i],base=txR("Vertèbre · "+(i+1)),bt=base?
  s.querySelectorAll("[data-op]").forEach(b=>b.onclick=async()=>{const r=ST.find(x=>x.id===b.dataset.op),f=r.fields;
   const part=/s'entourer/.test(v);
   try{if(part)await creer("tblof4gKtY01Sa8Jx",{fldFAM97RZtGdpdjD:"Collab avec "+f[FSt.nom],fldXfppK4faUXW5kR:"BEGA & Partenaire",fldJELbu4lUgbXT5w:"Idée",fldZbUhrFgnfsRtDW:f[FSt.amene]||null,fldiFCI8TWv28qo6p:"[Twist : à trouver avec le partenaire]",fldnnN6jDPP3sPl6z:"Benjamin"},{silence:true,label:"Publication créée"});
-   else await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:/podcast|conf[ée]rence|salon|soir[ée]e/i.test(f[FSt.nom]+" "+(f[FSt.amene]||""))?"Prise de parole":/commune|province/i.test(f[FSt.nom])?"Communes":"Client pro",fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
+   else await creer("tbl6uPh1Xi9D6fFSA",{fldsRrBQR5NK92xOX:f[FSt.nom],fldfLPjafIQOkO1Q0:typeMail(f[FSt.nom]+" "+(f[FSt.amene]||"")),fldCitVqT92WWqy9D:"Idée",fldOuZa0m6u3hIPmb:f[FSt.amene]||null,fldIDacjsZKa5XNnf:v},{silence:true,label:"Opportunité créée"});
    await ecrire(T.etapes,r.id,{[FSt.arch]:true},{prev:{[FSt.arch]:false},silence:true,label:part?"Piste passée en publication":"Piste passée en opportunité"});grouper(2,"« "+String(f[FSt.nom]).slice(0,30)+(part?" » → Publications":" » → Opportunités"));
-   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+(part?" » est dans Publications · Partenariat":" » est dans Opportunités"),true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
+   ST=ST.filter(x=>x!==r);toast("« "+String(f[FSt.nom]).slice(0,30)+(part?" » est dans Publications · Partenariat":" » est dans Opportunités · Mailing"),true);re()}catch(_){toast("Pas pu créer l'opportunité")}});
  s.querySelector("#c-p").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-pn").value.trim();if(!n)return;
   try{const r=await creer(T.etapes,{[FSt.nom]:n,[FSt.type]:"Piste",[FSt.vert]:v},{label:"Piste ajoutée"});ST.push(r);re()}catch(_){toast("Pas pu ajouter")}};
  s.querySelector("#c-r").onsubmit=async e=>{e.preventDefault();const n=s.querySelector("#c-rn").value.trim();if(!n)return;const d=new Date(),li=`- ${d.getDate()} ${Ms[d.getMonth()]} ${d.getFullYear()} · ${v.replace(/^\d+\s*·\s*/,"")} : ${n.replace(/\n+/g," ")}`;
