@@ -75,13 +75,9 @@ jobs:
       - name: "Dossier de presse — Projets cochés Presse + table Textes"
         env:
           AIRTABLE_TOKEN: ${{ secrets.AIRTABLE_TOKEN }}
+        timeout-minutes: 5
+        continue-on-error: true
         run: python3 press.py || echo "::warning::Dossier de presse non construit (le site part quand même)"
-
-      - name: Dossier de presse, version légère pour les mails
-        run: |
-          (which gs || (sudo apt-get update -qq && sudo apt-get install -y -qq ghostscript)) >/dev/null
-          gs -q -dNOPAUSE -dBATCH -sDEVICE=pdfwrite -dCompatibilityLevel=1.6 -dPDFSETTINGS=/printer -dColorImageResolution=220 -dGrayImageResolution=220 -dColorImageDownsampleThreshold=1.0 -dGrayImageDownsampleThreshold=1.0 -sOutputFile=dist/presse/Studio-BEGA_Dossier-de-presse_mail.pdf dist/presse/Studio-BEGA_Dossier-de-presse.pdf || echo "::warning::Version mail non construite"
-          ls -la dist/presse
 
       - name: Clé du relais de l'app studio (jeton Airtable, jamais dans le dépôt)
         env:

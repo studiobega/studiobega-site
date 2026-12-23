@@ -206,6 +206,14 @@ pdf = OUT / 'Studio-BEGA_Dossier-de-presse.pdf'
 chrome = next((c for c in ('google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser') if subprocess.run(['which', c], capture_output=True).returncode == 0), 'google-chrome')
 subprocess.run([chrome, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', '--allow-file-access-from-files',
                 f'--print-to-pdf={pdf}', src.as_uri()], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+# version légère pour les mails : mêmes pages, photos ramenées à la taille d'impression (plus besoin de ghostscript)
+from PIL import Image as _I
+leger = ROOT / 'press' / 'leger'; leger.mkdir(exist_ok=True)
+for f in WORK.glob('*.jpg'):
+    im = _I.open(f).convert('RGB'); im.thumbnail((1300, 1300), _I.LANCZOS); im.save(leger / f.name, "JPEG", quality=78)
+src2 = ROOT / 'press' / 'dossier-mail.html'; src2.write_text(doc.replace('build/', 'leger/'))
+subprocess.run([chrome, '--headless=new', '--no-sandbox', '--disable-gpu', '--no-pdf-header-footer', '--allow-file-access-from-files',
+                f"--print-to-pdf={OUT / 'Studio-BEGA_Dossier-de-presse_mail.pdf'}", src2.as_uri()], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=120)
 (OUT / 'index.html').write_text('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">'
                                  '<meta http-equiv="refresh" content="0;url=Studio-BEGA_Dossier-de-presse.pdf">')
 print(f'dossier de presse : {len(P)} pages, {len(PJ)} lieux → {pdf}')
