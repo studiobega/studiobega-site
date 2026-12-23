@@ -82,8 +82,8 @@ def hdr(r): return f'<div class="hdr"><span class="logo s">BEGA<i></i></span><sp
 today = date.today(); QUAND = f'{MOIS[today.month - 1]} {today.year}'
 cover = next((p['photos'][0] for p in PJ if p['photos'] and p['code'] == '23.14'), next((p['photos'][0] for p in PJ if p['photos']), ''))
 
-page(f"""<div class="covtxt"><div class="logo">BEGA<i></i></div><div class="covimg"><img src="build/{cover}"></div><h1>Chaque lieu a<br>son histoire.</h1>
-<p class="kick">Un projet fait mouche quand il la transcende.</p>
+page(f"""<div class="covtxt"><div class="logo">BEGA<i></i></div><div class="covimg"><img src="build/{cover}"></div><h1 class="cov">On nous demande un projet.<br>Nous rendons un lieu.</h1>
+<p class="kick">Chaque lieu a son histoire.<br>Un projet fait mouche quand il la transcende, sinon il est raté.</p>
 <p class="date">Studio BEGA · architectes à Hotton · Dossier de presse, {QUAND}</p></div>""")
 
 chiffres = ''.join(f'<tr><td>{e(a.strip())}</td><td>{e(b.strip())}</td></tr>' for a, b in (l.split('|', 1) for l in T('En chiffres').splitlines() if '|' in l))
@@ -179,6 +179,7 @@ b{{font-weight:600}}.logo{{font-weight:800;font-size:22pt;letter-spacing:-.01em}
 .hdr{{display:flex;justify-content:space-between;align-items:baseline;font-size:8pt;color:#777;border-bottom:1px solid #e3e3e3;padding-bottom:2.5mm;margin-bottom:9mm}}
 .eyebrow{{font-size:8pt;text-transform:uppercase;letter-spacing:.12em;color:#888;margin:0 0 2mm}}
 h1{{font-size:46pt;line-height:1.02;font-weight:700;margin:10mm 0 6mm;letter-spacing:-.02em}}
+h1.cov{{font-size:36pt;line-height:1.08}}
 h2{{font-size:22pt;line-height:1.12;font-weight:700;margin:0 0 8mm;letter-spacing:-.01em}}h2.xl{{font-size:40pt;line-height:1.02;margin-bottom:10mm}}h2.xl2{{font-size:30pt;line-height:1.05;margin-bottom:9mm}}
 h3{{font-size:11pt;margin:0 0 2mm}}p{{margin:0 0 3mm}}.lead{{font-size:12pt;line-height:1.4}}.lead.fin{{margin-top:12mm;font-weight:600;font-size:15pt;line-height:1.3}}
 .k,.cle{{box-shadow:inset 0 -.45em {Y_}}}.cle{{font-size:17pt;font-weight:600;line-height:1.3;display:inline}}.clebig{{margin:-4mm 0 6mm}}
