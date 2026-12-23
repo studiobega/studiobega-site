@@ -53,7 +53,7 @@ def airtable():
                 b = requests.get(a['url'], timeout=120); b.raise_for_status()
                 im = ImageOps.exif_transpose(Image.open(io.BytesIO(b.content))).convert('RGB')
                 if im.width > 2200: im = im.resize((2200, round(im.height * 2200 / im.width)), Image.LANCZOS)
-                im.save(dst, 'JPEG', quality=86)
+                im.save(dst, 'JPEG', quality=92)
             p['photos'].append(dst.name)
         projets.append(p)
     return textes, projets
@@ -82,10 +82,9 @@ def hdr(r): return f'<div class="hdr"><span class="logo s">BEGA<i></i></span><sp
 today = date.today(); QUAND = f'{MOIS[today.month - 1]} {today.year}'
 cover = next((p['photos'][0] for p in PJ if p['photos'] and p['code'] == '23.14'), next((p['photos'][0] for p in PJ if p['photos']), ''))
 
-page(f"""<div class="cover" style="background-image:url('build/{cover}')"></div>
-<div class="covtxt"><div class="logo">BEGA<i></i></div><h1>Tout est déjà là.</h1>
+page(f"""<div class="covtxt"><div class="logo">BEGA<i></i></div><div class="covimg"><img src="build/{cover}"></div><h1>Tout est déjà là.</h1>
 <p class="kick">Lire un lieu. Imaginer sa clé. Le réaliser.</p>
-<p class="date">Studio BEGA · architectes à Hotton · Dossier de presse, {QUAND}</p></div>""", 'nopad')
+<p class="date">Studio BEGA · architectes à Hotton · Dossier de presse, {QUAND}</p></div>""")
 
 chiffres = ''.join(f'<tr><td>{e(a.strip())}</td><td>{e(b.strip())}</td></tr>' for a, b in (l.split('|', 1) for l in T('En chiffres').splitlines() if '|' in l))
 page(f"""{hdr('Communiqué · ' + QUAND)}<p class="eyebrow">Communiqué de presse · Hotton, {QUAND}</p>
@@ -107,7 +106,7 @@ cit_b = T('Citation · Bouillon')
 page(f"""{hdr('Sujets pour la presse')}<p class="eyebrow">Sujets pour la presse</p><h2>{len(suj)} histoires à raconter.</h2>
 <div class="suj">{''.join(f'<div><p class="lab">{e(k[1])}</p><h3>{e(k[2])}</h3><p>{e(v)}</p></div>' for k, v in suj)}
 {f'<div class="q"><blockquote>« {e(cit_b)} »<br><small>Benjamin Gaspard, à propos de l’esplanade de Bouillon</small></blockquote></div>' if cit_b else ''}</div>
-{next((f'<img class="strip" src="build/{p["photos"][0]}"><p class="credit">{e(p["nom"])}, {e(p["lieu"])} · Studio BEGA</p>' for p in PJ if p['code'] == '26.60' and p['photos']), '')}""")
+{next((f'<div class="strip"><img src="build/{p["photos"][0]}"></div><p class="credit c">{e(p["nom"])}, {e(p["lieu"])} · Studio BEGA</p>' for p in PJ if p['code'] == '26.60' and p['photos']), '')}""")
 
 page(f"""{hdr('Le studio')}<p class="eyebrow">Le studio</p><h2>Chaque lieu a sa clé.</h2>
 <figure class="duo1"><img src="static/duo.jpg"><figcaption>Héloïse Collin et Benjamin Gaspard</figcaption></figure>
@@ -123,13 +122,13 @@ for p in PJ:
     lieu_cle = next((v for k, v in TX.items() if k.startswith('Citation · ') and k[11:] and k[11:] in (p['lieu'] or '')), '')
     meta = ' · '.join(x for x in (p['lieu'], (p['type'] or '').capitalize(), p['annee'], p['etat']) if x)
     ph = p['photos']
-    page(f"""<div class="hero" style="background-image:url('build/{ph[0] if ph else ''}')"></div><div class="pin">
-{hdr(f"{p['porte']} · {DOORS.get(p['porte'], '')}")}<p class="eyebrow">{e(meta)}</p><h2>{e(p['nom'])}</h2>
+    page(f"""{hdr(f"{p['porte']} · {DOORS.get(p['porte'], '')}")}
+{f'<div class="hero"><img src="build/{ph[0]}"></div>' if ph else ''}<p class="eyebrow">{e(meta)}</p><h2>{e(p['nom'])}</h2>
 <p class="clebig"><span class="cle">{e(p['cle'])}</span></p>
 <div class="cols2 proj"><div><p class="lab">Demandé</p><p>{e(p['dem'])}</p>
 {f'<p class="lab">{"Pistes" if len(sorti) > 1 else "Sorti"}</p><p>{"<br>".join(e(x) for x in sorti)}</p>' if sorti else ''}
 {f'<blockquote>« {e(lieu_cle)} »<br><small>Benjamin Gaspard</small></blockquote>' if lieu_cle else ''}</div>
-<div>{f'<p class="lab">En détail</p><p>{e(p["para"])}</p>' if p['para'] else ''}{f'<img class="img2" src="build/{ph[1]}">' if len(ph) > 1 else ''}</div></div></div>""", 'nopad')
+<div>{f'<p class="lab">En détail</p><p>{e(p["para"])}</p>' if p['para'] else ''}{f'<img class="img2" src="build/{ph[1]}">' if len(ph) > 1 else ''}</div></div>""")
 
 # ---------- carte : le fond du site (Wallonie, rivières), un point par commune ----------
 sys.path.insert(0, str(ROOT)); import carte as C
@@ -188,16 +187,17 @@ h3{{font-size:11pt;margin:0 0 2mm}}p{{margin:0 0 3mm}}.lead{{font-size:12pt;line
 .fiche td{{border-bottom:1px solid #e3e3e3;padding:2mm 3mm 2mm 0;vertical-align:top}}.chiffres td:first-child{{width:22mm;font-size:13pt;font-weight:700}}
 blockquote{{margin:4mm 0;padding-left:4mm;border-left:3px solid {Y_};font-size:12pt;line-height:1.35}}blockquote small{{font-size:8pt;color:#888}}
 .com p{{font-size:10.5pt}}.manif2{{columns:2;column-gap:10mm;font-size:11pt;line-height:1.5}}.manif2 p{{margin:0 0 4mm;break-inside:avoid}}.manif2 p:last-child{{font-weight:600}}
-.cover{{position:absolute;inset:0;background-size:cover;background-position:center}}.covtxt{{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12mm 16mm 16mm}}
+/* photos : toujours entières, centrées, du blanc autour ; jamais rognées ni plein cadre (23/12/2026) */
+.covimg{{display:flex;justify-content:center;margin:30mm 0 24mm}}.covimg img{{max-width:162mm;max-height:122mm;display:block}}
 .kick{{font-size:11pt}}.date{{font-size:9pt;color:#777;margin-top:6mm}}
-.duo1{{margin:0 0 8mm}}.duo1 img{{width:100%;height:118mm;object-fit:cover;object-position:50% 35%}}figure{{margin:0}}figcaption{{font-size:8pt;color:#777;margin-top:1.5mm}}
-.hero{{height:138mm;background-size:cover;background-position:center}}.pin{{padding:10mm 16mm 12mm}}.pin .hdr{{margin-bottom:6mm}}
+figure{{margin:0}}.duo1{{margin:4mm 0 12mm;text-align:center}}.duo1 img{{max-width:140mm;max-height:110mm;display:block;margin:0 auto}}figcaption{{font-size:8pt;color:#777;margin-top:1.5mm}}
+.hero{{height:104mm;display:flex;align-items:center;justify-content:center;margin:0 0 11mm}}.hero img{{max-width:150mm;max-height:104mm;display:block}}
 .lab{{font-size:7.5pt;text-transform:uppercase;letter-spacing:.12em;color:#888;margin:4mm 0 1mm}}.lab:first-child{{margin-top:0}}
-.img2{{width:100%;height:46mm;object-fit:cover;margin-top:2mm}}.credit{{font-size:7.5pt;color:#888;margin-top:2mm}}
+.img2{{display:block;max-width:76mm;max-height:52mm;margin:4mm auto 0}}.credit{{font-size:7.5pt;color:#888;margin-top:2mm}}.credit.c{{text-align:center}}
 .ecart{{width:100%;border-collapse:collapse;margin-top:8mm;font-size:10pt}}.ecart th{{text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.12em;color:#888;font-weight:500;border-bottom:1.5px solid #111;padding:0 4mm 2mm 0}}
 .ecart td{{border-bottom:1px solid #e3e3e3;padding:4.5mm 4mm 4.5mm 0;vertical-align:top;line-height:1.4}}.ecart td:first-child{{width:42mm;font-weight:600}}.ecart td:nth-child(2){{width:50mm;color:#666}}.ecart td:nth-child(3){{font-weight:500}}
 .suj{{display:grid;grid-template-columns:1fr 1fr;gap:8mm 10mm}}.suj h3{{font-size:13pt}}.suj p{{margin:0 0 2mm}}.suj .lab{{margin:0 0 1mm}}.suj .q blockquote{{margin:0}}
-.strip{{display:block;width:100%;height:78mm;object-fit:cover;margin-top:9mm}}
+.strip{{display:flex;justify-content:center;margin-top:9mm}}.strip img{{max-width:110mm;max-height:64mm;display:block}}
 .map2{{margin:2mm 0 8mm}}.map2 svg{{width:100%;height:auto;display:block}}.refs{{font-size:9pt;line-height:1.45}}
 """
 doc = f'<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Studio BEGA · Dossier de presse</title><style>{CSS}</style></head><body>{"".join(P)}</body></html>'
