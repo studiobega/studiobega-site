@@ -747,11 +747,23 @@ aside .undo{display:none!important}
 /* la feuille de route : une ligne, des étapes */
 .fr{margin-top:14px;padding:30px 40px 34px;background:#fff;border:.5px solid var(--sep);border-radius:var(--r)}
 .fr>h2{margin:0 0 26px;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em}
-.fr ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:28px 0}
+.fr ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:28px 0}
 .fr li.e{position:relative;padding:24px 20px 0 0;border-top:1.2px solid rgba(29,29,31,.25)}
 .fr li.e:before{content:"";position:absolute;left:0;top:-7px;width:13px;height:13px;border-radius:50%;background:var(--y)}
 .fr .q{display:block;font-size:14px;color:var(--mut)}.fr .t{display:block;font-size:18px;font-weight:600;line-height:1.25;margin:2px 0 8px}
 .fr .rv-i{display:block;font-size:15.5px;font-weight:500;padding:5px 0;min-height:34px;text-align:left}
+/* les contenus : le fond en lignes, la forme en colonnes, la trame commune dessous */
+.ct-g{display:grid;grid-template-columns:minmax(150px,1.1fr) repeat(var(--c),minmax(0,1fr))}
+.ct-f{padding:0 14px 14px 0;font-size:16px;font-weight:600}.ct-f small,.ct-r small{display:block;font-size:13.5px;font-weight:400;color:var(--mut);margin-top:2px}
+.ct-r{padding:16px 14px 16px 0;border-top:.5px solid var(--sep);font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-size:23px;line-height:1.15}.ct-r small{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif;font-style:normal;line-height:1.35;margin-top:4px}
+.ct-c{padding:12px 14px 12px 0;border-top:.5px solid var(--sep)}
+.ct-c .rv-i{font-size:15.5px;font-weight:500;text-align:left;padding:5px 0}
+.ct-c.ct-pri .rv-i{background:var(--y);color:#1D1D1F;font-weight:600;border-radius:999px;padding:7px 15px}
+.ct-c em{display:none}
+.ct-t{margin-top:26px;padding-top:22px;border-top:1.2px solid rgba(29,29,31,.25)}.ct-t h3{margin:0 0 10px;font-size:16px}.ct-t h3 small{font-weight:400;color:var(--mut);font-size:14px}
+.ct-l{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.ct-l .rv-i{font-size:16px;text-align:left}.ct-l i{font-style:normal;color:var(--mut)}
+.ct-k{margin:16px 0 0;font-size:14px;color:var(--mut)}.ct-k i{display:inline-block;width:22px;height:12px;border-radius:999px;background:var(--y);vertical-align:-1px;margin-right:7px}
+@media (max-width:980px){.ct-g{display:block}.ct-f,.ct-g>span{display:none}.ct-r{padding:18px 0 6px}.ct-c{border:0;padding:3px 0;display:grid;grid-template-columns:104px 1fr;align-items:center}.ct-c em{display:block;font-style:normal;font-size:13.5px;color:var(--mut)}.ct-c .rv-i{min-height:44px;background-image:none;justify-self:start;width:auto}.ct-c.ct-pri .rv-i{min-height:40px}.ct-l{display:block}.ct-l i{display:none}.ct-l .rv-i{display:block;min-height:44px;background-image:none}}
 /* les mails en entier, sous le schéma */
 .rf-ml{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 16px}
 .rf-ml summary{cursor:pointer;padding:12px 0;min-height:44px;font-size:15px}.rf-ml summary b{font-size:15px}.rf-ml summary span{display:block;color:#4a4c45;font-size:14px;margin-top:3px}
@@ -1549,19 +1561,21 @@ const FREV="fldoKOXXE4QBJeSx0";
    Format : « # POURQUOI · titre » + « > phrase » ; « ## ÉTIQUETTE · titre » + « - Mot : détail [→ Groupe ; Groupe] » ;
    « ## CAP · titre » avec « ### Moins · nom » / « ### Plus · nom » = le petit schéma sous le cœur (26 déc. 2026) ;
    « ## ROUTE · titre » avec « ### quand · quoi » = la feuille de route ;
+   « ## CONTENUS · titre » (Textes › « Réacteur futur · contenus ») : « ### Formes », puis un « ### Fond · sous-titre » par ligne, ses mots dans l'ordre des formes
+   (« - * Mot » = à faire d'abord), « - — » = case vide ; puis les bandes du bas (« ### Cohérence », « ### Montrer une 3D », « ### S'entraîner », « ### À ne pas faire », « ### Partout ») ;
    « ## EN DESSOUS » avec « ### Groupe ». Une ligne finie par [mail:rec…] affiche le mail en entier, lu en direct dans Opportunités (jamais recopié ici). */
-const RF_NOM="Réacteur futur";
-function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],cap:null,route:null,dessous:[]};let grp=null,mode="intro";
+const RF_NOM="Réacteur futur",RF_CT="Réacteur futur · contenus";
+function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],cap:null,route:null,cont:null,dessous:[]};let grp=null,mode="intro";
  const maj=t=>t?t[0].toUpperCase()+t.slice(1):t;
  const it=l=>{let s=l.replace(/^[-•]\s*/,""),ln=[];const ml=s.match(/\[mail:(rec\w{14})\]\s*$/);if(ml)s=s.slice(0,ml.index).trim();const m=s.match(/\[→\s*([^\]]+)\]\s*$/);if(m){ln=m[1].split(";").map(x=>x.trim()).filter(Boolean);s=s.slice(0,m.index).trim()}
   const i=s.indexOf(" : ");return i>0?{k:s.slice(0,i).trim(),d:maj(s.slice(i+3).trim()),ln,ml:ml&&ml[1]}:{k:s.trim(),d:"",ln,ml:ml&&ml[1]}};
  const coupe=h=>{const i=h.indexOf(" · ");return i>0?[h.slice(0,i).trim(),h.slice(i+3).trim()]:["",h.trim()]};
  for(const raw of L){const l=raw.trim();if(!l)continue;
   if(/^#\s/.test(l)){const [e,t]=coupe(l.replace(/^#\s*/,""));o.coeur.eti=e||"Pourquoi";o.coeur.titre=t;mode="coeur";continue}
-  if(/^##\s/.test(l)){const h=l.replace(/^##\s*/,"");if(/^EN DESSOUS/i.test(h)){mode="dessous";grp={t:"",items:[]};o.dessous.push(grp)}else if(/^CAP\b/.test(h)){mode="cap";grp=null;o.cap={titre:coupe(h)[1],p:[]}}else if(/^ROUTE\b/.test(h)){mode="route";grp=null;o.route={titre:coupe(h)[1],p:[]}}else{const [e,t]=coupe(h);o.an.push({eti:e,titre:t,items:[]});mode="an"}continue}
+  if(/^##\s/.test(l)){const h=l.replace(/^##\s*/,"");if(/^EN DESSOUS/i.test(h)){mode="dessous";grp={t:"",items:[]};o.dessous.push(grp)}else if(/^CAP\b/.test(h)){mode="cap";grp=null;o.cap={titre:coupe(h)[1],p:[]}}else if(/^ROUTE\b/.test(h)){mode="route";grp=null;o.route={titre:coupe(h)[1],p:[]}}else if(/^CONTENUS\b/.test(h)){mode="cont";grp=null;o.cont={titre:coupe(h)[1],p:[]}}else{const [e,t]=coupe(h);o.an.push({eti:e,titre:t,items:[]});mode="an"}continue}
   if(/^###\s/.test(l)&&mode==="dessous"){grp={t:l.replace(/^###\s*/,""),items:[]};o.dessous.push(grp);continue}
-  if(/^###\s/.test(l)&&(mode==="cap"||mode==="route")){const [e,t]=coupe(l.replace(/^###\s*/,""));grp={eti:e,t,items:[]};o[mode].p.push(grp);continue}
-  if((mode==="cap"||mode==="route")&&!grp)continue;
+  if(/^###\s/.test(l)&&(mode==="cap"||mode==="route"||mode==="cont")){const [e,t]=coupe(l.replace(/^###\s*/,""));grp={eti:e,t,items:[]};o[mode].p.push(grp);continue}
+  if((mode==="cap"||mode==="route"||mode==="cont")&&!grp)continue;
   if(mode==="intro"){o.intro.push(l);continue}
   if(mode==="coeur"){o.coeur.d+=(o.coeur.d?" ":"")+l.replace(/^[>-]\s*/,"");continue}
   const tgt=mode==="an"?o.an[o.an.length-1].items:grp.items;
@@ -1571,20 +1585,26 @@ const cpP=(o,moins)=>o.cap.p.map((p,i)=>/^moins/i.test(p.eti)!==moins?"":`<div c
 const cpVue=o=>!o.cap||!o.cap.p.length?"":`<section class="kp" id="kp"><h2>${esc(o.cap.titre)}</h2><div class="kp-g"><div>${cpP(o,true)}</div>
   <svg class="kp-a" aria-hidden="true"><svg class="h" viewBox="0 0 90 24" preserveAspectRatio="xMaxYMid meet"><path d="M2 12H88M80 5l8 7-8 7"/></svg><svg class="v" viewBox="0 0 24 44"><path d="M12 2v40M5 34l7 8 7-8"/></svg></svg>
   <div class="kp-ps">${cpP(o,false)}</div></div></section>`;
+const ctVue=o=>{if(!o.cont||!o.cont.p.length)return "";const P=o.cont.p.map((p,i)=>({...p,i})),F=P.find(p=>/^formes$/i.test(p.t)),T=P.filter(p=>/^(coh[ée]rence|partout|montrer|s['’]entra[iî]ner|à ne pas faire)/i.test(p.eti)),R=P.filter(p=>p!==F&&!T.includes(p));if(!F)return "";
+ return `<section class="fr ct" id="ct"><h2>${esc(o.cont.titre)}</h2><div class="ct-g" style="--c:${F.items.length}"><span></span>${F.items.map(x=>`<div class="ct-f">${esc(x.k)}<small>${esc(x.d)}</small></div>`).join("")}
+  ${R.map(p=>`<div class="ct-r">${esc(p.eti||p.t)}${p.eti?`<small>${esc(p.t)}</small>`:""}</div>${F.items.map((f,j)=>{const x=p.items[j];return x&&x.k!=="—"?`<div class="ct-c${/^\*/.test(x.k)?" ct-pri":""}"><em>${esc(f.k)}</em><button class="rv-i" data-p="${p.i}" data-j="${j}">${esc(x.k.replace(/^\*\s*/,""))}</button></div>`:'<div class="ct-c"></div>'}).join("")}`).join("")}</div>
+  ${T.map((p,n)=>`<div class="ct-t"><h3>${esc(p.eti)} <small>· ${esc(p.t)}</small></h3><div class="ct-l">${p.items.map((x,j)=>`${j?`<i>${/^(coh|s['’]entr)/i.test(p.eti)?"→":"·"}</i>`:""}<button class="rv-i" data-p="${p.i}" data-j="${j}">${esc(x.k)}</button>`).join("")}</div></div>`).join("")}
+  <p class="ct-k"><i></i>À faire d'abord</p></section>`};
 const frVue=o=>!o.route||!o.route.p.length?"":`<section class="fr" id="fr"><h2>${esc(o.route.titre)}</h2><ol>${o.route.p.map((p,i)=>`<li class="e" data-p="${i}"><span class="q">${esc(p.eti)}</span><span class="t">${esc(p.t)}</span>${p.items.map((x,j)=>`<button class="rv-i" data-j="${j}">${esc(x.k)}</button>`).join("")}</li>`).join("")}</ol></section>`;
 const rvCas=t=>{t=String(t||"").toLowerCase();return t?t[0].toUpperCase()+t.slice(1):""};
-function rfVue(el,rec){const o=rfParse(rec&&rec.fields[FTx.texte]);
+function rfVue(el,rec,rc){const o=rfParse((rec&&rec.fields[FTx.texte]||"")+"\n\n"+(rc&&rc.fields[FTx.texte]||""));
  const h=`<div class="rf-wrap"><div class="rv" id="rv" style="--n:${Math.max(1,Math.ceil(o.an.length/2))}"><svg class="rv-l" id="rv-l" aria-hidden="true"></svg>
   <button class="rv-c" id="rv-c"><small>${esc(rvCas(o.coeur.eti))}</small><b>${esc(o.coeur.titre)}</b></button>
   ${o.an.map((a,i)=>`<section class="rv-b ${i%2?"d":"g"}" data-b="${i}" style="grid-row:${Math.floor(i/2)+1}"><button class="rv-h"><b>${esc(rvCas(a.eti)||a.titre)}</b>${a.eti&&a.titre?`<small>${esc(a.titre)}</small>`:""}</button>
    <ul>${a.items.map((x,j)=>`<li><button class="rv-i" data-j="${j}">${esc(x.k)}</button></li>`).join("")}</ul></section>`).join("")}</div>
   ${cpVue(o)}
   ${frVue(o)}
+  ${ctVue(o)}
   ${o.intro.length?`<p class="meta rf-intro">${o.intro.map(esc).join(" ")}</p>`:""}
   ${o.dessous.map(g=>`<h2 class="sec" id="${g.id}">${esc(g.t||"En dessous")}</h2><div class="rf-des">${g.items.map(x=>x.ml?`<details class="rf-ml" data-m="${x.ml}"><summary><b>${esc(x.k)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</summary><div class="tx">Chargement…</div></details>`:`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`).join("")}
-  <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button></div></div>`;
- return {h,bind:()=>rfBind(el,rec,o)}}
-function rfBind(el,rec,o){const box=el.querySelector("#rv"),svg=el.querySelector("#rv-l"),c=el.querySelector("#rv-c"),B=[...el.querySelectorAll(".rv-b")];
+  <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button>${rc?'<button class="btn" id="rf-ec">Modifier les contenus</button>':""}</div></div>`;
+ return {h,bind:()=>rfBind(el,rec,o,rc)}}
+function rfBind(el,rec,o,rc){const box=el.querySelector("#rv"),svg=el.querySelector("#rv-l"),c=el.querySelector("#rv-c"),B=[...el.querySelectorAll(".rv-b")];
  // les fils : du cœur vers le titre de chaque branche, mesurés sur la page
  const fils=()=>{if(!box.isConnected||!box.clientWidth)return;const R=box.getBoundingClientRect(),k=c.getBoundingClientRect(),cx=k.left+k.width/2-R.left,cy=k.top+k.height/2-R.top,r=k.width/2;
   svg.setAttribute("viewBox",`0 0 ${R.width} ${R.height}`);
@@ -1601,8 +1621,13 @@ function rfBind(el,rec,o){const box=el.querySelector("#rv"),svg=el.querySelector
   b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=a.items[+q.dataset.j];voir(m,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
  el.querySelectorAll(".kp-p").forEach(b=>{const p=o.cap.p[+b.dataset.p];b.querySelector(".kp-o").onclick=()=>voir(p.eti,p.t,p.items.map(x=>`<h3>${esc(x.k)}</h3><p>${esc(x.d)}</p>`).join(""));
   b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=p.items[+q.dataset.j];voir(p.t,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
+ el.querySelectorAll(".ct .rv-i").forEach(q=>q.onclick=()=>{const p=o.cont.p[+q.dataset.p],x=p.items[+q.dataset.j];voir(p.eti||p.t,x.k.replace(/^\*\s*/,""),`<p>${esc(x.d)}</p>`+lies(x.ln))});
  el.querySelectorAll(".fr .e").forEach(b=>{const p=o.route.p[+b.dataset.p];b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=p.items[+q.dataset.j];voir(p.eti+" · "+p.t,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
  const ML=[...el.querySelectorAll(".rf-ml")];if(ML.length)lire(TOP,{filterByFormula:`OR(${ML.map(m=>`RECORD_ID()='${m.dataset.m}'`).join(",")})`}).then(R=>ML.forEach(m=>{const r=R.find(x=>x.id===m.dataset.m),z=m.querySelector(".tx");z.innerHTML=r?`<b>${esc(r.fields[FO.objet]||"")}</b>${esc(r.fields[FO.mail]||"")}`:"Mail introuvable dans Opportunités."})).catch(()=>ML.forEach(m=>m.querySelector(".tx").textContent="Pas pu charger le mail."));
+ const ec=el.querySelector("#rf-ec");if(ec)ec.onclick=()=>{const t=String(rc.fields[FTx.texte]||"");
+  const s=sheet(`<div class="meta">« ### Formes », puis un « ### Fond · sous-titre » par ligne, ses mots dans l'ordre des formes ; « - * Mot » = à faire d'abord</div><h2>Les contenus</h2>
+  <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
+  s.querySelector("#rf-sv").onclick=async()=>{const v=s.querySelector("#rf-tx").value;try{await ecrire(T.textes,rc.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"Contenus enregistrés"});rc.fields[FTx.texte]=v;closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}}};
  const ed=el.querySelector("#rf-ed");if(ed)ed.onclick=()=>{const t=String(rec?rec.fields[FTx.texte]||"":"");
   const s=sheet(`<div class="meta">Le réacteur futur · « # POURQUOI · titre » + « > phrase », « ## ÉTIQUETTE · titre », lignes « - Mot : détail [→ Groupe] », « ## CAP · titre » avec « ### Moins · nom » et « ### Plus · nom », « ## ROUTE · titre » avec « ### quand · quoi », « ## EN DESSOUS » et « ### Groupe »</div><h2>Le réacteur futur</h2>
   <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
@@ -1626,7 +1651,7 @@ function drawStudio(el){
  let ong="actuel";try{ong=localStorage.getItem("rx-onglet")||"actuel"}catch(_){}
  const ongl=`<div class="seg rf-tabs"><button data-ong="actuel" aria-pressed="${ong!=="futur"}">Le réacteur</button><button data-ong="futur" aria-pressed="${ong==="futur"}">Le réacteur futur</button></div>`;
  const ongB=()=>el.querySelectorAll("[data-ong]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("rx-onglet",b.dataset.ong)}catch(_){}drawStudio(el)});
- if(ong==="futur"){const rec=TX.find(x=>x.fields[FTx.nom]===RF_NOM),v=rfVue(el,rec);el.innerHTML=`<div class="ph"><h1>Le réacteur</h1>${ongl}</div>`+v.h;ongB();v.bind();return}
+ if(ong==="futur"){const rec=TX.find(x=>x.fields[FTx.nom]===RF_NOM),v=rfVue(el,rec,TX.find(x=>x.fields[FTx.nom]===RF_CT));el.innerHTML=`<div class="ph"><h1>Le réacteur</h1>${ongl}</div>`+v.h;ongB();v.bind();return}
  const chap=(v,i)=>{const r=txR("Vertèbre · "+(i+1)),L=sansRegle(r&&r.fields[FTx.texte]).split("\n").filter(x=>x.trim());
   const sous=TX.filter(x=>tagsDe(x).includes("Approche")&&vertsDe(x).includes(v)).map(x=>String(x.fields[FTx.nom]).replace(/^Approche\s*·\s*/,""));
   return `<button class="mv" data-c="${i}" data-v="${esc(v)}"><span class="mv-n">${i+1}</span><div><b>${esc(v.replace(/^\d+\s*·\s*/,""))}</b>${L[0]?`<i>${esc(L[0])}</i>`:""}${L[1]?`<p>${esc(L[1])}</p>`:""}
