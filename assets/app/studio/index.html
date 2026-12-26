@@ -744,6 +744,21 @@ aside .undo{display:none!important}
 .rv-c:focus-visible,.rv-h:focus-visible,.rv-i:focus-visible{outline:2px solid #1D1D1F;outline-offset:3px;border-radius:6px}.rv-c:focus-visible{border-radius:50%}
 .rv-s p{font-size:17px;line-height:1.55;margin:10px 0 0}.rv-s h3{font-size:17px;margin:22px 0 0}.rv-s h4{font-size:14px;color:var(--mut);font-weight:600;margin:26px 0 0;padding-top:16px;border-top:.5px solid var(--sep)}.rv-s div p{font-size:15.5px}
 .rf-intro{margin:14px 2px 0;max-width:820px}
+/* le cap : ce qu'on fait moins, ce qu'on fait plus */
+.kp{container-type:inline-size;margin-top:14px;padding:30px 40px 34px;background:#fff;border:.5px solid var(--sep);border-radius:var(--r)}
+.kp>h2{margin:0 0 22px;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em}
+.kp-g{display:grid;grid-template-columns:auto minmax(50px,90px) minmax(0,1fr);align-items:center;gap:0 22px}
+.kp-a{width:100%;height:24px;overflow:visible}.kp-a path{fill:none;stroke:#1D1D1F;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.kp-ps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+.kp-p{display:flex;align-items:center;gap:20px;min-width:0}
+.kp-o{flex:none;width:176px;height:176px;border-radius:50%;border:0;background:var(--y);color:#1D1D1F;font:inherit;cursor:pointer;display:grid;place-content:center;gap:4px;padding:14px;text-align:center;transition:transform .3s}.kp-o:hover{transform:scale(1.025)}
+.kp-o small{font-size:13px}.kp-o b{font-size:18px;font-weight:600;line-height:1.2}
+.kp-p.m .kp-o{width:112px;height:112px;background:none;border:1.2px solid rgba(29,29,31,.35);padding:8px}.kp-p.m .kp-o b{font-size:14px}
+.kp-p ul{list-style:none;margin:0;padding:0;min-width:0}.kp-p .rv-i{font-size:16px;padding:5px 0;min-height:34px;text-align:left}
+.kp-o:focus-visible{outline:2px solid #1D1D1F;outline-offset:3px}
+@container (max-width:900px){.kp-ps{grid-template-columns:1fr;gap:18px}}
+@media (max-width:760px){.kp{padding:24px 20px}.kp-g{grid-template-columns:1fr;gap:10px}.kp-a{width:24px;height:44px;margin-left:44px;transform:none}.kp-a .h{display:none}.kp-o{width:128px;height:128px;padding:10px}.kp-o b{font-size:15px}.kp-p{gap:16px}.kp-p .rv-i{min-height:44px;background-image:none}}
+@media (min-width:761px){.kp-a .v{display:none}}
 .rf-des{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}.rf-di{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.rf-di b{font-size:15px}.rf-di p{margin:6px 0 0;font-size:14px;color:#4a4c45;line-height:1.5}
 @media (max-width:1080px){.rv{grid-template-columns:minmax(0,1fr) 210px minmax(0,1fr);padding:34px 22px}.rv-c{width:186px;height:186px;padding:18px}.rv-c b{font-size:26px}.rv-h b{font-size:28px}.rv-i{font-size:15.5px}.rv-b.g{padding-right:16px}.rv-b.d{padding-left:16px}}
 @media (max-width:760px){.rv{display:block;padding:26px 20px 14px}.rv-l{display:none}.rv-c{width:200px;height:200px;margin:0 auto 10px}.rv-c b{font-size:28px}
@@ -1519,28 +1534,36 @@ const FREV="fldoKOXXE4QBJeSx0";
    Un cœur (pourquoi), des branches numérotées qui en partent (comment, quoi, où, avec qui) ; tout se lit sans rien toucher.
    Toucher un mot, une branche ou le cœur ouvre la fiche, avec les renvois vers le détail du dessous.
    Format : « # POURQUOI · titre » + « > phrase » ; « ## ÉTIQUETTE · titre » + « - Mot : détail [→ Groupe ; Groupe] » ;
+   « ## CAP · titre » avec « ### Moins · nom » / « ### Plus · nom » = le petit schéma sous le cœur (26 déc. 2026) ;
    « ## EN DESSOUS » avec « ### Groupe ». */
 const RF_NOM="Réacteur futur";
-function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],dessous:[]};let grp=null,mode="intro";
+function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],cap:null,dessous:[]};let grp=null,mode="intro";
  const maj=t=>t?t[0].toUpperCase()+t.slice(1):t;
  const it=l=>{let s=l.replace(/^[-•]\s*/,""),ln=[];const m=s.match(/\[→\s*([^\]]+)\]\s*$/);if(m){ln=m[1].split(";").map(x=>x.trim()).filter(Boolean);s=s.slice(0,m.index).trim()}
   const i=s.indexOf(" : ");return i>0?{k:s.slice(0,i).trim(),d:maj(s.slice(i+3).trim()),ln}:{k:s.trim(),d:"",ln}};
  const coupe=h=>{const i=h.indexOf(" · ");return i>0?[h.slice(0,i).trim(),h.slice(i+3).trim()]:["",h.trim()]};
  for(const raw of L){const l=raw.trim();if(!l)continue;
   if(/^#\s/.test(l)){const [e,t]=coupe(l.replace(/^#\s*/,""));o.coeur.eti=e||"Pourquoi";o.coeur.titre=t;mode="coeur";continue}
-  if(/^##\s/.test(l)){const h=l.replace(/^##\s*/,"");if(/^EN DESSOUS/i.test(h)){mode="dessous";grp={t:"",items:[]};o.dessous.push(grp)}else{const [e,t]=coupe(h);o.an.push({eti:e,titre:t,items:[]});mode="an"}continue}
+  if(/^##\s/.test(l)){const h=l.replace(/^##\s*/,"");if(/^EN DESSOUS/i.test(h)){mode="dessous";grp={t:"",items:[]};o.dessous.push(grp)}else if(/^CAP\b/.test(h)){mode="cap";grp=null;o.cap={titre:coupe(h)[1],p:[]}}else{const [e,t]=coupe(h);o.an.push({eti:e,titre:t,items:[]});mode="an"}continue}
   if(/^###\s/.test(l)&&mode==="dessous"){grp={t:l.replace(/^###\s*/,""),items:[]};o.dessous.push(grp);continue}
+  if(/^###\s/.test(l)&&mode==="cap"){const [e,t]=coupe(l.replace(/^###\s*/,""));grp={eti:e,t,items:[]};o.cap.p.push(grp);continue}
+  if(mode==="cap"&&!grp)continue;
   if(mode==="intro"){o.intro.push(l);continue}
   if(mode==="coeur"){o.coeur.d+=(o.coeur.d?" ":"")+l.replace(/^[>-]\s*/,"");continue}
   const tgt=mode==="an"?o.an[o.an.length-1].items:grp.items;
   if(/^[-•]/.test(l))tgt.push(it(l));else if(tgt.length)tgt[tgt.length-1].d+=" "+l}
  o.dessous=o.dessous.filter(g=>g.items.length);o.dessous.forEach((g,i)=>g.id="rf-gr-"+i);return o}
+const cpP=(o,moins)=>o.cap.p.map((p,i)=>/^moins/i.test(p.eti)!==moins?"":`<div class="kp-p${moins?" m":""}" data-p="${i}"><button class="kp-o"><small>${esc(p.eti)}</small><b>${esc(p.t)}</b></button>${moins?"":`<ul>${p.items.map((x,j)=>`<li><button class="rv-i" data-j="${j}">${esc(x.k)}</button></li>`).join("")}</ul>`}</div>`).join("");
+const cpVue=o=>!o.cap||!o.cap.p.length?"":`<section class="kp" id="kp"><h2>${esc(o.cap.titre)}</h2><div class="kp-g"><div>${cpP(o,true)}</div>
+  <svg class="kp-a" aria-hidden="true"><svg class="h" viewBox="0 0 90 24" preserveAspectRatio="xMaxYMid meet"><path d="M2 12H88M80 5l8 7-8 7"/></svg><svg class="v" viewBox="0 0 24 44"><path d="M12 2v40M5 34l7 8 7-8"/></svg></svg>
+  <div class="kp-ps">${cpP(o,false)}</div></div></section>`;
 const rvCas=t=>{t=String(t||"").toLowerCase();return t?t[0].toUpperCase()+t.slice(1):""};
 function rfVue(el,rec){const o=rfParse(rec&&rec.fields[FTx.texte]);
  const h=`<div class="rf-wrap"><div class="rv" id="rv" style="--n:${Math.max(1,Math.ceil(o.an.length/2))}"><svg class="rv-l" id="rv-l" aria-hidden="true"></svg>
   <button class="rv-c" id="rv-c"><small>${esc(rvCas(o.coeur.eti))}</small><b>${esc(o.coeur.titre)}</b></button>
   ${o.an.map((a,i)=>`<section class="rv-b ${i%2?"d":"g"}" data-b="${i}" style="grid-row:${Math.floor(i/2)+1}"><button class="rv-h"><b>${esc(rvCas(a.eti)||a.titre)}</b>${a.eti&&a.titre?`<small>${esc(a.titre)}</small>`:""}</button>
    <ul>${a.items.map((x,j)=>`<li><button class="rv-i" data-j="${j}">${esc(x.k)}</button></li>`).join("")}</ul></section>`).join("")}</div>
+  ${cpVue(o)}
   ${o.intro.length?`<p class="meta rf-intro">${o.intro.map(esc).join(" ")}</p>`:""}
   ${o.dessous.map(g=>`<h2 class="sec" id="${g.id}">${esc(g.t||"En dessous")}</h2><div class="rf-des">${g.items.map(x=>`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`).join("")}
   <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button></div></div>`;
@@ -1560,8 +1583,10 @@ function rfBind(el,rec,o){const box=el.querySelector("#rv"),svg=el.querySelector
  B.forEach((b,i)=>{const a=o.an[i],m=rvCas(a.eti)+(a.eti&&a.titre?" · "+a.titre:"");b.onmouseenter=()=>foc(i);b.onmouseleave=()=>foc(null);
   b.querySelector(".rv-h").onclick=()=>voir(a.titre&&a.eti?a.titre:"",rvCas(a.eti)||a.titre,a.items.map(x=>`<h3>${esc(x.k)}</h3><p>${esc(x.d)}</p>`).join(""));
   b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=a.items[+q.dataset.j];voir(m,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
+ el.querySelectorAll(".kp-p").forEach(b=>{const p=o.cap.p[+b.dataset.p];b.querySelector(".kp-o").onclick=()=>voir(p.eti,p.t,p.items.map(x=>`<h3>${esc(x.k)}</h3><p>${esc(x.d)}</p>`).join(""));
+  b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=p.items[+q.dataset.j];voir(p.t,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
  const ed=el.querySelector("#rf-ed");if(ed)ed.onclick=()=>{const t=String(rec?rec.fields[FTx.texte]||"":"");
-  const s=sheet(`<div class="meta">Le réacteur futur · « # POURQUOI · titre » + « > phrase », « ## ÉTIQUETTE · titre », lignes « - Mot : détail [→ Groupe] », « ## EN DESSOUS » et « ### Groupe »</div><h2>Le réacteur futur</h2>
+  const s=sheet(`<div class="meta">Le réacteur futur · « # POURQUOI · titre » + « > phrase », « ## ÉTIQUETTE · titre », lignes « - Mot : détail [→ Groupe] », « ## CAP · titre » avec « ### Moins · nom » et « ### Plus · nom », « ## EN DESSOUS » et « ### Groupe »</div><h2>Le réacteur futur</h2>
   <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
   s.querySelector("#rf-sv").onclick=async()=>{const v=s.querySelector("#rf-tx").value;try{if(rec){await ecrire(T.textes,rec.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"Réacteur futur enregistré"});rec.fields[FTx.texte]=v}
    else{const r=await creer(T.textes,{[FTx.nom]:RF_NOM,[FTx.texte]:v},{label:"Réacteur futur créé"});TX.push(r)}closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}}};
