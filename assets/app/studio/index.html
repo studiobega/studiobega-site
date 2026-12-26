@@ -1139,7 +1139,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-23l";
+const VERSION="2026-12-26a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1561,10 +1561,10 @@ const FREV="fldoKOXXE4QBJeSx0";
    Format : « # POURQUOI · titre » + « > phrase » ; « ## ÉTIQUETTE · titre » + « - Mot : détail [→ Groupe ; Groupe] » ;
    « ## CAP · titre » avec « ### Moins · nom » / « ### Plus · nom » = le petit schéma sous le cœur (26 déc. 2026) ;
    « ## ROUTE · titre » avec « ### quand · quoi » = la feuille de route ;
-   « ## CONTENUS · titre » (Textes › « Réacteur futur · contenus ») : « ### Formes », puis un « ### Fond · sous-titre » par ligne, ses mots dans l'ordre des formes
+   « ## CONTENUS · titre » (Textes › « Vidéo · contenus », affiché dans Machinerie › Vidéo depuis le 26 déc.) : « ### Formes », puis un « ### Fond · sous-titre » par ligne, ses mots dans l'ordre des formes
    (« - * Mot » = à faire d'abord), « - — » = case vide ; puis les bandes du bas (« ### Cohérence », « ### Montrer une 3D », « ### S'entraîner », « ### À ne pas faire », « ### Partout ») ;
    « ## EN DESSOUS » avec « ### Groupe ». Une ligne finie par [mail:rec…] affiche le mail en entier, lu en direct dans Opportunités (jamais recopié ici). */
-const RF_NOM="Réacteur futur",RF_CT="Réacteur futur · contenus";
+const RF_NOM="Réacteur futur",RF_CT="Vidéo · contenus";
 function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],cap:null,route:null,cont:null,dessous:[]};let grp=null,mode="intro";
  const maj=t=>t?t[0].toUpperCase()+t.slice(1):t;
  const it=l=>{let s=l.replace(/^[-•]\s*/,""),ln=[];const ml=s.match(/\[mail:(rec\w{14})\]\s*$/);if(ml)s=s.slice(0,ml.index).trim();const m=s.match(/\[→\s*([^\]]+)\]\s*$/);if(m){ln=m[1].split(";").map(x=>x.trim()).filter(Boolean);s=s.slice(0,m.index).trim()}
@@ -1599,11 +1599,22 @@ function rfVue(el,rec,rc){const o=rfParse((rec&&rec.fields[FTx.texte]||"")+"\n\n
    <ul>${a.items.map((x,j)=>`<li><button class="rv-i" data-j="${j}">${esc(x.k)}</button></li>`).join("")}</ul></section>`).join("")}</div>
   ${cpVue(o)}
   ${frVue(o)}
-  ${ctVue(o)}
+  <section class="fr" id="rf-vid"><h2>La vidéo, en grandes lignes</h2><ol></ol><div class="row" style="margin-top:20px"><button class="btn" id="rf-vo">Ouvrir tout le travail vidéo</button></div></section>
   ${o.intro.length?`<p class="meta rf-intro">${o.intro.map(esc).join(" ")}</p>`:""}
   ${o.dessous.map(g=>`<h2 class="sec" id="${g.id}">${esc(g.t||"En dessous")}</h2><div class="rf-des">${g.items.map(x=>x.ml?`<details class="rf-ml" data-m="${x.ml}"><summary><b>${esc(x.k)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</summary><div class="tx">Chargement…</div></details>`:`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`).join("")}
-  <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button>${rc?'<button class="btn" id="rf-ec">Modifier les contenus</button>':""}</div></div>`;
+  <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button></div></div>`;
  return {h,bind:()=>rfBind(el,rec,o,rc)}}
+// le tableau des contenus (fond × forme), affiché dans Machinerie › Vidéo
+BEGA.contenus=(el,rec,rc,redraw)=>{if(!rc)return;const o=rfParse((rec&&rec.fields[FTx.texte]||"")+"\n\n"+(rc.fields[FTx.texte]||""));
+ el.innerHTML=ctVue(o)+'<div class="row" style="margin-top:16px"><button class="btn" id="rf-ec">Modifier les contenus</button></div>';
+ const lies=ln=>(ln||[]).map(t=>o.dessous.find(g=>g.t.toLowerCase()===t.toLowerCase())).filter(Boolean).map(g=>`<h4>${esc(g.t)}</h4><div>${g.items.map(x=>`<p>${x.d?`<b>${esc(x.k)}</b> · ${esc(x.d)}`:esc(x.k)}</p>`).join("")}</div>`).join("");
+ const voir=(m,t,h)=>sheet(`<div class="meta">${esc(m)}</div><h2>${esc(t)}</h2><div class="rv-s">${h}</div>`);
+ el.querySelectorAll(".ct .rv-i").forEach(q=>q.onclick=()=>{const p=o.cont.p[+q.dataset.p],x=p.items[+q.dataset.j];voir(p.eti||p.t,x.k.replace(/^\*\s*/,""),`<p>${esc(x.d)}</p>`+lies(x.ln))});
+ const ec=el.querySelector("#rf-ec");if(ec)ec.onclick=()=>{const t=String(rc.fields[FTx.texte]||"");
+  const s=sheet(`<div class="meta">« ### Formes », puis un « ### Fond · sous-titre » par ligne, ses mots dans l'ordre des formes ; « - * Mot » = à faire d'abord</div><h2>Les contenus</h2>
+  <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
+  s.querySelector("#rf-sv").onclick=async()=>{const v=s.querySelector("#rf-tx").value;try{await ecrire(T.textes,rc.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"Contenus enregistrés"});rc.fields[FTx.texte]=v;closeSheet();if(redraw)redraw()}catch(_){toast("Pas pu enregistrer")}}};
+};
 function rfBind(el,rec,o,rc){const box=el.querySelector("#rv"),svg=el.querySelector("#rv-l"),c=el.querySelector("#rv-c"),B=[...el.querySelectorAll(".rv-b")];
  // les fils : du cœur vers le titre de chaque branche, mesurés sur la page
  const fils=()=>{if(!box.isConnected||!box.clientWidth)return;const R=box.getBoundingClientRect(),k=c.getBoundingClientRect(),cx=k.left+k.width/2-R.left,cy=k.top+k.height/2-R.top,r=k.width/2;
@@ -1621,13 +1632,11 @@ function rfBind(el,rec,o,rc){const box=el.querySelector("#rv"),svg=el.querySelec
   b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=a.items[+q.dataset.j];voir(m,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
  el.querySelectorAll(".kp-p").forEach(b=>{const p=o.cap.p[+b.dataset.p];b.querySelector(".kp-o").onclick=()=>voir(p.eti,p.t,p.items.map(x=>`<h3>${esc(x.k)}</h3><p>${esc(x.d)}</p>`).join(""));
   b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=p.items[+q.dataset.j];voir(p.t,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
- el.querySelectorAll(".ct .rv-i").forEach(q=>q.onclick=()=>{const p=o.cont.p[+q.dataset.p],x=p.items[+q.dataset.j];voir(p.eti||p.t,x.k.replace(/^\*\s*/,""),`<p>${esc(x.d)}</p>`+lies(x.ln))});
  el.querySelectorAll(".fr .e").forEach(b=>{const p=o.route.p[+b.dataset.p];b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=p.items[+q.dataset.j];voir(p.eti+" · "+p.t,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
  const ML=[...el.querySelectorAll(".rf-ml")];if(ML.length)lire(TOP,{filterByFormula:`OR(${ML.map(m=>`RECORD_ID()='${m.dataset.m}'`).join(",")})`}).then(R=>ML.forEach(m=>{const r=R.find(x=>x.id===m.dataset.m),z=m.querySelector(".tx");z.innerHTML=r?`<b>${esc(r.fields[FO.objet]||"")}</b>${esc(r.fields[FO.mail]||"")}`:"Mail introuvable dans Opportunités."})).catch(()=>ML.forEach(m=>m.querySelector(".tx").textContent="Pas pu charger le mail."));
- const ec=el.querySelector("#rf-ec");if(ec)ec.onclick=()=>{const t=String(rc.fields[FTx.texte]||"");
-  const s=sheet(`<div class="meta">« ### Formes », puis un « ### Fond · sous-titre » par ligne, ses mots dans l'ordre des formes ; « - * Mot » = à faire d'abord</div><h2>Les contenus</h2>
-  <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
-  s.querySelector("#rf-sv").onclick=async()=>{const v=s.querySelector("#rf-tx").value;try{await ecrire(T.textes,rc.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"Contenus enregistrés"});rc.fields[FTx.texte]=v;closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}}};
+ const vz=el.querySelector("#rf-vid");if(vz){const ou=()=>{if(BEGA.ouvrirVideo)BEGA.ouvrirVideo();else{BEGA.machVideo=1;go("machinerie")}};vz.querySelector("#rf-vo").onclick=ou;
+  lire("tblVJHDPAUomnmfqn",{filterByFormula:"{Nature}='Format à sortir'"}).then(R=>{const L=R.map(r=>r.fields).sort((a,b)=>(a.fldacQuvtX2G5YSVO||0)-(b.fldacQuvtX2G5YSVO||0)),d=x=>x<120?x+" secondes":Math.round(x/60)+" minutes";
+   vz.querySelector("ol").innerHTML=L.map(f=>`<li class="e"><span class="q">${esc(d(f.fldGL9WzHpX9cwv9A||0))}</span><span class="t">${esc(f.fldcZU35YFUAGilq5)}</span><span style="display:block;font-size:15px;line-height:1.4">${esc(String(f.fldCmgnoUcH4bz92g||"").split(/[.\n]/)[0])}.</span><span class="q" style="margin-top:4px">${esc(f.fldOkGFOQ4H658Inq||"")}</span></li>`).join("")}).catch(()=>{vz.querySelector("ol").innerHTML="<li>Pas pu charger les formats.</li>"})}
  const ed=el.querySelector("#rf-ed");if(ed)ed.onclick=()=>{const t=String(rec?rec.fields[FTx.texte]||"":"");
   const s=sheet(`<div class="meta">Le réacteur futur · « # POURQUOI · titre » + « > phrase », « ## ÉTIQUETTE · titre », lignes « - Mot : détail [→ Groupe] », « ## CAP · titre » avec « ### Moins · nom » et « ### Plus · nom », « ## ROUTE · titre » avec « ### quand · quoi », « ## EN DESSOUS » et « ### Groupe »</div><h2>Le réacteur futur</h2>
   <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
