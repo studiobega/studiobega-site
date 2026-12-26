@@ -744,6 +744,19 @@ aside .undo{display:none!important}
 .rv-c:focus-visible,.rv-h:focus-visible,.rv-i:focus-visible{outline:2px solid #1D1D1F;outline-offset:3px;border-radius:6px}.rv-c:focus-visible{border-radius:50%}
 .rv-s p{font-size:17px;line-height:1.55;margin:10px 0 0}.rv-s h3{font-size:17px;margin:22px 0 0}.rv-s h4{font-size:14px;color:var(--mut);font-weight:600;margin:26px 0 0;padding-top:16px;border-top:.5px solid var(--sep)}.rv-s div p{font-size:15.5px}
 .rf-intro{margin:14px 2px 0;max-width:820px}
+/* la feuille de route : une ligne, des étapes */
+.fr{margin-top:14px;padding:30px 40px 34px;background:#fff;border:.5px solid var(--sep);border-radius:var(--r)}
+.fr>h2{margin:0 0 26px;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em}
+.fr ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:28px 0}
+.fr li.e{position:relative;padding:24px 20px 0 0;border-top:1.2px solid rgba(29,29,31,.25)}
+.fr li.e:before{content:"";position:absolute;left:0;top:-7px;width:13px;height:13px;border-radius:50%;background:var(--y)}
+.fr .q{display:block;font-size:14px;color:var(--mut)}.fr .t{display:block;font-size:18px;font-weight:600;line-height:1.25;margin:2px 0 8px}
+.fr .rv-i{display:block;font-size:15.5px;font-weight:500;padding:5px 0;min-height:34px;text-align:left}
+/* les mails en entier, sous le schéma */
+.rf-ml{grid-column:1/-1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 16px}
+.rf-ml summary{cursor:pointer;padding:12px 0;min-height:44px;font-size:15px}.rf-ml summary b{font-size:15px}.rf-ml summary span{display:block;color:#4a4c45;font-size:14px;margin-top:3px}
+.rf-ml .tx{white-space:pre-line;max-width:720px;font-size:15px;line-height:1.55;padding:4px 0 18px;border-top:.5px solid var(--sep)}.rf-ml .tx b{display:block;margin:12px 0}
+@media (max-width:760px){.fr{padding:24px 20px}.fr ol{display:block}.fr li.e{border-top:0;border-left:1.5px solid var(--y);padding:0 0 20px 20px}.fr li.e:before{left:-7px;top:5px}.fr .rv-i{min-height:44px;background-image:none}}
 /* le cap : ce qu'on fait moins, ce qu'on fait plus */
 .kp{container-type:inline-size;margin-top:14px;padding:30px 40px 34px;background:#fff;border:.5px solid var(--sep);border-radius:var(--r)}
 .kp>h2{margin:0 0 22px;font-family:"Bodoni Moda",Georgia,serif;font-style:italic;font-weight:500;font-size:34px;line-height:1.1;letter-spacing:-.01em}
@@ -1535,19 +1548,20 @@ const FREV="fldoKOXXE4QBJeSx0";
    Toucher un mot, une branche ou le cœur ouvre la fiche, avec les renvois vers le détail du dessous.
    Format : « # POURQUOI · titre » + « > phrase » ; « ## ÉTIQUETTE · titre » + « - Mot : détail [→ Groupe ; Groupe] » ;
    « ## CAP · titre » avec « ### Moins · nom » / « ### Plus · nom » = le petit schéma sous le cœur (26 déc. 2026) ;
-   « ## EN DESSOUS » avec « ### Groupe ». */
+   « ## ROUTE · titre » avec « ### quand · quoi » = la feuille de route ;
+   « ## EN DESSOUS » avec « ### Groupe ». Une ligne finie par [mail:rec…] affiche le mail en entier, lu en direct dans Opportunités (jamais recopié ici). */
 const RF_NOM="Réacteur futur";
-function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],cap:null,dessous:[]};let grp=null,mode="intro";
+function rfParse(t){const L=String(t||"").split("\n"),o={intro:[],coeur:{eti:"Pourquoi",titre:"Le cœur",d:""},an:[],cap:null,route:null,dessous:[]};let grp=null,mode="intro";
  const maj=t=>t?t[0].toUpperCase()+t.slice(1):t;
- const it=l=>{let s=l.replace(/^[-•]\s*/,""),ln=[];const m=s.match(/\[→\s*([^\]]+)\]\s*$/);if(m){ln=m[1].split(";").map(x=>x.trim()).filter(Boolean);s=s.slice(0,m.index).trim()}
-  const i=s.indexOf(" : ");return i>0?{k:s.slice(0,i).trim(),d:maj(s.slice(i+3).trim()),ln}:{k:s.trim(),d:"",ln}};
+ const it=l=>{let s=l.replace(/^[-•]\s*/,""),ln=[];const ml=s.match(/\[mail:(rec\w{14})\]\s*$/);if(ml)s=s.slice(0,ml.index).trim();const m=s.match(/\[→\s*([^\]]+)\]\s*$/);if(m){ln=m[1].split(";").map(x=>x.trim()).filter(Boolean);s=s.slice(0,m.index).trim()}
+  const i=s.indexOf(" : ");return i>0?{k:s.slice(0,i).trim(),d:maj(s.slice(i+3).trim()),ln,ml:ml&&ml[1]}:{k:s.trim(),d:"",ln,ml:ml&&ml[1]}};
  const coupe=h=>{const i=h.indexOf(" · ");return i>0?[h.slice(0,i).trim(),h.slice(i+3).trim()]:["",h.trim()]};
  for(const raw of L){const l=raw.trim();if(!l)continue;
   if(/^#\s/.test(l)){const [e,t]=coupe(l.replace(/^#\s*/,""));o.coeur.eti=e||"Pourquoi";o.coeur.titre=t;mode="coeur";continue}
-  if(/^##\s/.test(l)){const h=l.replace(/^##\s*/,"");if(/^EN DESSOUS/i.test(h)){mode="dessous";grp={t:"",items:[]};o.dessous.push(grp)}else if(/^CAP\b/.test(h)){mode="cap";grp=null;o.cap={titre:coupe(h)[1],p:[]}}else{const [e,t]=coupe(h);o.an.push({eti:e,titre:t,items:[]});mode="an"}continue}
+  if(/^##\s/.test(l)){const h=l.replace(/^##\s*/,"");if(/^EN DESSOUS/i.test(h)){mode="dessous";grp={t:"",items:[]};o.dessous.push(grp)}else if(/^CAP\b/.test(h)){mode="cap";grp=null;o.cap={titre:coupe(h)[1],p:[]}}else if(/^ROUTE\b/.test(h)){mode="route";grp=null;o.route={titre:coupe(h)[1],p:[]}}else{const [e,t]=coupe(h);o.an.push({eti:e,titre:t,items:[]});mode="an"}continue}
   if(/^###\s/.test(l)&&mode==="dessous"){grp={t:l.replace(/^###\s*/,""),items:[]};o.dessous.push(grp);continue}
-  if(/^###\s/.test(l)&&mode==="cap"){const [e,t]=coupe(l.replace(/^###\s*/,""));grp={eti:e,t,items:[]};o.cap.p.push(grp);continue}
-  if(mode==="cap"&&!grp)continue;
+  if(/^###\s/.test(l)&&(mode==="cap"||mode==="route")){const [e,t]=coupe(l.replace(/^###\s*/,""));grp={eti:e,t,items:[]};o[mode].p.push(grp);continue}
+  if((mode==="cap"||mode==="route")&&!grp)continue;
   if(mode==="intro"){o.intro.push(l);continue}
   if(mode==="coeur"){o.coeur.d+=(o.coeur.d?" ":"")+l.replace(/^[>-]\s*/,"");continue}
   const tgt=mode==="an"?o.an[o.an.length-1].items:grp.items;
@@ -1557,6 +1571,7 @@ const cpP=(o,moins)=>o.cap.p.map((p,i)=>/^moins/i.test(p.eti)!==moins?"":`<div c
 const cpVue=o=>!o.cap||!o.cap.p.length?"":`<section class="kp" id="kp"><h2>${esc(o.cap.titre)}</h2><div class="kp-g"><div>${cpP(o,true)}</div>
   <svg class="kp-a" aria-hidden="true"><svg class="h" viewBox="0 0 90 24" preserveAspectRatio="xMaxYMid meet"><path d="M2 12H88M80 5l8 7-8 7"/></svg><svg class="v" viewBox="0 0 24 44"><path d="M12 2v40M5 34l7 8 7-8"/></svg></svg>
   <div class="kp-ps">${cpP(o,false)}</div></div></section>`;
+const frVue=o=>!o.route||!o.route.p.length?"":`<section class="fr" id="fr"><h2>${esc(o.route.titre)}</h2><ol>${o.route.p.map((p,i)=>`<li class="e" data-p="${i}"><span class="q">${esc(p.eti)}</span><span class="t">${esc(p.t)}</span>${p.items.map((x,j)=>`<button class="rv-i" data-j="${j}">${esc(x.k)}</button>`).join("")}</li>`).join("")}</ol></section>`;
 const rvCas=t=>{t=String(t||"").toLowerCase();return t?t[0].toUpperCase()+t.slice(1):""};
 function rfVue(el,rec){const o=rfParse(rec&&rec.fields[FTx.texte]);
  const h=`<div class="rf-wrap"><div class="rv" id="rv" style="--n:${Math.max(1,Math.ceil(o.an.length/2))}"><svg class="rv-l" id="rv-l" aria-hidden="true"></svg>
@@ -1564,8 +1579,9 @@ function rfVue(el,rec){const o=rfParse(rec&&rec.fields[FTx.texte]);
   ${o.an.map((a,i)=>`<section class="rv-b ${i%2?"d":"g"}" data-b="${i}" style="grid-row:${Math.floor(i/2)+1}"><button class="rv-h"><b>${esc(rvCas(a.eti)||a.titre)}</b>${a.eti&&a.titre?`<small>${esc(a.titre)}</small>`:""}</button>
    <ul>${a.items.map((x,j)=>`<li><button class="rv-i" data-j="${j}">${esc(x.k)}</button></li>`).join("")}</ul></section>`).join("")}</div>
   ${cpVue(o)}
+  ${frVue(o)}
   ${o.intro.length?`<p class="meta rf-intro">${o.intro.map(esc).join(" ")}</p>`:""}
-  ${o.dessous.map(g=>`<h2 class="sec" id="${g.id}">${esc(g.t||"En dessous")}</h2><div class="rf-des">${g.items.map(x=>`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`).join("")}
+  ${o.dessous.map(g=>`<h2 class="sec" id="${g.id}">${esc(g.t||"En dessous")}</h2><div class="rf-des">${g.items.map(x=>x.ml?`<details class="rf-ml" data-m="${x.ml}"><summary><b>${esc(x.k)}</b>${x.d?`<span>${esc(x.d)}</span>`:""}</summary><div class="tx">Chargement…</div></details>`:`<div class="rf-di">${x.d?`<b>${esc(x.k)}</b><p>${esc(x.d)}</p>`:`<p>${esc(x.k)}</p>`}</div>`).join("")}</div>`).join("")}
   <div class="row" style="margin-top:18px"><button class="btn" id="rf-ed">Modifier le texte du réacteur futur</button></div></div>`;
  return {h,bind:()=>rfBind(el,rec,o)}}
 function rfBind(el,rec,o){const box=el.querySelector("#rv"),svg=el.querySelector("#rv-l"),c=el.querySelector("#rv-c"),B=[...el.querySelectorAll(".rv-b")];
@@ -1585,8 +1601,10 @@ function rfBind(el,rec,o){const box=el.querySelector("#rv"),svg=el.querySelector
   b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=a.items[+q.dataset.j];voir(m,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
  el.querySelectorAll(".kp-p").forEach(b=>{const p=o.cap.p[+b.dataset.p];b.querySelector(".kp-o").onclick=()=>voir(p.eti,p.t,p.items.map(x=>`<h3>${esc(x.k)}</h3><p>${esc(x.d)}</p>`).join(""));
   b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=p.items[+q.dataset.j];voir(p.t,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
+ el.querySelectorAll(".fr .e").forEach(b=>{const p=o.route.p[+b.dataset.p];b.querySelectorAll(".rv-i").forEach(q=>q.onclick=()=>{const x=p.items[+q.dataset.j];voir(p.eti+" · "+p.t,x.k,`<p>${esc(x.d)}</p>`+lies(x.ln))})});
+ const ML=[...el.querySelectorAll(".rf-ml")];if(ML.length)lire(TOP,{filterByFormula:`OR(${ML.map(m=>`RECORD_ID()='${m.dataset.m}'`).join(",")})`}).then(R=>ML.forEach(m=>{const r=R.find(x=>x.id===m.dataset.m),z=m.querySelector(".tx");z.innerHTML=r?`<b>${esc(r.fields[FO.objet]||"")}</b>${esc(r.fields[FO.mail]||"")}`:"Mail introuvable dans Opportunités."})).catch(()=>ML.forEach(m=>m.querySelector(".tx").textContent="Pas pu charger le mail."));
  const ed=el.querySelector("#rf-ed");if(ed)ed.onclick=()=>{const t=String(rec?rec.fields[FTx.texte]||"":"");
-  const s=sheet(`<div class="meta">Le réacteur futur · « # POURQUOI · titre » + « > phrase », « ## ÉTIQUETTE · titre », lignes « - Mot : détail [→ Groupe] », « ## CAP · titre » avec « ### Moins · nom » et « ### Plus · nom », « ## EN DESSOUS » et « ### Groupe »</div><h2>Le réacteur futur</h2>
+  const s=sheet(`<div class="meta">Le réacteur futur · « # POURQUOI · titre » + « > phrase », « ## ÉTIQUETTE · titre », lignes « - Mot : détail [→ Groupe] », « ## CAP · titre » avec « ### Moins · nom » et « ### Plus · nom », « ## ROUTE · titre » avec « ### quand · quoi », « ## EN DESSOUS » et « ### Groupe »</div><h2>Le réacteur futur</h2>
   <label class="field"><span>Le texte</span><textarea id="rf-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="rf-sv">Enregistrer</button></div>`);
   s.querySelector("#rf-sv").onclick=async()=>{const v=s.querySelector("#rf-tx").value;try{if(rec){await ecrire(T.textes,rec.id,{[FTx.texte]:v},{prev:{[FTx.texte]:t},label:"Réacteur futur enregistré"});rec.fields[FTx.texte]=v}
    else{const r=await creer(T.textes,{[FTx.nom]:RF_NOM,[FTx.texte]:v},{label:"Réacteur futur créé"});TX.push(r)}closeSheet();drawStudio(el)}catch(_){toast("Pas pu enregistrer")}}};
