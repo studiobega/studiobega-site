@@ -1139,7 +1139,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-26a";
+const VERSION="2026-12-26b";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1352,7 +1352,7 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
 
 /* ---------- EN VUE : trois lignes (prospection, offres, projets à développer), des blocs comme les publications ---------- */
 const TOP="tbl6uPh1Xi9D6fFSA";
-const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",notes:"fld5Qj8jEsOSqpdiv"};
+const FO={cible:"fldsRrBQR5NK92xOX",type:"fldfLPjafIQOkO1Q0",statut:"fldCitVqT92WWqy9D",pq:"fldOuZa0m6u3hIPmb",appr:"fldRXwQ20ljHVqMIU",contact:"fldSaVQzNCo0XwWfx",email:"fldzvfaoYZ0xTdWZX",tel:"fld4vuQUSNkefQogW",objet:"fldezhpL23xb2tqGH",mail:"fldqYJS21llsX9K4F",lien:"fldrgyD74toEvLe9q",pour:"fldMMl8Qkj2h0olW3",envoye:"fldcGHPeilNrLQdcV",notes:"fld5Qj8jEsOSqpdiv"};
 let OP=[],TXO=[],OPDOS=[];
 // Opportunités : les dernières lignes OP de Projets
 const FOPD={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",snom:"fldstrWEqDYt1clsy",slieu:"fldY8WTSf8S7rSLpS",loc:"fld85JRQb7iTxo0Jv",prog:"fldewSEHLOjqMniXn",photos:"fldBkgAi6Se1YqZ3l",arch:"fldmQtcCQmkKWqvzy",statut:"fldDuGuSnzx4mA6XM",prio:"fldt50P3NMyjLofl0",chance:"fldPEBZJ7kuD66dnz",com:"fldLE7wvVk8ZgFruH",gps:"fldLF1aL42GcrsSJV",prec:"fld5ZV52GcQslDkQI",suivi:"fldU0dvyoiviStlW6",depuis:"fldxQWajI0Le7fbNy"};
@@ -1371,7 +1371,7 @@ function mailDe(r){const f=r.fields;if(f[FO.mail])return{objet:f[FO.objet]||"",c
  return{objet:f[FO.objet]||ob,corps:s,modele:m[1].trim()}}
 // où en est la fiche : déduit des faits, jamais coché à la main (Envoyé est posé par l'envoi lui-même)
 function etatOpp(r){const f=r.fields,st=sel(f[FO.statut]),m=mailDe(r);
- if(["Envoyé","Réponse","Classé"].includes(st))return{t:st+(st==="Envoyé"&&f[FO.pour]?"":""),c:st==="Réponse"?"g":""};
+ if(["Envoyé","Réponse","Classé"].includes(st))return{t:st==="Envoyé"?"Envoyé"+(f[FO.envoye]?" le "+fShort(f[FO.envoye]):""):st+(f[FO.envoye]?" · envoyé le "+fShort(f[FO.envoye]):""),c:st==="Réponse"?"g":""};
  if(!m.corps)return{t:"Mail à rédiger",c:"r"};
  if(!campagne(r)&&!f[FO.email])return{t:f[FO.tel]?"Mail à trouver · on peut appeler":"Contact à trouver",c:"r"};
  return{t:campagne(r)?"Modèle prêt":"Prête à partir",c:"y"}}
@@ -1463,8 +1463,8 @@ function fiche(r,el,rediger){if(!r)return;const f=r.fields,m=mailDe(r),e=etatOpp
   if(!bd){toast("Le mail est vide");return}if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){toast("Il manque l'adresse mail");s.querySelector("#f-e").focus();return}
   if(sb.dataset.ok!=="1"){sb.dataset.ok="1";sb.textContent="Envoyer à "+to+" ?";sb.classList.add("y");return}
   sb.disabled=true;sb.textContent="Envoi…";
-  try{await save(true);await envoyerMail(to,ob,bd);const old=sel(f[FO.statut])||null;await ecrire(TOP,r.id,{[FO.statut]:"Envoyé",[FO.notes]:[f[FO.notes],"Envoyé le "+fShort(iso())+" à "+to].filter(Boolean).join("\n")},{prev:{[FO.statut]:old,[FO.notes]:f[FO.notes]||null},label:"Mail envoyé à "+to,silence:true});
-   f[FO.statut]="Envoyé";toast("Envoyé depuis contact@ à "+to);closeSheet();drawOpp(el)}catch(_){sb.disabled=false;sb.textContent="Envoyer";sb.dataset.ok="";toast("Pas pu envoyer")}};
+  try{await save(true);await envoyerMail(to,ob,bd);const old=sel(f[FO.statut])||null;await ecrire(TOP,r.id,{[FO.statut]:"Envoyé",[FO.envoye]:iso(),[FO.notes]:[f[FO.notes],"Envoyé le "+fShort(iso())+" à "+to].filter(Boolean).join("\n")},{prev:{[FO.statut]:old,[FO.envoye]:f[FO.envoye]||null,[FO.notes]:f[FO.notes]||null},label:"Mail envoyé à "+to,silence:true});
+   f[FO.statut]="Envoyé";f[FO.envoye]=iso();toast("Envoyé depuis contact@ à "+to);closeSheet();drawOpp(el)}catch(_){sb.disabled=false;sb.textContent="Envoyer";sb.dataset.ok="";toast("Pas pu envoyer")}};
  const lt=s.querySelector("#f-let");if(lt)lt.onclick=()=>{const w=window.open("","_blank");if(!w){toast("Autorise les fenêtres pour imprimer");return}
   w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(v("#f-o")||"Lettre")}</title><style>body{font-family:Helvetica,Arial,sans-serif;font-size:12pt;line-height:1.55;max-width:16cm;margin:3cm auto;color:#151613}h1{font-size:15pt;margin:0 0 2px}.p{color:#E3B915}.o{margin:40px 0 24px;font-weight:600}</style><h1>BEGA<span class="p">●</span></h1><div style="font-size:9.5pt;color:#666">Studio BEGA · 43, rue Simon · 6990 Hotton · 0474 63 43 09 · studiobega.be</div><div style="margin-top:40px;text-align:right">${esc(v("#f-c"))}</div><div class="o">${esc(v("#f-o"))}</div><div>${esc(v("#f-m")).replace(/\n/g,"<br>")}</div><script>print()<\/script>`);w.document.close()};
  s.querySelector("#f-cl").onclick=async()=>{const old=sel(f[FO.statut])||null;try{await ecrire(TOP,r.id,{[FO.statut]:"Classé"},{prev:{[FO.statut]:old},label:"« "+String(f[FO.cible]).slice(0,30)+" » classé"});OP=OP.filter(x=>x!==r);closeSheet();drawOpp(el)}catch(_){toast("Pas pu classer")}};
