@@ -40,6 +40,7 @@ function css(){if(document.getElementById("css-mach"))return;const s=document.cr
 .mach-row .bar{position:absolute;top:8px;height:12px;border-radius:6px;background:#E3B915;min-width:8px}
 .mach-row .bar.sv{background:#151613}
 .mach-row .lb{position:absolute;top:5px;font-size:12.5px;white-space:nowrap}
+@media(max-width:820px){.mach-row{height:auto;padding:16px 0 6px}.mach-row .bar{top:3px;height:8px}.mach-row .lb{position:static;white-space:normal;line-height:1.35}}
 .mach-tree{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .mach-tree ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .mach-tree li{font-size:13px;line-height:1.4;padding-left:12px;border-left:1px solid rgba(21,22,19,.12)}.mach-tree li b{font-weight:500;display:block}.mach-tree li span{color:#6b6b70}
@@ -65,7 +66,7 @@ function css(){if(document.getElementById("css-mach"))return;const s=document.cr
 .vd-l{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:20px 34px}.vd-l b{display:block;font-size:16px;font-weight:600;margin-bottom:3px}.vd-l span{font-size:15px;line-height:1.45;color:#3a3a3c}
 .vd-pl{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin:14px 0}.vd-pl small{display:block;text-align:center;font-size:12px;color:#6b6b70;padding-top:3px}
 .vd-d{list-style:none;padding:0;margin:0 0 14px}.vd-d li{display:grid;grid-template-columns:76px 104px 1fr;gap:10px;padding:8px 0;border-top:.5px solid rgba(29,29,31,.14);font-size:15px}.vd-d li span:first-child{color:#6b6b70}.vd-d i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
-@media(max-width:760px){.vd-r{grid-template-columns:1fr;gap:12px}.vd-f .vd-i:nth-child(even){display:none}.vd-pl{grid-template-columns:repeat(4,1fr)}.vd-t,.vd-t tbody,.vd-t tr,.vd-t td{display:block}.vd-t thead{display:none}.vd-t tr{border-top:.5px solid rgba(29,29,31,.18);padding:14px 0}.vd-t td{border:0;padding:2px 0}.vd-d li{grid-template-columns:64px 1fr}.vd-d li span:last-child{grid-column:2}.vd-n em{margin-top:6px}}
+@media(max-width:760px){.vd-r{grid-template-columns:1fr;gap:12px}.vd-f .vd-i:nth-child(even){display:none}.vd-pl{grid-template-columns:repeat(4,1fr)}.vd-t,.vd-t tbody,.vd-t tr,.vd-t td{display:block}.vd-t thead{display:none}.vd-t tr{border-top:.5px solid rgba(29,29,31,.18);padding:14px 0}.vd-t td{border:0;padding:2px 0;overflow-wrap:anywhere}.vd-d li{grid-template-columns:64px 1fr}.vd-d li span:last-child{grid-column:2}.vd-n em{margin-top:6px}}
 `;document.head.appendChild(s)}
 
 const dot=k=>`<i class="${k==="off"?"off":""}" style="background:${(KIND[k]||KIND.gen)[1]}"></i>`;

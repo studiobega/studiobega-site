@@ -610,6 +610,8 @@ section.outil iframe{width:100%;height:100%;border:0;display:block;background:#f
  #tdots i{width:4px;height:4px;border-radius:50%;background:rgba(60,60,67,.25);transition:background .2s}#tdots i.on{background:var(--ink)}
 }
 @media (min-width:821px){#tdots{display:none}}
+/* téléphone : rien ne peut élargir la page (sinon elle glisse de côté et laisse une colonne blanche) — 27 déc. 2026 */
+@media (max-width:820px){main{overflow-x:clip}}
 /* mêmes commandes partout : chips et boutons des pages alignés sur .chip et .btn */
 .pl-chip{border:0!important;background:var(--fill)!important;font-size:14px!important}
 .contacts-add{border:0!important;border-radius:999px!important;background:var(--fill)!important}
@@ -1139,7 +1141,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-26b";
+const VERSION="2026-12-27a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
