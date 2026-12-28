@@ -171,7 +171,7 @@ function rCss(){if(document.getElementById("css-rec"))return;const s=document.cr
 @media(max-width:760px){.rc-pan{grid-template-columns:1fr;gap:16px;padding:12px}.rc-rail{grid-template-columns:repeat(8,1fr)}.rc-n span,.rc-n small{display:none}.rc-n{min-height:44px}.rc-calc{grid-template-columns:1fr}.rc-fl{grid-template-columns:1fr auto}.rc-fl .bar{grid-column:1/-1;grid-row:2}.rc-tot{margin-left:0;width:100%}}
 @media(prefers-reduced-motion:reduce){.rc-svg *{animation:none!important;transition:none!important}.rc-svg .j{stroke-dashoffset:0}}
 `;document.head.appendChild(s)}
-function rVue(){if(!RC)return "";rCss();return `<section id="vd-recette" style="padding-top:20px"><h2>${esc(RC.t)}</h2>
+function rVue(){if(!RC)return "";rCss();const pr=(vAvis().s.find(x=>x.t.toLowerCase().startsWith("du croquis"))||{i:[]}).i,no=["Où on en est","Première amélioration","Le chantier"].map(k=>pr.find(x=>x[0].startsWith(k))).filter(Boolean);return `<section id="vd-recette" style="padding-top:20px"><h2>${esc(RC.t)}</h2>${no.length?`<p class="vd-p" style="margin:8px 0 0">${no.map(([k,d])=>`<b style="color:#1D1D1F;font-weight:600">${esc(k.replace(/\s*\(.*\)$/,""))} :</b> ${esc(d)}`).join("<br>")}</p>`:""}
  <div class="rc-top"><div class="rc-seg"><button data-rm="b">Bouillon</button><button data-rm="p">Le prochain</button></div><button class="chip" data-rj style="min-height:38px;padding:7px 15px"></button><div class="rc-tot"></div></div>
  <div class="rc-rail">${RC.e.map((x,i)=>`<button class="rc-n" data-ri="${i}" aria-label="Étape ${i+1}, ${esc(x.t)}"><i>${i+1}</i><span>${esc(x.t)}</span><small></small></button>`).join("")}</div>
  <div class="rc-pan">${rScene()}<div class="rc-d" aria-live="polite"></div></div>
