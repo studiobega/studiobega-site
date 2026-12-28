@@ -241,7 +241,7 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
 </div>`}
 
 B.page("publications",{charger:async(el,B)=>{css();
- if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Publications</h1></div><div class="publications-g">${'<div class="sk" style="height:440px;border-radius:12px"></div>'.repeat(6)}</div>`;
+ if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Publication</h1></div><div class="publications-g">${'<div class="sk" style="height:440px;border-radius:12px"></div>'.repeat(6)}</div>`;
  const [pubs,projs]=await Promise.all([B.lire(T,{},{frais:1}),B.lire(TP,{"fields[]":[P.code,P.nom,P.photos]}).catch(()=>[])]);
  const pp={};projs.forEach(p=>{const ph=(p.fields[P.photos]||[])[0];pp[p.id]={code:p.fields[P.code]||"",nom:p.fields[P.nom]||"",photo:ph?(ph.thumbnails&&ph.thumbnails.large&&ph.thumbnails.large.url)||ph.url:null}});
  const choix=[...new Set(["LinkedIn","Facebook","Instagram",...pubs.flatMap(r=>(r.fields[F.canaux]||[]).map(sel))])];
@@ -253,7 +253,7 @@ B.page("publications",{charger:async(el,B)=>{css();
   const avecTexte=pubs.filter(r=>texteDe(r).trim()); // sans texte = pas de tuile
   const nonPub=avecTexte.filter(r=>sel(r.fields[F.statut])!=="Publié").sort(ordre);
   const publies=avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié").sort((a,b)=>(b.fields[F.date]||"").localeCompare(a.fields[F.date]||""));
-  el.innerHTML=`<div class="ph"><h1>Publications</h1></div>
+  el.innerHTML=`<div class="ph"><h1>Publication</h1></div>
   ${TYPES.map(t=>{const L=nonPub.filter(r=>typeDe(r)===t),g=l=>`<div class="publications-g">${l.map(r=>tuile(r,pp)).join("")}</div>`,V=L.filter(enVideo),Ph=L.filter(r=>!enVideo(r));
    const corps=t.v?`<h3 class="pub-sg">Vidéos</h3>${V.length?g(V):'<p class="pub-r">Aucune vidéo pour l\'instant.</p>'}${Ph.length?`<h3 class="pub-sg">Photos</h3>${g(Ph)}`:""}`:L.length?g(L):'<p class="pub-r">Rien pour l\'instant.</p>';
    return `<details class="pub-ti" data-ti="${esc(t.s)}"${(t.s in FERMES?!FERMES[t.s]:L.length)?" open":""}><summary>${esc(t.n)}<em>${L.length||""}</em></summary><div>${corps}</div></details>`}).join("")}

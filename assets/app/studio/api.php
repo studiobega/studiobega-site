@@ -10,6 +10,13 @@ header('X-Robots-Tag: noindex');
 $CLE = '3978ee1decd46a059375787681238c618d8dd39e41012842b907537ecd9772c9';
 $BASE = 'app96I5oQRuFkzTbc';
 
+// relevé de la fréquentation, sans clé : ne renvoie rien d'autre que « ok », une fois par heure au plus (appelé à chaque publication du site, donc chaque nuit)
+if (isset($_GET['a']) && $_GET['a'] === 'stats-maj') {
+  $f = dirname(__DIR__, 4) . '/bega-stats/site.json';
+  if (!is_file($f) || time() - filemtime($f) > 3600) { require __DIR__ . '/stats.php'; stats_site(true); }
+  echo '{"ok":1}'; exit;
+}
+
 $in = $_SERVER['REQUEST_METHOD'] === 'POST' ? $_POST : $_GET;
 $k = isset($in['k']) ? (string)$in['k'] : '';
 if (!hash_equals($CLE, hash('sha256', $k))) { http_response_code(403); echo '{"error":"cle"}'; exit; }
@@ -30,6 +37,13 @@ $a = isset($in['a']) ? (string)$in['a'] : '';
 
 // schéma des tables (écrit au déploiement) : pour Claude dans l'app
 if ($a === 'schema') { $s = @include __DIR__ . '/schema-bega.php'; echo is_string($s) ? $s : '{}'; exit; }
+
+// fréquentation réelle du site (Communication › Analyse) : totaux par jour, calculés depuis les journaux du serveur
+if ($a === 'stats') {
+  require __DIR__ . '/stats.php'; $f = dirname(__DIR__, 4) . '/bega-stats/site.json';
+  $D = stats_site(!is_file($f) || time() - filemtime($f) > 900); unset($D['bega']);
+  echo json_encode($D, JSON_UNESCAPED_SLASHES); exit;
+}
 
 // lire une page web (rivière, image d'aperçu d'un événement…) : http(s) public seulement
 if ($a === 'web') {

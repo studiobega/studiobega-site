@@ -98,6 +98,12 @@ jobs:
           SITE_DIR: ${{ vars.SITE_DIR || 'sites/new.studiobega.be' }}
         run: python3 deploy_sftp.py   # SFTP en Python : plus d'apt/lftp, n'envoie que les fichiers modifiés
 
+      - name: Relever la fréquentation du site (les journaux du serveur ne vivent qu'un mois)
+        env:
+          SITE_URL: ${{ vars.SITE_URL || 'https://new.studiobega.be' }}
+        continue-on-error: true
+        run: curl -sS -m 90 "$SITE_URL/app/studio/api.php?a=stats-maj"
+
       - name: Résumé
         run: |
           echo "### Site publié" >> $GITHUB_STEP_SUMMARY
