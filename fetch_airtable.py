@@ -22,9 +22,9 @@ DATA = Path(__file__).resolve().parent / 'data'
 PH = DATA / 'photos'; PH.mkdir(parents=True, exist_ok=True)
 
 F = {  # nom de champ Airtable → clé JSON
-    'Code': 'code', 'Site · Porte': 'porte', 'Site · Nom': 'nom', 'Site · Lieu': 'lieu',
-    'Site · Type': 'type', 'Site · Année': 'annee', 'Site · État': 'etat', 'Site · Demandé': 'dem',
-    'Site · La clé': 'cle', 'Site · Sorti / Pistes': 'sorti', 'Site · Paragraphe': 'para', 'Site · Liens': 'liens',
+    'Code': 'code', 'Site · Porte': 'porte', 'Nom': 'nom', 'Lieu': 'lieu',
+    'Type': 'type', 'Année': 'annee', 'État public': 'etat', 'Demandé': 'dem',
+    'La clé': 'cle', 'Sorti / Pistes': 'sorti', 'Paragraphe': 'para', 'Site · Liens': 'liens',
 }
 
 rows, manifest, fresh = [], [], 0
