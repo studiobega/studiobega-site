@@ -109,10 +109,21 @@ def resume(j):
     if C and any(re.search(r'voir (le )?(csc|cahier)', c['nom'], re.I) for c in C): part = None
     if not etat: etat = 'Critères à lire' if part is None else 'Prix seul' if part == 100 else 'Qualité jugée'
     out = {'verdict': etat, 'part_prix': part, 'date_limite': dl and dl[:10], 'lots': lots}
+    if etat != 'Déjà attribué' and xml: out['references_avis'] = references(' . '.join(dict.fromkeys(x.text for x in ET.fromstring(xml.encode()).iter() if x.text and len(x.text) > 40)), 4)
     if etat == 'Déjà attribué' and xml: out['attribue_a'] = ligne(attribution(xml))
     return out
 
 MOTS = re.compile(r"crit[èe]res?\s+d.\s?(attribution|adjudication|[ée]valuation)|gunningscriteri|crit[èe]res?\s+de\s+(s[ée]lection|classement)|pond[ée]ration|r[ée]partition des points", re.I)
+
+REFS = re.compile(r"r[ée]f[ée]rences?\s+(?:de|en|d.|similaire|r[ée]cent|pertinent|exig|demand|minim|r[ée]alis|dans|pour|relativ|port)|capacit[ée]s?\s+technique|liste\s+des\s+(?:principaux\s+)?(?:services|missions|projets|r[ée]f)|chiffre\s+d.affaires|niveau\s+minimal|services\s+similaires|minimale?\s+Referenz|Mindest(?:anforderung|umsatz|standard)|Referenz(?:projekt|objekt|en)|vergleichbare\s+(?:Leistung|Projekt)|Jahresumsatz|referentie(?:s|project|opdracht)|technische\s+bekwaamheid|omzet", re.I)
+def references(t, n=8):
+    """Passages sur les références et capacités exigées ; ceux qui portent un montant, un nombre ou une surface d'abord."""
+    t = re.sub(r'\s+', ' ', t); P, fin = [], -1
+    for m in REFS.finditer(t):
+        if m.start() < fin or '.....' in t[m.start():m.start() + 200]: continue
+        fin = m.start() + 700; P.append(t[max(0, m.start() - 150):fin])
+    P.sort(key=lambda x: -(4 * len(SOMME.findall(x)) + 2 * len(re.findall(r'm²|m2|derni[èe]res? ann|letzten|laatste|minimum|minimal|au moins|mindestens|ten minste', x, re.I)) + len(REFS.findall(x))))
+    return P[:n]
 
 def deballer(d):
     """Ouvre les zip et 7z, y compris imbriqués."""
@@ -156,6 +167,12 @@ def textes(d):
     T.sort(key=lambda x: -sum(len(re.findall(r'\d+\s*(?:%|points|pts)', y)) for y in x['passages']))
     return sortie, T
 
+def refs_dossier(s):
+    """Les passages « références » de tout le dossier, avec le nom du document."""
+    P = [(f[3:-4], x) for f in sorted(os.listdir(s)) if not re.search(r'DUME|ESPD|EEE', f) for x in references(open(os.path.join(s, f)).read(), 4)]
+    P.sort(key=lambda y: -(4 * len(SOMME.findall(y[1])) + len(REFS.findall(y[1]))))
+    return [{'fichier': f, 'passage': x} for f, x in P[:10]]
+
 def cahier(page, i):
     """Télécharge tous les documents publics du marché et en sort les passages sur les critères."""
     d = tempfile.mkdtemp(prefix='csc_')
@@ -166,7 +183,7 @@ def cahier(page, i):
         page.locator('button:has-text("Download all"), button:has-text("Tout télécharger"), button:has-text("Alles downloaden")').first.click(force=True)
     x.value.save_as(os.path.join(d, 'documents.zip'))
     deballer(d); s, T = textes(d)
-    return {'textes': s, 'liste': sorted(os.listdir(s)), 'documents': T[:5]}
+    return {'textes': s, 'liste': sorted(os.listdir(s)), 'documents': T[:5], 'references': refs_dossier(s)}
 
 def lire(ids):
     from playwright.sync_api import sync_playwright

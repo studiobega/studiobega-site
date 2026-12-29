@@ -35,7 +35,7 @@ def lire(url, page, ctx):
     eproc.deballer(d); s, T = eproc.textes(d); B = []
     for f in sorted(os.listdir(s)): B += eproc.budgets(open(os.path.join(s, f)).read())
     p = os.path.join(d, 'page.docx.txt')
-    return {'url': url, 'textes': s, 'liste': sorted(os.listdir(s)), 'page': open(p).read()[:6000] if os.path.exists(p) else None, 'documents': T[:5], 'budget': list(dict.fromkeys(B))[:8], 'note': note}
+    return {'url': url, 'textes': s, 'liste': sorted(os.listdir(s)), 'page': open(p).read()[:6000] if os.path.exists(p) else None, 'documents': T[:5], 'references': eproc.refs_dossier(s), 'budget': list(dict.fromkeys(B))[:8], 'note': note}
 
 if __name__ == '__main__':
     import shutil

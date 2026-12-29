@@ -487,6 +487,7 @@ h2.sec{margin:22px 0 10px}
 .mp{margin-top:20px}.mp:first-child{margin-top:4px}.mp-h{display:flex;align-items:center;gap:9px;margin:0 0 9px;font-size:14px}.mp-h span{color:var(--mut)}
 .mq-t{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}.mq-r{display:flex;gap:6px}.mq-r .chip{flex:1;justify-content:center;white-space:nowrap;padding:8px 6px;min-height:40px}.mq .mq-r .chip[aria-pressed=true]{background:var(--y)!important;color:#1D1D1F!important;box-shadow:none!important}
 #au-ma .ol-g.ol-h{align-items:stretch}#au-ma .ob.mq{min-height:0;margin-bottom:0}#au-ma .mq h3{font-size:17px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#au-ma .mq .ob-k,#au-ma .mq .ob-m{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1}#au-ma .mq .ob-m{-webkit-line-clamp:2}#au-ma .mq .ob-p{-webkit-line-clamp:3;font-size:13px}#au-ma .mq .mc-v{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.au-sh:has(.seg){align-items:center}
+.mrf{margin-top:10px;padding:8px 10px;border-radius:10px;background:#F6F6F4;font-size:13px;line-height:1.35;color:var(--ink)}.mrf-h{display:block;font-size:11.5px;color:var(--mut);margin-bottom:2px}.mrf-h b{font-weight:700}.mrf-x .mrf-h b{color:#B23C0A}.mrf-n .mrf-h b{color:#7A6000}.mrf-o .mrf-h b{color:#4D6553}.mrf em{font-style:normal;font-weight:600}.mrf-l em{font-weight:400;color:var(--mut)}.mrf-d b{display:inline!important}.mrf-d{margin-top:6px;color:#4a4c45;line-height:1.5}.mq .mrf em{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .mq .pill.dt{background:var(--ys);color:var(--ink);font-weight:700}.mq .ob-f{flex-wrap:wrap;gap:6px}
 
 .au-mot{font-size:30px!important;line-height:1.3!important;font-style:italic;font-weight:500!important;letter-spacing:-.01em;margin:38px 0 26px!important;max-width:760px!important}
@@ -836,7 +837,7 @@ const API="https://hook.eu1.make.com/2puvhe1arxfrml16397hp4aplrhthc9u"; // Make 
 const RELAIS="/app/studio/api.php"; // lecture et écriture Airtable sans Make (relais sur l'hébergement)
 const BASE="app96I5oQRuFkzTbc";
 const T={marches:"tblXL8EAkTOyaAMv0",events:"tblUMp5n4cMmvBs12",etapes:"tblPXV1hhvz4ttoPk",textes:"tblbzLNq3B2BUefMe",projets:"tbl8SvCW4xtd7LtuT",afaire:"tbloVXzfGfWUXzs1s",echeancier:"tblG01HrZe3MMSw7N",factures:"tblU7IxRhqkKCbyog",charges:"tblgd2JBmD3n2CiDt",publications:"tblof4gKtY01Sa8Jx",contacts:"tbl8azyiLCt376VFn",opps:"tbl6uPh1Xi9D6fFSA",soumis:"tblMhMVgXk3M5lbtN",alire:"tbl5kHElbwSHaZDBA"};
-const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc",crit:"fldlJVo6NNiMcVQb4",prix:"fldR8pLOAlc57SCkF",ver:"fldgXkbUY5aXePIsc",gag:"fldryCC42CpI8Dxgx"};
+const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc",crit:"fldlJVo6NNiMcVQb4",prix:"fldR8pLOAlc57SCkF",ver:"fldgXkbUY5aXePIsc",gag:"fldryCC42CpI8Dxgx",rex:"fldqMRsiik2KID4ml"};
 const FEv={nom:"fldm0dzG8KqO7kZRb",date:"fldKnxug9AhuMoCpA",h:"fldAimuJQsCZXi4Vq",lieu:"fldfpph6eSMJT8Ss5",src:"flduDJrN8Arf9hw7h",int:"fldKWISIqosDIBEtn",pq:"fldtqoRBptxUmfdJ2",avant:"fldi1NbD2E1Jgtl2h",interv:"fldyCNb1VmwcOvxMt",lien:"fldK27gWM02T8XX6R",statut:"fldhZDsByDs04kFeI",qui:"fldQSXYCcycFW4VtS"};
 const FSt={nom:"fldQcQmV831jfbwLS",hor:"fldjLZe5yAxnhEaIA",amene:"fldCY2wkEJACQrmLG",avec:"fldLsew7Eo7fDeOxu",fait:"fldrQP7xVJe7gFT0t",pour:"fld6Hohox9lHx6ESZ",val:"fld23C3cl45AJz3FQ",qui:"fldeRgqJntEQanwQ6",temps:"fldXO9C3Nqay3BePu",type:"fldnWQuToZK77ZGPT",claude:"fldtJeMhd3wHVauru",vert:"fldqVpJ3WGAQWl7Jj",arch:"fldkAoajdkQwZ1Qx3"};
 const FTx={nom:"fldNBCpvbWDpol1ko",texte:"fldmH61ugvCO0TdNo",tags:"fldZgMFB1NEqoDPSO",vert:"fldhbpTJS5BGpxELL"};
@@ -1148,7 +1149,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-29i";
+const VERSION="2026-12-29j";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1205,6 +1206,9 @@ const maBarre=(f,tout)=>{const C=maCrit(f),v=sel(f[FMa.ver]);
  if(!C.length)return v==="Sélection d'abord"?`<div class="mc mc-v"><b>Sélection sur références d'abord</b><br>${esc(String(f[FMa.crit]||"Critères de l'offre donnés aux bureaux retenus"))}</div>`:v==="Critères à lire"?`<div class="mc mc-v">${sel(f[FMa.int])==="Hors BEGA"?"<b>Pas pour BEGA</b> : hors zone ou hors métier":"<b>Critères pas encore lus</b> : Claude s'en charge"}</div>`:v==="Pas encore lancé"?'<div class="mc mc-v">Pas encore lancé : simple préannonce</div>':"";
  const tot=C.reduce((a,c)=>a+c.n,0)||100,pc=c=>Math.round(c.n/tot*100);
  return `<div class="mc"><div class="mc-b">${C.map(c=>`<i class="${c.p?"mc-p":"mc-q"}" style="flex:${c.n}" title="${esc(c.t)} ${pc(c)} %"></i>`).join("")}</div><div class="mc-l">${(tout?C:C.slice(0,4)).map(c=>`<span><b>${pc(c)} %</b><em>${esc(c.t)}</em></span>`).join("")}</div></div>`};
+/* Références exigées : 1re ligne « Éliminatoire | Noté | Aucune | À lire · … », puis le détail, une étiquette par ligne */
+const maRef=(f,tout)=>{const L=String(f[FMa.rex]||"").split("\n").filter(Boolean);if(!L.length)return"";const[a,...b]=L[0].split(" · "),k={"Éliminatoire":"x","Noté":"n","Aucune":"o"}[a]||"l";
+ return `<div class="mrf mrf-${k}"><span class="mrf-h">Références <b>${esc(a.toLowerCase())}${k==="x"?"s":k==="n"?"es":k==="o"?" exigée":""}</b></span><em>${esc(b.join(" · ").replace(/^./,c=>c.toUpperCase()))}</em>${tout&&L.length>1?`<div class="mrf-d">${L.slice(1).map(l=>esc(l).replace(/^([^:]{3,24}) :/,"<b>$1</b> :")).join("<br>")}</div>`:""}</div>`};
 /* Attribués : « bureau (ville) · montant · n offres », une ligne par bureau */
 const maGag=f=>String(f[FMa.gag]||"").split("\n").filter(Boolean).map(l=>{const[a,...b]=l.split(" · "),m=a.match(/^(.*) \(([^()]*)\)$/);return{nom:m?m[1]:a,ville:m?m[2]:"",d:b,m:(b.find(x=>/^[\d.]+ €/.test(x))||"").replace(/ HTVA$/,""),tx:((b.find(x=>/^[\d,.]+ %/.test(x))||"").match(/^[\d,.]+ %/)||[""])[0],o:b.find(x=>/offres?$/.test(x))||""}});
 let atTout=false;
@@ -1225,6 +1229,7 @@ const tuileMarche=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.li
   return `<div class="card ob mq${fe||su==="On passe"?" mq-fe":""} it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}" role="button" tabindex="0"><div class="mq-t">${drap(p)}<span>${f[FMa.recu]?"paru le "+fShort(f[FMa.recu]):PAYS[p]}</span></div><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
   <div class="ob-m"><span class="mq-li">${esc(f[FMa.lieu]||"")}</span>${lim?`<br>remise le ${fShort(lim)}${dl>300?" "+lim.slice(0,4):""}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
   ${maBarre(f)}
+  ${maOuvert(f)?maRef(f):""}
   ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).split("\n")[0].replace(/^Concept\s*:\s*/,"").replace(/^./,c=>c.toUpperCase()).slice(0,260))}</p>`:""}
   <div class="ob-f"><span class="pill it">${fe?esc(fe):{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span></div>
   ${maOuvert(f)?`<div class="mq-r">${["On répond","On passe"].map(x=>`<button class="chip" data-su="${x}" aria-pressed="${su===x}">${x}</button>`).join("")}</div>`:""}</div>`};
@@ -1400,6 +1405,7 @@ function marche(r,re){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
  const s=sheet(`<div class="meta">${esc([f[FMa.pa],f[FMa.lieu]].filter(Boolean).join(" · "))}</div><h2>${esc(f[FMa.nom])}</h2>
  <div class="meta" style="margin-top:6px">${[PAYS[maPays(f)],f[FMa.recu]?"paru le "+fShort(f[FMa.recu]):"",f[FMa.lim]?"remise le "+fDay(f[FMa.lim]):"","intérêt "+(sel(f[FMa.int])||"—").toLowerCase(),f[FMa.ref]?"réf. "+f[FMa.ref]:"",maFerme(f)].filter(Boolean).join(" · ")}</div>
  ${maBarre(f,1)}
+ ${maRef(f,1)}
  ${f[FMa.gag]?`<div class="at-f"><b>${/^Sans suite/.test(f[FMa.gag])?"Résultat":"Attribué à"}</b>${esc(f[FMa.gag]).replace(/\n/g,"<br>")}</div>`:""}
  ${f[FMa.ten]?`<pre>${esc(f[FMa.ten]).replace(/^([^:\n]{3,24}) :/gm,"<b>$1</b> :")}</pre>`:""}${f[FMa.avis]?`<div class="rules">${esc(f[FMa.avis])}</div>`:""}
  <div class="row">${(maOuvert(f)?["On regarde","On répond","On passe"]:[]).map(x=>`<button class="chip" data-s="${x}" aria-pressed="${su===x}">${x}</button>`).join("")}${f[FMa.lien]?`<a class="btn" href="${esc(f[FMa.lien])}" target="_blank" rel="noopener">Le cahier des charges ↗</a>`:""}</div>
@@ -1407,7 +1413,7 @@ function marche(r,re){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
  <div id="m-r" class="m-r" hidden></div>`);
  const ask=async()=>{const b=s.querySelector("#m-ask"),out=s.querySelector("#m-r");b.disabled=true;b.textContent="Claude lit…";
   const P=[`Tu aides Studio BEGA (Benjamin Gaspard, architecte à Hotton, province de Luxembourg ; architecture, urbanisme, paysage, stratégie de lieu ; noyau de deux personnes, s'entoure d'ingénieurs et de paysagistes au besoin) à lire un marché public.`,
-   `Marché : ${f[FMa.nom]}`,f[FMa.pa]?"Pouvoir adjudicateur : "+f[FMa.pa]:"",f[FMa.lieu]?"Lieu : "+f[FMa.lieu]:"",f[FMa.lim]?"Remise : "+fDay(f[FMa.lim]):"",f[FMa.ten]?"Teneur de l'avis : "+f[FMa.ten]:"",f[FMa.avis]?"Notre lecture : "+f[FMa.avis]:"",f[FMa.crit]?"Critères d'attribution (points) : "+f[FMa.crit]:"",f[FMa.gag]?"Attribué à : "+f[FMa.gag]:"",maFerme(f)?"État : "+maFerme(f):"",
+   `Marché : ${f[FMa.nom]}`,f[FMa.pa]?"Pouvoir adjudicateur : "+f[FMa.pa]:"",f[FMa.lieu]?"Lieu : "+f[FMa.lieu]:"",f[FMa.lim]?"Remise : "+fDay(f[FMa.lim]):"",f[FMa.ten]?"Teneur de l'avis : "+f[FMa.ten]:"",f[FMa.avis]?"Notre lecture : "+f[FMa.avis]:"",f[FMa.crit]?"Critères d'attribution (points) : "+f[FMa.crit]:"",f[FMa.rex]?"Références exigées : "+f[FMa.rex]:"",f[FMa.gag]?"Attribué à : "+f[FMa.gag]:"",maFerme(f)?"État : "+maFerme(f):"",
    "Question : "+(v("#m-q")||"Résume la mission, les exigences probables et dis si ça vaut le coup pour BEGA."),
    "Réponds en français, en phrases clés à la ligne, sans titres ni gras, 8 lignes maximum. Si la réponse dépend du cahier des charges que tu n'as pas sous les yeux, dis-le et dis quoi y vérifier."].filter(Boolean).join("\n\n");
   try{const t=await ia(P);out.hidden=false;out.innerHTML=esc(t).replace(/\n/g,"<br>")}catch(_){toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent="Demander"};
