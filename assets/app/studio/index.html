@@ -1133,7 +1133,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-29d";
+const VERSION="2026-12-29e";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1187,7 +1187,7 @@ const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
 const maFerme=f=>{const v=sel(f[FMa.ver]),dl=days(f[FMa.lim]);return v==="Déjà attribué"?"déjà attribué":v==="Prix seul"?"prix seul · BEGA ne répond pas":dl!=null&&dl<0?"clôturé":""};
 const maCrit=f=>String(f[FMa.crit]||"").split("\n").map(l=>l.match(/^\s*(\d+(?:[.,]\d+)?)\s*·\s*(.+)$/)).filter(Boolean).map(m=>({n:+m[1].replace(",","."),t:m[2].trim(),p:/^(prix|honorair|taux|remise|co[uû]t)/i.test(m[2].trim())}));
 const maBarre=(f,tout)=>{const C=maCrit(f),v=sel(f[FMa.ver]);
- if(!C.length)return v==="Critères à lire"?'<div class="mc mc-v">Répartition pas publiée : à lire au cahier des charges</div>':v==="Pas encore lancé"?'<div class="mc mc-v">Pas encore lancé : simple préannonce</div>':"";
+ if(!C.length)return v==="Sélection d'abord"?`<div class="mc mc-v"><b>Sélection sur références d'abord</b><br>${esc(String(f[FMa.crit]||"Critères de l'offre donnés aux bureaux retenus"))}</div>`:v==="Critères à lire"?`<div class="mc mc-v">${sel(f[FMa.int])==="Hors BEGA"?"<b>Pas pour BEGA</b> : hors zone ou hors métier":"<b>Critères pas encore lus</b> : Claude s'en charge"}</div>`:v==="Pas encore lancé"?'<div class="mc mc-v">Pas encore lancé : simple préannonce</div>':"";
  const tot=C.reduce((a,c)=>a+c.n,0)||100,pc=c=>Math.round(c.n/tot*100);
  return `<div class="mc"><div class="mc-b">${C.map(c=>`<i class="${c.p?"mc-p":"mc-q"}" style="flex:${c.n}" title="${esc(c.t)} ${pc(c)} %"></i>`).join("")}</div><div class="mc-l">${(tout?C:C.slice(0,4)).map(c=>`<span><b>${pc(c)} %</b><em>${esc(c.t)}</em></span>`).join("")}</div></div>`};
 const tuileMarche=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim),fe=maFerme(f);
@@ -1198,7 +1198,7 @@ const tuileMarche=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.li
   <div class="ob-f">${f[FMa.recu]?`<span class="pill dt">${fShort(f[FMa.recu])}</span>`:""}<span class="pill it">${fe?esc(fe):{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
 async function marches(){MA=await lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`});
  // déjà attribués et clôturés : pas affichés ; sans date limite, on garde trois semaines ; critères connus d'abord, prix seul à la fin
- const rg=f=>{const v=sel(f[FMa.ver]);return v==="Prix seul"?3:v==="Qualité jugée"?0:v==="Pas encore lancé"?2:1};
+ const rg=f=>{const v=sel(f[FMa.ver]);return v==="Prix seul"?4:v==="Qualité jugée"?0:v==="Pas encore lancé"?3:v==="Sélection d'abord"?2:1};
  return MA.filter(r=>{const f=r.fields,fe=maFerme(f);return fe!=="déjà attribué"&&fe!=="clôturé"&&(f[FMa.lim]||(days(f[FMa.recu])??0)>=-21)})
   .sort((a,b)=>{const x=a.fields,y=b.fields,h=f=>sel(f[FMa.int])==="Hors BEGA"?1:0;return h(x)-h(y)||rg(x)-rg(y)||(ORD[sel(x[FMa.int])]??2)-(ORD[sel(y[FMa.int])]??2)||String(y[FMa.recu]).localeCompare(String(x[FMa.recu]))})}
 BEGA.page("aujourdhui",{charger:async(el)=>{

@@ -1,8 +1,10 @@
 """Lit les avis e-Procurement (publicprocurement.be) comme un visiteur : ouvre chaque fiche publique et en tire
 l'état (ouvert, attribué, préannonce), la date limite et les critères d'attribution avec leur poids.
+Quand la répartition n'est pas dans l'avis (« Critères à lire »), télécharge le cahier des charges et rend les passages
+qui parlent des critères (« passages ») ; les textes complets restent dans le dossier « textes ».
 Usage : python3 outils/eproc.py <lien ou identifiant> …   → JSON, un objet par marché.
 Il faut www.publicprocurement.be dans les domaines autorisés de Claude (Paramètres › Capacités)."""
-import json, re, shutil, sys
+import json, os, re, shutil, subprocess, sys, tempfile, zipfile
 import xml.etree.ElementTree as ET
 
 ID = re.compile(r'[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')
@@ -38,18 +40,78 @@ def resume(j):
     if not etat: etat = 'Critères à lire' if part is None else 'Prix seul' if part == 100 else 'Qualité jugée'
     return {'verdict': etat, 'part_prix': part, 'date_limite': dl and dl[:10], 'lots': lots}
 
+MOTS = re.compile(r"crit[èe]res?\s+d.\s?(attribution|adjudication|[ée]valuation)|gunningscriteri|crit[èe]res?\s+de\s+(s[ée]lection|classement)|pond[ée]ration|r[ée]partition des points", re.I)
+
+def deballer(d):
+    """Ouvre les zip et 7z, y compris imbriqués."""
+    vus, encore = set(), True
+    while encore:
+        encore = False
+        for r, _, F in list(os.walk(d)):
+            for f in F:
+                p = os.path.join(r, f)
+                if p in vus or not f.lower().endswith(('.zip', '.7z')): continue
+                vus.add(p); encore = True
+                try:
+                    if f.lower().endswith('.zip'): zipfile.ZipFile(p).extractall(p + '_x')
+                    else:
+                        import py7zr
+                        py7zr.SevenZipFile(p).extractall(p + '_x')
+                except Exception as e: print('illisible :', f, str(e)[:100], file=sys.stderr)
+
+def textes(d):
+    """Texte de chaque PDF et Word, avec les passages sur les critères ; les documents les plus parlants d'abord."""
+    sortie, T = os.path.join(d, 'textes'), []
+    os.makedirs(sortie, exist_ok=True)
+    for r, _, F in list(os.walk(d)):
+        for f in F:
+            p = os.path.join(r, f); e = f.lower().rsplit('.', 1)[-1]
+            cmd = ['pdftotext', '-layout', p, '-'] if e == 'pdf' else ['pandoc', '-t', 'plain', '--wrap=none', p] if e in ('docx', 'odt') else None
+            if not cmd: continue
+            try: t = subprocess.run(cmd, capture_output=True, timeout=120).stdout.decode('utf8', 'ignore')
+            except Exception: continue
+            t = re.sub(r'\n\s*\n+', '\n', re.sub(r'[ \t]{3,}', '  ', t))
+            if len(t) < 200:
+                T.append({'fichier': f, 'passages': [], 'note': 'scan sans texte : à lire en image', 'chemin': p}); continue
+            open(os.path.join(sortie, f'{len(T):02d}_{f}.txt'), 'w').write(t)
+            P, fin = [], -1
+            for m in MOTS.finditer(t):
+                if m.start() < fin: continue
+                fin = m.start() + 1500; P.append(t[max(0, m.start() - 100):fin])
+            # un passage avec des points ou des pour cent vaut plus qu'une simple mention
+            P.sort(key=lambda x: -len(re.findall(r'\d+\s*(?:%|points|pts|/\s*\d+)', x)))
+            if P: T.append({'fichier': f, 'passages': P[:4]})
+    T.sort(key=lambda x: -sum(len(re.findall(r'\d+\s*(?:%|points|pts)', y)) for y in x['passages']))
+    return sortie, T
+
+def cahier(page, i):
+    """Télécharge tous les documents publics du marché et en sort les passages sur les critères."""
+    d = tempfile.mkdtemp(prefix='csc_')
+    page.goto(f'https://www.publicprocurement.be/publication-workspaces/{i}/documents', timeout=40000)
+    page.wait_for_selector('tbody tr:has-text("202")', timeout=30000); page.wait_for_timeout(1500)
+    page.evaluate("document.querySelectorAll('.v-snackbar,.v-footer').forEach(e=>e.remove())")
+    with page.expect_download(timeout=120000) as x:
+        page.locator('button:has-text("Download all"), button:has-text("Tout télécharger"), button:has-text("Alles downloaden")').first.click(force=True)
+    x.value.save_as(os.path.join(d, 'documents.zip'))
+    deballer(d); s, T = textes(d)
+    return {'textes': s, 'documents': T[:5]}
+
 def lire(ids):
     from playwright.sync_api import sync_playwright
     out = []
     with sync_playwright() as p:
         exe = shutil.which('google-chrome') or shutil.which('chromium')
         b = p.chromium.launch(**({'executable_path': exe} if exe else {}))
-        page = b.new_page()
+        page = b.new_page(accept_downloads=True)
         for i in ids:
             try:
                 with page.expect_response(lambda r: f'/publication-workspaces/{i}?' in r.url and r.ok, timeout=40000) as r:
                     page.goto(f'https://www.publicprocurement.be/publication-workspaces/{i}/general', timeout=40000)
-                out.append({'id': i, **resume(r.value.json())})
+                m = {'id': i, **resume(r.value.json())}
+                out.append(m)
+                if m['verdict'] == 'Critères à lire':
+                    try: m['cahier'] = cahier(page, i)
+                    except Exception as e: m['cahier'] = {'erreur': str(e).splitlines()[0][:200]}
             except Exception as e:
                 out.append({'id': i, 'erreur': str(e).splitlines()[0][:200]})
             page.wait_for_timeout(1000)
