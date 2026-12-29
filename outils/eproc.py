@@ -2,6 +2,7 @@
 l'état (ouvert, attribué, préannonce), la date limite et les critères d'attribution avec leur poids.
 Quand la répartition n'est pas dans l'avis (« Critères à lire »), télécharge le cahier des charges et rend les passages
 qui parlent des critères (« passages ») ; les textes complets restent dans le dossier « textes ».
+Pour tout marché ouvert, « cahier.textes » = dossier des documents en texte, à lire pour décrire le concept.
 Usage : python3 outils/eproc.py <lien ou identifiant> …   → JSON, un objet par marché.
 Il faut www.publicprocurement.be dans les domaines autorisés de Claude (Paramètres › Capacités)."""
 import json, os, re, shutil, subprocess, sys, tempfile, zipfile
@@ -94,7 +95,7 @@ def cahier(page, i):
         page.locator('button:has-text("Download all"), button:has-text("Tout télécharger"), button:has-text("Alles downloaden")').first.click(force=True)
     x.value.save_as(os.path.join(d, 'documents.zip'))
     deballer(d); s, T = textes(d)
-    return {'textes': s, 'documents': T[:5]}
+    return {'textes': s, 'liste': sorted(os.listdir(s)), 'documents': T[:5]}
 
 def lire(ids):
     from playwright.sync_api import sync_playwright
@@ -109,7 +110,7 @@ def lire(ids):
                     page.goto(f'https://www.publicprocurement.be/publication-workspaces/{i}/general', timeout=40000)
                 m = {'id': i, **resume(r.value.json())}
                 out.append(m)
-                if m['verdict'] == 'Critères à lire':
+                if m['verdict'] != 'Déjà attribué':
                     try: m['cahier'] = cahier(page, i)
                     except Exception as e: m['cahier'] = {'erreur': str(e).splitlines()[0][:200]}
             except Exception as e:
