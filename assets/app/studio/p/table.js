@@ -19,8 +19,8 @@ const DOS="esquisse/_atelier/";
 async function kdLire(nom){await besoin();const K=window.BEGAgab;try{return JSON.parse(await (await K.kd({op:"lire",chemin:K.enc(DOS+nom)})).text())}catch(e){if(/\b404\b/.test(String(e)))return null;throw e}}
 async function kdEcrire(nom,b64){const K=window.BEGAgab,r=await (await K.kd({op:"ecrire",chemin:K.enc(DOS+nom),data:b64})).json();if(!(r.ok>=200&&r.ok<300))throw"écriture refusée ("+r.ok+")"}
 const net=c=>String(c||"LIBRE").replace(/[^\w.-]+/g,"_");
-const vide=()=>({v:3,maj:"",dessins:{},pages:{},film:{maj:""},disc:[],modele:null,famille:""});
-function fusion(a,b){if(!b)return a;if(!a)return b;const o=vide();["dessins","pages"].forEach(k=>{const A=a[k]||{},Z=b[k]||{};new Set([...Object.keys(A),...Object.keys(Z)]).forEach(i=>{const x=A[i],y=Z[i];o[k][i]=!x?y:!y?x:(String(y.maj||"")>String(x.maj||"")?y:x)})});
+const vide=()=>({v:3,maj:"",dessins:{},pages:{},idees:{},film:{maj:""},disc:[],modele:null,famille:""});
+function fusion(a,b){if(!b)return a;if(!a)return b;const o=vide();["dessins","pages","idees"].forEach(k=>{const A=a[k]||{},Z=b[k]||{};new Set([...Object.keys(A),...Object.keys(Z)]).forEach(i=>{const x=A[i],y=Z[i];o[k][i]=!x?y:!y?x:(String(y.maj||"")>String(x.maj||"")?y:x)})});
  const fa=a.film||{},fb=b.film||{};o.film=String(fb.maj||"")>String(fa.maj||"")?fb:fa;const mi=new Map();[...(a.disc||[]),...(b.disc||[])].forEach(x=>mi.set(x.id,x));o.disc=[...mi.values()].sort((x,y)=>String(x.le).localeCompare(String(y.le))).slice(-150);const ma=a.modele,mb=b.modele;o.modele=!ma?mb||null:!mb?ma:String(mb.maj)>String(ma.maj)?mb:ma;const r=String(b.maj||"")>String(a.maj||"")?b:a;o.famille=r.famille||a.famille||b.famille||"";o.maj=r.maj||"";return o}
 /* l'ancien triptyque (brouillon du 13/12) devient un dessin en trois étapes : rien ne se perd */
 function ancien(j){const d=vide();if(!j||!j.tri)return d;const cv=f=>{const k=4/3,p=q=>[q[0]*k*2,q[1]*k*2+20],e=2;
@@ -42,10 +42,14 @@ class Stock{constructor(code,x){this.code=net(code);this.x=x||null;this.d=vide()
     if(this.d.maj===v||!v){this.sale=false;await kv.set("at:"+this.code,{d:this.d,sale:false})}this.err="";this.dire();return true}
    catch(e){this.err=String(e);this.dire();return false}finally{this.enc=null}})();return this.enc}
  etat(){return this.enc?"Enregistrement…":this.err?"Gardé sur cet appareil":this.sale?"Gardé ici, part vers le kDrive":"Enregistré"}
- async poserImage(src){const id=uid();await kv.set("im:"+id,src);const n=this.code+"_img_"+id+".json";besoin().then(()=>kdEcrire(n,window.BEGAgab.b64(JSON.stringify({src})))).catch(()=>{this.err="image";kv.get("att")});return"loc:"+this.code+":"+id}
+ async poserImage(src){const id=uid();await kv.set("im:"+id,src);await kv.set("att",((await kv.get("att"))||[]).concat([[this.code,id]]));envoyerImages();return"loc:"+this.code+":"+id}
+ /* un autre appareil a pu travailler entre-temps */
+ async relire(){if(this.enc||Date.now()-(this.vuLe||0)<15e3)return;this.vuLe=Date.now();try{const r=await kdLire(this.code+"_atelier.json");if(r&&!this.enc)this.d=Object.assign(vide(),fusion(this.d,r))}catch(_){}}
 }
+/* les photos qui n'ont pas pu partir repartent à la prochaine ouverture */
+let envoi=null;function envoyerImages(){return envoi||(envoi=(async()=>{try{await besoin();for(let L;(L=(await kv.get("att"))||[]).length;){const[c,id]=L[0],src=await kv.get("im:"+id);if(src)await kdEcrire(c+"_img_"+id+".json",window.BEGAgab.b64(JSON.stringify({src})));await kv.set("att",((await kv.get("att"))||[]).filter(x=>x[1]!==id))}}catch(_){}envoi=null})())}
 const STK={};
-async function stock(code,x){const k=net(code);if(!STK[k])STK[k]=new Stock(code,x).ouvrir();const s=await STK[k];if(x)s.x=x;return s}
+async function stock(code,x){const k=net(code);const la=STK[k];if(!la)STK[k]=new Stock(code,x).ouvrir();const s=await STK[k];if(la)await s.relire();else{s.vuLe=Date.now();envoyerImages()}if(x)s.x=x;return s}
 addEventListener("visibilitychange",()=>{if(document.hidden)Object.values(STK).forEach(p=>p.then(s=>s.sauver()))});
 /* une image par sa référence : loc:CODE:id (posée ici) · kd:id (fichier du kDrive) · https / data */
 const enCours={},FILE=[];let actifs=0;
@@ -162,3 +166,7 @@ async function chercher(t){const r=await fetch("https://nominatim.openstreetmap.
 window.BEGAstock={stock,image,fichierImage,reduire,kv,uid,maintenant,net,kdEcrire,besoin};
 window.BEGAdessin={svg,vignette,png,srcFond,legende,forme,uni,affiner,poserBase,lieu,chercher,urlFond,versFeuille,parcelles,inv,OUTILS,O,COUL,CNOM,LEG,FONDS,BASE,THEMES,POL,DID,J,N,rayon,di,lg,pastille,defs,rdp};
 })();
+/* petit menu commun : ce qui sert rarement se range ici */
+window.BEGAmenu=(btn,L)=>{const o=document.querySelector(".mnu");if(o){o.remove();if(o._b===btn)return}if(!document.getElementById("css-mnu"))document.head.insertAdjacentHTML("beforeend",`<style id="css-mnu">.mnu{position:fixed;inset:0;z-index:420}.mnu>div{position:absolute;min-width:236px;max-width:min(320px,calc(100vw - 24px));max-height:70vh;overflow:auto;background:#fff;border-radius:16px;padding:6px;box-shadow:0 0 0 .5px rgba(0,0,0,.09),0 16px 46px rgba(20,22,18,.2);color:#1D1D1F}.mnu button{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;min-height:46px;border:0;background:none;border-radius:11px;padding:8px 14px;text-align:left;font:500 15.5px/1.3 inherit;font-family:inherit;color:inherit}.mnu button:hover{background:#F4F4F2}.mnu button:disabled{opacity:.35}.mnu i{flex:none;width:9px;height:9px;border-radius:50%;background:#E3B915}</style>`);
+ const m=document.createElement("div");m.className="mnu";m._b=btn;m.innerHTML=`<div role="menu">${L.map((x,i)=>`<button role="menuitem" data-i="${i}"${x[2]&&x[2].off?" disabled":""}>${window.BEGA.esc(x[0])}${x[2]&&x[2].on?"<i></i>":""}</button>`).join("")}</div>`;document.body.appendChild(m);const z=m.firstChild,r=btn.getBoundingClientRect(),h=z.offsetHeight,w=z.offsetWidth;z.style.left=Math.max(12,Math.min(innerWidth-w-12,r.right-w))+"px";z.style.top=(r.bottom+8+h>innerHeight-8?Math.max(8,r.top-h-8):r.bottom+8)+"px";
+ m.onclick=ev=>{const b=ev.target.closest("[data-i]");if(ev.target!==m&&!b)return;m.remove();if(b)L[+b.dataset.i][1]()};m.onkeydown=ev=>{if(ev.key==="Escape"){ev.stopPropagation();m.remove()}};z.querySelector("button").focus({preventScroll:true})};
