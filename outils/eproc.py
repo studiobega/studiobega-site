@@ -50,6 +50,38 @@ def attribution(xml):
     return {'gagnants': G, 'offres': max(off) if off else None, 'date': next((txt(c, 'IssueDate')[:10] for c in fils(res, 'SettledContract') if txt(c, 'IssueDate')), ''),
             'sans_suite': bool(fils(res, 'LotResult')) and all(txt(l, 'TenderResultCode') == 'clos-nw' for l in fils(res, 'LotResult'))}
 
+SOMME = re.compile(r'\d{1,3}(?:[ .\u00a0\u202f]\d{3})+(?:,\d+)?\s?(?:€|EUR|euros)', re.I)
+def budgets(t):
+    """Passages où un montant est donné près du mot travaux, coût, budget ou estimation, et les taux d'honoraires."""
+    t = re.sub(r'\s+', ' ', t); P = []; fin = -1
+    for m in SOMME.finditer(t):
+        if m.start() < fin: continue
+        x = t[max(0, m.start() - 170):m.end() + 130]
+        if re.search(r'travaux|budget|co[uû]t|estim|enveloppe|raming|Kosten', x, re.I) and not re.search(r"assurance|chiffre d.affaires|p[ée]nalit|r[ée]f[ée]rences? ", x, re.I): P.append(x); fin = m.end() + 130
+    for m in re.finditer(r"(?:taux|pourcentage)[^.]{0,40}honoraires[^.]{0,80}\d+(?:[.,]\d+)?\s?%", t, re.I): P.append(t[max(0, m.start() - 60):m.end() + 160])
+    return P[:6]
+texte_avis = lambda xml: ' '.join(dict.fromkeys(x.text for x in ET.fromstring(xml.encode()).iter() if nom(x) in ('Description', 'Note') and x.text))
+
+def valeur(page, i, j):
+    """Valeur des travaux d'un marché attribué : avis d'attribution, puis avis d'origine et cahier des charges du même dossier."""
+    xml = ((j.get('versions') or [{}])[-1].get('notice') or {}).get('xmlContent') or ''
+    R = ET.fromstring(xml.encode()); f = lambda n: [float(x.text) for x in sous(R, n) if x.text and float(x.text) > 1]
+    out = {'budget': budgets(texte_avis(xml)), 'offre_basse': min(f('LowerTenderAmount'), default=None), 'offre_haute': max(f('HigherTenderAmount'), default=None), 'avis_origine': None}
+    with page.expect_response(lambda r: f"/dossiers/{j['dossierId']}/publication-workspaces" in r.url and r.ok, timeout=30000) as r:
+        page.goto(f'https://www.publicprocurement.be/publication-workspaces/{i}/related', timeout=40000)
+    for w in r.value.json():
+        if w.get('formType') != 'COMPETITION': continue
+        out['avis_origine'] = w['id']
+        x = ((w.get('versions') or [{}])[-1].get('notice') or {}).get('xmlContent') or ''
+        if x: out['budget'] += budgets(texte_avis(x))
+        try:
+            d = cahier(page, w['id'])['textes']
+            for t in sorted(os.listdir(d)): out['budget'] += budgets(open(os.path.join(d, t)).read())
+        except Exception as e: out['cahier'] = str(e).splitlines()[0][:120]
+        break
+    out['budget'] = list(dict.fromkeys(out['budget']))[:8]
+    return out
+
 def ligne(a):
     """« Bureau (Ville) · montant · n offres », une ligne par bureau ; lots d'un même bureau additionnés."""
     if not a: return ''
@@ -147,8 +179,11 @@ def lire(ids):
             try:
                 with page.expect_response(lambda r: f'/publication-workspaces/{i}?' in r.url and r.ok, timeout=40000) as r:
                     page.goto(f'https://www.publicprocurement.be/publication-workspaces/{i}/general', timeout=40000)
-                m = {'id': i, **resume(r.value.json())}
+                j = r.value.json(); m = {'id': i, **resume(j)}
                 out.append(m)
+                if m['verdict'] == 'Déjà attribué':
+                    try: m['valeur'] = valeur(page, i, j)
+                    except Exception as e: m['valeur'] = {'erreur': str(e).splitlines()[0][:200]}
                 if m['verdict'] != 'Déjà attribué':
                     try: m['cahier'] = cahier(page, i)
                     except Exception as e: m['cahier'] = {'erreur': str(e).splitlines()[0][:200]}

@@ -478,7 +478,7 @@ h2.sec{margin:22px 0 10px}
 .at-r{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:.5px solid var(--sep);padding:9px 0;min-height:44px;color:inherit;cursor:pointer}.at-r:first-child{border-top:0}
 .at-g{min-width:0;flex:1}.at-g b,.at-g em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.at-g b{font-size:13.5px;font-weight:600}.at-g b.ss{color:var(--mut)}.at-g em,.at-d em{font-style:normal;font-size:12.5px;color:var(--mut);display:block}
 .at-d{flex:none;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}.at-p{display:block;margin:2px 0 6px;min-height:36px}
-.at-f{margin:12px 0 4px;font-size:14px;line-height:1.5}.at-f b{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+.at-d i{font-style:normal;color:var(--mut)}.at-d em b{color:#8a6f00;font-weight:600}.at-f{margin:12px 0 4px;font-size:14px;line-height:1.5}.at-f b{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
 @media(min-width:1000px){.at-l{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.at-r:nth-child(2){border-top:0}}
 /* drapeaux et lignes par pays */
 .mq-li{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
@@ -1148,7 +1148,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-29h";
+const VERSION="2026-12-29i";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1206,14 +1206,15 @@ const maBarre=(f,tout)=>{const C=maCrit(f),v=sel(f[FMa.ver]);
  const tot=C.reduce((a,c)=>a+c.n,0)||100,pc=c=>Math.round(c.n/tot*100);
  return `<div class="mc"><div class="mc-b">${C.map(c=>`<i class="${c.p?"mc-p":"mc-q"}" style="flex:${c.n}" title="${esc(c.t)} ${pc(c)} %"></i>`).join("")}</div><div class="mc-l">${(tout?C:C.slice(0,4)).map(c=>`<span><b>${pc(c)} %</b><em>${esc(c.t)}</em></span>`).join("")}</div></div>`};
 /* Attribués : « bureau (ville) · montant · n offres », une ligne par bureau */
-const maGag=f=>String(f[FMa.gag]||"").split("\n").filter(Boolean).map(l=>{const[a,...b]=l.split(" · "),m=a.match(/^(.*) \(([^()]*)\)$/);return{nom:m?m[1]:a,ville:m?m[2]:"",d:b}});
+const maGag=f=>String(f[FMa.gag]||"").split("\n").filter(Boolean).map(l=>{const[a,...b]=l.split(" · "),m=a.match(/^(.*) \(([^()]*)\)$/);return{nom:m?m[1]:a,ville:m?m[2]:"",d:b,m:(b.find(x=>/^[\d.]+ €/.test(x))||"").replace(/ HTVA$/,""),tx:((b.find(x=>/^[\d,.]+ %/.test(x))||"").match(/^[\d,.]+ %/)||[""])[0],o:b.find(x=>/offres?$/.test(x))||""}});
 let atTout=false;
 const tuileAttrib=L=>{if(!L.length)return"";
  const N={};L.forEach(r=>new Set(maGag(r.fields).map(g=>g.nom)).forEach(n=>{if(!/^Sans suite/.test(n))N[n]=(N[n]||0)+1}));
- const top=Object.entries(N).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,4);
- return `<div class="card at"><div class="at-h"><b>Attribués, et à qui</b><span>${L.length} en 30 jours</span></div>${top.length?`<div class="at-t">${top.map(([n,k])=>`<span class="pill">${esc(n)} <b>${k}×</b></span>`).join("")}</div>`:""}
+ const top=Object.entries(N).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3);
+ const tx=L.map(r=>{const g=maGag(r.fields)[0];return g&&g.tx}).filter(Boolean).map(t=>parseFloat(t.replace(",","."))).sort((a,b)=>a-b),pc=n=>String(Math.round(n*10)/10).replace(".",",");
+ return `<div class="card at"><div class="at-h"><b>Attribués, et à qui</b><span>${L.length} en 30 jours</span></div>${top.length||tx.length?`<div class="at-t">${tx.length>1?`<span class="pill y">honoraires <b>${pc(tx[0])} à ${pc(tx[tx.length-1])} %</b> des travaux</span>`:""}${top.map(([n,k])=>`<span class="pill">${esc(n)} <b>${k}×</b></span>`).join("")}</div>`:""}
  <div class="at-l">${(atTout?L:L.slice(0,6)).map(r=>{const f=r.fields,G=maGag(f),g=G[0],ss=g&&/^Sans suite/.test(g.nom);
-  return `<button class="at-r" data-a="${r.id}"><span class="at-g"><b${ss?' class="ss"':""}>${g?esc(g.nom)+(G.length>1?" + "+(G.length-1)+" bureau"+(G.length>2?"x":""):""):"Lauréat pas publié"}</b><em>${esc(f[FMa.nom])}</em></span><span class="at-d">${G.length>1?esc(G.length+" retenus"):esc(g&&g.d.length?g.d[0]:"")}<em>${G.length===1&&g.d.length>1?esc(g.d[g.d.length-1]):esc(fShort(f[FMa.recu]))}</em></span></button>`}).join("")}</div>
+  return `<button class="at-r" data-a="${r.id}"><span class="at-g"><b${ss?' class="ss"':""}>${g?esc(g.nom)+(G.length>1?" + "+(G.length-1)+" bureau"+(G.length>2?"x":""):""):"Lauréat pas publié"}</b><em>${esc(f[FMa.nom])}</em></span><span class="at-d">${ss?"":G.length>1?esc(G.length+" retenus"):g&&g.m?esc(g.m):'<i>pas publié</i>'}<em>${ss?esc(g.d[0]||""):[g&&G.length===1&&g.tx?`<b>${esc(g.tx)}</b>`:"",g&&g.o?esc(g.o):""].filter(Boolean).join(" · ")}</em></span></button>`}).join("")}</div>
  ${L.length>6?`<button class="lnk at-p">${atTout?"Réduire":"Voir les "+L.length}</button>`:""}</div>`};
 /* Pays du marché : e-Procurement = Belgique ; TED : lu dans le Lieu (« Saeul (Luxembourg GD) », « …, FR) », « …, DE) », « …, NL) ») */
 const PAYS={BE:"Belgique",LU:"Luxembourg",FR:"France",DE:"Allemagne",NL:"Pays-Bas"};
@@ -1230,9 +1231,11 @@ const tuileMarche=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.li
 async function marches(){MA=await lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`});
  // règle de Benjamin (29/12/2026) : Belgique = tout, prix seul et déjà attribués compris (30 jours) ; autres pays = ouverts, dès qu'il y a un critère de qualité
  // un marché étranger dont les critères ne sont pas encore lus reste visible s'il n'est pas hors BEGA ; ordre = date de parution
- return MA.filter(r=>{const f=r.fields,o=maOuvert(f),age=-(days(f[FMa.recu])??0),v=sel(f[FMa.ver]);
-   if(maPays(f)==="BE")return o?(!!f[FMa.lim]||age<=45):(age<=30&&maFerme(f)==="déjà attribué");
-   return o&&v!=="Prix seul"&&!(v==="Critères à lire"&&sel(f[FMa.int])==="Hors BEGA")&&(!!f[FMa.lim]||age<=45)})
+ // 29/12, précisé : les tuiles = uniquement les marchés auxquels il faut encore répondre (date de remise à venir) ; les attribués belges vont dans le récap
+ return MA.filter(r=>{const f=r.fields,v=sel(f[FMa.ver]),age=-(days(f[FMa.recu])??0);
+   if(maFerme(f)==="déjà attribué")return maPays(f)==="BE"&&age<=30;
+   if(!f[FMa.lim]||days(f[FMa.lim])<0||v==="Pas encore lancé")return false;
+   return maPays(f)==="BE"||(v!=="Prix seul"&&!(v==="Critères à lire"&&sel(f[FMa.int])==="Hors BEGA"))})
   .sort((a,b)=>String(b.fields[FMa.recu]||"").localeCompare(String(a.fields[FMa.recu]||""))||(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2))}
 BEGA.page("aujourdhui",{charger:async(el)=>{
  const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
@@ -1253,15 +1256,15 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
   jour=Math.floor(Date.now()/864e5),bh=BH[jour%BH.length];
  // 29/12 : une seule ligne, les marchés publics encore ouverts (actualité et carte retirées à la demande de Benjamin)
  $("au-n").innerHTML=`<div class="au-mot"><div>${esc(bh)}</div></div>
- <section class="au-l"><div class="au-sh"><b>Marchés publics</b><div class="seg" id="au-mf"><button data-f="">Tous</button><button data-f="o">À répondre</button></div></div><div id="au-ma"><div class="sk" style="height:240px"></div></div></section>`;
+ <section class="au-l"><div class="au-sh"><b>Marchés publics</b><div class="seg" id="au-mf"><button data-f="">À répondre</button><button data-f="p">Passés</button></div></div><div id="au-ma"><div class="sk" style="height:240px"></div></div></section>`;
  const garde=()=>{try{localStorage.setItem("bega_cafe3",$("au-n").innerHTML)}catch(_){}};
  // une ligne par pays ; on répond ou on passe directement sur la tuile
  let LM=null,filM="";
  const dessMa=async frais=>{if(frais!==0||!LM)LM=await marches();const x=$("au-ma");if(!x)return;
   const pos={};x.querySelectorAll("[data-p]").forEach(l=>pos[l.dataset.p]=l.scrollLeft);
-  const V=LM.filter(r=>!filM||(maOuvert(r.fields)&&!maFerme(r.fields)&&sel(r.fields[FMa.suite])!=="On passe"));
+  const V=LM.filter(r=>{const pa=sel(r.fields[FMa.suite])==="On passe",o=maOuvert(r.fields);return filM?pa&&o:!(pa&&o)});
   x.innerHTML=Object.keys(PAYS).map(p=>{const T0=V.filter(r=>maPays(r.fields)===p),L=T0.filter(r=>maOuvert(r.fields)),A=T0.filter(r=>!maOuvert(r.fields)),o=L.length;
-   return T0.length?`<div class="mp"><div class="mp-h">${drap(p)}<b>${PAYS[p]}</b><span>${o} ouvert${o>1?"s":""}</span></div>${o?`<div class="ol-g ol-h" data-p="${p}">${L.map(tuileMarche).join("")}</div>`:""}${tuileAttrib(A)}</div>`:""}).join("")||`<div class="empty">${filM?"Rien à répondre pour le moment.":"Le brief arrive chaque matin vers 6 h."}</div>`;
+   return T0.length?`<div class="mp"><div class="mp-h">${drap(p)}<b>${PAYS[p]}</b><span>${o} à ${filM?"revoir":"répondre"}</span></div>${o?`<div class="ol-g ol-h" data-p="${p}">${L.map(tuileMarche).join("")}</div>`:""}${tuileAttrib(A)}</div>`:""}).join("")||`<div class="empty">${filM?"Aucun marché passé.":"Le brief arrive chaque matin vers 6 h."}</div>`;
   el.querySelectorAll("#au-mf button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.f===filM);b.onclick=()=>{filM=b.dataset.f;dessMa(0)}});
   x.querySelectorAll("[data-m]").forEach(b=>{const m=MA.find(r=>r.id===b.dataset.m),ouvre=()=>marche(m,()=>dessMa(0));b.onclick=ouvre;b.onkeydown=e=>{if(e.key==="Enter"&&e.target===b)ouvre()};
    b.querySelectorAll("[data-su]").forEach(c=>c.onclick=async e=>{e.stopPropagation();const old=sel(m.fields[FMa.suite])||null,nv=old===c.dataset.su?null:c.dataset.su;m.fields[FMa.suite]=nv;dessMa(0);
