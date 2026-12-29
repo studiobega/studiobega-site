@@ -1154,7 +1154,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-29l";
+const VERSION="2026-12-29m";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1282,8 +1282,10 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  const dessMa=async frais=>{if(frais!==0||!LM)LM=await marches();const x=$("au-ma");if(!x)return;
   const pos={};x.querySelectorAll("[data-p]").forEach(l=>pos[l.dataset.p]=l.scrollLeft);
   const V=LM.filter(r=>{const pa=sel(r.fields[FMa.suite])==="On passe",o=maOuvert(r.fields);return filM?pa&&o:!(pa&&o)});
-  x.innerHTML=Object.keys(PAYS).map(p=>{const T0=V.filter(r=>maPays(r.fields)===p),L=T0.filter(r=>maOuvert(r.fields)),A=T0.filter(r=>!maOuvert(r.fields)),o=L.length;
-   return T0.length?`<div class="mp"><div class="mp-h">${drap(p)}<b>${PAYS[p]}</b><span>${o} à ${filM?"revoir":"répondre"}</span></div>${o?`<div class="ol-g ol-h" data-p="${p}">${L.map(tuileMarche).join("")}</div>`:""}${tuileAttrib(A)}</div>`:""}).join("")||`<div class="empty">${filM?"Aucun marché passé.":"Le brief arrive chaque matin vers 6 h."}</div>`;
+  // en tête : ce qu'on tente (« On répond » ou intérêt Fort), tous pays confondus, la remise la plus proche d'abord
+  const tete=r=>!filM&&maOuvert(r.fields)&&(sel(r.fields[FMa.suite])==="On répond"||sel(r.fields[FMa.int])==="Fort"),TT=V.filter(tete).sort((a,b)=>String(a.fields[FMa.lim]).localeCompare(String(b.fields[FMa.lim])));
+  x.innerHTML=(TT.length?`<div class="mp"><div class="mp-h"><b>À tenter</b><span>${TT.length} marché${TT.length>1?"s":""}</span></div><div class="ol-g ol-h" data-p="T">${TT.map(tuileMarche).join("")}</div></div>`:"")+(Object.keys(PAYS).map(p=>{const T0=V.filter(r=>maPays(r.fields)===p&&!tete(r)),L=T0.filter(r=>maOuvert(r.fields)),A=T0.filter(r=>!maOuvert(r.fields)),o=L.length;
+   return T0.length?`<div class="mp"><div class="mp-h">${drap(p)}<b>${PAYS[p]}</b><span>${o} à ${filM?"revoir":"répondre"}</span></div>${o?`<div class="ol-g ol-h" data-p="${p}">${L.map(tuileMarche).join("")}</div>`:""}${tuileAttrib(A)}</div>`:""}).join("")||(TT.length?"":`<div class="empty">${filM?"Aucun marché passé.":"Le brief arrive chaque matin vers 6 h."}</div>`));
   el.querySelectorAll("#au-mf button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.f===filM);b.onclick=()=>{filM=b.dataset.f;dessMa(0)}});
   x.querySelectorAll("[data-m]").forEach(b=>{const m=MA.find(r=>r.id===b.dataset.m),ouvre=()=>marche(m,()=>dessMa(0));b.onclick=ouvre;b.onkeydown=e=>{if(e.key==="Enter"&&e.target===b)ouvre()};
    b.querySelectorAll("[data-su]").forEach(c=>c.onclick=async e=>{e.stopPropagation();const old=sel(m.fields[FMa.suite])||null,nv=old===c.dataset.su?null:c.dataset.su;m.fields[FMa.suite]=nv;dessMa(0);
@@ -1331,7 +1333,7 @@ const PIN='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="c
 function ortho(lat,lon,r){const x=lon*20037508.34/180,y=Math.log(Math.tan((90+lat)*Math.PI/360))*6378137,R=r/Math.cos(lat*Math.PI/180);
  return `https://geoservices.wallonie.be/arcgis/services/IMAGERIE/ORTHO_LAST/MapServer/WMSServer?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=0&STYLES=&CRS=EPSG:3857&BBOX=${x-R*1.6},${y-R},${x+R*1.6},${y+R}&WIDTH=640&HEIGHT=400&FORMAT=image/jpeg`}
 const RAYON={saisi:150,parcelle:150,adresse:300,"localité":600};
-function orthoDe(f){const g=String(f[FOPD.gps]||"").match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);if(!g)return"";return ortho(+g[1],+g[2],RAYON[sel(f[FOPD.prec])]||300)}
+function orthoDe(f){const g=String(f[FOPD.gps]||"").match(/(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/);if(!g||(+g[1]<50.13&&+g[2]>5.92))return"";/* Grand-Duché : hors orthophoto wallonne */return ortho(+g[1],+g[2],RAYON[sel(f[FOPD.prec])]||300)}
 // pas de GPS : on cherche la localité (mémorisée sur cet appareil), village serré, commune large
 async function geoLoc(q){const k="bega-geo:"+q;try{const c=localStorage.getItem(k);if(c)return JSON.parse(c)}catch(_){}
  const essais=[q,q.replace(/\(.*?\)/g,""),(q.match(/\(([^)]+)\)/)||[])[1]||"",(q.match(/autour de ([A-ZÀ-Ü][\wÀ-ÿ'-]+)/)||[])[1]||""].map(x=>x.replace(/^\d{4}\s*/,"").trim()).filter(Boolean);
