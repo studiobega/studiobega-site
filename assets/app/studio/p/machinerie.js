@@ -5,7 +5,7 @@
 (()=>{const B=window.BEGA;
 const T="tblhaLiBHMIw8k60H",F={ordre:"fldZp8FaKeBPbmrIy",json:"fld3YeuOPnHlQfsP0"};
 const esc=B.esc;
-const SECTIONS=[["parcours","Parcours"],["registre","Ce qui tourne"],["rythme","Journée"],["donnees","Données"],["kdrive","kDrive"],["sauvegardes","Sauvegardes"],["code","Code et liens"],["chantier","À brancher"],["video","Vidéo"]];
+const SECTIONS=[["parcours","Parcours"],["modeles","Modèles"],["registre","Ce qui tourne"],["rythme","Journée"],["donnees","Données"],["kdrive","kDrive"],["sauvegardes","Sauvegardes"],["code","Code et liens"],["chantier","À brancher"],["video","Vidéo"]];
 const S={s:"parcours",f:"Tout",v:"Tout",vraie:0};
 const KIND={auto:["Tourne tout seul","#E3B915"],gen:["Généré par Claude","#151613"],main:["Décision humaine","#8E8E93"],off:["Pas encore branché","#C7C7CC"]};
 
@@ -265,12 +265,12 @@ function aLier(el,re){const g=AT&&AT.l[AS.t];if(!g)return;const fais=(fn,l)=>aEc
  const fo=el.querySelector(".at-n");fo.onsubmit=e=>{e.preventDefault();const v=aProp(fo.querySelector("input").value);if(!v)return;const d=new Date();fais((L,o)=>{const x=aType(o,g.t);if(!x)return null;L.splice(x.fin+1,0,`> ${v} (${d.getDate()} ${B.Ms[d.getMonth()]})`);return L},"Idée notée")};
  el.querySelectorAll("[data-ad]").forEach(b=>b.onclick=()=>fais((L,o)=>{const x=aType(o,g.t),y=x&&x.o.find(z=>z.t===b.dataset.ad);if(!y)return null;L.splice(y.n,1);return L},"Idée retirée"));
  el.querySelectorAll("[data-am]").forEach(b=>b.onclick=()=>fais((L,o)=>{const x=aType(o,b.dataset.am);if(!x)return null;const a=aAn(x);a[+b.dataset.i]=Math.max(0,a[+b.dataset.i]+ +b.dataset.d);return aCle(L,x,"An",a.join(","))},"Année 2027 modifiée"));
- el.querySelector("[data-an]").onclick=()=>{const s=B.sheet(`<div class="meta">L'atelier vidéo</div><h2>Un type de film en plus</h2><label class="field"><span>Son nom</span><input id="at-nn"></label><label class="field"><span>Ce qu'on montre</span><input id="at-nm"></label><label class="field"><span>Pour qui</span><input id="at-np"></label><div class="row"><button class="btn y" id="at-ns">Ajouter</button></div>`),v=i=>aProp(s.querySelector(i).value);
+ el.querySelector("[data-an]").onclick=()=>{const s=B.sheet(`<div class="meta">Les films 2027</div><h2>Un type de film en plus</h2><label class="field"><span>Son nom</span><input id="at-nn"></label><label class="field"><span>Ce qu'on montre</span><input id="at-nm"></label><label class="field"><span>Pour qui</span><input id="at-np"></label><div class="row"><button class="btn y" id="at-ns">Ajouter</button></div>`),v=i=>aProp(s.querySelector(i).value);
   s.querySelector("#at-ns").onclick=()=>{const n=v("#at-nn").replace(/ · /g," "),mo=v("#at-nm")||"À définir",po=v("#at-np")||"À définir";if(!n)return;if(aType(AT,n))return B.toast("Ce nom existe déjà");B.closeSheet();fais((L,o)=>{const c=o.l.find(x=>x.t==="Commun à tous"),i=c?c.n:L.length;L.splice(i,0,`## ${n} · ${mo}`,"- État : À définir",`- Montre : ${mo}`,`- Pour qui : ${po}`,"- An : 0,0,0,0","? On te voit à l'image ? | Oui | Par moments | Non","? Quelle durée ? | Moins de 30 secondes | Autour d'une minute | Plus long","");AS.t=c?o.l.indexOf(c):o.l.length;return L},"Type de film ajouté")}};
- el.querySelector("[data-ae]").onclick=()=>{const t=String(VD.atelier.fields[TXT.texte]||""),s=B.sheet(`<div class="meta">« ## Type · sous-titre », « - Mot : détail », « ### Piste | pourquoi », « ? Question | réponse | *conseil => choix »</div><h2>L'atelier, en texte</h2><label class="field"><span>Le texte</span><textarea id="at-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="at-sv">Enregistrer</button></div>`);
-  s.querySelector("#at-sv").onclick=()=>{const v=s.querySelector("#at-tx").value;if(!aLire(v))return B.toast("Il faut au moins un « ## Type »");aEcrire(L=>{if(L.join("\n")!==t)throw 1;return v},"Atelier enregistré").then(()=>{B.closeSheet();re()}).catch(e=>B.toast(e===1?"Le texte a changé entre-temps : rouvre-le":"Pas pu enregistrer"))}}}
+ el.querySelector("[data-ae]").onclick=()=>{const t=String(VD.atelier.fields[TXT.texte]||""),s=B.sheet(`<div class="meta">« ## Type · sous-titre », « - Mot : détail », « ### Piste | pourquoi », « ? Question | réponse | *conseil => choix »</div><h2>Les types de films, en texte</h2><label class="field"><span>Le texte</span><textarea id="at-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="at-sv">Enregistrer</button></div>`);
+  s.querySelector("#at-sv").onclick=()=>{const v=s.querySelector("#at-tx").value;if(!aLire(v))return B.toast("Il faut au moins un « ## Type »");aEcrire(L=>{if(L.join("\n")!==t)throw 1;return v},"Types de films enregistrés").then(()=>{B.closeSheet();re()}).catch(e=>B.toast(e===1?"Le texte a changé entre-temps : rouvre-le":"Pas pu enregistrer"))}}}
 
-function video(){if(!VD)return `<div class="sk" style="height:420px;border-radius:14px"></div>`;aCss();const m=S.mat;return `<div class="at-vue"><button data-av="" aria-pressed="${!m}">L'atelier 2027</button><button data-av="1" aria-pressed="${!!m}">Tout ce qu'on a déjà</button></div>${m?vMatiere():aVue().replace(/>([^<]+)</g,(_,t)=>">"+t.replace(/ ([:;?!»])/g,"\u00a0$1")+"<")}`}
+function video(){if(!VD)return `<div class="sk" style="height:420px;border-radius:14px"></div>`;aCss();const m=S.mat;return `<div class="at-vue"><button data-av="" aria-pressed="${!m}">Les films 2027</button><button data-av="1" aria-pressed="${!!m}">Tout ce qu'on a déjà</button></div>${m?vMatiere():aVue().replace(/>([^<]+)</g,(_,t)=>">"+t.replace(/ ([:;?!»])/g,"\u00a0$1")+"<")}`}
 function vMatiere(){const A=vAvis(),g=k=>A.s.find(x=>x.t.toLowerCase().startsWith(k)),F=VD.films.filter(r=>S.v==="Tout"||r[V.verdict]===S.v),max=Math.max(...VD.films.map(r=>r[V.duree]||0));
  const vu=new Set();VD.films.concat(VD.formats).forEach(r=>vDec(r).forEach(x=>vu.add(x.f)));
  const leg=`<div class="vd-leg">${Object.keys(FAM).filter(k=>vu.has(k)).map(k=>`<span><i style="background:${FAM[k]}"></i>${k}</span>`).join("")}</div>`;
@@ -304,18 +304,20 @@ B.page("machinerie",{charger:async(el,B)=>{css();
  const recs=await B.lire(T,{filterByFormula:"{Ordre}=21","fields[]":[F.ordre,F.json]},{frais:1});
  let D=null;try{D=JSON.parse((recs[0]&&recs[0].fields[F.json])||"")}catch(_){}
  if(!D){el.innerHTML=`<div class="ph"><h1>Machinerie</h1></div><p class="mach-sub">La source n'est pas lisible (Mode d'emploi, ligne 21). La copie de secours est dans kDrive › Le Système › 01_Outils › _skills Claude › MACHINERIE BEGA.</p>`;return}
- const R={parcours,registre,rythme,donnees,kdrive,sauvegardes:D=>paires(D.sauvegardes,1),code,chantier,video};
+ const R={parcours,registre,rythme,donnees,kdrive,sauvegardes:D=>paires(D.sauvegardes,1),code,chantier,video,modeles:()=>`<p class="mach-sub">Je prépare les modèles…</p>`};
  if(S.s==="video"||B.machVideo){B.machVideo=0;S.s="video";await videoCharger()}
  const o=D.ou_la_retrouver||{};
  function dessiner(){
   el.innerHTML=`<div class="ph"><div><h1>Machinerie</h1><p class="mach-sub">Comment tourne BEGA · état au ${esc(D.etat_au||"")}</p></div></div>
   <div class="mach-chips" data-s>${SECTIONS.map(([k,t])=>`<button class="chip" data-k="${k}" aria-pressed="${S.s===k}">${t}</button>`).join("")}</div>
   <div class="mach-body">${R[S.s](D)}</div>
-  <div class="mach-foot">Si l'app ou Claude tombe : ${esc(o.kdrive||"kDrive › Le Système › 01_Outils › _skills Claude")} · page ${lien(o.page||"")}.<br>${S.s==="video"?"La vidéo se range dans Airtable : la table Vidéos, une ligne par film.":"Lecture seule. Pour changer quelque chose, dis-le à Claude : il met la source à jour (Mode d'emploi, ligne 21) et la copie kDrive."}</div>`;
+  <div class="mach-foot">Si l'app ou Claude tombe : ${esc(o.kdrive||"kDrive › Le Système › 01_Outils › _skills Claude")} · page ${lien(o.page||"")}.<br>${S.s==="modeles"?"Changer un modèle vaut pour les prochains projets. Un projet commencé garde le sien.":S.s==="video"?"La vidéo se range dans Airtable : la table Vidéos, une ligne par film.":"Lecture seule. Pour changer quelque chose, dis-le à Claude : il met la source à jour (Mode d'emploi, ligne 21) et la copie kDrive."}</div>`;
   el.querySelectorAll("[data-s] .chip").forEach(b=>b.onclick=()=>{S.s=b.dataset.k;dessiner();const c=el.querySelector("[data-s] [aria-pressed=true]");if(c)c.scrollIntoView({inline:"center",block:"nearest"})});
   if(S.s==="video"){if(!VD){videoCharger().then(()=>{if(S.s==="video")dessiner()}).catch(()=>{el.querySelector(".mach-body").innerHTML='<p class="mach-sub">Pas pu charger les vidéos. Réessaie dans un instant.</p>'});return}const y=()=>{const h=scrollY;dessiner();scrollTo(0,h)};videoLier(el,y)}
+  if(S.s==="modeles"){const z=el.querySelector(".mach-body");(window.BEGAmodeles?Promise.resolve():B.charge("modeles")).then(()=>{if(z.isConnected)window.BEGAmodeles.monter(z,{video:()=>{S.s="video";dessiner();scrollTo(0,0)}})}).catch(()=>{z.innerHTML='<p class="mach-sub">Pas pu charger les modèles. Réessaie dans un instant.</p>'})}
   el.querySelectorAll("[data-f] .chip").forEach(b=>b.onclick=()=>{S.f=b.dataset.q;dessiner()});
  }
+ B.ouvrirModeles=k=>{try{if(k)localStorage.setItem("bega_mod_k",k)}catch(_){}S.s="modeles";dessiner();B.go("machinerie")};
  B.ouvrirVideo=()=>{S.s="video";dessiner();B.go("machinerie")};
  dessiner();
 }});

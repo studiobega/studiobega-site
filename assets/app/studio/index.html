@@ -118,7 +118,7 @@ h2.sec .n{background:rgba(21,22,19,.07);color:var(--ink);border-radius:999px;pad
 @keyframes s{to{transform:rotate(360deg)}}
 .sk{background:linear-gradient(90deg,rgba(21,22,19,.05),rgba(21,22,19,.09),rgba(21,22,19,.05));background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px}
 @keyframes sk{to{background-position:-200% 0}}
-#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--sh2);padding:8px 8px 8px 16px;border-radius:16px;font-size:14px;transition:.3s var(--ease);z-index:40;pointer-events:none;display:flex;align-items:center;gap:12px}
+#toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--sh2);padding:8px 8px 8px 16px;border-radius:16px;font-size:14px;transition:.3s var(--ease);z-index:300;pointer-events:none;display:flex;align-items:center;gap:12px}
 #toast.on{opacity:1;transform:translateX(-50%);pointer-events:auto}
 #toast button{border:0;background:var(--y);border-radius:10px;padding:6px 12px;font-weight:700;font-size:13.5px}
 @media (min-width:821px){#toast{bottom:28px}}
@@ -979,7 +979,7 @@ document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key==="z"&&
 majUndo();
 
 /* ---------- vignettes ---------- */
-const G={ // glyphes (traits)
+const G={crayon:'<path d="M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19 4 20zM14 6.5l3.5 3.5"/>', // glyphes (traits)
  achat:'<path d="M5.5 8h13l1 12.5h-15z"/><path d="M8.5 10.5V7a3.5 3.5 0 0 1 7 0v3.5"/>',
  retouche:'<rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="m4.5 17 4.5-4 3 2.5"/><path d="m13 15.5 6.5-6.5a1.6 1.6 0 0 1 2.2 2.2L15.2 17.7l-3 .8z"/>',
  carte:'<path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
@@ -1059,6 +1059,7 @@ const PAGES=[
  {id:"planning",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"flux",titre:"Projets",g:"gantt",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
  {id:"soumission",titre:"Projets",g:"tache",groupe:"Le studio",ext:1,cache:1,parent:"daily"},
+ {id:"gabarits",titre:"Édition",g:"crayon",groupe:"Le studio",ext:1,src:"edition"},
  {id:"planification",titre:"Planning",g:"grille",groupe:"Le studio",ext:1},
  {id:"publications",titre:"Communication",sous:"Publication",g:"pub",groupe:"Le studio",ext:1},
  {id:"analyse",titre:"Analyse",g:"courbe",groupe:"Le studio",ext:1,cache:1,parent:"publications"},
@@ -1069,15 +1070,12 @@ const PAGES=[
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
  {id:"achats",titre:"Achats",g:"achat",groupe:"L'administratif",ext:1},
  {id:"contacts",titre:"Contacts",g:"contact",groupe:"L'administratif",ext:1},
- {id:"gabarits",titre:"Gabarits",sous:"Études architecturales",g:"grille",groupe:"L'administratif",ext:1,src:"documents"},
  {id:"docoffres",titre:"Offres & contrats",g:"offre",groupe:"L'administratif",ext:1,src:"documents",cache:1},
- {id:"docarchi",titre:"Études architecturales",g:"projet",groupe:"L'administratif",ext:1,src:"documents",cache:1},
- {id:"docpaysage",titre:"Études paysagères",g:"carte",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
  {id:"chiffrer",titre:"Chiffrer une mission",g:"euro",groupe:"L'administratif",ext:1,src:"documents",cache:1},
  {id:"surmesure",titre:"Sur mesure",g:"metre",groupe:"L'administratif",ext:1,cache:1},
  {id:"docsuivi",titre:"Suivi",g:"check",groupe:"L'administratif",ext:1,src:"documents",cache:1},
  {id:"atelier",titre:"Atelier esquisse",g:"projet",groupe:"L'administratif",ext:1,cache:1},
- {id:"identite",titre:"Identité",g:"star",groupe:"L'administratif",ext:1,src:"documents",cache:1,parent:"gabarits"},
+ {id:"identite",titre:"Identité",g:"star",groupe:"L'administratif",ext:1,src:"documents",cache:1},
  {id:"carte",titre:"Carte",g:"carte",groupe:"Outils",ext:1,plein:1},
  {id:"retouche",titre:"Retouche",g:"retouche",groupe:"Outils",ext:1,plein:1},
  {id:"machinerie",titre:"Machinerie",g:"machine",groupe:"Outils",ext:1}
@@ -1086,7 +1084,9 @@ const TABS=["aujourdhui","opportunites","agenda","daily","plus"];
 const DEF={};let courante=null;
 // ordre du menu choisi à la main (glisser-déposer), gardé sur cet appareil
 (function(){try{const o=JSON.parse(localStorage.getItem("bega_nav5")||"null");if(!Array.isArray(o))return;const by={};PAGES.forEach(p=>by[p.id]=p);
- const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=/^(Documents types|Gabarits)$/.test(x.groupe)?"L'administratif":x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>{const G2=L.map(x=>x.groupe),jt=p.id==="trier"?L.findIndex(x=>x.id==="taches"):-1,j=jt>=0?jt:G2.lastIndexOf(p.groupe);L.splice(j<0?L.length:j+1,0,p)});PAGES.splice(0,PAGES.length,...L)}catch(_){}})();
+ const L=o.map(x=>{const p=by[x.id];if(!p)return null;if(!p.cache)p.groupe=/^(Documents types|Gabarits)$/.test(x.groupe)?"L'administratif":x.groupe;delete by[x.id];return p}).filter(Boolean);Object.values(by).forEach(p=>{const G2=L.map(x=>x.groupe),jt=p.id==="trier"?L.findIndex(x=>x.id==="taches"):-1,j=jt>=0?jt:G2.lastIndexOf(p.groupe);L.splice(j<0?L.length:j+1,0,p)});PAGES.splice(0,PAGES.length,...L)}catch(_){}
+ // 29/12 : Édition se range une fois juste sous Projets ; ensuite l'ordre choisi à la main prime
+ try{if(localStorage.getItem("bega_nav_ed"))return;const i=PAGES.findIndex(p=>p.id==="gabarits"),e=PAGES.splice(i,1)[0];let j=PAGES.findIndex(p=>p.id==="daily");while(PAGES[j+1]&&PAGES[j+1].parent==="daily")j++;e.groupe=PAGES[j].groupe;PAGES.splice(j+1,0,e);localStorage.setItem("bega_nav_ed","1");localStorage.setItem("bega_nav5",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}})();
 function navGarder(){try{localStorage.setItem("bega_nav5",JSON.stringify(PAGES.map(p=>({id:p.id,groupe:p.groupe}))))}catch(_){}}
 function navGlisser(){let dragId=null;const L=$("navlist");
  L.querySelectorAll(".nav").forEach(b=>{b.draggable=true;b.ondragstart=e=>{dragId=b.dataset.p;b.classList.add("drag");e.dataTransfer.effectAllowed="move";try{e.dataTransfer.setData("text/plain",dragId)}catch(_){}};b.ondragend=()=>{b.classList.remove("drag");L.querySelectorAll(".over").forEach(x=>x.classList.remove("over"))}});
@@ -1097,7 +1097,7 @@ function navGlisser(){let dragId=null;const L=$("navlist");
    const kid=PAGES.find(x=>x.parent===p.id);if(kid){PAGES.splice(PAGES.indexOf(kid),1);kid.groupe=p.groupe;PAGES.splice(PAGES.indexOf(p)+1,0,kid)}
    dragId=null;navGarder();nav();go(courante)}});
 }
-// Gabarits : une seule entrée dans le menu, ses rubriques en pastilles en haut de page (13/12/2026)
+// 13/12 : une seule entrée dans le menu, ses rubriques en pastilles en haut de page (13/12/2026)
 // 13/12 : même principe pour Finances (Activité · Trésorerie) ; on passe d'une rubrique à l'autre en glissant (doigt ou trackpad)
 let SIB=[];
 function sousNav(p){const s=$("subnav");if(!s)return;const root=p.parent||p.id;
@@ -1114,7 +1114,7 @@ function sousNav(p){const s=$("subnav");if(!s)return;const root=p.parent||p.id;
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
  h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
- const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"En vue",agenda:"Événements",planification:"Planning",publications:"Com'",studio:"Réacteur",surmesure:"Sur mesure",activite:"Finances",tresorerie:"Trésorerie",prospection:"Opportunités",contacts:"Contacts",carte:"Carte",retouche:"Retouche",machinerie:"Machinerie",gabarits:"Gabarits"};
+ const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"En vue",agenda:"Événements",planification:"Planning",publications:"Com'",studio:"Réacteur",surmesure:"Sur mesure",activite:"Finances",tresorerie:"Trésorerie",prospection:"Opportunités",contacts:"Contacts",carte:"Carte",retouche:"Retouche",machinerie:"Machinerie",gabarits:"Édition"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>b.dataset.p==="plus"?plus():go(b.dataset.p));navGlisser();}
 // barre du bas : 5 icônes par écran, on glisse d'un écran entier ; points = écran courant
@@ -1132,7 +1132,7 @@ const charge={},VU={};
 function chargerScript(id){const pg=PAGES.find(x=>x.id===id);if(pg&&pg.src)id=pg.src;return charge[id]||(charge[id]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src="p/"+id+".js?v="+VERSION;s.onload=ok;s.onerror=ko;document.head.appendChild(s)}))}
 let vuMaj=Date.now();
 async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="function"){vuMaj=Date.now();if(await nouvelleVersion()){try{localStorage.setItem("bega_studio_p",id)}catch(_){}location.reload();return}}
- const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;courante=id;cafeMap(id==="aujourdhui");document.body.classList.toggle("pg-outil",!!p.plein);
+ const p=PAGES.find(x=>x.id===id)||PAGES[0];id=p.id;if(courante!==id)dispatchEvent(new Event("bega-page"));courante=id;cafeMap(id==="aujourdhui");document.body.classList.toggle("pg-outil",!!p.plein);
  PAGES.forEach(x=>{const s=$("p-"+x.id);if(s)s.hidden=x.id!==id});
  document.querySelectorAll("[data-p]").forEach(b=>b.setAttribute("aria-current",b.dataset.p===(p.parent||id)?"page":"false"));
  tabsPage(p.parent||id);sousNav(p);
@@ -1143,7 +1143,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-29a";
+const VERSION="2026-12-29b";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

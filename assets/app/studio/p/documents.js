@@ -240,13 +240,13 @@ function offreHtml(k,m,c){const me=META[k],o=(OFFRES.find(x=>x.titre===OIMG[k])|
  ${ch("4","Conditions, calendrier, signature",`${lignes(c.conditions,"c.conditions")}<p class="gb-k">Calendrier</p>${lignes(m.calendrier,"m.calendrier")}<p class="gb-ph">${T(c.calendrier_note,"c.calendrier_note")}</p><p class="gb-k">Mot de fin</p><p>${T(c.mot_de_fin,"c.mot_de_fin")}</p><p class="gb-k">Signature</p><p>la manuscrite (00_Identité/SIGNATURE), 70 mm de large · « Pour accord » du client</p>`,"conditions · délais · pour accord")}
  ${(o.img||[]).length?ch("▢","Aperçu du PDF modèle",strip(o.img)):""}
  ${ch("⌂","Fichiers",`<p class="dt-path">kDrive › Le Système/01_Outils/${E(FICH[k])}</p><p class="dt-path">textes communs : ${E(FICH.communs)} › « ${E(k)} »</p><p class="dt-path">générateur : offre/_generateur/gen_offre.py</p>${o.exemple?`<p class="meta">Exemple réel : ${E(o.exemple)}</p>`:""}`)}
- <div class="gb-bar"><button class="chip" data-claude>Demander à Claude</button><button class="chip" data-edit>Modifier le gabarit</button></div></div></details>`}
+ <div class="gb-bar"><button class="chip" data-claude>Demander à Claude</button><button class="chip" data-edit>Modifier le modèle</button></div></div></details>`}
 function memo(D){const rows=Object.keys(META).map(k=>{const m=D.f[k],e=m.etapes||[];return `<tr data-go="${k}"><td><b>${E(META[k].t)}</b></td><td class="gb-hide">${E((OFFRES.find(x=>x.titre===OIMG[k])||{}).quand||"")}</td><td>${e.map(x=>E(String(x.titre).replace(/^Étape \d+ — /,""))).join(" · ")}</td></tr>`}).join("");
  return `<div class="card" style="overflow-x:auto"><table class="gb-memo"><tr><th>Modèle</th><th class="gb-hide">Quand</th><th>Étapes</th></tr>${rows}</table></div>`}
 function setP(o,path,v){const ks=path.split(".");let x=o;for(let i=0;i<ks.length-1;i++)x=x[ks[i]];x[ks[ks.length-1]]=v}
 function brancher(el,D){
  el.querySelectorAll(".gb-off").forEach(d=>{const k=d.dataset.k;zoom(d);
-  d.querySelector("[data-claude]").onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce gabarit")};
+  d.querySelector("[data-claude]").onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce modèle")};
   d.querySelector("[data-edit]").onclick=async ev=>{const b=ev.currentTarget;
    if(!d.classList.contains("gb-edit")){d.classList.add("gb-edit");d.querySelectorAll(".gb-chap").forEach(x=>x.open=true);d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="plaintext-only");b.textContent="Enregistrer dans le kDrive";b.classList.add("go");return}
    const m0=D.f[k],c0=D.f.communs,m=JSON.parse(JSON.stringify(m0)),c=JSON.parse(JSON.stringify(c0));let dm=0,dc=0;
@@ -256,13 +256,13 @@ function brancher(el,D){
    try{if(dm)await gabEcrire(k,m0,m);if(dc)await gabEcrire("communs",c0,c);if(dm)D.f[k]=m;if(dc)D.f.communs=c;try{localStorage.setItem(CK,JSON.stringify(D))}catch(_){}
     B.toast(dm+dc?`${dm+dc} texte(s) enregistré(s) : vaut pour les prochaines offres. L'ancienne version est gardée dans _historique.`:"Rien n'a changé")}
    catch(e){B.toast("Pas enregistré : "+e)}
-   d.classList.remove("gb-edit");d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="false");b.disabled=false;b.textContent="Modifier le gabarit";b.classList.remove("go")}})}
+   d.classList.remove("gb-edit");d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="false");b.disabled=false;b.textContent="Modifier le modèle";b.classList.remove("go")}})}
 /* ---------- Projet type (13/12) : on choisit un projet, ses données se posent dans les gabarits ----------
    Affichage seulement : les [crochets] du gabarit sont remplacés à l'écran par les données du projet (soulignées jaune).
-   Le gabarit lui-même ne change pas : « Modifier le gabarit » remet d'abord les crochets. */
+   Le gabarit lui-même ne change pas : « Modifier le modèle » remet d'abord les crochets. */
 const PJK="bega_gab_proj",FPJ={adr:"fldpOicULPn9qkAMM",loc:"fld85JRQb7iTxo0Jv",client:"fldYCmHAFXXB0XP0T",site:"fldstrWEqDYt1clsy"},TCT="tbl8azyiLCt376VFn",FCT={nom:"fldU1i1GYRrQMYd0k",prenom:"fld2lk8TMD2VsM2Oy",org:"fld6LpZYDoEBXJP4s",email:"fldOOvuOStWeeyPE7",adr:"fldgCQLj9I1MgJywy",cp:"fldSC9ekmTbo0kvRT",loc:"fldKMsoiAdAb7PRy7"};
 let PJL=null;
-async function projets(){if(PJL)return PJL;const rows=await B.lire(TP,{});PJL=rows.filter(r=>r.fields[FCODE]&&!r.fields[FARCH]).map(r=>({id:r.id,code:String(r.fields[FCODE]).split("\n")[0].trim(),nom:String(r.fields[FNOM]||"").split("\n")[0].slice(0,60),f:r.fields})).sort((a,b)=>b.code.localeCompare(a.code,"fr",{numeric:true}));return PJL}
+async function projets(){if(PJL)return PJL;const rows=await B.lire(TP,{});PJL=rows.filter(r=>r.fields[FCODE]&&(!r.fields[FARCH]||/^OP/.test(String(r.fields[FCODE])))).map(r=>({id:r.id,code:String(r.fields[FCODE]).split("\n")[0].trim(),nom:String(r.fields[FNOM]||"").split("\n")[0].slice(0,60),f:r.fields})).sort((a,b)=>b.code.localeCompare(a.code,"fr",{numeric:true}));return PJL}
 async function projetX(id){if(!id)return null;const L=await projets(),p=L.find(x=>x.id===id);if(!p)return null;const f=p.f,v=x=>String(x||"").split("\n")[0].trim();
  let c={};const cl=f[FPJ.client];if(Array.isArray(cl)&&cl[0]){try{const [r]=await B.lire(TCT,{filterByFormula:`RECORD_ID()='${cl[0].id||cl[0]}'`});c=(r||{}).fields||{}}catch(_){}}
  const nom=[v(c[FCT.prenom]),v(c[FCT.nom])].filter(Boolean).join(" ")||v(c[FCT.org]);
@@ -329,18 +329,6 @@ async function pageOffres(el,frais){el.innerHTML=GTETE("Offres & contrats","")+`
  const nC="Les textes propres à chaque convention (le modèle neutre, copié pour chaque dossier). Les articles fixes du contrat sont dans modele_convention.docx.";
  cb.innerHTML=ficheJ(CV,"Convention · les textes du modèle","Ce que Claude remplit pour chaque dossier, avec les textes par défaut.","ok",null,gC,CV,nC,1);
  try{dj[CV]=await lireJ(CV,frais);cb.innerHTML=ficheJ(CV,"Convention · les textes du modèle","Ce que Claude remplit pour chaque dossier, avec les textes par défaut.","ok",dj[CV],gC,CV,nC,1);brancherJ(cb,dj)}catch(e){cb.querySelector(".gb-body").insertAdjacentHTML("afterbegin",`<p class="meta">Le kDrive ne répond pas (${E(String(e))}).</p>`)}}
-/* Sommaire : toute la machine, par famille, avec l'état de chaque gabarit */
-const FAM=[["Offres & contrats","docoffres",[["Offre architecture · 4 variantes","ok"],["Offre paysage urbain","brancher"],["Convention architecte · MO","ok"],["Avenant","ok"]]],
- ["Études paysagères","docpaysage",[["Plan de paysage","ok"]]],
- ["Études architecturales","docarchi",[["Atelier esquisse (app)","brancher"],["Esquisse","brancher"],["Avant-projet","brancher"],["Permis d'urbanisme","construire"]]],
- ["Suivi","docsuivi",[["Fiche projet","ok"],["Fiche terrain (scan parcelle)","ok"],["Rapport de chantier","ok"],["Compte rendu de réunion","construire"]]],
- ["Chiffrer","chiffrer",[["Heures → prix par étape","ok"]]],
- ["Identité","identite",[["Logo, couleurs, typo","ok"],["Signature manuscrite","ok"],["Signature mail","ok"]]]];
-B.page("gabarits",{charger:async el=>{el.innerHTML=GTETE("Gabarits","La machine BEGA : tout ce qui sert à produire un document, au même endroit. On lit ici, on modifie ici, les prochains documents suivent.")+`${REGLE}
- <div class="gb-tiles">${FAM.map(([t,go,L])=>`<div class="gb-tile"${go?` data-go="${go}"`:""}><h3>${E(t)}</h3><ul>${L.map(([n,s])=>`<li><span>${E(n)}</span><span class="gb-dot ${s}" title="${E(ST[s][0])}"></span></li>`).join("")}</ul></div>`).join("")}</div>
- <p class="meta" style="margin-top:14px"><span class="gb-dot ok" style="display:inline-block;margin:0 5px 0 0"></span>opérationnel · <span class="gb-dot brancher" style="display:inline-block;margin:0 5px 0 8px"></span>à brancher · <span class="gb-dot construire" style="display:inline-block;margin:0 5px 0 8px"></span>à construire</p>
- <div class="card" style="margin-top:16px"><p class="gb-k" style="margin-top:0">Le principe</p><p style="margin:0;line-height:1.55">1. Les gabarits vivent dans le kDrive (Le Système/01_Outils) : c'est là que les générateurs les prennent.<br>2. L'app les montre et permet de les corriger : le texte part dans le kDrive, l'ancienne version reste dans _historique.<br>3. Une génération prend le gabarit tel qu'il est à cet instant. Ce qui a déjà été généré ne bouge plus.</p></div></div>`;
- el.querySelectorAll(".gb-tile[data-go]").forEach(t=>t.onclick=()=>B.go(t.dataset.go))}});
 /* Identité : la marque telle qu'elle est utilisée, images lues dans le kDrive (Le Studio/00_Identité) */
 const IDDOS=[["Logo",14851],["Signature",14854],["Police",14853],["Carte de visite",14855],["Bandeau réseaux sociaux",52662]];
 const PAL=[["Fond","#F4F4F2"],["Texte","#151613"],["Gris","#6B6D66"],["Traits","#D9DAD5"],["Jaune BEGA","#E3B915"],["Collines","#4D6553"],["Eau","#C8D4D6"],["Champs","#8FA27F"],["Bâti","#D9D3C6"]];
@@ -395,15 +383,15 @@ function chapsJ(d,groupes){ // groupes : [[titre, [clés]], …] ; les clés non
 function ficheJ(id,titre,quand,statut,d,groupes,chemin,note,ed){return `<details class="gb-off" data-j="${id}"><summary><div><h3>${E(titre)}</h3><p>${E(quand)}</p></div>${pill(statut)}<span class="gb-ch">›</span></summary><div class="gb-body">
  ${note?`<p class="meta" style="margin:0 0 8px">${note}</p>`:""}${d?chapsJ(d,groupes):`<p class="meta">Lecture du kDrive…</p>`}
  <details class="gb-chap"><summary><i>⌂</i>Fichier</summary><div class="gb-in"><p class="dt-path">kDrive › Le Système/01_Outils/${E(chemin)}</p></div></details>
- ${d&&ed?`<div class="gb-bar"><button class="chip" data-claude>Demander à Claude</button><button class="chip" data-editj="${E(chemin)}">Modifier le gabarit</button></div>`:""}</div></details>`}
+ ${d&&ed?`<div class="gb-bar"><button class="chip" data-claude>Demander à Claude</button><button class="chip" data-editj="${E(chemin)}">Modifier le modèle</button></div>`:""}</div></details>`}
 function brancherJ(box,datas){box.querySelectorAll("[data-editj]").forEach(b=>{const d=b.closest(".gb-off"),chemin=b.dataset.editj;
- const c=d.querySelector("[data-claude]");if(c)c.onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce gabarit")};
+ const c=d.querySelector("[data-claude]");if(c)c.onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce modèle")};
  b.onclick=async()=>{if(!d.classList.contains("gb-edit")){d.classList.add("gb-edit");d.querySelectorAll(".gb-chap").forEach(x=>x.open=true);d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="plaintext-only");b.textContent="Enregistrer dans le kDrive";b.classList.add("go");return}
   const a=datas[chemin],n=JSON.parse(JSON.stringify(a));let k=0;
   d.querySelectorAll("[data-p]").forEach(s=>{const p=s.dataset.p.slice(2),v=s.innerText.trim(),cur=p.split(".").reduce((o,x)=>o&&o[x],a);if(String(cur)!==v){setP(n,p,v);k++}});
   b.disabled=true;b.textContent="Écriture…";
   try{if(k){await ecrireJ(chemin,a,n);datas[chemin]=n}B.toast(k?`${k} texte(s) enregistré(s) : vaut pour les prochains documents. L'ancienne version est gardée dans _historique.`:"Rien n'a changé")}catch(e){B.toast("Pas enregistré : "+e)}
-  d.classList.remove("gb-edit");d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="false");b.disabled=false;b.textContent="Modifier le gabarit";b.classList.remove("go")}})}
+  d.classList.remove("gb-edit");d.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="false");b.disabled=false;b.textContent="Modifier le modèle";b.classList.remove("go")}})}
 // les textes de l'étude réelle, page par page
 function etudeTextes(d){return d.chapitres.map((c,i)=>`<details class="gb-chap"><summary><i>${i?i:"·"}</i>${E(c.titre)}<small>${c.pages.length} pages</small></summary><div class="gb-in">${c.pages.map(p=>`<div class="gb-et"><div class="gb-eh"><b>${E(p.titre)}</b><em class="meta" style="font-weight:400">p. ${p.n}</em></div>${p.textes.map(t=>`<div class="gb-f" style="color:var(--ink)">${E(t)}</div>`).join("")}</div>`).join("")}</div></details>`).join("")}
 // structure du rapport de chantier (écrit par gen_rapport.py : pas de fichier de données, on montre ses rubriques réelles)
@@ -422,7 +410,7 @@ B.page("docsuivi",{charger:async el=>{el.innerHTML=GTETE("Suivi","Les documents 
    <details class="gb-chap"><summary><i>3</i>Les points<small>un tableau, un point par ligne</small></summary><div class="gb-in">${val(RAPPORT.points,"x")}</div></details>
    <details class="gb-chap"><summary><i>4</i>Photos et suite</summary><div class="gb-in">${val(RAPPORT.fin,"x")}</div></details>
    <details class="gb-chap"><summary><i>⌂</i>Fichier</summary><div class="gb-in"><p class="dt-path">kDrive › Le Système/01_Outils/rapport_chantier/gen_rapport.py</p><p class="meta">Les rubriques sont écrites dans le script : pour les changer, demande à Claude.</p></div></details></div></details>`
-  +`<details class="gb-off"><summary><div><h3>Compte rendu de réunion</h3><p>Pas encore de gabarit : aujourd'hui les comptes rendus s'écrivent au cas par cas.</p></div>${pill("construire")}<span class="gb-ch">›</span></summary><div class="gb-body"><p class="meta">Proposition : le même gabarit que le rapport de chantier (en-tête, présents, points numérotés repris d'une réunion à l'autre, décisions, prochaine réunion), sans les photos. À valider.</p></div></details>`;
+  +`<details class="gb-off"><summary><div><h3>Compte rendu de réunion</h3><p>Pas encore de modèle : aujourd'hui les comptes rendus s'écrivent au cas par cas.</p></div>${pill("construire")}<span class="gb-ch">›</span></summary><div class="gb-body"><p class="meta">Proposition : le même modèle que le rapport de chantier (en-tête, présents, points numérotés repris d'une réunion à l'autre, décisions, prochaine réunion), sans les photos. À valider.</p></div></details>`;
   zoom(box);brancherJ(box,datas)};
  dessiner();
  for(const [ch] of F){try{datas[ch]=await lireJ(ch)}catch(e){datas[ch]=null}}dessiner()}});
@@ -432,7 +420,7 @@ B.page("docsuivi",{charger:async el=>{el.innerHTML=GTETE("Suivi","Les documents 
 /* ===================== Gabarits v3 (13/12, soir) : on voit le document tel qu'il sortira =====================
    Un gabarit = des pages blanches au format réel (A4 pour l'offre, A3 pour le paysage urbain), dans le style du PDF.
    Les cases à remplir par projet sont surlignées en jaune ; avec un projet choisi, elles se remplissent (souligné jaune).
-   « Modifier le gabarit » rend les textes éditables ; l'ancienne version part dans _historique (rien n'est écrasé). */
+   « Modifier le modèle » rend les textes éditables ; l'ancienne version part dans _historique (rien n'est écrasé). */
 const PREF="offre/_generateur/prealables.json";
 const dcss=`<style>@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Lora:ital@1&display=swap');
 .dv-top{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:0 0 14px}
@@ -536,12 +524,12 @@ async function pageOffres3(el,frais,mode){el.innerHTML=GTETE("Offres & contrats"
   <details class="gb-off" id="dv-chif" style="margin:0 0 14px"><summary><div><h3>Chiffrer cette offre</h3><p>Heures par étape et par personne → coût → prix de chaque étape. Ce que ça pourrait coûter, avant de fixer les prix.</p></div><span class="gb-ch">›</span></summary><div class="gb-body emb" id="dv-chif-in"></div></details>
   <div class="dv-desk" id="dv-desk">${pagesOffre(v,m,c,pre,PJ)}</div>
   <div class="dv-legend"><span><i style="background:rgba(227,185,21,.28)"></i>à remplir pour chaque projet</span><span><i style="box-shadow:inset 0 -3px 0 #E3B915"></i>rempli depuis le projet choisi</span><span><i style="background:linear-gradient(90deg,rgba(227,185,21,.18),transparent)"></i>l'étape d'avant l'esquisse</span></div>
-  <div class="dv-actions"><button class="chip" id="dv-claude">Demander à Claude</button><button class="chip" id="dv-edit">Modifier le gabarit</button></div>`;
+  <div class="dv-actions"><button class="chip" id="dv-claude">Demander à Claude</button><button class="chip" id="dv-edit">Modifier le modèle</button></div>`;
   V.querySelectorAll("[data-var]").forEach(b=>b.onclick=()=>{v=b.dataset.var;sv("bega_gab_var",v);archi()});
   V.querySelectorAll("[data-pre]").forEach(b=>b.onclick=()=>{pre=b.dataset.pre;sv("bega_gab_pre",pre);archi()});
   const desk=V.querySelector("#dv-desk");poser(desk,X);
   const ch=V.querySelector("#dv-chif");ch.addEventListener("toggle",()=>{if(ch.open&&!ch.dataset.ok){ch.dataset.ok=1;try{if(!localStorage.getItem("bega_dt_chiffrer"))localStorage.setItem("bega_dt_chiffrer","maison")}catch(_){}emb("chiffrer",V.querySelector("#dv-chif-in"))}});
-  V.querySelector("#dv-claude").onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce gabarit")};
+  V.querySelector("#dv-claude").onclick=()=>{if(B.claudeIci)B.claudeIci();else B.toast("Le bouton Claude en bas à droite sait que tu es sur ce modèle")};
   V.querySelector("#dv-edit").onclick=async ev=>{const b=ev.currentTarget;
    if(!edit){edit=true;poser(desk,null);desk.querySelectorAll("[data-p]").forEach(s=>s.contentEditable="plaintext-only");b.textContent="Enregistrer dans le kDrive";b.classList.add("go");return}
    b.disabled=true;b.textContent="Écriture…";try{const r=await sauverDoc(desk,v,D,PJ);PJ=r.p;B.toast(r.n?`${r.n} texte(s) enregistré(s) : vaut pour les prochaines offres. L'ancienne version est gardée dans _historique.`:"Rien n'a changé")}catch(e){B.toast("Pas enregistré : "+e)}
@@ -561,12 +549,6 @@ async function pageOffres3(el,frais,mode){el.innerHTML=GTETE("Offres & contrats"
  body.querySelectorAll("[data-doc]").forEach(b=>b.onclick=()=>{doc=b.dataset.doc;sv("bega_gab_doc",doc);montrer()});
  body.querySelector("#gb-relire").onclick=()=>pageOffres3(el,true,mode);
  projetBarre(body.querySelector("#gb-pjb"),x=>{X=x;const d=V.querySelector("#dv-desk");if(d&&!edit)poser(d,X)});montrer()}
-/* Sommaire v3 : chaque gabarit montré par sa première page, et c'est tout */
-const SOM=[["Offres et contrats",[["Offre architecture","docoffres","media/docs/off_forfait_1.jpg","4 variantes de prix · relevé, master plan ou acompte · chiffrer","archi"],["Offre paysage urbain","docoffres","media/docs/offpu_1.jpg","la présentation avec les prix dedans","paysage",1],["Convention","docoffres","media/docs/conv_1.jpg","architecte · maître d'ouvrage","conv"]]],
- ["Études architecturales",[["Esquisse","docarchi","","le gabarit page par page · l'atelier pour la préparer",null,0,"esquisse"],["Avant-projet","docarchi","","la présentation, les exports Archicad, l'estimatif détaillé",null,0,"avp"],["Permis d'urbanisme","docarchi","","le dossier type",null,0,"permis"],["Suivi","docarchi","","fiche projet, fiche terrain, rapport de chantier, compte rendu",null,0,"suivi"]]],
- ["Études paysagères et identité",[["Étude paysagère","docpaysage","media/docs/etp_1.jpg","plan de paysage, de lieu en lieu",null,1],["Identité","identite","","logo, couleurs, typo, signatures"]]]];
-B.page("gabarits",{charger:async el=>{const d=B.def("docarchi");if(d)return d.charger(el)}});
-
 B.page("docoffres",{charger:async el=>pageOffres3(el,false)});
 
 /* ===================== 14/12 : Gabarits = le projet choisi une fois, une preview pour chaque document =====================
@@ -584,7 +566,7 @@ const ACSS=`<style>
 .a4 .wf{display:grid;grid-template-columns:1fr auto auto;gap:.8cqw 3cqw;align-items:center;font-size:1.55cqw;margin:2cqw 0 3cqw}.a4 .wf .bar{height:2.4cqw;background:#E9E9E5;border-radius:.4cqw;position:relative}.a4 .wf .bar i{position:absolute;top:0;bottom:0;background:#151613;border-radius:.4cqw}.a4 .wf .bar i.y{background:#E3B915}
 .a4 .pl{background:#fff;border:.15cqw solid #151613;aspect-ratio:4/3;margin:0 0 1cqw;position:relative;overflow:hidden}
 .a4 .two{display:grid;grid-template-columns:1fr 1fr;gap:3cqw}
-.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}.vg figure{margin:0;cursor:zoom-in}.vg .a4w{max-width:none}.vg figcaption{margin-top:8px;font-size:13.5px}.vg figcaption b{font-weight:600}
+.vgn{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:18px}.vgn figure{margin:0;cursor:zoom-in}.vgn .a4w{max-width:none}.vgn figcaption{margin-top:8px;font-size:13.5px}.vgn figcaption b{font-weight:600}
 .pm{display:flex;flex-direction:column;gap:0}.pm .pc{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:12px 4px;border-bottom:.5px solid var(--sep)}
 .pm .pc .no{font-weight:600;font-size:15px;color:var(--mut)}.pm .pc h4{margin:0;font-size:15px;font-weight:600}.pm .pc p{margin:2px 0 0;font-size:13px;color:var(--mut)}
 .pm .src{font-size:11px;text-transform:uppercase;letter-spacing:.07em;border-radius:999px;padding:3px 9px;white-space:nowrap;background:rgba(21,22,19,.06)}.pm .src.auto{background:rgba(227,185,21,.22)}.pm .src.tiers{background:#fff;outline:.5px solid var(--sep)}
@@ -696,34 +678,17 @@ function imprimeur(X){const st=(k,d)=>{try{return localStorage.getItem(k)||d}cat
  maj()}
 /* ---------- les deux pages ---------- */
 function poserX(root,X){const Y=X?Object.assign({},X,{"code":X.code,"titre":X.titre}):null;poser(root,Y)}
-function vignettes(box,L){box.innerHTML=`<div class="dv-desk" style="display:block"><div class="vg">${L.map(([t,s,h,id])=>`<figure data-v="${id}">${h}<figcaption><b>${E(t)}</b><br><span class="meta">${E(s)}</span></figcaption></figure>`).join("")}</div></div>`;
+function vignettes(box,L){box.innerHTML=`<div class="dv-desk" style="display:block"><div class="vgn">${L.map(([t,s,h,id])=>`<figure data-v="${id}">${h}<figcaption><b>${E(t)}</b><br><span class="meta">${E(s)}</span></figcaption></figure>`).join("")}</div></div>`;
  box.querySelectorAll("figure").forEach(f=>f.onclick=()=>{const it=L.find(x=>x[3]===f.dataset.v);const sh=B.sheet(`${dcss}${ACSS}<div class="dv-desk" style="padding:18px 10px">${it[2]}</div>`);poserX(sh,PJX)})}
-B.page("docarchi",{charger:async el=>{el.innerHTML=tete("Études architecturales","Choisis le projet une fois : il se pose dans tous les documents. Chaque onglet montre le document tel qu'il sortira.");
- el.querySelector(".dt-wrap .ph").insertAdjacentHTML("afterend",`${gcss}${dcss}${ACSS}${ECSS}<div id="gb-pjt"></div>`);
- let X=null;const reposer=()=>{el.querySelectorAll(".dv-desk.px").forEach(d=>poserX(d,X))};
- projetBarre(el.querySelector("#gb-pjt"),x=>{X=x;ESQP=X?X.code:"";const b=el.querySelector("#gb-esq");if(b)esqTextes(b);reposer()},true);
- seg(el,[["offre","Offre & contrat"],["esquisse","Esquisse"],["avp","Avant-projet"],["permis","Permis d'urbanisme"],["suivi","Suivi"]],"archi",id=>{
-  if(id==="offre"){setTimeout(()=>pageOffres3(el.querySelector("#ar-off"),false,"archi"),0);return `<div id="ar-off" class="emb"></div>`}
-  if(id==="esquisse"){setTimeout(()=>{esqGab(el.querySelector("#gb-eg"));esqTextes(el.querySelector("#gb-esq"))},0);
-   return `<div id="gb-eg"><p class="meta">Lecture du gabarit…</p></div><p class="gb-grp">Les vrais textes · Airtable › Textes des esquisses</p><div class="card" id="gb-esq"><p class="meta">Lecture…</p></div>`}
-  if(id==="avp"){setTimeout(()=>{reposer();emb("surmesure",el.querySelector("#avp-est"))},0);
-   return `<p class="dv-note">La structure de l'avant-projet 25.43 Evens (10/12/2026) : contexte → plans, coupes, façades (export Archicad, élévations rendues) → programme retenu → budget étape par étape → estimatif condensé → estimatif détaillé. En jaune : ce qui vient du projet.</p>
-    <div class="dv-desk px">${pagesAVP()}</div><div class="dv-legend"><span><i style="background:rgba(227,185,21,.28)"></i>à remplir pour chaque projet</span><span><i style="box-shadow:inset 0 -3px 0 #E3B915"></i>rempli depuis le projet choisi</span></div>
-    <details class="gb-off" style="margin-top:16px"><summary><div><h3>L'estimatif détaillé</h3><p>Il se construit à l'avant-projet ; les m² se classent comme chez Evens.</p></div><span class="gb-ch">›</span></summary><div class="gb-body emb" id="avp-est"></div></details>`}
-  if(id==="permis"){setTimeout(()=>{const b=el.querySelector("#pm");b.querySelectorAll("[data-ap]").forEach(x=>x.onclick=()=>{const pv=x.closest(".pc").querySelector(".prev");if(!pv.hidden){pv.hidden=true;x.textContent="Aperçu";return}
-     pv.innerHTML=`<div class="dv-desk px" style="padding:16px">${apercuPiece(x.dataset.ap)}</div>`;poserX(pv.firstChild,X);pv.hidden=false;x.textContent="Fermer"});b.querySelector("#pm-imp").onclick=()=>imprimeur(X)},0);
-   return `<div id="pm">${permisHtml()}</div>`}
-  if(id==="suivi"){setTimeout(()=>{vignettes(el.querySelector("#sv-v"),pagesSuivi());el.querySelector("#sv-v .dv-desk").classList.add("px");reposer();emb("docsuivi",el.querySelector("#suivi-in"))},0);
-   return `<div id="sv-v"></div><p class="gb-grp">Les vrais textes de chaque document</p><div id="suivi-in" class="emb"></div>`}
-  return carte(ARCHI[id])})}});
-B.page("docpaysage",{charger:async el=>{el.innerHTML=tete("Études paysagères","Plan de paysage, de lieu en lieu : l'offre (la présentation avec les prix), puis l'étude.");
- el.querySelector(".dt-wrap .ph").insertAdjacentHTML("afterend",`${gcss}${dcss}${ACSS}${ECSS}<div id="gb-pjt"></div>`);
- let X=null;projetBarre(el.querySelector("#gb-pjt"),x=>{X=x;const s=el.querySelector(".pa-sub");if(s)s.textContent=X?`${X.code} · ${X.titre}`:"modèle : P127 Marche-en-Famenne"},true);
- seg(el,[["offre","Offre"],["etude","Étude"]],"pays",id=>{
-  if(id==="offre"){setTimeout(()=>pageOffres3(el.querySelector("#pu-off"),false,"paysage"),0);return `<div id="pu-off" class="emb"></div>`}
-  setTimeout(async()=>{zoom(el.querySelector("#pa-desk"));const box=el.querySelector("#gb-etude");try{const d=await (await fetch("media/docs/etude_P127_textes.json?v=1")).json();box.innerHTML=etudeTextes(d)+`<p class="meta" style="margin-top:10px">Ces textes sont écrits par etude_paysage/etude/build_etude.py ; une nouvelle étude repart de ce script.</p>`}catch(e){box.innerHTML=`<p class="meta">Textes indisponibles.</p>`}},0);
-  return `<p class="dv-note">L'étude telle qu'elle sort, en A3 · <span class="pa-sub">${X?E(X.code+" · "+X.titre):"modèle : P127 Marche-en-Famenne"}</span>. Lire · Croiser · Proposer · Développer.</p>
-   <div class="dv-desk a3" id="pa-desk">${PAYS[0].img.map((u,i)=>`<div class="a3w"><img class="a3p" src="${u}" data-big="${u}" loading="lazy" alt="page"></div>`).join("")}</div>
-   <p class="gb-grp">Les vrais textes · P127 Marche-en-Famenne, 50 pages</p><div class="card" id="gb-etude"><p class="meta">Lecture…</p></div>`})}});
-
+/* 29/12/2026 : un document dans un conteneur. Édition le pose avec les données du projet, Machinerie › Modèles le montre brut (X = null, modele = 1). */
+function document_(b,fam,q,X,modele){b.innerHTML=`${css}${gcss}${dcss}${ACSS}${ECSS}<div class="dt-wrap" style="max-width:none"></div>`;const d=b.lastElementChild,g=x=>d.querySelector(x),pose=()=>d.querySelectorAll(".dv-desk.px").forEach(x=>poserX(x,X));ESQP=X?X.code:"";
+ if(modele){PJTOP=d;PJX=null;PJABO.clear()}
+ if(q==="offre"){d.className="emb";return pageOffres3(d,false,fam==="paysage"?"paysage":"archi")}
+ if(q==="avp"){d.innerHTML=`<div class="dv-desk px">${pagesAVP()}</div>${LEG}<details class="gb-off" style="margin-top:16px"><summary><div><h3>L'estimatif détaillé</h3><p>Il se construit à l'avant-projet, les m² se classent par poste.</p></div><span class="gb-ch">›</span></summary><div class="gb-body emb"></div></details>`;pose();const o=g("details");o.addEventListener("toggle",()=>{if(o.open&&!o.dataset.ok){o.dataset.ok=1;emb("surmesure",o.querySelector(".emb"))}});return}
+ if(q==="permis"){d.innerHTML=permisHtml();d.querySelectorAll("[data-ap]").forEach(x=>x.onclick=()=>{const pv=x.closest(".pc").querySelector(".prev");if(!pv.hidden){pv.hidden=true;x.textContent="Aperçu";return}pv.innerHTML=`<div class="dv-desk px" style="padding:16px">${apercuPiece(x.dataset.ap)}</div>`;poserX(pv.firstChild,X);pv.hidden=false;x.textContent="Fermer"});const i=g("#pm-imp");if(i)i.onclick=()=>imprimeur(X);return}
+ if(q==="suivi"){d.innerHTML=`<div class="sv-v"></div>${modele?`<p class="gb-grp">Les textes de chaque document</p><div class="emb"></div>`:""}`;PJX=X;vignettes(g(".sv-v"),pagesSuivi());g(".sv-v .dv-desk").classList.add("px");pose();if(modele)emb("docsuivi",g(".emb"));return}
+ if(q==="etude"){d.innerHTML=`<div class="dv-desk a3">${PAYS[0].img.map(u=>`<div class="a3w"><img class="a3p" src="${u}" data-big="${u}" loading="lazy" alt="page"></div>`).join("")}</div><p class="meta" style="margin-top:10px">Lire · Croiser · Proposer · Développer. La référence : Marche-en-Famenne, 50 pages A3.</p>${modele?`<p class="gb-grp">Les textes de référence</p><div class="card et"><p class="meta">Lecture…</p></div>`:""}`;zoom(d);if(modele)fetch("media/docs/etude_P127_textes.json?v=1").then(r=>r.json()).then(t=>{g(".et").innerHTML=etudeTextes(t)}).catch(()=>{g(".et").innerHTML=`<p class="meta">Textes indisponibles.</p>`});return}
+ if(q==="identite"){d.className="emb";return emb("identite",d)}}
+const LEG=`<div class="dv-legend"><span><i style="background:rgba(227,185,21,.28)"></i>à remplir pour chaque projet</span><span><i style="box-shadow:inset 0 -3px 0 #E3B915"></i>rempli depuis le projet choisi</span></div>`;
+Object.assign(window.BEGAgab,{lireJ,ecrireJ,document:document_,vignettes:ESV});
 })();
