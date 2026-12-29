@@ -94,6 +94,13 @@ def ligne(a):
     euro = lambda M: (f" · {round(sum(M)):,} €".replace(',', '.') + (f' ({len(M)} lots)' if len(M) > 1 else '')) if all(M) else ''
     return '\n'.join(k + euro(M) + fin for k, M in B.items())
 
+def fourchette(l, v):
+    """Ajoute « offres de X à Y € » à la ligne du lauréat quand l'avis publie la plus basse et la plus haute offre et que le prix retenu est dedans."""
+    b, h = v.get('offre_basse'), v.get('offre_haute'); m = re.search(r' · ([\d.]+) €', l or '')
+    if not (b and h and m) or '\n' in l or 'lots)' in l or h <= b: return l
+    n = float(m.group(1).replace('.', '')); e = lambda x: f'{round(x):,}'.replace(',', '.')
+    return f'{l} · offres de {e(b)} à {e(h)} €' if b * .99 <= n <= h * 1.01 else l
+
 def resume(j):
     V = j.get('versions') or [{}]
     xml = (V[-1].get('notice') or {}).get('xmlContent') or ''
@@ -199,7 +206,7 @@ def lire(ids):
                 j = r.value.json(); m = {'id': i, **resume(j)}
                 out.append(m)
                 if m['verdict'] == 'Déjà attribué':
-                    try: m['valeur'] = valeur(page, i, j)
+                    try: m['valeur'] = valeur(page, i, j); m['attribue_a'] = fourchette(m.get('attribue_a'), m['valeur'])
                     except Exception as e: m['valeur'] = {'erreur': str(e).splitlines()[0][:200]}
                 if m['verdict'] != 'Déjà attribué':
                     try: m['cahier'] = cahier(page, i)
