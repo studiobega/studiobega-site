@@ -2,7 +2,8 @@
 - vmp-rheinland.de, dtvp.de et autres « Satellite » (cosinex) : documents en accès direct ;
 - marches-publics.gouv.fr (PLACE) : règlement de consultation et questions-réponses, en accès direct ;
 - pmp.b2g.etat.lu (Luxembourg) : page du marché et avis complémentaire, en accès direct.
-Le dossier complet de PLACE et de pmp demande d'accepter les conditions générales du portail : ce script ne le fait pas.
+- PLACE et pmp : dossier complet, en téléchargement anonyme. Benjamin a accepté les conditions d'utilisation de ces deux
+  portails (29/12/2026) ; la case n'est cochée que si le portail l'affiche. Aucun autre portail n'est concerné.
 Usage : python3 outils/portails.py <lien> …   → JSON : dossier « textes », liste, passages sur les critères et les budgets."""
 import json, os, re, sys, tempfile
 from urllib.parse import unquote_plus, urlparse
@@ -15,8 +16,20 @@ def nom_fichier(r, defaut):
     m = re.search(r'filename="?([^";]+)', r.headers.get('content-disposition', ''))
     return os.path.basename((m.group(1) if m else defaut).strip()) or defaut
 
+CONDITIONS_OK = ('pmp.b2g.etat.lu', 'www.marches-publics.gouv.fr')
+def dossier(page, d, h, lien):
+    """Dossier complet en téléchargement anonyme (portails de type Atexo)."""
+    page.goto(lien if lien.startswith('http') else f'https://{h}{lien}', timeout=60000); page.wait_for_timeout(2500)
+    P = '[id$="EntrepriseFormulaireDemande_%s"]'
+    page.locator(P % 'choixAnonyme').check(force=True); page.wait_for_timeout(1000)
+    k = page.locator(P % 'accepterConditions')
+    if k.count() and k.is_visible(): k.check(); print('conditions acceptées :', h, file=sys.stderr)
+    page.locator('[id$="PAGE_validateButton"]').click(); page.wait_for_timeout(4000)
+    with page.expect_download(timeout=240000) as x: page.locator('[id$="EntrepriseDownloadDce_completeDownload"]').click()
+    x.value.save_as(os.path.join(d, 'dossier.zip'))
+
 def lire(url, page, ctx):
-    d = tempfile.mkdtemp(prefix='ted_'); h = urlparse(url).netloc; note = ''
+    d = tempfile.mkdtemp(prefix='ted_'); h = urlparse(url).netloc; note = ''; complet = ''
     def garde(u, defaut):
         r = ctx.request.get(u, timeout=90000)
         if r.ok and len(r.body()) < 80e6: open(os.path.join(d, nom_fichier(r, defaut)), 'wb').write(r.body())
@@ -30,8 +43,12 @@ def lire(url, page, ctx):
         open(os.path.join(d, 'page.docx.txt'), 'w').write(t)
         for i, x in enumerate(dict.fromkeys(a.get_attribute('href') for a in page.locator('a').all())):
             if not x: continue
-            if 'DemandeTelechargement' in x: note = 'dossier complet : demande d\'accepter les conditions du portail'; continue
+            if 'DemandeTelechargement' in x: complet = x; continue
             if re.search(r'DownloadReglement|DownloadComplement|avis-publie', x): garde(x if x.startswith('http') else f'https://{h}{x}', f'document{i}.pdf')
+    if complet and h in CONDITIONS_OK:
+        try: dossier(page, d, h, complet)
+        except Exception as e: note = 'dossier complet pas téléchargé : ' + str(e).splitlines()[0][:150]
+    elif complet: note = "dossier complet : demande d'accepter les conditions du portail"
     eproc.deballer(d); s, T = eproc.textes(d); B = []
     for f in sorted(os.listdir(s)): B += eproc.budgets(open(os.path.join(s, f)).read())
     p = os.path.join(d, 'page.docx.txt')
