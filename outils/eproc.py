@@ -25,6 +25,43 @@ def criteres(xml):
         if L and L not in lots: lots.append(L)
     return lots
 
+def attribution(xml):
+    """Qui a eu le marché : [{lot, bureaux [{nom, ville}], montant}], nombre d'offres, date. Montant à 0 ou 1 € = pas publié."""
+    R = ET.fromstring(xml.encode()); fils = lambda e, n: [x for x in e if nom(x) == n]
+    res = next(iter(sous(R, 'NoticeResult')), None)
+    if res is None: return None
+    org = {}
+    for o in sous(R, 'Company'):
+        i = next((txt(x, 'ID') for x in fils(o, 'PartyIdentification')), '')
+        n = next((txt(x, 'Name') for x in fils(o, 'PartyName')), '')
+        v = next((txt(x, 'CityName') for x in fils(o, 'PostalAddress')), '')
+        org[i] = {'nom': re.sub(r'\s+', ' ', n), 'ville': v}
+    grp = {txt(t, 'ID'): [org[txt(x, 'ID')] for x in fils(t, 'Tenderer') if txt(x, 'ID') in org] for t in fils(res, 'TenderingParty')}
+    offre = {txt(t, 'ID'): t for t in fils(res, 'LotTender')}
+    signes = [txt(x, 'ID') for c in fils(res, 'SettledContract') for x in fils(c, 'LotTender')] or (list(offre) if len(offre) == 1 else [])
+    G = []
+    for i in dict.fromkeys(signes):
+        t = offre.get(i)
+        if t is None: continue
+        m = next((float(txt(x, 'PayableAmount') or 0) for x in fils(t, 'LegalMonetaryTotal')), 0)
+        G.append({'lot': next((txt(x, 'ID') for x in fils(t, 'TenderLot')), ''), 'montant': m if m > 1 else None,
+                  'bureaux': next((grp.get(txt(x, 'ID'), []) for x in fils(t, 'TenderingParty')), [])})
+    off = [int(float(txt(x, 'StatisticsNumeric') or 0)) for l in fils(res, 'LotResult') for x in fils(l, 'ReceivedSubmissionsStatistics') if txt(x, 'StatisticsCode') == 'tenders']
+    return {'gagnants': G, 'offres': max(off) if off else None, 'date': next((txt(c, 'IssueDate')[:10] for c in fils(res, 'SettledContract') if txt(c, 'IssueDate')), ''),
+            'sans_suite': bool(fils(res, 'LotResult')) and all(txt(l, 'TenderResultCode') == 'clos-nw' for l in fils(res, 'LotResult'))}
+
+def ligne(a):
+    """« Bureau (Ville) · montant · n offres », une ligne par bureau ; lots d'un même bureau additionnés."""
+    if not a: return ''
+    n = a['offres']; fin = f" · {n} offre{'s' if n > 1 else ''}" if n else ''
+    if a['sans_suite']: return 'Sans suite' + (' · aucune offre reçue' if n == 0 else fin)
+    B = {}
+    for g in a['gagnants']:
+        k = ' + '.join(f"{b['nom']} ({b['ville']})" if b['ville'] else b['nom'] for b in g['bureaux'])
+        if k: B.setdefault(k, []).append(g['montant'])
+    euro = lambda M: (f" · {round(sum(M)):,} €".replace(',', '.') + (f' ({len(M)} lots)' if len(M) > 1 else '')) if all(M) else ''
+    return '\n'.join(k + euro(M) + fin for k, M in B.items())
+
 def resume(j):
     V = j.get('versions') or [{}]
     xml = (V[-1].get('notice') or {}).get('xmlContent') or ''
@@ -39,7 +76,9 @@ def resume(j):
         part = round(sum(c['poids'] for c in C if c['prix']) / (100 if all(c['prix'] for c in C) else tot or 1) * 100)
     if C and any(re.search(r'voir (le )?(csc|cahier)', c['nom'], re.I) for c in C): part = None
     if not etat: etat = 'Critères à lire' if part is None else 'Prix seul' if part == 100 else 'Qualité jugée'
-    return {'verdict': etat, 'part_prix': part, 'date_limite': dl and dl[:10], 'lots': lots}
+    out = {'verdict': etat, 'part_prix': part, 'date_limite': dl and dl[:10], 'lots': lots}
+    if etat == 'Déjà attribué' and xml: out['attribue_a'] = ligne(attribution(xml))
+    return out
 
 MOTS = re.compile(r"crit[èe]res?\s+d.\s?(attribution|adjudication|[ée]valuation)|gunningscriteri|crit[èe]res?\s+de\s+(s[ée]lection|classement)|pond[ée]ration|r[ée]partition des points", re.I)
 

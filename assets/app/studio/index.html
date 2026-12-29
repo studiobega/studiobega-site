@@ -472,6 +472,14 @@ h2.sec{margin:22px 0 10px}
 .mc{margin:2px 0 4px}.mc-b{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}.mc-b i{display:block;min-width:4px}.mc-b .mc-p{background:#C9CBC4}.mc-b .mc-q{background:var(--y)}
 .mc-l{display:flex;flex-direction:column;gap:2px;margin-top:7px;font-size:13px;line-height:1.3;color:#4a4c45}.mc-l span{display:flex;min-width:0}.mc-l em{font-style:normal;min-width:0}.mq .mc-l em{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mc-l b{flex:none;width:48px;font-weight:700;color:var(--ink)}.mc-v{font-size:13px;color:var(--mut)}
 .mq.mq-fe{--ic:#A9ABA4;opacity:.62}.mq.mq-fe .mc-b .mc-q{background:#DDDED9}
+/* attribués : tuile permanente sous la ligne belge */
+.card.at{margin-top:12px;padding:14px 16px 8px!important}.at-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:14px}.at-h span{font-size:12.5px;color:var(--mut)}
+.at-t{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.at-t .pill{font-weight:500}.at-t .pill b{color:#8a6f00}
+.at-r{display:flex;justify-content:space-between;gap:12px;width:100%;text-align:left;background:none;border:0;border-top:.5px solid var(--sep);padding:9px 0;min-height:44px;color:inherit;cursor:pointer}.at-r:first-child{border-top:0}
+.at-g{min-width:0;flex:1}.at-g b,.at-g em{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.at-g b{font-size:13.5px;font-weight:600}.at-g b.ss{color:var(--mut)}.at-g em,.at-d em{font-style:normal;font-size:12.5px;color:var(--mut);display:block}
+.at-d{flex:none;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}.at-p{display:block;margin:2px 0 6px;min-height:36px}
+.at-f{margin:12px 0 4px;font-size:14px;line-height:1.5}.at-f b{display:block;font-size:12.5px;color:var(--mut);font-weight:600}
+@media(min-width:1000px){.at-l{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}.at-r:nth-child(2){border-top:0}}
 /* drapeaux et lignes par pays */
 .mq-li{display:inline-block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 .dr{display:inline-block;flex:none;width:21px;height:14px;border-radius:3px;box-shadow:0 0 0 .5px rgba(0,0,0,.18)}
@@ -828,7 +836,7 @@ const API="https://hook.eu1.make.com/2puvhe1arxfrml16397hp4aplrhthc9u"; // Make 
 const RELAIS="/app/studio/api.php"; // lecture et écriture Airtable sans Make (relais sur l'hébergement)
 const BASE="app96I5oQRuFkzTbc";
 const T={marches:"tblXL8EAkTOyaAMv0",events:"tblUMp5n4cMmvBs12",etapes:"tblPXV1hhvz4ttoPk",textes:"tblbzLNq3B2BUefMe",projets:"tbl8SvCW4xtd7LtuT",afaire:"tbloVXzfGfWUXzs1s",echeancier:"tblG01HrZe3MMSw7N",factures:"tblU7IxRhqkKCbyog",charges:"tblgd2JBmD3n2CiDt",publications:"tblof4gKtY01Sa8Jx",contacts:"tbl8azyiLCt376VFn",opps:"tbl6uPh1Xi9D6fFSA",soumis:"tblMhMVgXk3M5lbtN",alire:"tbl5kHElbwSHaZDBA"};
-const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc",crit:"fldlJVo6NNiMcVQb4",prix:"fldR8pLOAlc57SCkF",ver:"fldgXkbUY5aXePIsc"};
+const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc",crit:"fldlJVo6NNiMcVQb4",prix:"fldR8pLOAlc57SCkF",ver:"fldgXkbUY5aXePIsc",gag:"fldryCC42CpI8Dxgx"};
 const FEv={nom:"fldm0dzG8KqO7kZRb",date:"fldKnxug9AhuMoCpA",h:"fldAimuJQsCZXi4Vq",lieu:"fldfpph6eSMJT8Ss5",src:"flduDJrN8Arf9hw7h",int:"fldKWISIqosDIBEtn",pq:"fldtqoRBptxUmfdJ2",avant:"fldi1NbD2E1Jgtl2h",interv:"fldyCNb1VmwcOvxMt",lien:"fldK27gWM02T8XX6R",statut:"fldhZDsByDs04kFeI",qui:"fldQSXYCcycFW4VtS"};
 const FSt={nom:"fldQcQmV831jfbwLS",hor:"fldjLZe5yAxnhEaIA",amene:"fldCY2wkEJACQrmLG",avec:"fldLsew7Eo7fDeOxu",fait:"fldrQP7xVJe7gFT0t",pour:"fld6Hohox9lHx6ESZ",val:"fld23C3cl45AJz3FQ",qui:"fldeRgqJntEQanwQ6",temps:"fldXO9C3Nqay3BePu",type:"fldnWQuToZK77ZGPT",claude:"fldtJeMhd3wHVauru",vert:"fldqVpJ3WGAQWl7Jj",arch:"fldkAoajdkQwZ1Qx3"};
 const FTx={nom:"fldNBCpvbWDpol1ko",texte:"fldmH61ugvCO0TdNo",tags:"fldZgMFB1NEqoDPSO",vert:"fldhbpTJS5BGpxELL"};
@@ -1140,7 +1148,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-29g";
+const VERSION="2026-12-29h";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1197,6 +1205,16 @@ const maBarre=(f,tout)=>{const C=maCrit(f),v=sel(f[FMa.ver]);
  if(!C.length)return v==="Sélection d'abord"?`<div class="mc mc-v"><b>Sélection sur références d'abord</b><br>${esc(String(f[FMa.crit]||"Critères de l'offre donnés aux bureaux retenus"))}</div>`:v==="Critères à lire"?`<div class="mc mc-v">${sel(f[FMa.int])==="Hors BEGA"?"<b>Pas pour BEGA</b> : hors zone ou hors métier":"<b>Critères pas encore lus</b> : Claude s'en charge"}</div>`:v==="Pas encore lancé"?'<div class="mc mc-v">Pas encore lancé : simple préannonce</div>':"";
  const tot=C.reduce((a,c)=>a+c.n,0)||100,pc=c=>Math.round(c.n/tot*100);
  return `<div class="mc"><div class="mc-b">${C.map(c=>`<i class="${c.p?"mc-p":"mc-q"}" style="flex:${c.n}" title="${esc(c.t)} ${pc(c)} %"></i>`).join("")}</div><div class="mc-l">${(tout?C:C.slice(0,4)).map(c=>`<span><b>${pc(c)} %</b><em>${esc(c.t)}</em></span>`).join("")}</div></div>`};
+/* Attribués : « bureau (ville) · montant · n offres », une ligne par bureau */
+const maGag=f=>String(f[FMa.gag]||"").split("\n").filter(Boolean).map(l=>{const[a,...b]=l.split(" · "),m=a.match(/^(.*) \(([^()]*)\)$/);return{nom:m?m[1]:a,ville:m?m[2]:"",d:b}});
+let atTout=false;
+const tuileAttrib=L=>{if(!L.length)return"";
+ const N={};L.forEach(r=>new Set(maGag(r.fields).map(g=>g.nom)).forEach(n=>{if(!/^Sans suite/.test(n))N[n]=(N[n]||0)+1}));
+ const top=Object.entries(N).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,4);
+ return `<div class="card at"><div class="at-h"><b>Attribués, et à qui</b><span>${L.length} en 30 jours</span></div>${top.length?`<div class="at-t">${top.map(([n,k])=>`<span class="pill">${esc(n)} <b>${k}×</b></span>`).join("")}</div>`:""}
+ <div class="at-l">${(atTout?L:L.slice(0,6)).map(r=>{const f=r.fields,G=maGag(f),g=G[0],ss=g&&/^Sans suite/.test(g.nom);
+  return `<button class="at-r" data-a="${r.id}"><span class="at-g"><b${ss?' class="ss"':""}>${g?esc(g.nom)+(G.length>1?" + "+(G.length-1)+" bureau"+(G.length>2?"x":""):""):"Lauréat pas publié"}</b><em>${esc(f[FMa.nom])}</em></span><span class="at-d">${G.length>1?esc(G.length+" retenus"):esc(g&&g.d.length?g.d[0]:"")}<em>${G.length===1&&g.d.length>1?esc(g.d[g.d.length-1]):esc(fShort(f[FMa.recu]))}</em></span></button>`}).join("")}</div>
+ ${L.length>6?`<button class="lnk at-p">${atTout?"Réduire":"Voir les "+L.length}</button>`:""}</div>`};
 /* Pays du marché : e-Procurement = Belgique ; TED : lu dans le Lieu (« Saeul (Luxembourg GD) », « …, FR) », « …, DE) », « …, NL) ») */
 const PAYS={BE:"Belgique",LU:"Luxembourg",FR:"France",DE:"Allemagne",NL:"Pays-Bas"};
 const maPays=f=>{const l=String(f[FMa.lieu]||"");return /publicprocurement\.be/.test(f[FMa.lien]||"")?"BE":/Luxembourg GD|, LU\)/.test(l)?"LU":(l.match(/[(,] ?(FR|DE|NL)\)\s*$/)||[])[1]||"BE"};
@@ -1213,7 +1231,7 @@ async function marches(){MA=await lire(T.marches,{"sort[0][field]":FMa.recu,"sor
  // règle de Benjamin (29/12/2026) : Belgique = tout, prix seul et déjà attribués compris (30 jours) ; autres pays = ouverts, dès qu'il y a un critère de qualité
  // un marché étranger dont les critères ne sont pas encore lus reste visible s'il n'est pas hors BEGA ; ordre = date de parution
  return MA.filter(r=>{const f=r.fields,o=maOuvert(f),age=-(days(f[FMa.recu])??0),v=sel(f[FMa.ver]);
-   if(maPays(f)==="BE")return o?(!!f[FMa.lim]||age<=45):age<=30;
+   if(maPays(f)==="BE")return o?(!!f[FMa.lim]||age<=45):(age<=30&&maFerme(f)==="déjà attribué");
    return o&&v!=="Prix seul"&&!(v==="Critères à lire"&&sel(f[FMa.int])==="Hors BEGA")&&(!!f[FMa.lim]||age<=45)})
   .sort((a,b)=>String(b.fields[FMa.recu]||"").localeCompare(String(a.fields[FMa.recu]||""))||(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2))}
 BEGA.page("aujourdhui",{charger:async(el)=>{
@@ -1242,12 +1260,14 @@ BEGA.page("aujourdhui",{charger:async(el)=>{
  const dessMa=async frais=>{if(frais!==0||!LM)LM=await marches();const x=$("au-ma");if(!x)return;
   const pos={};x.querySelectorAll("[data-p]").forEach(l=>pos[l.dataset.p]=l.scrollLeft);
   const V=LM.filter(r=>!filM||(maOuvert(r.fields)&&!maFerme(r.fields)&&sel(r.fields[FMa.suite])!=="On passe"));
-  x.innerHTML=Object.keys(PAYS).map(p=>{const L=V.filter(r=>maPays(r.fields)===p),o=L.filter(r=>maOuvert(r.fields)).length;
-   return L.length?`<div class="mp"><div class="mp-h">${drap(p)}<b>${PAYS[p]}</b><span>${o} ouvert${o>1?"s":""}${L.length>o?" · "+(L.length-o)+" terminé"+(L.length-o>1?"s":""):""}</span></div><div class="ol-g ol-h" data-p="${p}">${L.map(tuileMarche).join("")}</div></div>`:""}).join("")||`<div class="empty">${filM?"Rien à répondre pour le moment.":"Le brief arrive chaque matin vers 6 h."}</div>`;
+  x.innerHTML=Object.keys(PAYS).map(p=>{const T0=V.filter(r=>maPays(r.fields)===p),L=T0.filter(r=>maOuvert(r.fields)),A=T0.filter(r=>!maOuvert(r.fields)),o=L.length;
+   return T0.length?`<div class="mp"><div class="mp-h">${drap(p)}<b>${PAYS[p]}</b><span>${o} ouvert${o>1?"s":""}</span></div>${o?`<div class="ol-g ol-h" data-p="${p}">${L.map(tuileMarche).join("")}</div>`:""}${tuileAttrib(A)}</div>`:""}).join("")||`<div class="empty">${filM?"Rien à répondre pour le moment.":"Le brief arrive chaque matin vers 6 h."}</div>`;
   el.querySelectorAll("#au-mf button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.f===filM);b.onclick=()=>{filM=b.dataset.f;dessMa(0)}});
   x.querySelectorAll("[data-m]").forEach(b=>{const m=MA.find(r=>r.id===b.dataset.m),ouvre=()=>marche(m,()=>dessMa(0));b.onclick=ouvre;b.onkeydown=e=>{if(e.key==="Enter"&&e.target===b)ouvre()};
    b.querySelectorAll("[data-su]").forEach(c=>c.onclick=async e=>{e.stopPropagation();const old=sel(m.fields[FMa.suite])||null,nv=old===c.dataset.su?null:c.dataset.su;m.fields[FMa.suite]=nv;dessMa(0);
     try{await ecrire(T.marches,m.id,{[FMa.suite]:nv},{prev:{[FMa.suite]:old},label:(nv||"Décision retirée")+" · "+String(m.fields[FMa.nom]).slice(0,36)})}catch(_){m.fields[FMa.suite]=old;dessMa(0);toast("Pas pu enregistrer")}})});
+  x.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>marche(MA.find(r=>r.id===b.dataset.a),()=>dessMa(0)));
+  const ap=x.querySelector(".at-p");if(ap)ap.onclick=()=>{atTout=!atTout;dessMa(0)};
   x.querySelectorAll("[data-p]").forEach(l=>{carrousel(l,innerWidth<760?240:290);l.scrollLeft=pos[l.dataset.p]||0});garde()};
  dessMa().catch(()=>{const x=$("au-ma");if(x)x.innerHTML='<div class="empty">Les marchés ne répondent pas pour le moment.</div>'});
  el.querySelectorAll("[data-og]").forEach(async b=>{const u=b.dataset.og;if(!u||typeof ogImage!=="function")return;if(b.querySelector("img"))return;const img=await ogImage(u);if(img){b.insertAdjacentHTML("afterbegin",`<img src="${esc(img)}" alt="" onerror="this.remove()">`);try{localStorage.setItem("bega_cafe3",$("au-n").innerHTML)}catch(_){}}});
@@ -1377,13 +1397,14 @@ function marche(r,re){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
  const s=sheet(`<div class="meta">${esc([f[FMa.pa],f[FMa.lieu]].filter(Boolean).join(" · "))}</div><h2>${esc(f[FMa.nom])}</h2>
  <div class="meta" style="margin-top:6px">${[PAYS[maPays(f)],f[FMa.recu]?"paru le "+fShort(f[FMa.recu]):"",f[FMa.lim]?"remise le "+fDay(f[FMa.lim]):"","intérêt "+(sel(f[FMa.int])||"—").toLowerCase(),f[FMa.ref]?"réf. "+f[FMa.ref]:"",maFerme(f)].filter(Boolean).join(" · ")}</div>
  ${maBarre(f,1)}
+ ${f[FMa.gag]?`<div class="at-f"><b>${/^Sans suite/.test(f[FMa.gag])?"Résultat":"Attribué à"}</b>${esc(f[FMa.gag]).replace(/\n/g,"<br>")}</div>`:""}
  ${f[FMa.ten]?`<pre>${esc(f[FMa.ten]).replace(/^([^:\n]{3,24}) :/gm,"<b>$1</b> :")}</pre>`:""}${f[FMa.avis]?`<div class="rules">${esc(f[FMa.avis])}</div>`:""}
- <div class="row">${["On regarde","On répond","On passe"].map(x=>`<button class="chip" data-s="${x}" aria-pressed="${su===x}">${x}</button>`).join("")}${f[FMa.lien]?`<a class="btn" href="${esc(f[FMa.lien])}" target="_blank" rel="noopener">Le cahier des charges ↗</a>`:""}</div>
+ <div class="row">${(maOuvert(f)?["On regarde","On répond","On passe"]:[]).map(x=>`<button class="chip" data-s="${x}" aria-pressed="${su===x}">${x}</button>`).join("")}${f[FMa.lien]?`<a class="btn" href="${esc(f[FMa.lien])}" target="_blank" rel="noopener">Le cahier des charges ↗</a>`:""}</div>
  <div class="fo-ia" style="margin-top:16px"><input id="m-q" placeholder="Ta question : faut-il un ingénieur ? ça vaut le coup pour BEGA ?"><button class="btn y" id="m-ask">Demander</button></div>
  <div id="m-r" class="m-r" hidden></div>`);
  const ask=async()=>{const b=s.querySelector("#m-ask"),out=s.querySelector("#m-r");b.disabled=true;b.textContent="Claude lit…";
   const P=[`Tu aides Studio BEGA (Benjamin Gaspard, architecte à Hotton, province de Luxembourg ; architecture, urbanisme, paysage, stratégie de lieu ; noyau de deux personnes, s'entoure d'ingénieurs et de paysagistes au besoin) à lire un marché public.`,
-   `Marché : ${f[FMa.nom]}`,f[FMa.pa]?"Pouvoir adjudicateur : "+f[FMa.pa]:"",f[FMa.lieu]?"Lieu : "+f[FMa.lieu]:"",f[FMa.lim]?"Remise : "+fDay(f[FMa.lim]):"",f[FMa.ten]?"Teneur de l'avis : "+f[FMa.ten]:"",f[FMa.avis]?"Notre lecture : "+f[FMa.avis]:"",f[FMa.crit]?"Critères d'attribution (points) : "+f[FMa.crit]:"",maFerme(f)?"État : "+maFerme(f):"",
+   `Marché : ${f[FMa.nom]}`,f[FMa.pa]?"Pouvoir adjudicateur : "+f[FMa.pa]:"",f[FMa.lieu]?"Lieu : "+f[FMa.lieu]:"",f[FMa.lim]?"Remise : "+fDay(f[FMa.lim]):"",f[FMa.ten]?"Teneur de l'avis : "+f[FMa.ten]:"",f[FMa.avis]?"Notre lecture : "+f[FMa.avis]:"",f[FMa.crit]?"Critères d'attribution (points) : "+f[FMa.crit]:"",f[FMa.gag]?"Attribué à : "+f[FMa.gag]:"",maFerme(f)?"État : "+maFerme(f):"",
    "Question : "+(v("#m-q")||"Résume la mission, les exigences probables et dis si ça vaut le coup pour BEGA."),
    "Réponds en français, en phrases clés à la ligne, sans titres ni gras, 8 lignes maximum. Si la réponse dépend du cahier des charges que tu n'as pas sous les yeux, dis-le et dis quoi y vérifier."].filter(Boolean).join("\n\n");
   try{const t=await ia(P);out.hidden=false;out.innerHTML=esc(t).replace(/\n/g,"<br>")}catch(_){toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent="Demander"};
