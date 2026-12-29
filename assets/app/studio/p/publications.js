@@ -28,6 +28,26 @@ function etat(r){if(sel(r.fields[F.statut])==="Publié")return{nom:"Publié",p:"
  if(txt(r,F.meta)||txt(r,F.li))return{nom:"À valider",p:"y"};
  return{nom:"Idée",p:""}}
 const texteDe=r=>txt(r,F.meta)||txt(r,F.li);
+// les posts en ligne et leurs chiffres viennent de la table « Posts » (la même que l'Analyse) : reliés à leur fiche par « Publication ».
+const TPO="tblgCN5sRdzDjbzWP",FO={t:"fldqUwaxVEgewlmXh",d:"fldUlJOuitz7w3Nzw",r:"fldWJNPztLZrZydnT",g:"flddJDirZhKLgMtFp",v:"fldJB1RJsfXcNHUwD",i:"fldCArbKAFXed6zN0",l:"fldvtxSSHu0NZpm1K",p:"fldvR1IYiunLbUW78"};
+const nbf=v=>Math.round(v).toLocaleString("fr-BE").replace(/[\u202f.]/g,"\u00a0"),LIEU={"Facebook profil":"Facebook, mon profil","LinkedIn":"LinkedIn, mon profil","Facebook page":"Facebook, page BEGA","Instagram":"Instagram BEGA"};
+const enLigne=id=>(S.posts||[]).filter(p=>(p[FO.p]||[]).some(x=>(x&&x.id||x)===id)).map(p=>({r:B.sel(p[FO.r]),g:p[FO.g]||"",d:p[FO.d],v:p[FO.v],i:p[FO.i],l:p[FO.l]||""}));
+const vuesDe=id=>{const L=enLigne(id).filter(p=>p.v!=null&&p.r!=="Instagram");return L.length?L.reduce((s,p)=>s+p.v,0):null};
+// la liste « Déjà publiés » : une ligne par publication, tous réseaux réunis ; les partages en groupe comptent avec leur post
+const netp=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"").slice(0,14);
+function listePub(pubs){const L=[],par={};const tri=[...(S.posts||[])].filter(p=>p[FO.d]).sort((a,b)=>(a[FO.g]?1:0)-(b[FO.g]?1:0)||(a[FO.d]<b[FO.d]?1:-1));
+ tri.forEach(p=>{const id=(p[FO.p]||[]).map(x=>x&&x.id||x)[0],r=B.sel(p[FO.r]),t=p[FO.t]==="Sans texte"?"":p[FO.t]||"",k=netp(t);
+  let o=id?par[id]:L.find(x=>!x.id&&(p[FO.g]?x.d===p[FO.d]&&!x.seul&&k&&x.k===k:k.length>5&&x.k===k&&!x.R[r]&&Math.abs(new Date(x.d)-new Date(p[FO.d]))<=4*864e5));
+  if(!o){const f=id&&pubs.find(x=>x.id===id);o={id:f?id:null,t:(f&&txt(f,F.titre))||t||"Sans texte",k,d:p[FO.d],R:{},v:0,vu:false,n:0,l:p[FO.l]||"",seul:!!p[FO.g]};L.push(o);if(id)par[id]=o}
+  if(p[FO.g]){o.n++;o.gr=o.gr||p[FO.g]}else o.R[r]=1;if(p[FO.d]<o.d&&!p[FO.g])o.d=p[FO.d];if(p[FO.v]!=null&&r!=="Instagram"){o.v+=p[FO.v];o.vu=true}if(!o.l&&p[FO.l])o.l=p[FO.l]});
+ return L.sort((a,b)=>a.d<b.d?1:-1)}
+const COURTR={"Facebook profil":"Facebook","LinkedIn":"LinkedIn","Facebook page":"Page","Instagram":"Instagram"};
+function lignePub(o){const ou=[...Object.keys(COURTR).filter(k=>o.R[k]).map(k=>COURTR[k]),o.n?(o.seul?o.gr:o.n+" groupe"+(o.n>1?"s":"")):""].filter(Boolean).join(" · "),x=`<time>${esc(B.fShort(o.d))}<small>${o.d.slice(0,4)}</small></time><span class="pl-t"><b>${esc(o.t)}</b><small>${esc(ou)}</small></span><span class="pl-v">${o.vu?nbf(o.v)+"<small>vues</small>":""}</span>`;
+ return o.id?`<button class="pl" data-po="${o.id}">${x}</button>`:o.l?`<a class="pl" href="${esc(o.l)}" target="_blank" rel="noopener">${x}</a>`:`<div class="pl">${x}</div>`}
+function chiffres(r){const L=enLigne(r.id);if(!L.length)return"";const O=Object.keys(LIEU);
+ const lig=(n,p)=>{const x=`<span>${esc(n)}</span><span class="pd-mut">${p.v==null?"en ligne":nbf(p.v)+(p.r==="Instagram"?" personnes":" vues")}${p.i?" · "+nbf(p.i)+" interactions":""}</span>`;return p.l?`<a class="pd-r pd-po" href="${esc(p.l)}" target="_blank" rel="noopener">${x}</a>`:`<div class="pd-r">${x}</div>`};
+ const G=L.filter(p=>p.g).sort((a,b)=>(b.v||0)-(a.v||0));
+ return L.filter(p=>!p.g).sort((a,b)=>O.indexOf(a.r)-O.indexOf(b.r)).map(p=>lig(LIEU[p.r]||p.r,p)).join("")+(G.length?`<details class="pd-gr"><summary class="pd-r"><span>Facebook, ${G.length} partage${G.length>1?"s":""} en groupe</span><span class="pd-mut">${nbf(G.reduce((s,p)=>s+(p.v||0),0))} vues</span></summary>${G.map(p=>lig(p.g,p)).join("")}</details>`:"")}
 function appel(r){const L=texteDe(r).split("\n").map(s=>s.trim()).filter(Boolean);return{ph:L[0]||"",reste:L.slice(1).join(" ")}}
 const dateLongue=s=>{const d=B.dd(s);return d?B.J[d.getDay()]+" "+d.getDate()+" "+B.M[d.getMonth()]+" "+d.getFullYear():"Sans date"};
 
@@ -120,6 +140,15 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 .pd .tt:focus{box-shadow:none!important}
 .pd-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
 .pd-mut{color:var(--mut)}
+#p-publications .pl-l{border-top:.5px solid var(--sep)}
+#p-publications .pl{display:grid;grid-template-columns:74px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;min-height:54px;padding:8px 4px;border:0;border-bottom:.5px solid var(--sep);background:none;font:inherit;color:inherit;text-align:left;text-decoration:none}
+#p-publications button.pl,#p-publications a.pl{cursor:pointer}#p-publications button.pl:hover,#p-publications a.pl:hover{background:rgba(118,118,128,.06)}
+#p-publications .pl time{font-size:14px;font-variant-numeric:tabular-nums}#p-publications .pl small{display:block;font-size:12.5px;font-weight:400;color:var(--mut);line-height:1.35}
+#p-publications .pl b{display:block;font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#p-publications .pl-t small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p-publications .pl-v{text-align:right;font-size:17px;font-variant-numeric:tabular-nums}
+#p-publications .pl-p{font:inherit;font-size:15px;font-weight:500;background:none;border:0;padding:14px 4px;min-height:48px;cursor:pointer;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+@media(max-width:700px){#p-publications .pl{grid-template-columns:58px minmax(0,1fr) auto;gap:10px}#p-publications .pl b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}}
+.pd-gr summary{cursor:pointer;list-style:none}.pd-gr summary::-webkit-details-marker{display:none}.pd-gr summary span:first-child::after{content:"›";display:inline-block;margin-left:7px;color:var(--mut);transition:transform .15s}.pd-gr[open] summary span:first-child::after{transform:rotate(90deg)}.pd-gr>.pd-r{padding-left:28px;font-size:14px;min-height:40px}.pd-r>.pd-mut{flex:none;font-size:14px;font-variant-numeric:tabular-nums}
 .pd-prog{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
 .pd-prog span{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--mut);background:var(--fill2);border-radius:999px;padding:4px 10px}
 .pd-prog span.on{color:#3A5A42;background:rgba(77,101,83,.12)}
@@ -179,7 +208,7 @@ function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r),gq=gestion(r);
  return `<button class="publications-t" data-id="${r.id}"><span class="pub-q" style="background:${GEST[gq].c}" title="${gq}">${gq[0]}</span><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
   <div class="bd"><h3 class="sj">${esc(txt(r,F.titre)||"Sans titre")}</h3>${(()=>{const ph=a.ph.trim(),brouillon=/^\[/.test(ph),idee=ph.replace(/^\[|\]$/g,"").replace(/^twist\s*(à écrire)?\s*:?\s*/i,"").trim();
    return !ph?`<div class="ac vide">Texte à écrire</div>`:brouillon?`<div class="ac vide">Texte à écrire · ${esc(idee)}</div>`:`<div class="ac">« ${esc(ph)} »</div>`})()}
-  <div class="ft"><span class="mt">${esc([r.fields[F.date]?B.fShort(r.fields[F.date]):"Pas encore daté",enVideo(r)?"vidéo":""].filter(Boolean).join(" · "))}</span><span class="st ${e.p}">${esc(e.nom)}</span></div></div></button>`}
+  <div class="ft"><span class="mt">${esc([r.fields[F.date]?B.fShort(r.fields[F.date]):"Pas encore daté",enVideo(r)?"vidéo":""].filter(Boolean).join(" · "))}</span><span class="st ${e.p}">${esc(e.nom==="Publié"&&vuesDe(r.id)!=null?nbf(vuesDe(r.id))+" vues":e.nom)}</span></div></div></button>`}
 
 /* ---------- la fiche d'un post ---------- */
 function telephone(r){const R=S.reseau,tM=txt(r,F.meta),tL=txt(r,F.li);const texte=R==="LinkedIn"?tL||tM:tM||tL;
@@ -204,7 +233,7 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
  const champ=(lab,sous,html)=>`<label class="pd-f"><span class="pd-l">${lab}${sous?`<small>${sous}</small>`:""}</span>${html}</label>`;
  const tEtat=texteOk?ok("Validé"):aTexte?att("Proposition"):att("À écrire");
  let dep;
- if(publie)dep=`<div class="pd-r"><span>Publié le ${esc(dateLongue(date))}</span>${txt(r,F.lien)?`<a class="pd-lk" href="${esc(txt(r,F.lien))}" target="_blank" rel="noopener">Voir le post</a>`:""}</div>${txt(r,F.detail)?`<div class="pd-r pd-mut" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}`;
+ if(publie)dep=`<div class="pd-r"><span>Publié le ${esc(dateLongue(date))}</span>${txt(r,F.lien)?`<a class="pd-lk" href="${esc(txt(r,F.lien))}" target="_blank" rel="noopener">Voir le post</a>`:""}</div>${chiffres(r)}${txt(r,F.detail)&&!chiffres(r)?`<div class="pd-r pd-mut" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}`;
  else if(prog)dep=`<div class="pd-r"><span>${date&&date>B.iso()?"Programmé pour le "+esc(dateLongue(date)):"Part au prochain passage"}</span><button class="pd-lk" data-act="annulerDepart">Annuler</button></div>${txt(r,F.detail)?`<div class="pd-r pd-mut" style="white-space:pre-wrap">${esc(txt(r,F.detail))}</div>`:""}`;
  else dep=`<div class="pd-r"><div class="seg" style="display:flex;width:100%"><button style="flex:1" aria-pressed="${S.quand==="maintenant"}" data-quand="maintenant">Maintenant</button><button style="flex:1" aria-pressed="${S.quand==="date"}" data-quand="date">Programmer</button></div></div>
   ${S.quand==="date"?`<label class="pd-r"><span>Date</span><input type="date" data-dc min="${B.iso()}" value="${esc(S.dateChoisie)}"></label>`:""}`;
@@ -222,6 +251,7 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
   <div class="pd-prog" aria-label="Avancement">${etapes.map(([t,o])=>`<span class="${o?"on":""}">${o?OK:""}${t}</span>`).join("")}</div>
  </div>
  <div class="pd-body"><div class="pd-col">
+  ${publie?sec(4,"En ligne",vuesDe(r.id)!=null?ok(nbf(vuesDe(r.id))+" vues"):ok("Publié"),dep):""}
   ${sec(1,"L'idée",idee?ok(""):"",`${champ("Ce que tu veux raconter","",`<textarea rows="2" data-f="${F.idee}" placeholder="Quelques mots suffisent"${dis}>${esc(idee)}</textarea>`)}
    <label class="pd-r"><span>Type</span><select data-type${dis}>${TYPES.map(t=>`<option value="${esc(t.s)}"${typeDe(r)===t?" selected":""}>${esc(t.n)}</option>`).join("")}</select></label>
    <div class="pd-r"><span>Format</span><div class="seg">${[["Photo","Photo"],["Carrousel","Carrousel"],["Vidéo courte (reel)","Vidéo"]].map(([k,l])=>`<button data-fmt="${k}" aria-pressed="${sel(f[F.format])===k||(l==="Vidéo"&&enVideo(r))}"${dis}>${l}</button>`).join("")}</div></div>
@@ -234,7 +264,7 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
     ${texteOk?`<button class="pd-r pd-lk pd-rm" data-act="texteOk">Retirer la validation</button>`:""}`}`,crochets?"Il reste des passages entre crochets à écrire.":"")}
   ${sec(3,"La photo",photoOk?ok("Validée"):medias.length?att("À valider"):att("Manquante"),`<div class="pd-r pd-mut">${medias.length?(medias.length>1?"Le premier des "+medias.length+" médias part, il est dans l'aperçu.":"Le visuel est dans l'aperçu."):"Pas encore de photo ni de vidéo."}</div>
    ${publie?"":`<a class="pd-r pd-lk" href="${airt}" target="_blank" rel="noopener">${medias.length?"Changer la photo":"Ajouter une photo"}<span>›</span></a>${txt(r,F.kdrive)?`<a class="pd-r pd-lk" href="${esc(txt(r,F.kdrive))}" target="_blank" rel="noopener">Photos kDrive<span>›</span></a>`:""}${photoOk?`<button class="pd-r pd-lk pd-rm" data-act="photoOk">Retirer la validation</button>`:""}`}`)}
-  ${sec(4,"Le départ",publie?ok("Publié"):prog?ok("Programmé"):"",dep)}
+  ${publie?"":sec(4,"Le départ",prog?ok("Programmé"):"",dep)}
  </div>
  <div class="publications-apercu pd-ap"><div class="seg" style="display:flex">${RESEAUX.map(n=>`<button style="flex:1" data-res="${n}" aria-pressed="${S.reseau===n}">${n}</button>`).join("")}</div>${telephone(r)}</div></div>
  ${cta?`<div class="pub-cta">${cta}</div>`:""}
@@ -242,7 +272,8 @@ function fiche(r,choix){const f=r.fields;const publie=sel(f[F.statut])==="Publi�
 
 B.page("publications",{charger:async(el,B)=>{css();
  if(!el.innerHTML)el.innerHTML=`<div class="ph"><h1>Publication</h1></div><div class="publications-g">${'<div class="sk" style="height:440px;border-radius:12px"></div>'.repeat(6)}</div>`;
- const [pubs,projs]=await Promise.all([B.lire(T,{},{frais:1}),B.lire(TP,{"fields[]":[P.code,P.nom,P.photos]}).catch(()=>[])]);
+ const [pubs,projs,an]=await Promise.all([B.lire(T,{},{frais:1}),B.lire(TP,{"fields[]":[P.code,P.nom,P.photos]}).catch(()=>[]),B.lire(TPO,{},{frais:1}).catch(()=>[])]);
+ S.posts=an.map(r=>r.fields);
  const pp={};projs.forEach(p=>{const ph=(p.fields[P.photos]||[])[0];pp[p.id]={code:p.fields[P.code]||"",nom:p.fields[P.nom]||"",photo:ph?(ph.thumbnails&&ph.thumbnails.large&&ph.thumbnails.large.url)||ph.url:null}});
  const choix=[...new Set(["LinkedIn","Facebook","Instagram",...pubs.flatMap(r=>(r.fields[F.canaux]||[]).map(sel))])];
  // ordre : celles qui attendent Benjamin d'abord, puis validées, puis idées ; à statut égal, ordre prévu (date), sans date ensuite
@@ -252,16 +283,17 @@ B.page("publications",{charger:async(el,B)=>{css();
  function dessiner(){
   const avecTexte=pubs.filter(r=>texteDe(r).trim()); // sans texte = pas de tuile
   const nonPub=avecTexte.filter(r=>sel(r.fields[F.statut])!=="Publié").sort(ordre);
-  const publies=avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié").sort((a,b)=>(b.fields[F.date]||"").localeCompare(a.fields[F.date]||""));
+  // les posts sortis viennent de la table « Posts » ; une fiche publiée pas encore relevée en ligne y est ajoutée
+  const LP=listePub(pubs);avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié"&&!LP.some(o=>o.id===r.id)).forEach(r=>LP.push({id:r.id,t:txt(r,F.titre)||"Sans titre",d:r.fields[F.date]||B.iso(),R:{},v:0,n:0}));LP.sort((a,b)=>a.d<b.d?1:-1);
   el.innerHTML=`<div class="ph"><h1>Publication</h1></div>
   ${TYPES.map(t=>{const L=nonPub.filter(r=>typeDe(r)===t),g=l=>`<div class="publications-g">${l.map(r=>tuile(r,pp)).join("")}</div>`,V=L.filter(enVideo),Ph=L.filter(r=>!enVideo(r));
    const corps=t.v?`<h3 class="pub-sg">Vidéos</h3>${V.length?g(V):'<p class="pub-r">Aucune vidéo pour l\'instant.</p>'}${Ph.length?`<h3 class="pub-sg">Photos</h3>${g(Ph)}`:""}`:L.length?g(L):'<p class="pub-r">Rien pour l\'instant.</p>';
    return `<details class="pub-ti" data-ti="${esc(t.s)}"${(t.s in FERMES?!FERMES[t.s]:L.length)?" open":""}><summary>${esc(t.n)}<em>${L.length||""}</em></summary><div>${corps}</div></details>`}).join("")}
-  ${publies.length?`<details class="publications-pub"${S.publies?" open":""}><summary>Publiées · ${publies.length}</summary><div class="publications-g">${publies.map(r=>tuile(r,pp)).join("")}</div></details>`:""}`;
+  ${LP.length?`<details class="pub-ti" data-ti="publies"${FERMES.publies?"":" open"}><summary>Déjà publiés<em>${LP.length}</em></summary><div class="pl-l">${(S.publies?LP:LP.slice(0,12)).map(lignePub).join("")}${!S.publies&&LP.length>12?`<button class="pl-p">Voir les ${LP.length} publications</button>`:""}</div></details>`:""}`;
+  el.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>ouvrir(b.dataset.po));const plus=el.querySelector(".pl-p");if(plus)plus.onclick=()=>{S.publies=true;dessiner()};
   el.querySelectorAll(".publications-t").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-del]");if(x){e.stopPropagation();suppr(x.dataset.del);return}ouvrir(b.dataset.id)});
   
   el.querySelectorAll(".pub-ti>summary").forEach(x=>x.onclick=()=>{const d=x.parentNode;FERMES[d.dataset.ti]=d.open;try{localStorage.setItem("bega_pub_tiroirs",JSON.stringify(FERMES))}catch(_){}});
-  const d=el.querySelector(".publications-pub");if(d)d.ontoggle=()=>{S.publies=d.open};
  }
 
  // suppression directe depuis la tuile (la croix au survol), annulable par « Revenir en arrière »
