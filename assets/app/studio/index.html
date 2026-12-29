@@ -482,6 +482,9 @@ body.cafe .au-t,body.cafe .au-mi{background:rgba(255,255,255,.86)!important;-web
 
 .mv.fc{box-shadow:inset 4px 0 0 var(--fc)}svg.fils g{opacity:.55}
 
+.mc{margin:2px 0 4px}.mc-b{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden}.mc-b i{display:block;min-width:4px}.mc-b .mc-p{background:#C9CBC4}.mc-b .mc-q{background:var(--y)}
+.mc-l{display:flex;flex-direction:column;gap:2px;margin-top:7px;font-size:13px;line-height:1.3;color:#4a4c45}.mc-l b{display:inline-block;min-width:44px;font-weight:700;color:var(--ink)}.mc-v{font-size:13px;color:var(--mut)}
+.mq.mq-fe{--ic:#A9ABA4;opacity:.62}.mq.mq-fe .mc-b .mc-q{background:#DDDED9}
 .mq .pill.dt{background:var(--ys);color:var(--ink);font-weight:700}.mq .ob-f{flex-wrap:wrap;gap:6px}
 
 .au-mot{font-size:30px!important;line-height:1.3!important;font-style:italic;font-weight:500!important;letter-spacing:-.01em;margin:38px 0 26px!important;max-width:760px!important}
@@ -831,7 +834,7 @@ const API="https://hook.eu1.make.com/2puvhe1arxfrml16397hp4aplrhthc9u"; // Make 
 const RELAIS="/app/studio/api.php"; // lecture et écriture Airtable sans Make (relais sur l'hébergement)
 const BASE="app96I5oQRuFkzTbc";
 const T={marches:"tblXL8EAkTOyaAMv0",events:"tblUMp5n4cMmvBs12",etapes:"tblPXV1hhvz4ttoPk",textes:"tblbzLNq3B2BUefMe",projets:"tbl8SvCW4xtd7LtuT",afaire:"tbloVXzfGfWUXzs1s",echeancier:"tblG01HrZe3MMSw7N",factures:"tblU7IxRhqkKCbyog",charges:"tblgd2JBmD3n2CiDt",publications:"tblof4gKtY01Sa8Jx",contacts:"tbl8azyiLCt376VFn",opps:"tbl6uPh1Xi9D6fFSA",soumis:"tblMhMVgXk3M5lbtN",alire:"tbl5kHElbwSHaZDBA"};
-const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc"};
+const FMa={nom:"fldlELisS1X0XJU8L",recu:"fldlcYCI9UsS73hai",pa:"fldw04njWuOE7klQH",lieu:"fldXXUOMnI2LYhMBg",ten:"fld6QKFfWvClu883A",lim:"fldKPPjobIB3buKm9",int:"fldcSZHmq2Cg6ZOpz",avis:"fldrZPXSUKDWzLNLd",lien:"fldFcJdj01qUooQZV",ref:"fldbU4nfi4TSKlLo3",suite:"fldccFw8yFGLJQWNc",crit:"fldlJVo6NNiMcVQb4",prix:"fldR8pLOAlc57SCkF",ver:"fldgXkbUY5aXePIsc"};
 const FEv={nom:"fldm0dzG8KqO7kZRb",date:"fldKnxug9AhuMoCpA",h:"fldAimuJQsCZXi4Vq",lieu:"fldfpph6eSMJT8Ss5",src:"flduDJrN8Arf9hw7h",int:"fldKWISIqosDIBEtn",pq:"fldtqoRBptxUmfdJ2",avant:"fldi1NbD2E1Jgtl2h",interv:"fldyCNb1VmwcOvxMt",lien:"fldK27gWM02T8XX6R",statut:"fldhZDsByDs04kFeI",qui:"fldQSXYCcycFW4VtS"};
 const FSt={nom:"fldQcQmV831jfbwLS",hor:"fldjLZe5yAxnhEaIA",amene:"fldCY2wkEJACQrmLG",avec:"fldLsew7Eo7fDeOxu",fait:"fldrQP7xVJe7gFT0t",pour:"fld6Hohox9lHx6ESZ",val:"fld23C3cl45AJz3FQ",qui:"fldeRgqJntEQanwQ6",temps:"fldXO9C3Nqay3BePu",type:"fldnWQuToZK77ZGPT",claude:"fldtJeMhd3wHVauru",vert:"fldqVpJ3WGAQWl7Jj",arch:"fldkAoajdkQwZ1Qx3"};
 const FTx={nom:"fldNBCpvbWDpol1ko",texte:"fldmH61ugvCO0TdNo",tags:"fldZgMFB1NEqoDPSO",vert:"fldhbpTJS5BGpxELL"};
@@ -1314,14 +1317,22 @@ async function lireArticle(a){
 /* ---------- LES MARCHÉS PUBLICS (Café) : première ligne, du plus récent au plus ancien, les plus intéressants d'abord dans la journée ---------- */
 let MA=[];
 const ORD={Fort:0,Moyen:1,Faible:2,"Hors BEGA":3};
+/* Critères d'attribution (lus dans l'avis officiel le matin) : BEGA ne répond pas à un marché jugé au prix seul (règle de Benjamin, 29/12/2026) */
+const maFerme=f=>{const v=sel(f[FMa.ver]),dl=days(f[FMa.lim]);return v==="Déjà attribué"?"déjà attribué":v==="Prix seul"?"prix seul · BEGA ne répond pas":dl!=null&&dl<0?"clôturé":""};
+const maCrit=f=>String(f[FMa.crit]||"").split("\n").map(l=>l.match(/^\s*(\d+(?:[.,]\d+)?)\s*·\s*(.+)$/)).filter(Boolean).map(m=>({n:+m[1].replace(",","."),t:m[2].trim(),p:/^(prix|honorair|taux|remise|co[uû]t)/i.test(m[2].trim())}));
+const maBarre=(f,tout)=>{const C=maCrit(f),v=sel(f[FMa.ver]);
+ if(!C.length)return v==="Critères à lire"?'<div class="mc mc-v">Critères non publiés dans l\'avis : à lire au cahier des charges</div>':v==="Pas encore lancé"?'<div class="mc mc-v">Pas encore lancé : simple préannonce</div>':"";
+ const tot=C.reduce((a,c)=>a+c.n,0)||100,pc=c=>Math.round(c.n/tot*100);
+ return `<div class="mc"><div class="mc-b">${C.map(c=>`<i class="${c.p?"mc-p":"mc-q"}" style="flex:${c.n}" title="${esc(c.t)} ${pc(c)} %"></i>`).join("")}</div><div class="mc-l">${(tout?C:C.slice(0,4)).map(c=>`<span><b>${pc(c)} %</b> ${esc(tout||c.t.length<34?c.t:c.t.slice(0,32)+"…")}</span>`).join("")}</div></div>`};
 const dayList=d=>MA.filter(r=>String(r.fields[FMa.recu]||"").startsWith(d)).sort((a,b)=>(ORD[sel(a.fields[FMa.int])]??2)-(ORD[sel(b.fields[FMa.int])]??2));
-const tuileMarche=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim);
-  return `<button class="card ob mq it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
+const tuileMarche=r=>{const f=r.fields,it=sel(f[FMa.int])||"Faible",lim=f[FMa.lim],dl=days(lim),fe=maFerme(f);
+  return `<button class="card ob mq${fe?" mq-fe":""} it-${{Fort:"f",Moyen:"m",Faible:"b","Hors BEGA":"h"}[it]||"b"}" data-m="${r.id}"><div class="ob-k">${esc(f[FMa.pa]||"Marché public")}</div><h3>${esc(f[FMa.nom])}</h3>
   <div class="ob-m">${esc(f[FMa.lieu]||"")}${lim?`<br>remise le ${fShort(lim)}${dl!=null&&dl>=0&&dl<=14?' <span class="pill r">bientôt</span>':""}`:""}</div>
+  ${maBarre(f)}
   ${f[FMa.ten]?`<p class="ob-p">${esc(String(f[FMa.ten]).slice(0,260))}</p>`:""}
-  <div class="ob-f">${f[FMa.recu]?`<span class="pill dt">${fShort(f[FMa.recu])}</span>`:""}<span class="pill it">${{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
+  <div class="ob-f">${f[FMa.recu]?`<span class="pill dt">${fShort(f[FMa.recu])}</span>`:""}<span class="pill it">${fe?esc(fe):{Fort:"haut intérêt",Moyen:"potentiel",Faible:"intérêt faible","Hors BEGA":"hors BEGA"}[it]||esc(it.toLowerCase())}</span>${sel(f[FMa.suite])?`<span class="pill">${esc(sel(f[FMa.suite]).toLowerCase())}</span>`:""}</div></button>`};
 async function marches(){MA=await lire(T.marches,{"sort[0][field]":FMa.recu,"sort[0][direction]":"desc",filterByFormula:`IS_AFTER({${FMa.recu}},DATEADD(TODAY(),-90,'days'))`});
- return [...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse().slice(0,10).flatMap(dayList)}
+ return [...new Set(MA.map(r=>String(r.fields[FMa.recu]||"").slice(0,10)).filter(Boolean))].sort().reverse().slice(0,10).flatMap(dayList).sort((a,b)=>!!maFerme(a.fields)-!!maFerme(b.fields))}
 BEGA.page("aujourdhui",{charger:async(el)=>{
  const h=new Date().getHours(),salut=h<5?"Bonne nuit":h<12?"Bonjour":h<18?"Bon après-midi":"Bonsoir";
  const moi=MOI();
@@ -1476,14 +1487,15 @@ function fiche(r,el,rediger){if(!r)return;const f=r.fields,m=mailDe(r),e=etatOpp
 }
 function marche(r,re){if(!r)return;const f=r.fields,su=sel(f[FMa.suite]);
  const s=sheet(`<div class="meta">${esc([f[FMa.pa],f[FMa.lieu]].filter(Boolean).join(" · "))}</div><h2>${esc(f[FMa.nom])}</h2>
- <div class="meta" style="margin-top:6px">${[f[FMa.recu]?"reçu le "+fShort(f[FMa.recu]):"",f[FMa.lim]?"remise le "+fDay(f[FMa.lim]):"","intérêt "+(sel(f[FMa.int])||"—").toLowerCase(),f[FMa.ref]?"réf. "+f[FMa.ref]:""].filter(Boolean).join(" · ")}</div>
+ <div class="meta" style="margin-top:6px">${[f[FMa.recu]?"reçu le "+fShort(f[FMa.recu]):"",f[FMa.lim]?"remise le "+fDay(f[FMa.lim]):"","intérêt "+(sel(f[FMa.int])||"—").toLowerCase(),f[FMa.ref]?"réf. "+f[FMa.ref]:"",maFerme(f)].filter(Boolean).join(" · ")}</div>
+ ${maBarre(f,1)}
  ${f[FMa.ten]?`<pre>${esc(f[FMa.ten])}</pre>`:""}${f[FMa.avis]?`<div class="rules">${esc(f[FMa.avis])}</div>`:""}
  <div class="row">${["On regarde","On répond","On passe"].map(x=>`<button class="chip" data-s="${x}" aria-pressed="${su===x}">${x}</button>`).join("")}${f[FMa.lien]?`<a class="btn" href="${esc(f[FMa.lien])}" target="_blank" rel="noopener">Le cahier des charges ↗</a>`:""}</div>
  <div class="fo-ia" style="margin-top:16px"><input id="m-q" placeholder="Ta question : faut-il un ingénieur ? ça vaut le coup pour BEGA ?"><button class="btn y" id="m-ask">Demander</button></div>
  <div id="m-r" class="m-r" hidden></div>`);
  const ask=async()=>{const b=s.querySelector("#m-ask"),out=s.querySelector("#m-r");b.disabled=true;b.textContent="Claude lit…";
   const P=[`Tu aides Studio BEGA (Benjamin Gaspard, architecte à Hotton, province de Luxembourg ; architecture, urbanisme, paysage, stratégie de lieu ; noyau de deux personnes, s'entoure d'ingénieurs et de paysagistes au besoin) à lire un marché public.`,
-   `Marché : ${f[FMa.nom]}`,f[FMa.pa]?"Pouvoir adjudicateur : "+f[FMa.pa]:"",f[FMa.lieu]?"Lieu : "+f[FMa.lieu]:"",f[FMa.lim]?"Remise : "+fDay(f[FMa.lim]):"",f[FMa.ten]?"Teneur de l'avis : "+f[FMa.ten]:"",f[FMa.avis]?"Notre lecture : "+f[FMa.avis]:"",
+   `Marché : ${f[FMa.nom]}`,f[FMa.pa]?"Pouvoir adjudicateur : "+f[FMa.pa]:"",f[FMa.lieu]?"Lieu : "+f[FMa.lieu]:"",f[FMa.lim]?"Remise : "+fDay(f[FMa.lim]):"",f[FMa.ten]?"Teneur de l'avis : "+f[FMa.ten]:"",f[FMa.avis]?"Notre lecture : "+f[FMa.avis]:"",f[FMa.crit]?"Critères d'attribution (points) : "+f[FMa.crit]:"",maFerme(f)?"État : "+maFerme(f):"",
    "Question : "+(v("#m-q")||"Résume la mission, les exigences probables et dis si ça vaut le coup pour BEGA."),
    "Réponds en français, en phrases clés à la ligne, sans titres ni gras, 8 lignes maximum. Si la réponse dépend du cahier des charges que tu n'as pas sous les yeux, dis-le et dis quoi y vérifier."].filter(Boolean).join("\n\n");
   try{const t=await ia(P);out.hidden=false;out.innerHTML=esc(t).replace(/\n/g,"<br>")}catch(_){toast("Claude ne répond pas, réessaie")}b.disabled=false;b.textContent="Demander"};
