@@ -1,7 +1,7 @@
 /* Storyboard (30/12/2026, demandé par Benjamin) — la structure d'un film sur une ligne du temps, validée AVANT de fabriquer la vidéo.
    Source : Airtable › Textes, une ligne par film, nom « Storyboard · CODE Lieu ». Texte lisible à l'œil et par Claude :
      « # Titre », « - Clé : valeur », « > à trancher », puis par séquence « ## id | secondes | Famille | Titre » et ses lignes
-     « - Image / On voit / Voix / Source / Manque / État : … », « - Ajout : ref | nom », « - Note : qui | date | texte ».
+     « - Image / On voit / Voix / Musique / Vie / Source / Manque / État : … », « - Ajout : ref | nom », « - Note : qui | date | texte ».
    Images déposées : BEGAstock (appareil puis kDrive › Le Système/01_Outils/esquisse/_atelier/STORY_CODE_img_*.json).
    Chaque geste relit la fiche, change la séquence par son id, puis réécrit : ce que l'autre appareil a fait reste. */
 (()=>{const B=window.BEGA,E=B.esc,X={nom:"fldNBCpvbWDpol1ko",texte:"fldmH61ugvCO0TdNo",usage:"fldZgMFB1NEqoDPSO"},P="Storyboard · ";
@@ -9,9 +9,9 @@ const FAM={"Ouverture":"#E3B915","Titre":"#B9B9BE","Lieu":"#7FA37A","Voix":"#C98
 const BLOCS=[["Vue du projet","Projet",6,"La vue validée, plan fixe"],["Drone","Lieu",6,"Le vrai lieu, plan fixe, la vie passe"],["Toi sur place","Voix",8,"Debout, en jaune, face caméra"],["Carte","Schéma",7,"Noir sur blanc, une seule idée en jaune"],["Coupe","Schéma",7,"La coupe, large puis resserrée"],["Écran jaune","Titre",4,"Une question, en grand"],["Hiver, nuit","Projet",6,"Le même cadre, à un autre moment"],["Phrase forte","Phrase forte",5,"Une phrase, puis plus rien"]];
 const BASE=[["Vue du projet, seule","Ouverture",3,"Deux secondes, trop court pour l'analyser"],["La question","Titre",4,"Le point jaune grandit, « Et si… »"],["Le lieu","Schéma",7,"Une carte, deux ou trois repères nommés"],["Hier","Schéma",7,"L'histoire qui explique tout"],["Aujourd'hui","Lieu",7,"Ce qui coince, vu du drone"],["Le geste","Schéma",8,"L'idée BEGA, en jaune"],["Le projet","Projet",10,"La vue du projet, puis un autre moment"],["Le vrai lieu","Phrase forte",7,"Le projet s'efface, la phrase forte"],["BEGA","Logo",3,"Écran jaune, studiobega.be"]];
 const uid=()=>"s"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),net=s=>String(s||"").replace(/[\n|]+/g," ").replace(/\s+/g," ").trim(),qui=()=>{try{return localStorage.getItem("bega_moi")||"Benjamin"}catch(_){return"Benjamin"}};
-const CH=[["Image","img"],["On voit","vue"],["Voix","voix"],["Source","src"],["Manque","manque"],["État","etat"]];
+const CH=[["Image","img"],["On voit","vue"],["Voix","voix"],["Musique","mus"],["Vie","vie"],["Source","src"],["Manque","manque"],["État","etat"]];
 function lireTxt(t){const o={t:"",k:[],q:[],s:[]};let g=null;String(t||"").split("\n").forEach(l=>{l=l.trim();if(!l)return;
-  if(/^##\s/.test(l)){const p=l.slice(3).split("|").map(x=>x.trim());g={id:p[0],d:Math.max(1,+p[1]||4),f:p[2]||"Lieu",t:p[3]||"",img:"",vue:"",voix:"",src:"",manque:"",etat:"",aj:[],no:[]};o.s.push(g);return}
+  if(/^##\s/.test(l)){const p=l.slice(3).split("|").map(x=>x.trim());g={id:p[0],d:Math.max(1,+p[1]||4),f:p[2]||"Lieu",t:p[3]||"",img:"",vue:"",voix:"",mus:"",vie:"",src:"",manque:"",etat:"",aj:[],no:[]};o.s.push(g);return}
   if(/^#\s/.test(l)){o.t=l.slice(2);return}if(/^>\s?/.test(l)&&!g){o.q.push(l.replace(/^>\s?/,""));return}
   const m=l.match(/^-\s(.+?)\s:\s?(.*)$/);if(!m)return;if(!g){o.k.push([m[1],m[2]]);return}
   if(m[1]==="Ajout"){const[a,...b]=m[2].split("|");g.aj.push([a.trim(),b.join("|").trim()])}else if(m[1]==="Note"){const p=m[2].split("|").map(x=>x.trim());g.no.push(p.length>2?[p[0],p[1],p.slice(2).join("|")]:["","",m[2]])}else{const c=CH.find(x=>x[0]===m[1]);if(c)g[c[1]]=m[2]}});return o}
@@ -54,13 +54,15 @@ function detail(){const g=S(SB),d=Z.querySelector(".sb-d");if(!g){d.innerHTML=""
  <div class="sb-r"><button class="sb-c" data-e="ok" aria-pressed="${g.etat==="ok"}">OK</button><button class="sb-c" data-e="revoir" aria-pressed="${g.etat==="revoir"}">À revoir</button><button class="sb-c i" data-s="-1" aria-label="Une seconde de moins">−</button><b style="min-width:42px;text-align:center">${g.d} s</b><button class="sb-c i" data-s="1" aria-label="Une seconde de plus">+</button></div>
  <label for="sb-vo">Ta voix</label><textarea id="sb-vo" rows="2" placeholder="Rien à dire, la musique porte">${E(g.voix)}</textarea>${n>g.d?`<p class="sb-w">Environ ${n} s à dire, pour ${g.d} s d'image : allonge la séquence ou coupe la phrase.</p>`:""}
  <label for="sb-vu">On voit</label><textarea id="sb-vu" rows="2">${E(g.vue)}</textarea>
+ <label for="sb-vi">Ce qui bouge</label><textarea id="sb-vi" rows="1" placeholder="Des gens, des vélos, un train…">${E(g.vie)}</textarea>
+ <label for="sb-mu">Musique</label><textarea id="sb-mu" rows="1" placeholder="Le piano continue">${E(g.mus)}</textarea>
  ${g.manque?`<p class="sb-i"><b>Il manque :</b> ${E(g.manque)}</p>`:""}${g.src?`<p class="sb-i"><b>Source :</b> ${E(g.src)}</p>`:""}
  ${g.aj.length?`<label>Déposé ici</label><div class="sb-a">${g.aj.map((a,i)=>`<div><i data-ref="${E(a[0])}" title="${E(a[1])}"></i><button data-ic="${i}">Image clé</button><br><button data-io="${i}">Retirer</button></div>`).join("")}</div>`:""}
  <label for="sb-no">Commentaires</label><ul class="sb-n">${g.no.map(x=>`<li><small>${E(x[0])}${x[1]?" · "+E(x[1].slice(8,10)+"/"+x[1].slice(5,7)):""}</small>${E(x[2])}</li>`).join("")}</ul><form class="sb-r" style="flex-wrap:nowrap"><input type="text" id="sb-no" placeholder="Dis ce que tu changerais" autocomplete="off"><button class="sb-c">Ajouter</button></form>
  <div class="sb-r" style="margin-top:12px"><button class="sb-c r" data-g="-1">← Avancer</button><button class="sb-c r" data-g="1">Reculer →</button><button class="sb-c r" data-sup>Supprimer la séquence</button></div>`;
  d.querySelectorAll("[data-ref]").forEach(i=>poser(i,i.dataset.ref));const id=g.id,maj=(f,l)=>{geste(o=>{const q=S(o,id);if(q)f(q)},l);tout()};
  d.querySelectorAll("textarea").forEach(t=>{const h=()=>{t.style.height="auto";t.style.height=t.scrollHeight+2+"px"};h();t.oninput=h});
- d.querySelector("#sb-ti").onchange=e=>maj(q=>q.t=net(e.target.value)||q.t,"Titre changé");d.querySelector("#sb-vo").onchange=e=>{const v=net(e.target.value);maj(q=>q.voix=v,"Voix changée")};d.querySelector("#sb-vu").onchange=e=>{const v=net(e.target.value);maj(q=>q.vue=v,"Image décrite")};
+ d.querySelector("#sb-ti").onchange=e=>maj(q=>q.t=net(e.target.value)||q.t,"Titre changé");d.querySelector("#sb-vo").onchange=e=>{const v=net(e.target.value);maj(q=>q.voix=v,"Voix changée")};d.querySelector("#sb-vu").onchange=e=>{const v=net(e.target.value);maj(q=>q.vue=v,"Image décrite")};d.querySelector("#sb-vi").onchange=e=>{const v=net(e.target.value);maj(q=>q.vie=v,"Animation notée")};d.querySelector("#sb-mu").onchange=e=>{const v=net(e.target.value);maj(q=>q.mus=v,"Musique notée")};
  d.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{const v=g.etat===b.dataset.e?"":b.dataset.e;maj(q=>q.etat=v,v==="ok"?"Séquence validée":"État changé")});
  d.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>{const v=Math.max(1,g.d+ +b.dataset.s);maj(q=>q.d=v,"Durée changée")});
  d.querySelectorAll("[data-ic]").forEach(b=>b.onclick=()=>{const a=g.aj[+b.dataset.ic];maj(q=>{const v=q.img;q.img=a[0];q.aj=q.aj.filter(z=>z[0]!==a[0]);if(v)q.aj.push([v,"Image d'avant"])},"Image clé changée")});
