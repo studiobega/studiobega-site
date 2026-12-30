@@ -76,9 +76,9 @@ async function ouvrir(id,tab){EL.innerHTML=`<div class="ed"><div class="sk" styl
  if(p){const V=VUS();V[p.id]=Date.now();ss("bega_ed_vus",JSON.stringify(V));p.vu=V[p.id];ss("bega_gab_proj",p.id);X=Object.assign({},await window.BEGAgab.projetX(p.id).catch(()=>null)||{code:p.code,titre:p.nom},{id:p.id,code:p.code,f:p.f,programme:v1(p.f[F.prog])||p.nom,adr:v1(p.f.fldpOicULPn9qkAMM)})}else{ss("bega_gab_proj","");X={code:"LIBRE",titre:"Dessin libre",f:{}}}
  ST=await window.BEGAstock.stock(X.code,X);await semis();vue={p,id,fam:p?(ST.d.famille||famAuto(p)):"libre",tab:""};tab&&TABS[vue.fam].some(t=>t[0]===tab)?outil(tab):projet()}
 /* la réserve de schémas (Benjamin, 30/12) : 1, 2, 3… posés dès le début du projet ; l'esquisse et la vidéo viennent y piocher.
-   Un schéma de la réserve est un dessin de l'atelier avec un rang (sch). SEMIS : ceux que Claude dépose, posés une seule fois, jamais par-dessus un dessin existant. */
+   Un schéma de la réserve est un dessin de l'atelier avec un rang (sch). SEMIS : ceux que Claude dépose, posés une seule fois, remplacés seulement si Benjamin ne les a pas retouchés. */
 const SEMIS=["OP12"];
-async function semis(){if(!SEMIS.includes(X.code))return;try{const j=await(await fetch(`media/schemas/${X.code}.json`)).json();let n=0;Object.values(j.dessins).forEach(d=>{if(!ST.d.dessins[d.id]){ST.d.dessins[d.id]=d;n++}});if(n)ST.touche()}catch(_){}}
+async function semis(){if(!SEMIS.includes(X.code))return;try{const j=await(await fetch(`media/schemas/${X.code}.json`)).json();let n=0;Object.values(j.dessins).forEach(d=>{const e=ST.d.dessins[d.id];if(!e||(!e.sup&&d.maj>e.maj&&e.maj==="2026-12-30T12:00:00.000Z")){ST.d.dessins[d.id]=d;n++}});if(n)ST.touche()}catch(_){}}
 const reserve=()=>Object.values(ST.d.dessins).filter(d=>!d.sup&&d.sch).sort((a,b)=>a.sch-b.sch);
 const storyb=()=>window.BEGAstoryboard?Promise.resolve():B.charge("storyboard");
 const retour=(t,f)=>{const b=EL.querySelector(".ed-r");b.onclick=()=>{fermerCl();f();scrollTo(0,0)}};
