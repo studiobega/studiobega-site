@@ -122,5 +122,25 @@ function vue(){if(!SB&&O.code){Z.innerHTML=`<div class="sb" style="max-width:640
  const se=Z.querySelector("select");if(se)se.onchange=async e=>{if(e.target.value==="n"){e.target.value=cur;return nouveau()}cur=+e.target.value;mem("bega_story",R[cur].id);await file;await monter(Z)};Z.querySelector("[data-j]").onclick=jouer;Z.querySelector("[data-pi]").onclick=piocher;const fi=Z.querySelector("input[type=file]");Z.querySelector("[data-fi]").onclick=()=>fi.click();fi.onchange=()=>{const F=[...fi.files];fi.value="";deposer(sel,F)};tout();glisser()}
 async function monter(z,o){if(o)O=o;else if(z!==Z)O={};css();if(jeu){cancelAnimationFrame(jeu);jeu=0}Z=z;if(!z.innerHTML.trim())z.innerHTML='<div class="sk" style="height:420px;border-radius:14px"></div>';await file;await charger();if(Z!==z)return;vue();if(SB&&O.ajoute){const d=O.ajoute;O.ajoute=null;suite(d,apres())}}
 const combien=async c=>{const r=(await B.lire(B.T.textes,{})).find(x=>String(x.fields[X.nom]||"").startsWith(P)&&codeDe(x)===c);return r?lireTxt(r.fields[X.texte]).s.length:0};
-window.BEGAstoryboard={monter,combien,lireTxt,ecrireTxt};
+/* la main à Claude : une séquence, ou tout le film (30/12). Rien n'est effacé sans qu'il le demande ; « Revenir en arrière » remet la ligne d'avant */
+const voirS=g=>({id:g.id,titre:g.t,famille:g.f,secondes:g.d,voix:g.voix,on_voit:g.vue,bouge:g.vie,musique:g.mus,image:g.img?1:0,validee:g.etat==="ok"?1:undefined});
+const mainSB=savoir=>({portees:()=>SB?[["une","Cette séquence"],["tout","Tout le film"]]:[["tout","Tout le film"]],
+ avis:async(v,p)=>window.BEGAmain.avis(await savoir(),SB?`le storyboard du film, ${mn(tot())}. ${JSON.stringify((p==="une"?[S(SB)]:SB.s).filter(Boolean).map(voirS)).slice(0,9e3)}`:"un storyboard encore vide",v),
+ faire:async(v,p)=>{if(!SB){await creer(O.nom||O.code,net(O.twist||""));await monter(Z)}const G=p==="une"?[S(SB)].filter(Boolean):SB.s,rid=R[cur].id;let DS=[];try{const st=await atelier(proj());DS=Object.values(st.d.dessins).filter(d=>!d.sup).flatMap(d=>(d.etapes||[]).map((e,k)=>({r:refDe(d,k),n:d.nom+(e.t?" : "+e.t:""),ok:e.f.length}))).filter(q=>q.ok).slice(0,40)}catch(_){}
+  const j=window.BEGAmain.json(await B.ia(`${window.BEGAmain.TON}
+Tu écris le storyboard d'un film vertical court de Studio BEGA, calme, façon Arte. La voix est celle de Benjamin : on peut dire environ 2,3 mots par seconde, le silence compte autant que les mots. Les schémas d'analyse et ceux de la proposition restent séparés ; la proposition se montre d'abord entière, puis on s'en approche.
+Ce qu'on sait du projet :
+${await savoir()}
+
+Tout le film, dans l'ordre : ${JSON.stringify(SB.s.map(voirS)).slice(0,9e3)}
+Familles : ${Object.keys(FAM).join(", ")}. Schémas de la réserve : ${DS.map((q,k)=>k+" = "+q.n).join(" ; ")||"aucun"}
+${v?`Sa demande : « ${v.replace(/[«»]/g,'"')} »`:"Il te donne la main : complète ce qui est vide, ajuste les durées à la voix, pose les schémas qui conviennent."}
+${p==="une"?`Travaille seulement la séquence ${sel}.`:"Tu peux ajouter une séquence si le récit l'exige."} Laisse telles quelles les séquences validées et ce qu'il a déjà écrit, sauf s'il demande de les changer.
+Réponds uniquement par un JSON, avec les seuls champs qui changent : {"message":"une phrase","sequences":[{"id":"s1","titre":"","secondes":5,"voix":"","on_voit":"","bouge":"","musique":"","schema":numéro}],"ajouter":[{"apres":"s1","titre":"","famille":"Lieu","secondes":5,"voix":"","on_voit":"","bouge":"","musique":""}]}`));
+  if(!R[cur]||R[cur].id!==rid)throw"Tu as changé de film entre-temps : rien n'a bougé.";const ok=new Set(G.map(g=>g.id)),M=(j.sequences||[]).filter(q=>q&&ok.has(q.id)),N=p==="une"?[]:(j.ajouter||[]).filter(q=>q&&q.titre).slice(0,8).map(q=>[uid(),q]),av=ecrireTxt(SB),CP=[["titre","t"],["voix","voix"],["on_voit","vue"],["bouge","vie"],["musique","mus"]];
+  const poserQ=(g,q)=>{CP.forEach(([a,b])=>{if(typeof q[a]==="string"&&(q[a].trim()||v))g[b]=net(q[a])||(b==="t"?g.t:"")});if(+q.secondes>0)g.d=Math.max(1,Math.min(40,Math.round(+q.secondes)));const s=DS[q.schema];if(s&&s.r!==g.img){if(g.img)g.aj.push([g.img,"Image d'avant"]);g.img=s.r}};
+  if(!M.length&&!N.length)return String(j.message||"Rien à changer ici avec ce qu'on sait.");
+  geste(o=>{M.forEach(q=>{const g=S(o,q.id);if(g)poserQ(g,q)});N.forEach(([id,q])=>{const g={id,d:5,f:FAM[q.famille]?q.famille:"Lieu",t:"",img:"",vue:"",voix:"",mus:"",vie:"",src:"",manque:"",etat:"",aj:[],no:[]};poserQ(g,q);const i=o.s.findIndex(x=>x.id===q.apres);o.s.splice(i<0?o.s.length:i+1,0,g)})},"Storyboard travaillé par Claude");tout();
+  return{msg:String(j.message||"C'est posé.").slice(0,400),annuler:()=>{geste(o=>{o.s=lireTxt(av).s},"Storyboard remis comme avant");if(!S(SB))sel=(SB.s[0]||{}).id||"";tout()}}}});
+window.BEGAstoryboard={main:mainSB,monter,combien,lireTxt,ecrireTxt};
 })();

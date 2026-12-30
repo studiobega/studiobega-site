@@ -1155,7 +1155,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-30p";
+const VERSION="2026-12-31a";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
@@ -1907,10 +1907,10 @@ async function iaTraiter(d){voixStop();const p=popOuvrir(`<div class="ia-hd"><di
 let lpT=null,lpOn=false,doigt=0;
 FAB.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;lpOn=false;clearTimeout(lpT);lpT=setTimeout(()=>{lpOn=true;FAB.classList.add("lp");try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}},430)});
 FAB.addEventListener("pointerup",e=>{if(e.pointerType==="mouse")return;clearTimeout(lpT);FAB.classList.remove("lp");doigt=Date.now();
- if(VX){voixFinir();return}if(lpOn)iaTexte();else iaVoix()});
+ if(VX){voixFinir();return}if(lpOn)iaTexte();else if(!(BEGA.main&&BEGA.main()))iaVoix()});
 FAB.addEventListener("pointercancel",()=>{clearTimeout(lpT);FAB.classList.remove("lp")});
 FAB.addEventListener("contextmenu",e=>e.preventDefault());
-FAB.addEventListener("click",()=>{if(Date.now()-doigt<900)return;if(VX){voixFinir();return}
+FAB.addEventListener("click",()=>{if(Date.now()-doigt<900)return;if(VX){voixFinir();return}if(BEGA.main&&BEGA.main())return;
  if(!POP.hidden&&POP.querySelector(".ia-choix"))popFermer();else iaChoix()});
 document.addEventListener("keydown",e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k"){e.preventDefault();POP.querySelector("#ia-q")?popFermer():iaTexte()}
  else if(e.key==="Escape"&&!POP.hidden)popFermer()});
