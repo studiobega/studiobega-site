@@ -71,8 +71,14 @@ function blocH(nom, info, cle, apres) {
 }
 const traceMode = () => { try { return localStorage.getItem('bega-carto-trace') || 'arrondi'; } catch (_) { return 'arrondi'; } };
 document.querySelectorAll('#onglets [data-o]').forEach(b => b.onclick = () => montrer(b.dataset.o));
-$('replier').onclick = () => { document.body.classList.add('replie'); $('deplier').hidden = false; };
-$('deplier').onclick = () => { document.body.classList.remove('replie'); $('deplier').hidden = true; };
+// 31/12 : la carte s'ouvre nue ; le bouton Calques montre ou range le panneau, et l'appareil s'en souvient
+function panneauCalques(v) { document.body.classList.toggle('replie', !v); $('deplier').setAttribute('aria-pressed', String(!!v)); }
+const calquesLus = () => { try { return localStorage.getItem('bega-carte-calques') === '1'; } catch (_) { return false; } };
+const choisirCalques = v => { panneauCalques(v); try { localStorage.setItem('bega-carte-calques', v ? '1' : ''); } catch (_) {} };
+window.calquesBEGA = () => panneauCalques(calquesLus());
+$('replier').onclick = () => choisirCalques(false);
+$('deplier').onclick = () => choisirCalques(document.body.classList.contains('replie'));
+if (!matchMedia('(max-width:640px)').matches) panneauCalques(calquesLus());
 
 /* ── calques SPW sur la carte ──────────────────────────── */
 const lid = (t, k) => `trame-${t}-${k}`;
@@ -1331,7 +1337,7 @@ function dessinerTrames() {
    L'app ne fournit plus que ses données (bega-carto-projets) et son API (ouvrir, fermer, conf, garder). */
 
 /* Projet : une liste — aucun projet, ou celui qu'on choisit */
-let projListe = null; // null = automatique : ouverte sans projet, fermée dès qu'un projet est ouvert
+let projListe = null; // 31/12 : le menu ne s'ouvre qu'au toucher
 function listeProjets() {
   let L = []; try { L = JSON.parse(localStorage.getItem('bega-carto-projets') || '[]'); } catch (_) {}
   const rang = x => x.g === 'cours' ? 0 : 1;
@@ -1341,16 +1347,25 @@ function listeProjets() {
 const nomProjet = x => (x.code ? x.code + ' · ' : '') + (x.nom || '');
 function dessinerProjet() {
   const T = $('projTete'); if (!T) return;
-  const p = projet(), ouverte = projListe ?? !!p.libre;
-  const tO = document.querySelector('#onglets .titreO'); if (tO) tO.textContent = p.libre ? 'Outils' : (p.code || p.nom);
-  const b = el('button', 'blocH projH'); b.append(el('span', '', 'Projet'), el('small', '', p.libre ? 'aucun' : nomProjet(p)), el('i', '', ouverte ? '▾' : '▸'));
+  const p = projet(), ouverte = projListe === true;
+  const b = el('button', 'projH'); b.setAttribute('aria-expanded', String(ouverte)); b.append(el('b', '', p.libre ? 'Choisir un projet' : nomProjet(p)));
+  b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 16 16"><path d="m3.500 6 4.500 4.500L12.500 6"/></svg>');
   b.onclick = () => { projListe = !ouverte; dessinerProjet(); };
   T.replaceChildren(b); if (!ouverte) return;
-  const L = el('div', 'projListe'), choix = (x, n, on, f) => { const k = el('button', 'projItem' + (on ? ' on' : '')); if (x) k.append(el('i', 'pt ' + x.g)); k.append(el('span', '', n)); k.onclick = f; L.append(k); };
-  choix(null, 'Aucun projet', p.libre, () => { projListe = false; if (p.libre) dessinerProjet(); else A.fermer(); });
-  for (const x of listeProjets()) choix(x, nomProjet(x), x.id === p.id, () => { projListe = false; if (x.id !== p.id) { A.ouvrir(x.id); rangerTiroir(); } else dessinerProjet(); });
-  T.append(L);
+  const pop = el('div', 'projPop'), q = el('input'), L = el('div', 'projListe'), net = v => String(v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  q.type = 'search'; q.placeholder = 'Chercher un projet'; q.setAttribute('aria-label', 'Chercher un projet');
+  const choix = (x, n, on, f) => { const k = el('button', 'projItem' + (on ? ' on' : '')); if (x) k.append(el('i', 'pt ' + x.g)); k.append(el('span', '', n)); k.onclick = f; L.append(k); };
+  const remplir = () => {
+    L.replaceChildren(); const m = net(q.value).split(/\s+/).filter(Boolean), A_ = listeProjets().filter(x => m.every(w => net(nomProjet(x)).includes(w)));
+    if (!m.length && !p.libre) choix(null, 'Aucun projet', false, () => { projListe = false; A.fermer(); });
+    for (const [g, n] of [['cours', 'En cours'], ['pros', 'Prospects']]) { const G = A_.filter(x => x.g === g); if (!G.length) continue; L.append(el('div', 'projG', n));
+      for (const x of G) choix(x, nomProjet(x), x.id === p.id, () => { projListe = false; if (x.id !== p.id) { A.ouvrir(x.id); rangerTiroir(); } dessinerProjet(); }); }
+    if (!A_.length) L.append(el('div', 'projG', 'Aucun projet ne correspond'));
+  };
+  q.oninput = remplir; q.onkeydown = e => { e.stopPropagation(); if (e.key === 'Escape') { projListe = false; dessinerProjet(); } if (e.key === 'Enter') L.querySelector('.projItem')?.click(); };
+  remplir(); pop.append(q, L); T.append(pop); if (matchMedia('(pointer:fine)').matches) q.focus();
 }
+addEventListener('pointerdown', e => { if (projListe && !e.target.closest('#projBar')) { projListe = false; dessinerProjet(); } }, true);
 
 /* Périmètre : Village, Commune ou Dessiner ; l'afficher ou l'effacer ; où se lisent les trames */
 let effacerArme = false;

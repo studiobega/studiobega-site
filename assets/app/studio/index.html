@@ -665,6 +665,31 @@ body.nav-off main{margin-left:0;padding-left:clamp(64px,5vw,72px)}
  body.pan-on{overflow:hidden}body.pan-on #ia-fab,body.pan-on #mundo,body.pan-on #ia-pop,body.pan-on #pages .tris,body.pan-on nav.tabs,body.pan-on #tdots{visibility:hidden}
 }
 
+/* ===== 31 déc. 2026 : la barre de gauche se règle en tirant son bord — pleine, icônes seules, ou cachée.
+   Par défaut : icônes sur tablette et iPhone Duo ouvert, pleine sur grand écran. Le choix reste sur l'appareil. ===== */
+@media (min-width:821px){
+ body.nav-rail{--side:82px;--dl:96px}
+ body.nav-off{--dl:18px}
+ body.nav-rail aside{padding-left:9px;padding-right:9px;align-items:stretch;scrollbar-width:none}
+ body.nav-rail aside::-webkit-scrollbar{display:none}
+ body.nav-rail aside .logo{font-size:0;padding:4px 0 8px;justify-content:center;gap:0}body.nav-rail aside .logo i{width:13px;height:13px;margin:0}
+ body.nav-rail .side-tg{position:static;margin:0 auto 6px;flex:none;width:44px;height:36px}
+ body.nav-rail .nav{font-size:0;justify-content:center;padding:0;height:42px;gap:0;border-radius:12px!important}body.nav-rail .nav .ic,body.nav-rail .nav .ic svg{width:23px;height:23px}
+ body.nav-rail .navsep{font-size:0!important;padding:0;height:1px;background:var(--line);margin:8px 10px}
+ #side-gr{position:fixed;top:10px;bottom:10px;left:calc(var(--side) - 13px);width:18px;z-index:11;cursor:ew-resize;touch-action:none;display:grid;place-items:center;transition:left .35s var(--spring)}
+ #side-gr i{width:4px;height:42px;border-radius:3px;background:rgba(60,60,67,.24);transition:height .2s,background .2s}#side-gr:hover i,#side-gr.on i,#side-gr:focus-visible i{height:64px;background:var(--y)}#side-gr:focus{outline:0}
+ body.nav-off #side-gr{display:none}
+ #ntip{position:fixed;z-index:30;background:#fff;color:var(--ink);font-size:14px;font-weight:500;padding:7px 12px;border-radius:10px;box-shadow:0 0 0 .5px rgba(0,0,0,.1),0 8px 24px rgba(0,0,0,.14);transform:translateY(-50%);pointer-events:none;white-space:nowrap}
+}
+@media (min-width:821px) and (max-height:700px){body.nav-rail .nav{height:37px}body.nav-rail .navsep{margin:5px 10px}body.nav-rail aside{padding-top:12px}}
+@media (max-width:820px){#side-gr{display:none}}
+#lat{position:fixed;top:46%;z-index:13;--k:0;padding:13px 20px;border-radius:999px;background:var(--glass),rgba(255,255,255,.6);backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:var(--glass-sh);font-size:16px;font-weight:600;pointer-events:none;opacity:calc(.25 + var(--k)*.75);transition:background .15s}
+#lat.d{right:18px;transform:translateX(calc((1 - var(--k))*90%))}#lat.g{left:calc(var(--dl) + 4px);transform:translateX(calc((var(--k) - 1)*90%))}#lat.ok{background:var(--y)}
+@keyframes latd{from{transform:translateX(46px);opacity:.2}to{transform:none;opacity:1}}@keyframes latg{from{transform:translateX(-46px);opacity:.2}to{transform:none;opacity:1}}
+#pages>section.lat-d>*:not(.tris):not(:has(.tris)){animation:latd .38s var(--spring)}#pages>section.lat-g>*:not(.tris):not(:has(.tris)){animation:latg .38s var(--spring)}
+@media (prefers-reduced-motion:reduce){#pages>section>*{animation:none!important}}
+/* iPhone Duo et iPad debout : la barre du bas reste à taille de main, au centre */
+@media (min-width:600px) and (max-width:820px){nav.tabs{left:50%!important;right:auto!important;transform:translateX(-50%);width:min(560px,calc(100vw - 24px))}}
 /* ===== Dock du bas (7 déc. 2026) : ← revenir en arrière · les tris de la page · Claude. Partout pareil.
    Plus de bouton « Nouveau… » dans les pages : on demande à Claude. Une page marque ses tris avec la classe .tris
    (ils restent dans la page, affichés ici). ===== */
@@ -808,10 +833,11 @@ aside .undo{display:none!important}
 <body>
 <aside aria-label="Navigation" id="side">
  <span class="logo">BEGA<i></i></span>
- <button class="side-tg" id="side-tg" aria-label="Masquer le menu" title="Masquer le menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
+ <button class="side-tg" id="side-tg" aria-label="Masquer le menu" title="Réduire le menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
  <div id="navlist"></div>
  <button class="undo" id="undo" disabled title="Revenir en arrière (⌘Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg><div><b>Revenir en arrière</b><span id="undoLab">Rien à annuler</span></div></button>
 </aside>
+<div id="side-gr" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Largeur du menu"><i></i></div>
 <main>
  <div class="mtop"><span class="logo">BEGA<i></i></span></div>
  <div id="gate" class="gate"><div><div class="spin" id="spin"></div><div id="gmsg">Chargement…</div></div></div>
@@ -826,6 +852,7 @@ aside .undo{display:none!important}
 <button id="side-open" hidden aria-label="Afficher le menu" title="Afficher le menu"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M9.5 4.5v15"/></svg></button>
 <div id="pan" role="complementary" hidden aria-label="Fiche"><div class="pan-hd"><button class="pan-back" id="panBack"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg>Retour</button><b id="panT"></b><button class="pan-x" id="panX" aria-label="Fermer la fiche"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="panIn"></div></div>
 <div id="sheet" class="sheet" hidden><div id="sheetIn"></div></div>
+<div id="lat" hidden aria-hidden="true"></div>
 <div id="toast" role="status"><span id="toastTx"></span><button id="toastBt" hidden>Annuler</button></div>
 <script>
 (()=>{"use strict";
@@ -1047,9 +1074,17 @@ $("panX").onclick=closePanel;$("panBack").onclick=closePanel;
  el.addEventListener("touchend",()=>{if(x0===null)return;el.style.transition="transform .3s cubic-bezier(.32,.72,0,1)";if(dx>90){el.style.transform="translateX(100%)";setTimeout(()=>{closePanel();el.style.transform="";el.style.transition=""},260)}else{el.style.transform="";setTimeout(()=>el.style.transition="",300)}x0=null},{passive:true})})();
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("sheet").hidden)closePanel()});
 // colonne de gauche (menu) : se masque et revient, mémorisé sur l'appareil
-function navSet(off){document.body.classList.toggle("nav-off",off);$("side-open").hidden=!off;try{localStorage.setItem("bega_nav_off",off?"1":"")}catch(_){}}
-$("side-tg").onclick=()=>navSet(true);$("side-open").onclick=()=>navSet(false);
-try{if(localStorage.getItem("bega_nav_off"))navSet(true)}catch(_){}
+let NAVM="";const navLu=()=>{try{return localStorage.getItem("bega_nav_mode")||(localStorage.getItem("bega_nav_off")?"off":"")}catch(_){return""}};
+function navSet(m,garde){NAVM=m;const b=document.body.classList;b.toggle("nav-off",m==="off");b.toggle("nav-rail",m==="rail");$("side-open").hidden=m!=="off";const t=m==="rail"?"Agrandir le menu":"Réduire le menu";$("side-tg").title=t;$("side-tg").setAttribute("aria-label",t);$("side-gr").setAttribute("aria-valuetext",{off:"Caché",rail:"Icônes",full:"Complet"}[m]);if(garde)try{localStorage.setItem("bega_nav_mode",m);localStorage.removeItem("bega_nav_off")}catch(_){}}
+const navAuto=()=>{const m=navLu()||(innerWidth<=1400?"rail":"full");if(m!==NAVM)navSet(m)};
+$("side-tg").onclick=()=>navSet(NAVM==="rail"?"full":"rail",1);$("side-open").onclick=()=>navSet("rail",1);
+(()=>{const g=$("side-gr"),L=["off","rail","full"];let id=null;g.addEventListener("pointerdown",e=>{if(e.button)return;id=e.pointerId;g.setPointerCapture(id);g.classList.add("on");e.preventDefault()});
+ g.addEventListener("pointermove",e=>{if(e.pointerId!==id)return;const m=e.clientX<34?"off":e.clientX<165?"rail":"full";if(m!==NAVM){navSet(m);if(navigator.vibrate)navigator.vibrate(6)}});
+ const fin=e=>{if(e.pointerId!==id)return;id=null;g.classList.remove("on");navSet(NAVM,1);dispatchEvent(new Event("resize"))};g.addEventListener("pointerup",fin);g.addEventListener("pointercancel",fin);
+ g.addEventListener("keydown",e=>{const d=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(d){e.preventDefault();navSet(L[Math.max(0,Math.min(2,L.indexOf(NAVM)+d))],1)}});
+ /* icônes seules : le nom apparaît à côté au survol de la souris */
+ let tip=null;const ote=()=>{if(tip){tip.remove();tip=null}};$("side").addEventListener("pointerover",e=>{ote();const b=e.pointerType==="mouse"&&NAVM==="rail"&&e.target.closest(".nav");if(!b)return;const r=b.getBoundingClientRect();tip=document.createElement("div");tip.id="ntip";tip.textContent=b.getAttribute("aria-label");tip.style.left=r.right+14+"px";tip.style.top=r.top+r.height/2+"px";document.body.appendChild(tip)});$("side").addEventListener("pointerleave",ote);$("side").addEventListener("pointerdown",ote)})();
+navAuto();addEventListener("resize",navAuto);
 
 // iPhone : tirer la feuille vers le bas pour la fermer, comme iOS (seulement quand elle est déjà en haut)
 (()=>{const el=$("sheetIn");let y0=null,dy=0;
@@ -1116,15 +1151,23 @@ function sousNav(p){const s=$("subnav");if(!s)return;const root=p.parent||p.id;
  const L=PAGES.filter(x=>x.id===root||x.parent===root);if(L.length<2){SIB=[];s.hidden=true;s.innerHTML="";return}SIB=L.map(x=>x.id);s.hidden=false;
  s.innerHTML=L.map(x=>`<button data-sp="${x.id}" aria-current="${x.id===p.id?"page":"false"}">${esc(x.id===root?(x.sous||x.titre):x.titre)}</button>`).join("");
  s.querySelectorAll("[data-sp]").forEach(b=>b.onclick=()=>go(b.dataset.sp));const c=s.querySelector('[aria-current="page"]');if(c)s.scrollLeft=Math.max(0,c.offsetLeft-16)}
-(()=>{const m=document.querySelector("main");if(!m)return;
+/* 31/12 : on passe d'une sous-page à l'autre en glissant — un doigt là où rien ne défile, deux ou trois doigts partout, ou le trackpad.
+   L'étiquette de la page voisine suit le geste et devient jaune quand on peut lâcher. Une page peut donner ses propres voisines : BEGA.voisin(d) → {nom,go} | null */
+(()=>{const m=document.body,Z=$("lat"),hors=t=>!!(t.closest&&t.closest("aside,nav.tabs,#side-gr,#sheet,#pan,#ia-pop,.mc,.mnu,.ed-cl"));
  const defile=t=>{for(let e=t;e&&e!==m;e=e.parentElement){if(e.scrollWidth>e.clientWidth+4){const o=getComputedStyle(e).overflowX;if(o==="auto"||o==="scroll")return true}}return false};
- const aller=d=>{if(SIB.length<2||!$("sheet").hidden||!$("pan").hidden)return;const i=SIB.indexOf(courante);if(i<0)return;const j=i+d;if(j<0||j>=SIB.length)return;go(SIB[j])};
- let x0=null,y0=0;m.addEventListener("touchstart",e=>{x0=null;if(SIB.length<2||e.touches.length>1||defile(e.target))return;x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
- m.addEventListener("touchend",e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy))aller(dx<0?1:-1)},{passive:true});
- let acc=0,bloque=0,tAcc=0;m.addEventListener("wheel",e=>{if(SIB.length<2||e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.5||defile(e.target))return;const n=Date.now();if(n<bloque)return;if(n-tAcc>300)acc=0;tAcc=n;acc+=e.deltaX;
-  if(Math.abs(acc)>140){bloque=n+700;const d=acc>0?1:-1;acc=0;aller(d)}},{passive:true});})();
+ const libre=()=>$("sheet").hidden&&$("pan").hidden&&!document.querySelector(".tdx,.pg");
+ const voisin=d=>{const v=BEGA.voisin&&BEGA.voisin(d);if(v!==undefined&&v!==false)return v;const i=SIB.indexOf(courante),x=i<0?null:PAGES.find(p=>p.id===SIB[i+d]);return x?{nom:x.id===SIB[0]?(x.sous||x.titre):x.titre,go:()=>go(x.id)}:null};
+ let vu=null,vd=0;const montre=(k,d)=>{if(!k){Z.hidden=true;vu=null;vd=0;return null}if(d!==vd){vd=d;vu=voisin(d)}if(!vu){Z.hidden=true;return null}Z.hidden=false;Z.className=d>0?"d":"g";if(Z.textContent!==vu.nom)Z.textContent=vu.nom;Z.classList.toggle("ok",k>=1);Z.style.setProperty("--k",Math.min(1,k));return vu};
+ const part=(v,d)=>{montre(0);const r=v.go();Promise.resolve(r).then(()=>{const s=[...document.querySelectorAll("#pages>section")].find(x=>!x.hidden);if(!s)return;s.classList.remove("lat-d","lat-g");void s.offsetWidth;s.classList.add(d>0?"lat-d":"lat-g");setTimeout(()=>s.classList.remove("lat-d","lat-g"),420)})};
+ let G=null;const moy=T=>{let x=0,y=0;for(const t of T){x+=t.clientX;y+=t.clientY}return[x/T.length,y/T.length]},ecart=T=>T.length<2?0:Math.hypot(T[0].clientX-T[1].clientX,T[0].clientY-T[1].clientY);
+ m.addEventListener("touchstart",e=>{const n=e.touches.length;if(!libre()||hors(e.target)||n===1&&e.target.closest("input[type=range],textarea,[contenteditable=true]")){G=null;return}if(G&&G.on)return;if(n===1&&defile(e.target)){G=null;return}G={n,p:moy(e.touches),e:ecart(e.touches),on:0,k:0}},{passive:true});
+ m.addEventListener("touchmove",e=>{if(!G||e.touches.length!==G.n)return;const p=moy(e.touches),dx=p[0]-G.p[0],dy=p[1]-G.p[1];if(!G.on){if(Math.hypot(dx,dy)<12)return;if(Math.abs(dx)<1.6*Math.abs(dy)||(G.n>1&&Math.abs(ecart(e.touches)-G.e)>46)){G=null;return}G.on=1}
+  if(G.n>1&&e.cancelable)e.preventDefault();G.d=dx<0?1:-1;G.k=Math.abs(dx)/90;G.v=montre(G.k,G.d)},{passive:false});
+ const fin=e=>{if(!G)return;const g=G;G=null;montre(0);if(e.type==="touchend"&&g.on&&g.k>=1&&g.v)part(g.v,g.d)};m.addEventListener("touchend",fin,{passive:true});m.addEventListener("touchcancel",fin,{passive:true});
+ let acc=0,bloque=0,tAcc=0,tm=0;m.addEventListener("wheel",e=>{if(e.ctrlKey||Math.abs(e.deltaX)<Math.abs(e.deltaY)*1.5||!libre()||hors(e.target)||defile(e.target))return;const n=Date.now();if(n<bloque){bloque=Math.max(bloque,n+140);return}if(n-tAcc>300)acc=0;tAcc=n;acc+=e.deltaX;const d=acc>0?1:-1,v=montre(Math.abs(acc)/140,d);if(v)e.preventDefault();
+  clearTimeout(tm);tm=setTimeout(()=>{acc=0;montre(0)},260);if(Math.abs(acc)>140){bloque=n+600;acc=0;clearTimeout(tm);if(v)part(v,d)}},{passive:false})})();
 function nav(){let g=null,h="";PAGES.forEach(p=>{if(p.cache)return;if(p.groupe!==g){g=p.groupe;if(g)h+=`<div class="navsep" data-g="${esc(g)}">${esc(g)}</div>`}
- h+=`<button class="nav" data-p="${p.id}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
+ h+=`<button class="nav" data-p="${p.id}" aria-label="${esc(p.titre)}"><span class="ic"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(p.titre)}</button>`});$("navlist").innerHTML=h;
  // barre du bas (téléphone) : toutes les pages, dans l'ordre du menu, qu'on fait glisser au doigt
  const COURT={aujourdhui:"Café",daily:"Projets",taches:"Tâches",opportunites:"En vue",agenda:"Événements",planification:"Planning",publications:"Com'",studio:"Réacteur",surmesure:"Sur mesure",activite:"Finances",tresorerie:"Trésorerie",prospection:"Opportunités",contacts:"Contacts",carte:"Carte",retouche:"Retouche",machinerie:"Machinerie",gabarits:"Édition"};
  $("tabs").innerHTML=PAGES.filter(p=>!p.cache).map(p=>`<button data-p="${p.id}"><span class="dot-b" style="position:relative;display:grid"><svg viewBox="0 0 24 24">${G[p.g]}</svg></span>${esc(COURT[p.id]||p.titre)}</button>`).join("");
@@ -1155,7 +1198,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-31a";
+const VERSION="2026-12-31b";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :

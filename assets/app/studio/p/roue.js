@@ -82,5 +82,7 @@ function main(hote,o){style();let el=null,oc=false,dit=null,portee="",brouillon=
 const json=r=>JSON.parse((String(r).match(/\{[\s\S]*\}/)||[""])[0]);
 const TON="Tu es Claude, dans l'app de Studio BEGA (architecture et paysage, Ardenne belge). Tu travailles avec Benjamin Gaspard, architecte. Français de Belgique, tutoiement, réponse courte et franche. Textes BEGA : phrases courtes, au présent, concrètes, le lieu d'abord, sans tournure négative ni superlatif. N'invente aucun fait, aucun chiffre, aucune qualité du lieu qui ne soit pas dans ce qu'on sait.";
 const avis=async(sav,quoi,v)=>String(await B.ia(`${TON}\nCe qu'on sait du projet :\n${sav}\n\nCe qu'il a sous les yeux : ${quoi}\n\n${v?`Sa question : « ${v.replace(/[«»]/g,'"')} »`:"Il veut ton avis franc : ce qui tient, ce qui manque, et la prochaine chose à faire."}\nRéponds en quatre phrases au plus, sans titre ni liste, sans markdown.`)).replace(/\*\*/g,"").slice(0,1200)||Promise.reject("err");
-window.BEGAroue={creer,style};window.BEGAmain={creer:main,pres,json,TON,avis};
+window.BEGAroue={creer,style};/* un coup de doigt franc, à l'horizontale : page ou étape voisine */
+const flic=(f,m)=>{if(!f||Date.now()-f.t>550)return 0;const dx=m[0]-f.m[0],dy=m[1]-f.m[1];return Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(dy)?(dx<0?1:-1):0};
+window.BEGAmain={creer:main,flic,pres,json,TON,avis};
 })();

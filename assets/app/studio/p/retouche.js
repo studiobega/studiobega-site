@@ -4,7 +4,7 @@
 B.page("retouche",{charger:async el=>{
  if(el.querySelector("iframe"))return;
  el.classList.add("outil");
- const f=document.createElement("iframe");f.title="Retouche";f.allow="microphone; clipboard-read; clipboard-write; fullscreen";f.src="retouche/";
+ const f=document.createElement("iframe");f.title="Retouche";f.allow="microphone; clipboard-read; clipboard-write; fullscreen";f.src="retouche/?v=31b";
  el.appendChild(f);
 }});
 })();

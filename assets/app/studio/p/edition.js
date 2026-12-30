@@ -54,6 +54,9 @@ const v1=x=>String(x&&x.name||x||"").split("\n")[0].trim(),ls=(k,d)=>{try{const 
 let EL=null,PR=null,X=null,ST=null,vue=null,G0=null;
 /* Claude dans Édition : le même bouton, en bas à droite. Selon la page, il sait sur quoi il a la main (BEGAmain, p/roue.js) */
 let MN=null;const main=o=>{if(MN)MN.detruire();MN=o?window.BEGAmain.creer(document.body,Object.assign({bouton:false,fixe:true,stock:ST},o)):null};
+/* glisser : d'une rubrique du projet à la suivante ; sur téléphone, d'abord Idées puis Documents */
+B.voisin=d=>{if(!EL||!EL.isConnected||EL.closest("[hidden]")||!vue)return undefined;const T=TABS[vue.fam];if(!vue.tab){const z=EL.querySelector(".pj"),c=innerWidth<=820&&z&&z.dataset.cote;if(c==="idees"&&d>0||c==="docs"&&d<0)return{nom:d>0?"Documents":"Idées",go:()=>EL.querySelector(`[data-c="${d>0?"docs":"idees"}"]`).click()};return d>0?{nom:T[0][1],go:()=>{outil(T[0][0]);scrollTo(0,0)}}:{nom:"Tous les projets",go:accueil}}
+ const i=T.findIndex(t=>t[0]===vue.tab)+d;if(i<0)return{nom:vue.p?vue.p.nom:"Dessin libre",go:()=>{fermerCl();projet("docs");scrollTo(0,0)}};return T[i]?{nom:T[i][1],go:()=>{fermerCl();outil(T[i][0]);scrollTo(0,0)}}:null};
 B.main=()=>MN&&EL&&EL.isConnected&&!EL.closest("[hidden]")?MN.basculer():false;
 async function charger(){for(const s of["roue","documents","table","planche","pages"])if(s==="roue"?!window.BEGAroue:s==="documents"?!window.BEGAgab:s==="table"?!window.BEGAstock:s==="planche"?!window.BEGAtable:!window.BEGApages)await B.charge(s==="documents"?"docoffres":s)}
 const VUS=()=>{try{return JSON.parse(ls("bega_ed_vus","{}"))}catch(_){return{}}};

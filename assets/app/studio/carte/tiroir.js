@@ -31,7 +31,7 @@ function poser(e) {
 }
 window.tiroirBEGA = { poser, etat: () => etat }; // v4 : la carte range le tiroir quand on dessine ou qu'on choisit un projet
 function mode() {
-  if (mq.matches) { B.classList.remove('replie'); $('deplier').hidden = true; }
+  if (mq.matches) B.classList.remove('replie'); else if (window.calquesBEGA) window.calquesBEGA(); // plié / déplié (iPhone Duo), debout / couché
   poser(etat);
 }
 mq.addEventListener ? mq.addEventListener('change', mode) : mq.addListener(mode);

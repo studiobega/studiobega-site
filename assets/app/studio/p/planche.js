@@ -103,14 +103,14 @@ function ouvrir(o){if(ouverte)ouverte.fermer();return new Promise(fini=>{const s
  function ecrire(f,p,neufF){const z=document.createElement("div");z.className="tdx-t";const q=ecran(p);z.style.left=Math.max(10,Math.min(q[0],sc.clientWidth-220))+"px";z.style.top=Math.max(40,q[1])+"px";z.innerHTML=`<textarea rows="1" placeholder="Écris ou dicte"></textarea>`;sc.appendChild(z);const t=z.querySelector("textarea");t.value=f.s||"";let ok=false;
   const fin=()=>{if(ok)return;ok=true;const v=t.value.trim();z.remove();if(!v){return}avant();f.s=v;if(neufF)F().push(f);fait()};t.oninput=()=>{t.rows=t.value.split("\n").length};t.onblur=fin;t.onkeydown=ev=>{ev.stopPropagation();if(ev.key==="Enter"&&!ev.shiftKey){ev.preventDefault();fin()}if(ev.key==="Escape"){t.value="";fin()}};t.focus()}
  /* gestes */
- const pts=new Map();let tap=null,P=null,mode="",pinc=null,orig=null,dep=null,modif=false;
+ const pts=new Map();let coup=null,tap=null,P=null,mode="",pinc=null,orig=null,dep=null,modif=false;
  const vifF=()=>({k:outil,c:cs[outil]||O[outil].c,e});
  const zoom=(cx,cy,f)=>{const r=sc.getBoundingClientRect(),x=cx-r.left,y=cy-r.top,k=Math.max(.08,Math.min(8,vb.k*f)),px=vb.x+x/vb.k,py=vb.y+y/vb.k;vb={k,x:px-x/k,y:py-y/k}};
  let tg=0;const geoBouge=()=>{clearTimeout(tg);tg=setTimeout(()=>{src=D.urlFond(d,1800);dessin()},350)};
  const cadrerGeo=(dx,dy,z,cx,cy)=>{const g=d.geo,k=g.w/d.W;if(z!==1){const p=[vb.x+(cx-sc.getBoundingClientRect().left)/vb.k,vb.y+(cy-sc.getBoundingClientRect().top)/vb.k],gx=g.x+(p[0]-d.W/2)*k,gy=g.y-(p[1]-d.H/2)*k,w=Math.max(40,Math.min(40000,g.w/z));g.x=gx-(gx-g.x)*w/g.w;g.y=gy-(gy-g.y)*w/g.w;g.w=w}g.x-=dx/vb.k*k;g.y+=dy/vb.k*k;const im=sv.querySelector(".fd");
   if(im){const a=im._g||(im._g={...d._g0}),s=a.w/g.w;im.setAttribute("width",d.W*s);im.setAttribute("height",d.H*s);im.setAttribute("x",(a.x-g.x)*d.W/g.w+d.W/2-d.W*s/2);im.setAttribute("y",-(a.y-g.y)*d.W/g.w+d.H/2-d.H*s/2)}geoBouge()};
  sc.addEventListener("pointerdown",ev=>{if(ev.target.closest(".tdx-c,.tdx-p,.tdx-t,.tdx-0"))return;if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur();if(ev.pointerType==="pen")stylet=true;ev.preventDefault();roue.fermer();sc.setPointerCapture(ev.pointerId);pts.set(ev.pointerId,[ev.clientX,ev.clientY]);
-  if(pts.size===2){P=null;mode="pince";sel=orig?sel:sel;const[a,b]=[...pts.values()];pinc={d:D.di(a,b),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};tap={t:Date.now(),d:pinc.d,m:pinc.m};el.classList.remove("trace");dessin();return}if(pts.size>2)return;
+  if(pts.size===2){P=null;mode="pince";sel=orig?sel:sel;const[a,b]=[...pts.values()];pinc={d:D.di(a,b),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};tap={t:Date.now(),d:pinc.d,m:pinc.m};coup={t:tap.t,d:pinc.d,m:pinc.m};el.classList.remove("trace");dessin();return}if(pts.size>2)return;
   const p=pt(ev);dep=[ev.clientX,ev.clientY];modif=false;
   if(cadre){mode="cadre";d._g0={...d.geo};return}
   if((stylet&&ev.pointerType==="touch")||ev.button===1||ev.button===2){mode="pan";return}
@@ -128,7 +128,7 @@ function ouvrir(o){if(ouverte)ouverte.fermer();return new Promise(fini=>{const s
    if(["mot","num"].includes(f.k)||(O[f.k].g==="p"&&f.p.length===1))t.z=(f.z||1)*k;else t.p=f.p.map(q=>{const x=(q[0]-m[0])*k,y=(q[1]-m[1])*k;return[m[0]+x*Math.cos(an)-y*Math.sin(an),m[1]+x*Math.sin(an)+y*Math.cos(an)]});dessin();return}
   if(mode==="trace"&&P){el.classList.add("trace");(ev.getCoalescedEvents&&ev.getCoalescedEvents().length?ev.getCoalescedEvents():[ev]).forEach(q=>{const n=pt(q);if(D.di(n,P[P.length-1])>1.2/vb.k)P.push(n)});const f=vifF(),g=O[outil].g;if(g==="p")f.p=["num","soleil"].includes(outil)?[P[P.length-1]]:rangee();else if(g==="t")f.k="t1",f.e=1,f.p=[P[0],P[P.length-1]];else if(g==="s"){f.k="t1";f.e=2;f.p=P;}else f.p=P;
    if(f.p.length>1||g==="p"){const v=sv.querySelector(".vif");if(v)v.innerHTML=D.forme(f,u(),pf)}}});
- const fin=ev=>{if(!pts.has(ev.pointerId))return;pts.delete(ev.pointerId);if(mode==="pince"&&tap&&Date.now()-tap.t<280&&!cadre){tap=null;remettre(pile,suite);msg("Annulé",900)}el.classList.remove("trace");if(mode==="pince"){if(!pts.size){mode="";if(cadre)fait()}else mode="attente";return}if(mode==="attente"){if(!pts.size)mode="";return}
+ const fin=ev=>{if(!pts.has(ev.pointerId))return;pts.delete(ev.pointerId);if(mode==="pince"&&coup&&!cadre){const q=d.etapes.length>1&&Math.abs(pinc.d/coup.d-1)<.18?window.BEGAmain.flic(coup,pinc.m):0;coup=null;if(q){tap=null;const n=et+q;if(d.etapes[n]){et=n;sel=-1}cadrer();dessin();barre();pied()}}if(mode==="pince"&&tap&&Date.now()-tap.t<280&&!cadre){tap=null;remettre(pile,suite);msg("Annulé",900)}el.classList.remove("trace");if(mode==="pince"){if(!pts.size){mode="";if(cadre)fait()}else mode="attente";return}if(mode==="attente"){if(!pts.size)mode="";return}
   const m=mode;mode="";if(m==="cadre"){st.touche(d);return}if(m==="gom"){if(!modif)pile.pop();else fait();return}if(m==="bouge"||m==="taille"){if(modif){delete F()[sel].b;fait()}return}
   if(m!=="trace"||!P)return;const T=P;P=null;const f=vifF(),g=O[outil].g,L=D.lg(T),court=L*vb.k<9;
   if(g==="t"){f.p=outil==="etiq"&&!court?[T[0],T[T.length-1]]:[T[0]];dessin();ecrire(f,f.p[1]||f.p[0],true);return}

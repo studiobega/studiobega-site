@@ -5,7 +5,7 @@
 B.page("carte",{charger:async el=>{
  if(el.querySelector("iframe"))return;
  el.classList.add("outil");
- const f=document.createElement("iframe");f.title="Carte";f.allow="fullscreen; geolocation";f.src="carte/";
+ const f=document.createElement("iframe");f.title="Carte";f.allow="fullscreen; geolocation";f.src="carte/?v=31b";
  el.appendChild(f); // pas d'attente : la carte se dessine dans la page (13/12)
 }});
 })();
