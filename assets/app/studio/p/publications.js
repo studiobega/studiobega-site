@@ -1,5 +1,5 @@
 /* Publications — les posts BEGA proposés (porté de l'interface Airtable « Publications », publications.tsx), version simplifiée du 4 déc. 2026.
-   Table Publications (tblof4gKtY01Sa8Jx). La page = des tiroirs par type (23 déc.), et dedans des tuiles : image (média, sinon photo du dossier, sinon gris uni),
+   Table Publications (tblof4gKtY01Sa8Jx). La page = une seule série de tuiles (31 déc., à la place des tiroirs du 23), chacune étiquetée par son type, et dedans : image (média, sinon photo du dossier, sinon gris uni),
    titre, phrase d'appel (1re ligne du texte), extrait, un seul statut (Idée · À valider · Validé). TOUTES les publications non publiées
    sont affichées, avec ou sans date — sauf celles sans texte (pas de tuile). Tuiles verticales 4:5 ; sans visuel, vignette générée
    (teinte paysage stable selon l'id, phrase d'appel en Bodoni italique, BEGA + point jaune). Les publiées : section repliée en bas. Clic = fiche (texte complet, actions annulables). */
@@ -10,10 +10,9 @@ const F={titre:"fldFAM97RZtGdpdjD",serie:"fldXfppK4faUXW5kR",statut:"fldJELbu4lU
  aPublier:"fldJLjjwL6tpVyCAZ",detail:"fldop6akJzSvNYk3U",texteOk:"fldcInQNJgraxyuDv",photoOk:"fldnJLd9Jw4rMnhit",retouche:"fldarknh7Yvn1bPgV",kdrive:"fldqwOH30K4rEde89",gest:"fldnnN6jDPP3sPl6z"};
 const P={code:"fldMRMwE81dQc1pdc",nom:"fldhRDQaai7maHOyF",photos:"fldBkgAi6Se1YqZ3l"};
 const GEST={"Héloïse":{c:"var(--blue)",g:["#C9D6E6","#5E7F9A"],soft:"rgba(94,127,154,.13)"},"Benjamin":{c:"#C9784A",g:["#F0C3A5","#C9784A"],soft:"rgba(201,120,74,.13)"}};
-// les tiroirs (23/12) : un type de publication par tiroir = la Série d'Airtable, sous le nom que Benjamin lui donne.
-// v:1 = le tiroir sépare les vidéos des photos (lecture de lieu, projet).
-const TYPES=[{s:"BEGA & Partenaire",n:"Partenariat"},{s:"Projet",n:"Projet",v:1},{s:"Révéler le lieu",n:"Lecture de lieu",v:1},{s:"Proposition de lieu",n:"Proposition de lieu"},{s:"L'intérieur",n:"Intérieur"},{s:"Presse",n:"Presse"},{s:"Hors série",n:"Hors série"}];
-const typeDe=r=>{const x=sel(r.fields[F.serie]);if((!x||x==="Hors série")&&/^Lieu du jour/i.test(String(r.fields[F.titre]||"")))return TYPES[2];return TYPES.find(t=>t.s===x)||TYPES[TYPES.length-1]};
+// le type d'une publication = la Série d'Airtable, sous le nom que Benjamin lui donne ; écrit sur la tuile (31/12).
+const TYPES=[{s:"BEGA & Partenaire",n:"Partenariat"},{s:"Projet",n:"Projet"},{s:"Révéler le lieu",n:"Lecture de lieu"},{s:"Proposition de lieu",n:"Proposition de lieu"},{s:"L'intérieur",n:"Intérieur"},{s:"Presse",n:"Presse"},{s:"Hors série",n:"Hors série"}];
+const typeDe=r=>{const x=sel(r.fields[F.serie]);if((!x||x==="Hors série")&&/^Lieu du jour/i.test(String(r.fields[F.titre]||"")))return TYPES[2];if(x==="BEGA imagine")return TYPES[3];return TYPES.find(t=>t.s===x)||TYPES[TYPES.length-1]};
 const enVideo=r=>/vid[ée]o/i.test(sel(r.fields[F.format])||"");
 let FERMES=(()=>{try{return JSON.parse(localStorage.getItem("bega_pub_tiroirs")||"{}")}catch(_){return{}}})();
 const RESEAUX=["LinkedIn","Instagram","Facebook"];
@@ -76,7 +75,8 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 .pub-ti>div{padding:4px 0 34px}.pub-ti h3.pub-sg{font-size:14px;font-weight:600;color:var(--mut);margin:0 0 10px}.pub-ti h3.pub-sg:not(:first-child){margin-top:26px}.pub-ti .pub-r{color:var(--mut);font-size:15px;margin:0}
 .pd-r select{font:inherit;font-size:15.5px;border:0;background:transparent;text-align:right;min-height:40px;color:var(--ink);cursor:pointer}
 .publications-t .pub-q{top:10px;left:10px;right:auto;bottom:auto}.publications-t .ac{border:0!important;border-radius:0!important;background:none}
-@media (min-width:701px){.pub-ti .publications-g{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.pub-ti .publications-t .im{aspect-ratio:1/1}}
+.pub-une{margin-bottom:38px}
+@media (min-width:701px){.pub-une{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.pub-une .im{aspect-ratio:1/1}}
 .publications-pub{margin-top:34px;border-top:1px solid rgba(21,22,19,.09);padding-top:6px}
 .publications-pub summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;color:var(--mut)}
 .publications-pub summary::-webkit-details-marker{display:none}
@@ -124,6 +124,7 @@ function css(){if(document.getElementById("css-publications"))return;const s=doc
 @media (min-width:1051px){.publications-apercu>.seg{margin-right:40px}}
 @media (max-width:1050px){.publications-det{grid-template-columns:1fr}.publications-apercu{position:static}.publications-det .tt{font-size:21px}}
 @media (max-width:600px){.publications-g{grid-template-columns:1fr;gap:16px}.publications-t .ap{font-size:16.5px}}
+.publications-t .ty{font-size:12.5px;font-weight:600;color:var(--mut);line-height:1.3}
 .publications-t .sj{margin:0;font-size:16px;font-weight:700;line-height:1.3;color:var(--ink);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .publications-t .ac{font-size:14px;line-height:1.45;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.publications-t .ac.vide{color:var(--faint)}
 .publications-t .mt{font-size:12.5px;color:var(--faint);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -206,7 +207,7 @@ const TEINTES=["#B9C7B2","#C9D6E6","#D8D2C2","#D9C8E3"];
 const teinte=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))|0;return TEINTES[Math.abs(h)%TEINTES.length]};
 function tuile(r,pp){const src=visuel(r,pp),e=etat(r),a=appel(r),gq=gestion(r);
  return `<button class="publications-t" data-id="${r.id}"><span class="pub-q" style="background:${GEST[gq].c}" title="${gq}">${gq[0]}</span><span class="pub-x" data-del="${r.id}" role="button" aria-label="Supprimer la publication" title="Supprimer"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span><div class="im" style="background:${teinte(r.id)}"><div class="publications-v" aria-hidden="true"><b>BEGA<i></i></b></div>${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.remove()">`:""}</div>
-  <div class="bd"><h3 class="sj">${esc(txt(r,F.titre)||"Sans titre")}</h3>${(()=>{const ph=a.ph.trim(),brouillon=/^\[/.test(ph),idee=ph.replace(/^\[|\]$/g,"").replace(/^twist\s*(à écrire)?\s*:?\s*/i,"").trim();
+  <div class="bd"><span class="ty">${esc(typeDe(r).n)}</span><h3 class="sj">${esc(txt(r,F.titre)||"Sans titre")}</h3>${(()=>{const ph=a.ph.trim(),brouillon=/^\[/.test(ph),idee=ph.replace(/^\[|\]$/g,"").replace(/^twist\s*(à écrire)?\s*:?\s*/i,"").trim();
    return !ph?`<div class="ac vide">Texte à écrire</div>`:brouillon?`<div class="ac vide">Texte à écrire · ${esc(idee)}</div>`:`<div class="ac">« ${esc(ph)} »</div>`})()}
   <div class="ft"><span class="mt">${esc([r.fields[F.date]?B.fShort(r.fields[F.date]):"Pas encore daté",enVideo(r)?"vidéo":""].filter(Boolean).join(" · "))}</span><span class="st ${e.p}">${esc(e.nom==="Publié"&&vuesDe(r.id)!=null?nbf(vuesDe(r.id))+" vues":e.nom)}</span></div></div></button>`}
 
@@ -286,9 +287,7 @@ B.page("publications",{charger:async(el,B)=>{css();
   // les posts sortis viennent de la table « Posts » ; une fiche publiée pas encore relevée en ligne y est ajoutée
   const LP=listePub(pubs);avecTexte.filter(r=>sel(r.fields[F.statut])==="Publié"&&!LP.some(o=>o.id===r.id)).forEach(r=>LP.push({id:r.id,t:txt(r,F.titre)||"Sans titre",d:r.fields[F.date]||B.iso(),R:{},v:0,n:0}));LP.sort((a,b)=>a.d<b.d?1:-1);
   el.innerHTML=`<div class="ph"><h1>Publication</h1></div>
-  ${TYPES.map(t=>{const L=nonPub.filter(r=>typeDe(r)===t),g=l=>`<div class="publications-g">${l.map(r=>tuile(r,pp)).join("")}</div>`,V=L.filter(enVideo),Ph=L.filter(r=>!enVideo(r));
-   const corps=t.v?`<h3 class="pub-sg">Vidéos</h3>${V.length?g(V):'<p class="pub-r">Aucune vidéo pour l\'instant.</p>'}${Ph.length?`<h3 class="pub-sg">Photos</h3>${g(Ph)}`:""}`:L.length?g(L):'<p class="pub-r">Rien pour l\'instant.</p>';
-   return `<details class="pub-ti" data-ti="${esc(t.s)}"${(t.s in FERMES?!FERMES[t.s]:L.length)?" open":""}><summary>${esc(t.n)}<em>${L.length||""}</em></summary><div>${corps}</div></details>`}).join("")}
+  ${nonPub.length?`<div class="publications-g pub-une">${nonPub.map(r=>tuile(r,pp)).join("")}</div>`:'<p class="pub-r">Rien en préparation pour l\'instant.</p>'}
   ${LP.length?`<details class="pub-ti" data-ti="publies"${FERMES.publies?"":" open"}><summary>Déjà publiés<em>${LP.length}</em></summary><div class="pl-l">${(S.publies?LP:LP.slice(0,12)).map(lignePub).join("")}${!S.publies&&LP.length>12?`<button class="pl-p">Voir les ${LP.length} publications</button>`:""}</div></details>`:""}`;
   el.querySelectorAll("[data-po]").forEach(b=>b.onclick=()=>ouvrir(b.dataset.po));const plus=el.querySelector(".pl-p");if(plus)plus.onclick=()=>{S.publies=true;dessiner()};
   el.querySelectorAll(".publications-t").forEach(b=>b.onclick=e=>{const x=e.target.closest("[data-del]");if(x){e.stopPropagation();suppr(x.dataset.del);return}ouvrir(b.dataset.id)});
