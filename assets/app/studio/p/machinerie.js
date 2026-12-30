@@ -6,7 +6,7 @@
 const T="tblhaLiBHMIw8k60H",F={ordre:"fldZp8FaKeBPbmrIy",json:"fld3YeuOPnHlQfsP0"};
 const esc=B.esc;
 const SECTIONS=[["parcours","Parcours"],["modeles","Modèles"],["registre","Ce qui tourne"],["rythme","Journée"],["donnees","Données"],["kdrive","kDrive"],["sauvegardes","Sauvegardes"],["code","Code et liens"],["chantier","À brancher"],["video","Vidéo"]];
-const S={s:"parcours",f:"Tout",v:"Tout",vraie:0};
+const S={s:"parcours",f:"Tout",v:"Tout",vraie:0,mat:"s"};
 const KIND={auto:["Tourne tout seul","#E3B915"],gen:["Généré par Claude","#151613"],main:["Décision humaine","#8E8E93"],off:["Pas encore branché","#C7C7CC"]};
 
 function css(){if(document.getElementById("css-mach"))return;const s=document.createElement("style");s.id="css-mach";s.textContent=`
@@ -219,7 +219,7 @@ const aFilm=n=>{const s=n.trim().toLowerCase();return s?VD.films.concat(VD.aille
 const aImg=g=>{for(const n of(aSel(g,"Exemples")||"").split(";")){const r=aFilm(n);if(r&&vImg(r))return vVig(vImg(r),g.t.startsWith("La proposition")?13:g.t.startsWith("Le projet")?0:g.t.startsWith("La lecture")?5:8)}return `<span class="vd-i x"></span>`};
 const aAn=g=>(aSel(g,"An")||"").split(",").map(x=>Math.max(0,parseInt(x)||0)).concat([0,0,0,0]).slice(0,4);
 function aCss(){if(document.getElementById("css-at"))return;const s=document.createElement("style");s.id="css-at";s.textContent=`
-.at-vue{display:inline-flex;background:rgba(118,118,128,.12);border-radius:999px;padding:3px;margin:2px 0 22px}.at-vue button{border:0;background:none;border-radius:999px;min-height:42px;padding:8px 20px;font:inherit;font-size:15px;font-weight:600;color:#6b6b70;cursor:pointer}.at-vue button[aria-pressed=true]{background:#fff;color:#1D1D1F;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.at-vue{display:inline-flex;background:rgba(118,118,128,.12);border-radius:999px;padding:3px;margin:2px 0 22px}.at-vue button{flex:none;white-space:nowrap;border:0;background:none;border-radius:999px;min-height:42px;padding:8px 20px;font:inherit;font-size:15px;font-weight:600;color:#6b6b70;cursor:pointer}.at-vue button[aria-pressed=true]{background:#fff;color:#1D1D1F;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .at{container-type:inline-size}.at-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 30px}.at-c{display:grid;grid-template-columns:58px minmax(0,1fr);gap:13px;align-items:center;text-align:left;border:1px solid rgba(21,22,19,.12);border-radius:14px;background:#fff;padding:10px;font:inherit;color:inherit;cursor:pointer;min-height:112px}.at-c .vd-i{width:58px;height:92px;aspect-ratio:auto;flex:none;border-radius:8px;background-size:402.1% auto}.at-c .vd-i.x{background:#F2F2F4 radial-gradient(circle at 50% 50%,${JL} 0 9px,transparent 10px)}
 .at-c b{display:block;font-size:16px;font-weight:600;line-height:1.2}.at-c span.s{display:block;font-size:13.5px;line-height:1.3;color:#6b6b70;margin:4px 0 9px}.at-c[aria-pressed=true]{border-color:#151613;box-shadow:inset 0 0 0 1px #151613}
 .at-pt{display:flex;align-items:center;gap:4px;font-size:12.5px;color:#6b6b70}.at-pt i{width:8px;height:8px;border-radius:50%;border:1.2px solid rgba(29,29,31,.35)}.at-pt i.f{background:${JL};border-color:${JL}}
@@ -270,7 +270,7 @@ function aLier(el,re){const g=AT&&AT.l[AS.t];if(!g)return;const fais=(fn,l)=>aEc
  el.querySelector("[data-ae]").onclick=()=>{const t=String(VD.atelier.fields[TXT.texte]||""),s=B.sheet(`<div class="meta">« ## Type · sous-titre », « - Mot : détail », « ### Piste | pourquoi », « ? Question | réponse | *conseil => choix »</div><h2>Les types de films, en texte</h2><label class="field"><span>Le texte</span><textarea id="at-tx" rows="22">${esc(t)}</textarea></label><div class="row"><button class="btn y" id="at-sv">Enregistrer</button></div>`);
   s.querySelector("#at-sv").onclick=()=>{const v=s.querySelector("#at-tx").value;if(!aLire(v))return B.toast("Il faut au moins un « ## Type »");aEcrire(L=>{if(L.join("\n")!==t)throw 1;return v},"Types de films enregistrés").then(()=>{B.closeSheet();re()}).catch(e=>B.toast(e===1?"Le texte a changé entre-temps : rouvre-le":"Pas pu enregistrer"))}}}
 
-function video(){if(!VD)return `<div class="sk" style="height:420px;border-radius:14px"></div>`;aCss();const m=S.mat;return `<div class="at-vue"><button data-av="" aria-pressed="${!m}">Les films 2027</button><button data-av="1" aria-pressed="${!!m}">Tout ce qu'on a déjà</button></div>${m?vMatiere():aVue().replace(/>([^<]+)</g,(_,t)=>">"+t.replace(/ ([:;?!»])/g,"\u00a0$1")+"<")}`}
+function video(){if(!VD)return `<div class="sk" style="height:420px;border-radius:14px"></div>`;aCss();const m=S.mat;return `<div class="at-vue" style="max-width:100%;overflow-x:auto"><button data-av="s" aria-pressed="${m==="s"}">Storyboard</button><button data-av="" aria-pressed="${!m}">Les films 2027</button><button data-av="1" aria-pressed="${m==="1"}">Tout ce qu'on a déjà</button></div>${m==="s"?`<div id="sb-z"></div>`:m?vMatiere():aVue().replace(/>([^<]+)</g,(_,t)=>">"+t.replace(/ ([:;?!»])/g,"\u00a0$1")+"<")}`}
 function vMatiere(){const A=vAvis(),g=k=>A.s.find(x=>x.t.toLowerCase().startsWith(k)),F=VD.films.filter(r=>S.v==="Tout"||r[V.verdict]===S.v),max=Math.max(...VD.films.map(r=>r[V.duree]||0));
  const vu=new Set();VD.films.concat(VD.formats).forEach(r=>vDec(r).forEach(x=>vu.add(x.f)));
  const leg=`<div class="vd-leg">${Object.keys(FAM).filter(k=>vu.has(k)).map(k=>`<span><i style="background:${FAM[k]}"></i>${k}</span>`).join("")}</div>`;
@@ -293,7 +293,7 @@ function vFiche(id){const r=VD.films.find(x=>x.id===id);if(!r)return;const u=vIm
  <ul class="vd-d">${vDec(r).map(x=>`<li><span>${x.a} à ${x.b} s</span><span><i style="background:${FAM[x.f]||"#ccc"}"></i>${esc(x.f)}</span><span>${esc(x.t)}</span></li>`).join("")}</ul>
  <h3>Ce qui tient</h3>${vPar(r[V.plus]).map(t=>`<p>${esc(t)}</p>`).join("")}<h3>Ce qui coince</h3>${vPar(r[V.moins]).map(t=>`<p>${esc(t)}</p>`).join("")}
  ${r[V.fichier]?`<p class="meta" style="margin-top:14px;overflow-wrap:anywhere">${esc(r[V.fichier])}</p>`:""}`)}
-function videoLier(el,re){el.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{S.mat=b.dataset.av;re()});if(!S.mat)return aLier(el,re);rLier(el);
+function videoLier(el,re){el.querySelectorAll("[data-av]").forEach(b=>b.onclick=()=>{S.mat=b.dataset.av;re()});if(S.mat==="s"){const z=el.querySelector("#sb-z");(window.BEGAstoryboard?Promise.resolve():B.charge("storyboard")).then(()=>{if(z.isConnected)return window.BEGAstoryboard.monter(z)}).catch(()=>{z.innerHTML='<p class="mach-sub">Pas pu charger le storyboard. Réessaie dans un instant.</p>'});return}if(!S.mat)return aLier(el,re);rLier(el);
  el.querySelectorAll("[data-vn]").forEach(b=>b.onclick=()=>el.querySelector("#vd-"+b.dataset.vn).scrollIntoView({behavior:"smooth"}));
  el.querySelectorAll("[data-vf]").forEach(b=>b.onclick=()=>{S.v=b.dataset.vf;re()});const v=el.querySelector("[data-vr]");if(v)v.onclick=()=>{S.vraie=!S.vraie;re()};
  el.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>vFiche(b.dataset.v));
