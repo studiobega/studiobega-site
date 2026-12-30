@@ -596,7 +596,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--y)}
 #pages>section:not([hidden]){animation:pgin .35s var(--spring)}
 /* Outils (carte…) : la page prend tout l'écran à droite du menu, sans marges */
 body.pg-outil #pages>section.outil{position:fixed;top:0;bottom:0;right:0;left:var(--side);z-index:2;animation:none}
-body.pg-outil.nav-off #pages>section.outil{left:62px}
+@media (min-width:821px){body.pg-outil.nav-off #pages>section.outil{left:62px}}
 body.pg-outil #mundo{display:none}
 @media (max-width:820px){body.pg-outil #pages>section.outil{left:0}}
 section.outil iframe{width:100%;height:100%;border:0;display:block;background:#f6f6f4}
@@ -646,7 +646,8 @@ section.outil iframe{width:100%;height:100%;border:0;display:block;background:#f
 aside{transition:transform .35s var(--spring,cubic-bezier(.32,.72,0,1)),opacity .25s}
 main{transition:margin .35s var(--spring,cubic-bezier(.32,.72,0,1))}
 body.nav-off aside{transform:translateX(calc(-100% - 20px));opacity:0;pointer-events:none}
-body.nav-off main{margin-left:0;padding-left:clamp(64px,5vw,72px)}
+/* seulement sur grand écran : sur téléphone, la marge du menu caché laissait une colonne blanche à gauche */
+@media (min-width:821px){body.nav-off main{margin-left:0;padding-left:clamp(64px,5vw,72px)}}
 #pan{position:fixed;top:10px;right:10px;bottom:10px;width:calc(var(--pan) - 20px);z-index:15;display:flex;flex-direction:column;background:#fff;border-radius:22px;
  box-shadow:0 0 0 .5px rgba(0,0,0,.09),0 18px 50px rgba(20,22,18,.14);overflow:hidden;animation:panin .4s var(--spring,cubic-bezier(.32,.72,0,1))}
 @keyframes panin{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
@@ -694,7 +695,6 @@ body.nav-off main{margin-left:0;padding-left:clamp(64px,5vw,72px)}
    Plus de bouton « Nouveau… » dans les pages : on demande à Claude. Une page marque ses tris avec la classe .tris
    (ils restent dans la page, affichés ici). ===== */
 :root{--db:20px;--dl:calc(var(--side) + 14px);--dr:22px}
-body.nav-off{--dl:18px}
 @media (min-width:821px){body.pan-on{--dr:calc(var(--pan) + 8px)}main{padding-bottom:96px!important}#toast{bottom:84px!important}}
 @media (max-width:820px){:root{--db:calc(82px + env(safe-area-inset-bottom));--dl:12px;--dr:12px}main{padding-bottom:calc(156px + env(safe-area-inset-bottom))!important}#toast{bottom:calc(140px + env(safe-area-inset-bottom))!important}}
 aside .undo{display:none!important}
@@ -1198,7 +1198,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-31b";
+const VERSION="2026-12-31c";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
