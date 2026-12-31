@@ -1,4 +1,4 @@
-/* BEGA · Virements (31 déc. 2026) — Finances › Virements : ce qu'il y a à virer, à qui, avec quelle communication, et ce qui est vraiment sorti du compte.
+/* BEGA · Virements (31 déc. 2026, redessinée le même jour) — Finances › Virements, factures des fournisseurs comprises : ce qu'il y a à virer, à qui, avec quelle communication, et ce qui est vraiment sorti du compte.
    Aucune donnée ici (dépôt public) : tout vient de la table Airtable « Virements » (tblpEvp9ICCykO0j5), une ligne = un virement.
    Payé ou pas : à l'ouverture de la page, le scénario Make « App studio · virements vus en banque » lit les sorties BNP dans Billit (clé de l'app vérifiée).
    Un mouvement qui correspond écrit « Payé le » et « Preuve banque » dans la ligne. Aucun passage périodique. L'app ne fait jamais de virement : elle les prépare. */
@@ -6,8 +6,11 @@
 const HOOK="https://hook.eu1.make.com/m2r7s0g4kavklipfvr1p17i8e9ixvr6b";
 const F={nom:"fldBxpNZbnjXEqktx",mois:"fldzbelUutRuBGsH1",gr:"fldVg1wsQDIHEK7tO",type:"fldERpuBYblIwktgs",mt:"fldVxbn4qR3pk5B5r",est:"fldsD01VoIPGEKPcR",ben:"fldwmWfKs0ar4v2dJ",iban:"fldbSFusY2ONoah2f",com:"fldHGUZPnzg972v6m",ech:"fldNZ4ZLs4WF2lE8M",doc:"fldTrznsdKKDape5f",paye:"fldMYI6WSWsE86Gi9",preuve:"fldBzbPcuBUaVh8EG",cr:"fldt4T5wdn0kgldBG",note:"fldxDVgUIe20uHqgJ"};
 const BIC={"BE90":"GKCCBEBB","BE20":"GEBABEBB","BE50":"KREDBEBB"}; // facultatif dans un QR de paiement européen
-const MANUEL="à la main",ORD=["Héloïse","Benjamin","Loyer","État"];
-const S={el:null,L:[],mois:null,banque:"…"},esc=s=>B.esc(s);
+const MANUEL="à la main",ORD=["Fournisseurs","Héloïse","Benjamin","Loyer","État"];
+// une couleur par famille : fond doux de la palette paysage + ton plein pour les traits et les pastilles
+const FAM={"Fournisseurs":["#DCE5D7","#6F8577"],"Héloïse":["#DCE5F0","#5E7F9A"],"Benjamin":["#F4DFD1","#C9784A"],"Loyer":["#E9E4D6","#857850"],"État":["#E8DDEF","#8E6FA6"]};
+const fam=g=>FAM[g]||["#ECECE7","#8A8C84"];
+const S={el:null,L:[],mois:null,banque:"…",filtre:"",suite:false},esc=s=>B.esc(s);
 const euro=n=>{const [a,b]=Math.abs(n).toFixed(2).split(".");return(n<0?"−":"")+a.replace(/\B(?=(\d{3})+(?!\d))/g,"\u202f")+","+b+"\u00a0€"};
 const rond=n=>euro(Math.round(n)).replace(",00","");
 const jour=s=>{if(!s)return"";const [,m,d]=s.split("-").map(Number);return d+" "+B.Ms[m-1]};
@@ -47,7 +50,7 @@ const epc=x=>{const o=ogm(x.com),i=serre(x.iban);return["BCD","002","1","SCT",BI
 async function copier(v,b){let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(_){const t=document.createElement("textarea");t.value=v;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{ok=document.execCommand("copy")}catch(_){}t.remove()}
  if(!ok){B.toast("Pas pu copier");return}const a=b.textContent;b.textContent="Copié";setTimeout(()=>b.textContent=a,1400)}
 function ouvrir(x){const chp=(l,v,c)=>v?`<div class="vi-f"><span>${l}</span><b>${esc(v)}</b><button type="button" class="btn" data-c="${esc(c||v)}">Copier</button></div>`:"";
- const s=B.sheet(`<h2>${esc(x.nom)}</h2><div class="meta">${esc(moisNom(x.mois))}${x.ech?" · avant le "+jour(x.ech):""}</div>
+ const s=B.sheet(`<div class="vi-hd" style="background:${fam(x.gr)[0]}">${mono(x)}<div><h2>${esc(x.nom)}</h2><div class="meta">${esc(x.gr)} · ${esc(moisNom(x.mois))}${x.ech?" · avant le "+jour(x.ech):""}</div></div></div>
  ${x.est?'<div class="vi-w">Montant estimé : attends le document officiel avant de virer.</div>':""}${x.note?`<div class="vi-w">${esc(x.note)}</div>`:""}
  ${chp("Montant",euro(x.mt),x.mt.toFixed(2).replace(".",","))}${chp("Bénéficiaire",x.ben)}${chp("Compte",x.iban,serre(x.iban))}${chp("Communication",x.com)}
  ${x.iban&&!x.est&&!x.paye?'<div class="vi-q" id="vi-q"></div><div class="meta" style="text-align:center">Depuis l\'ordinateur ou l\'iPad : scanne ce code avec l\'app de ta banque.</div>':""}
@@ -56,52 +59,79 @@ function ouvrir(x){const chp=(l,v,c)=>v?`<div class="vi-f"><span>${l}</span><b>$
  const q=s.querySelector("#vi-q");if(q)qrLib().then(()=>{const c=window.qrcode(0,"M");c.addData(epc(x),"Byte");c.make();q.innerHTML=c.createSvgTag({cellSize:4,margin:8,scalable:true})}).catch(()=>q.remove());
  const ok=s.querySelector(".vi-ok");if(!ok.textContent){ok.remove();return}
  ok.onclick=async()=>{ok.disabled=true;const v=x.paye?"":B.iso(new Date());
-  try{await B.ecrire(T,x.id,{[F.paye]:v||null,[F.preuve]:v?MANUEL:null},{label:v?"« "+x.nom+" » viré":"« "+x.nom+" » à payer",prev:{[F.paye]:x.paye||null,[F.preuve]:x.preuve||null}});x.paye=v;x.preuve=v?MANUEL:"";B.closeSheet();draw()}catch(e){console.error(e);ok.disabled=false;B.toast("Pas enregistré, réessaie")}}}
+  try{await B.ecrire(T,x.id,{[F.paye]:v||null,[F.preuve]:v?MANUEL:null},{label:v?"« "+x.nom+" » viré":"« "+x.nom+" » à payer",prev:{[F.paye]:x.paye||null,[F.preuve]:x.preuve||null}});x.paye=v;x.preuve=v?MANUEL:"";B.closeSheet();draw();const n=S.suite&&v?aVirer()[0]:null;if(n)setTimeout(()=>ouvrir(n),380);else S.suite=false}catch(e){console.error(e);ok.disabled=false;B.toast("Pas enregistré, réessaie")}}}
 
 /* ---------- dessin ---------- */
 function css(){if(document.getElementById("css-"+PID))return;const s=document.createElement("style");s.id="css-"+PID;s.textContent=`
-#p-virements .vi-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px}
-#p-virements .vi-c{background:#fff;border:1px solid rgba(21,22,19,.09);border-radius:12px;padding:14px 16px;min-width:0}
-#p-virements .vi-k span{display:block;font-size:12.5px;color:var(--mut);line-height:1.3}
-#p-virements .vi-k b{display:block;font-size:25px;font-weight:700;letter-spacing:-.02em;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
-#p-virements .vi-t{padding:0;overflow:hidden;margin-bottom:26px}
-#p-virements h2.vi-h{font-size:17px;font-weight:700;margin:0 0 10px}
-#p-virements .vi-r{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 16px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-top:1px solid var(--line);padding:12px 16px;min-height:58px;cursor:pointer}
-#p-virements .vi-r:first-child{border-top:0}#p-virements .vi-r:hover{background:var(--soft)}
-#p-virements .vi-r b{display:block;font-size:15px;font-weight:600;line-height:1.3}#p-virements .vi-r small{display:block;font-size:13px;color:var(--mut);line-height:1.35;margin-top:1px}
-#p-virements .vi-r small.late{color:var(--red);font-weight:600}
-#p-virements .vi-n{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}#p-virements .vi-n small{font-weight:400}
-#p-virements .vi-s{display:grid;grid-template-columns:92px 118px;gap:8px;font-size:13px;color:var(--mut)}
-#p-virements .vi-s i{font-style:normal;display:flex;align-items:center;gap:6px;white-space:nowrap}
-#p-virements .vi-s i:before{content:"";width:10px;height:10px;border-radius:50%;border:1.5px solid rgba(21,22,19,.35);flex:none}
-#p-virements .vi-s i.o{color:#4D6553;font-weight:600}#p-virements .vi-s i.o:before{background:#4D6553;border-color:#4D6553}
-#p-virements .vi-s i.r{color:var(--red);font-weight:600}#p-virements .vi-s i.r:before{border-color:var(--red)}
-#p-virements .vi-g{font-size:12.5px;color:var(--mut);font-weight:600;padding:12px 16px 4px;border-top:1px solid var(--line)}#p-virements .vi-g:first-child{border-top:0}#p-virements .vi-g+.vi-r{border-top:0}
-#p-virements .vi-m{display:flex;align-items:center;gap:4px;margin:0 0 10px;flex-wrap:wrap}#p-virements .vi-m b{font-size:17px;min-width:150px;text-align:center}
-#p-virements .vi-m button{width:44px;height:44px;border:0;background:none;font-size:22px;border-radius:10px;cursor:pointer;color:var(--ink)}#p-virements .vi-m button:disabled{opacity:.25}
+#p-virements .vi-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;margin:0 0 30px}
+#p-virements .vi-hero{border-radius:20px;padding:24px 26px;background:#F0C81F;display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:196px}
+#p-virements .vi-hero.ok{background:#DCE5D7}
+#p-virements .vi-hero p{margin:0;font-size:15px;font-weight:600}
+#p-virements .vi-hero strong{display:block;font-size:clamp(36px,4vw,50px);font-weight:700;letter-spacing:-.035em;line-height:1.02;font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
+#p-virements .vi-go{align-self:flex-start;border:0;border-radius:999px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;padding:0 24px;min-height:48px;cursor:pointer;transition:transform .2s var(--ease)}#p-virements .vi-go:hover{transform:translateY(-2px)}
+#p-virements .vi-an{border-radius:20px;background:#fff;box-shadow:var(--sh);padding:18px 20px;display:flex;align-items:center;gap:20px}
+#p-virements .vi-an svg{width:136px;height:136px;flex:none}#p-virements .vi-an circle{transition:stroke-opacity .5s}
+#p-virements .vi-an b{display:block;font-size:19px;font-weight:700;line-height:1.2}#p-virements .vi-an span{font-size:14px;color:var(--mut)}
+#p-virements h2.vi-h{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px}
+#p-virements .vi-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:12px;margin:0 0 32px}
+#p-virements .vi-t{border:0;border-radius:20px;padding:16px;text-align:left;font:inherit;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;gap:14px;min-height:172px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+#p-virements .vi-t:hover{transform:translateY(-3px);box-shadow:var(--sh2)}
+#p-virements .vi-t .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#p-virements .vi-t .q{font-size:13px;font-weight:600;background:rgba(255,255,255,.72);border-radius:999px;padding:4px 11px;white-space:nowrap}#p-virements .vi-t .q.late{background:#fff;color:var(--red)}
+#p-virements .vi-t .n{font-size:15px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#p-virements .vi-t .m{margin-top:auto;font-size:27px;font-weight:700;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#p-virements .vi-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 12px;margin:0 -4px 24px;scrollbar-width:none}#p-virements .vi-rail::-webkit-scrollbar{display:none}
+#p-virements .vi-rail .vi-t{flex:0 0 204px;min-height:138px;scroll-snap-align:start;gap:10px;padding:14px;opacity:.86}#p-virements .vi-rail .q{background:none;padding:0!important;color:var(--f);filter:brightness(.72)}
+#p-virements .vi-rail .m{font-size:20px}#p-virements .vi-rail .m small{font-size:12.5px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:5px}
+.vi-mo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;letter-spacing:-.01em;flex:none}
+#p-virements .vi-m{display:flex;align-items:center;gap:2px;margin:0 0 12px}#p-virements .vi-m b{font-size:20px;letter-spacing:-.02em;min-width:168px;text-align:center}#p-virements .vi-m b:first-letter{text-transform:uppercase}
+#p-virements .vi-m button{width:44px;height:44px;border:0;background:none;font-size:24px;border-radius:50%;cursor:pointer;color:var(--ink)}#p-virements .vi-m button:hover{background:var(--soft)}#p-virements .vi-m button:disabled{opacity:.25}
+#p-virements .vi-ch{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}#p-virements .vi-ch::-webkit-scrollbar{display:none}
+#p-virements .vi-ch button{flex:none;border:2px solid transparent;border-radius:999px;min-height:44px;padding:0 15px;font:inherit;font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;color:var(--ink)}#p-virements .vi-ch button em{font-style:normal;font-weight:500;margin-left:7px;font-variant-numeric:tabular-nums}
+#p-virements .vi-ch button[aria-pressed=true]{border-color:var(--f)}
+#p-virements .vi-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px;margin:0 0 18px}
+#p-virements .vi-r{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;font:inherit;color:inherit;background:#fff;border:0;border-radius:16px;padding:12px 14px;min-height:66px;cursor:pointer;box-shadow:0 1px 2px rgba(20,22,18,.05)}#p-virements .vi-r:hover{box-shadow:var(--sh)}
+#p-virements .vi-r b{display:block;font-size:15px;font-weight:600;line-height:1.3}#p-virements .vi-r small{display:block;font-size:13px;color:var(--mut);line-height:1.35;margin-top:1px}#p-virements .vi-r small.p{color:#4D6553;font-weight:600}#p-virements .vi-r small.late{color:var(--red);font-weight:600}
+#p-virements .vi-r .x{text-align:right;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 #p-virements .vi-b{font-size:13px;color:var(--mut);margin:0 0 100px}
+#sheet .vi-hd{display:flex;gap:14px;align-items:center;border-radius:16px;padding:16px;margin:0 44px 6px 0}#sheet .vi-hd h2{margin:0!important}
 #sheet .vi-f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}#sheet .vi-f span{font-size:12.5px;color:var(--mut)}#sheet .vi-f b{grid-row:2;font-size:17px;font-weight:600;overflow-wrap:anywhere}#sheet .vi-f .btn{grid-row:1/3;grid-column:2;min-height:44px;min-width:86px;justify-content:center}
 #sheet .vi-w{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:12px}
 #sheet .vi-q{width:190px;margin:16px auto 6px;background:#fff}#sheet .vi-q svg{display:block;width:100%;height:auto}
 #sheet .vi-ok{width:100%;justify-content:center;min-height:48px!important;margin-top:16px}
-@media(max-width:700px){#p-virements .vi-k{gap:8px}#p-virements .vi-c{padding:11px 12px}#p-virements .vi-t{padding:0}#p-virements .vi-k b{font-size:17px}
- #p-virements .vi-r{grid-template-columns:minmax(0,1fr) auto;padding:12px}#p-virements .vi-s{grid-column:1/3;grid-template-columns:auto auto;justify-content:start;gap:16px}#p-virements .vi-r.av{grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px}#p-virements .vi-r.av .btn{padding:8px 12px;font-size:14px}#p-virements .vi-g{padding-left:12px}}
+@media(max-width:820px){#p-virements .vi-hero{min-height:170px;padding:20px}#p-virements .vi-an svg{width:104px;height:104px}}
+@media(max-width:560px){#p-virements .vi-g{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#p-virements .vi-g .vi-t{padding:13px;min-height:160px;gap:10px}#p-virements .vi-g .m{font-size:21px}#p-virements .vi-t .q{padding:4px 9px;font-size:12.5px}}
+@media(prefers-reduced-motion:reduce){#p-virements *{transition:none!important}}
 `;document.head.appendChild(s)}
-const ligne=(x,etat)=>{const auj=B.iso(new Date()),late=!x.paye&&!credit(x)&&x.ech&&x.ech<auj;
- const sous=credit(x)?"En ta faveur, rien à payer":(x.ech&&!x.paye?(late?"En retard, c'était pour le ":"Avant le ")+jour(x.ech):x.ben)+(x.cr?" · "+x.cr+" chèques-repas":"");
- return `<button type="button" class="vi-r${etat?"":" av"}" data-id="${x.id}"><span><b>${esc(x.nom)}${etat?"":" · "+esc(B.Ms[+x.mois.slice(5)-1])}</b><small${late?' class="late"':""}>${esc(sous)}</small></span><span class="vi-n">${euro(x.mt)}${x.est?"<small>estimé</small>":""}</span>`
- +(etat?`<span class="vi-s"><i class="${x.doc?"o":""}">${x.doc?"Reçu":"Pas reçu"}</i><i class="${x.paye?"o":late?"r":""}">${credit(x)?"Rien à payer":x.paye?"Payé le "+jour(x.paye):"Pas payé"}</i></span>`:'<span class="btn">Virer</span>')+`</button>`};
-function draw(){const el=S.el;if(!el)return;const auj=B.iso(new Date()),d30=B.iso(new Date(Date.now()+30*864e5));
- const du=S.L.filter(x=>!x.paye&&x.mt>0&&x.ech&&x.ech<=d30).sort((a,b)=>a.ech.localeCompare(b.ech)),pret=du.filter(x=>x.doc&&!x.est),att=du.filter(x=>!x.doc||x.est);
- const som=L=>L.reduce((a,x)=>a+x.mt,0),K=[...new Set(S.L.map(x=>x.mois))].sort(),i=K.indexOf(S.mois),mm=S.L.filter(x=>x.mois===S.mois);
+const sigle=x=>{const b=plat(x.gr==="Fournisseurs"?x.nom.split(",")[0]:x.ben);if(/ucm|secretariat social/.test(b))return"UCM";if(/tva|finances|precompte/.test(b))return"SPF";const w=b.replace(/[^a-z0-9 ]/g," ").split(" ").filter(m=>m&&!/^(sa|srl|sprl|nv|de|des|du|la|le|et|bureau)$/.test(m));return((w[0]||"?")[0]+((w[1]||"")[0]||"")).toUpperCase()};
+const mono=x=>`<i class="vi-mo" style="background:${fam(x.gr)[1]};font-style:normal" aria-hidden="true">${esc(sigle(x))}</i>`;
+const J0=()=>B.iso(new Date()),ecart=d=>Math.round((Date.parse(d)-Date.parse(J0()))/864e5);
+const quand=x=>{if(!x.ech)return"";const n=ecart(x.ech);return n<0?"En retard":n===0?"Aujourd'hui":n===1?"Demain":n<15?"Dans "+n+" jours":jour(x.ech)};
+const dus=()=>S.L.filter(x=>!x.paye&&!credit(x)).sort((a,b)=>(a.ech||"9").localeCompare(b.ech||"9"));
+const aVirer=()=>dus().filter(x=>x.doc&&!x.est&&x.ech);
+const som=L=>L.reduce((a,x)=>a+x.mt,0);
+const tuile=(x,petit)=>`<button type="button" class="vi-t" data-id="${x.id}" style="background:${fam(x.gr)[0]};--f:${fam(x.gr)[1]}"><span class="h">${petit?"":mono(x)}<span class="q${x.ech&&ecart(x.ech)<0?" late":""}">${esc(quand(x))}</span></span><span class="n">${esc(x.nom)}</span><span class="m">${euro(x.mt)}${petit&&x.est?"<small>estimé</small>":""}</span></button>`;
+const ligne=x=>{const late=!x.paye&&!credit(x)&&x.ech&&ecart(x.ech)<0,e=credit(x)?"En ta faveur":x.paye?"Payé le "+jour(x.paye):x.doc&&!x.est?(late?"En retard":"À virer"):"Attendu"+(x.ech?" pour le "+jour(x.ech):"");
+ return `<button type="button" class="vi-r" data-id="${x.id}">${mono(x)}<span><b>${esc(x.nom)}</b><small class="${x.paye?"p":late?"late":""}">${esc(e)}${x.cr?" · "+x.cr+" chèques-repas":""}</small></span><span class="x">${euro(x.mt)}${x.est?"<small>estimé</small>":""}</span></button>`};
+// l'anneau : un segment par virement du mois, plein quand il est payé
+function anneau(L){const n=L.length;if(!n)return"";const R=52,C=2*Math.PI*R,g=n>1?Math.min(6,C/n*.3):0,seg=C/n-g,ok=L.filter(x=>x.paye).length;
+ return `<svg viewBox="0 0 128 128" role="img" aria-label="${ok} virements payés sur ${n}">${L.map((x,i)=>`<circle cx="64" cy="64" r="${R}" fill="none" stroke="${fam(x.gr)[1]}" stroke-opacity="${x.paye?1:.22}" stroke-width="14" stroke-dasharray="${seg.toFixed(2)} ${(C-seg).toFixed(2)}" stroke-dashoffset="${(-(i*(seg+g))).toFixed(2)}" transform="rotate(-90 64 64)"/>`).join("")}<text x="64" y="73" text-anchor="middle" font-size="27" font-weight="700" fill="#151613">${ok}/${n}</text></svg>`}
+function draw(){const el=S.el;if(!el)return;const V=aVirer(),A=dus().filter(x=>V.indexOf(x)<0&&(!x.ech||ecart(x.ech)<=45)),K=[...new Set(S.L.map(x=>x.mois))].sort(),i=K.indexOf(S.mois);
+ const mm=S.L.filter(x=>x.mois===S.mois).sort((a,b)=>ORD.indexOf(a.gr)-ORD.indexOf(b.gr)),C=mm.filter(x=>!credit(x)),G=ORD.filter(g=>mm.some(x=>x.gr===g));if(S.filtre&&G.indexOf(S.filtre)<0)S.filtre="";
+ const reste=C.filter(x=>!x.paye).length,vus=mm.filter(x=>!S.filtre||x.gr===S.filtre);
  el.innerHTML=`<div class="ph"><h1>Virements</h1></div>
- <div class="vi-k"><div class="vi-c"><span>Prêt à virer</span><b>${euro(som(pret))}</b></div><div class="vi-c"><span>Attendu sous 30 jours</span><b>${rond(som(att))}</b></div><div class="vi-c"><span>Mes chèques-repas, ${esc(B.Ms[+S.mois.slice(5)-1])}</span><b>${(mm.find(x=>x.type==="paye-benjamin")||{}).cr||"—"}</b></div></div>
- <h2 class="vi-h">À virer</h2><div class="vi-c vi-t">${pret.map(x=>ligne(x)).join("")||'<div class="empty" style="padding:14px 16px">Rien à virer pour le moment.</div>'}</div>
+ <div class="vi-top">${V.length?`<div class="vi-hero"><p>${V.length>1?V.length+" virements à faire":"1 virement à faire"}<strong>${euro(som(V))}</strong></p><button type="button" class="vi-go">${V.length>1?"Les faire à la suite":"Le faire"}</button></div>`:`<div class="vi-hero ok"><p>Rien à virer<strong>Tout est réglé</strong></p>${A[0]?`<p>Prochain : ${esc(A[0].nom)}${A[0].ech?", "+jour(A[0].ech):""}</p>`:""}</div>`}
+ <div class="vi-an">${anneau(C)}<div><b>${esc(moisNom(S.mois).replace(/^./,c=>c.toUpperCase()))}</b><span>${reste?reste+" encore à payer":"Tout est payé"}</span></div></div></div>
+ ${V.length?`<h2 class="vi-h">À virer</h2><div class="vi-g">${V.map(x=>tuile(x)).join("")}</div>`:""}
+ ${A.length?`<h2 class="vi-h">Bientôt</h2><div class="vi-rail">${A.map(x=>tuile(x,1)).join("")}</div>`:""}
  <div class="vi-m"><button type="button" data-m="-1" aria-label="Mois précédent"${i<=0?" disabled":""}>‹</button><b>${esc(moisNom(S.mois))}</b><button type="button" data-m="1" aria-label="Mois suivant"${i>=K.length-1?" disabled":""}>›</button></div>
- <div class="vi-c vi-t">${ORD.map(g=>{const L=mm.filter(x=>x.gr===g);return L.length?`<div class="vi-g">${esc(g)}</div>`+L.map(x=>ligne(x,1)).join(""):""}).join("")||'<div class="empty" style="padding:14px 16px">Aucun virement pour ce mois.</div>'}</div>
+ <div class="vi-ch">${G.map(g=>`<button type="button" data-g="${esc(g)}" aria-pressed="${S.filtre===g}" style="background:${fam(g)[0]};--f:${fam(g)[1]}">${esc(g)}<em>${rond(som(mm.filter(x=>x.gr===g&&!credit(x))))}</em></button>`).join("")}</div>
+ <div class="vi-l">${vus.map(ligne).join("")||'<div class="empty">Aucun virement pour ce mois.</div>'}</div>
  <p class="vi-b">${esc(S.banque)}</p>`;
- el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{const x=S.L.find(y=>y.id===b.dataset.id);if(x&&!credit(x))ouvrir(x)});
- el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mois=K[i+ +b.dataset.m];draw()})}
+ el.querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{S.suite=false;const x=S.L.find(y=>y.id===b.dataset.id);if(x&&!credit(x))ouvrir(x)});
+ el.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{S.mois=K[i+ +b.dataset.m];draw()});
+ el.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{S.filtre=S.filtre===b.dataset.g?"":b.dataset.g;draw()});
+ const go=el.querySelector(".vi-go");if(go)go.onclick=()=>{S.suite=true;ouvrir(V[0])}}
 B.page(PID,{charger:async el=>{S.el=el;css();S.L=(await B.lire(T,{},{frais:1})).map(lire1).filter(x=>/^\d{4}-\d{2}$/.test(x.mois));
  const cur=B.iso(new Date()).slice(0,7),K=[...new Set(S.L.map(x=>x.mois))].sort();if(!S.mois||!K.includes(S.mois))S.mois=K.includes(cur)?cur:K[K.length-1]||cur;
  S.banque="Lecture du compte BNP…";draw();rapprocher()}});
