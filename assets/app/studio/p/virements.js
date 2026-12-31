@@ -49,15 +49,23 @@ let qrP=null;const qrLib=()=>window.qrcode?Promise.resolve():qrP||(qrP=new Promi
 const epc=x=>{const o=ogm(x.com),i=serre(x.iban);return["BCD","002","1","SCT",BIC[i.slice(0,4)]||"",plat(x.ben).replace(/[^a-z0-9 -]/g,"").toUpperCase().slice(0,70),i,"EUR"+x.mt.toFixed(2),"",o?o.slice(0,3)+"/"+o.slice(3,7)+"/"+o.slice(7):"",o?"":plat(x.com).slice(0,140)].join("\n")};
 async function copier(v,b){let ok=false;try{await navigator.clipboard.writeText(v);ok=true}catch(_){const t=document.createElement("textarea");t.value=v;t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{ok=document.execCommand("copy")}catch(_){}t.remove()}
  if(!ok){B.toast("Pas pu copier");return}const a=b.textContent;b.textContent="Copié";setTimeout(()=>b.textContent=a,1400)}
+// au téléphone, pas de QR à scanner soi-même : un seul bouton copie les données l'une après l'autre (BNP n'offre pas de lien de virement prérempli)
+const tel=()=>matchMedia("(pointer:coarse) and (max-width:600px)").matches;
+const pas=x=>[["le compte",serre(x.iban)],["le montant",x.mt.toFixed(2).replace(".",",")],["la communication",x.com]].filter(p=>p[1]);
+function guide(s,x){const g=s.querySelector("#vi-gd");if(!g)return;const P=pas(x);let i=0;const ok=s.querySelector(".vi-ok");ok.classList.remove("y");
+ const des=()=>{if(i>=P.length){g.innerHTML='<div class="meta" style="text-align:center">Tout est copié. Signe dans ta banque, puis confirme ici.</div>';ok.classList.add("y");return}
+  g.innerHTML=`<button type="button" class="btn y vi-bk">${i+1}. Copier ${P[i][0]}</button><div class="meta" style="text-align:center">${i?P[i-1][0][0].toUpperCase()+P[i-1][0].slice(1)+" est copié"+(P[i-1][0]==="la communication"?"e":"")+" : colle-le dans ta banque, puis reviens.":P.length+" copies à coller dans l'app de ta banque."}</div>`;
+  g.firstChild.onclick=async()=>{try{await navigator.clipboard.writeText(P[i][1]);i++;des()}catch(_){B.toast("Pas pu copier")}}};des()}
 function ouvrir(x){const chp=(l,v,c)=>v?`<div class="vi-f"><span>${l}</span><b>${esc(v)}</b><button type="button" class="btn" data-c="${esc(c||v)}">Copier</button></div>`:"";
  const s=B.sheet(`<div class="vi-hd" style="background:${fam(x.gr)[0]}">${mono(x)}<div><h2>${esc(x.nom)}</h2><div class="meta">${esc(x.gr)} · ${esc(moisNom(x.mois))}${x.ech?" · avant le "+jour(x.ech):""}</div></div></div>
  ${x.est?'<div class="vi-w">Montant estimé : attends le document officiel avant de virer.</div>':""}${x.note?`<div class="vi-w">${esc(x.note)}</div>`:""}
  ${chp("Montant",euro(x.mt),x.mt.toFixed(2).replace(".",","))}${chp("Bénéficiaire",x.ben)}${chp("Compte",x.iban,serre(x.iban))}${chp("Communication",x.com)}
- ${x.iban&&!x.est&&!x.paye?'<div class="vi-q" id="vi-q"></div><div class="meta" style="text-align:center">Depuis l\'ordinateur ou l\'iPad : scanne ce code avec l\'app de ta banque.</div>':""}
+ ${x.iban&&!x.est&&!x.paye?tel()?'<div class="vi-gd" id="vi-gd"></div>':'<div class="vi-q" id="vi-q"></div><div class="meta" style="text-align:center">Depuis l\'ordinateur ou l\'iPad : scanne ce code avec l\'app de ta banque.</div>':""}
  <button type="button" class="btn y vi-ok">${x.paye?(x.preuve===MANUEL?"Remettre à payer":""):"C'est viré"}</button>`);
  s.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>copier(b.dataset.c,b));
  const q=s.querySelector("#vi-q");if(q)qrLib().then(()=>{const c=window.qrcode(0,"M");c.addData(epc(x),"Byte");c.make();q.innerHTML=c.createSvgTag({cellSize:4,margin:8,scalable:true})}).catch(()=>q.remove());
  const ok=s.querySelector(".vi-ok");if(!ok.textContent){ok.remove();return}
+ guide(s,x);
  ok.onclick=async()=>{ok.disabled=true;const v=x.paye?"":B.iso(new Date());
   try{await B.ecrire(T,x.id,{[F.paye]:v||null,[F.preuve]:v?MANUEL:null},{label:v?"« "+x.nom+" » viré":"« "+x.nom+" » à payer",prev:{[F.paye]:x.paye||null,[F.preuve]:x.preuve||null}});x.paye=v;x.preuve=v?MANUEL:"";B.closeSheet();draw();const n=S.suite&&v?aVirer()[0]:null;if(n)setTimeout(()=>ouvrir(n),380);else S.suite=false}catch(e){console.error(e);ok.disabled=false;B.toast("Pas enregistré, réessaie")}}}
 
@@ -83,6 +91,7 @@ function css(){if(document.getElementById("css-"+PID))return;const s=document.cr
 #p-virements .vi-rail{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 4px 12px;margin:0 -4px 24px;scrollbar-width:none}#p-virements .vi-rail::-webkit-scrollbar{display:none}
 #p-virements .vi-rail .vi-t{flex:0 0 204px;min-height:138px;scroll-snap-align:start;gap:10px;padding:14px;opacity:.86}#p-virements .vi-rail .q{background:none;padding:0!important;color:var(--f);filter:brightness(.72)}
 #p-virements .vi-rail .m{font-size:20px}#p-virements .vi-rail .m small{font-size:12.5px;font-weight:500;color:var(--mut);letter-spacing:0;margin-left:5px}
+.vi-gd{margin:18px 0 12px}.vi-gd .meta{margin-top:8px}.vi-bk{display:flex;align-items:center;justify-content:center;width:100%;min-height:50px;font-weight:600;text-decoration:none}
 .vi-mo{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:700;letter-spacing:-.01em;flex:none}
 #p-virements .vi-m{display:flex;align-items:center;gap:2px;margin:0 0 12px}#p-virements .vi-m b{font-size:20px;letter-spacing:-.02em;min-width:168px;text-align:center}#p-virements .vi-m b:first-letter{text-transform:uppercase}
 #p-virements .vi-m button{width:44px;height:44px;border:0;background:none;font-size:24px;border-radius:50%;cursor:pointer;color:var(--ink)}#p-virements .vi-m button:hover{background:var(--soft)}#p-virements .vi-m button:disabled{opacity:.25}
