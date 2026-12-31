@@ -1114,6 +1114,7 @@ const PAGES=[
  {id:"studio",titre:"Le réacteur",g:"colonne",groupe:"Le studio"},
  {id:"activite",titre:"Finances",sous:"Activité",g:"courbe",groupe:"L'administratif",ext:1},
  {id:"tresorerie",titre:"Trésorerie",g:"euro",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
+ {id:"virements",titre:"Virements",g:"euro",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
  {id:"prospection",titre:"Opportunités",g:"courbe",groupe:"L'administratif",ext:1,cache:1,parent:"activite"},
  {id:"taches",titre:"Tâches",g:"tache",groupe:"L'administratif",ext:1,src:"daily"},
  {id:"achats",titre:"Achats",g:"achat",groupe:"L'administratif",ext:1},
@@ -1199,7 +1200,7 @@ async function go(id){if(Date.now()-vuMaj>3e4&&typeof nouvelleVersion==="functio
  try{if(!DEF[id]&&p.ext)await chargerScript(id);await DEF[id].charger(el,BEGA);el.dataset.ok=1;VU[id]=Date.now();if(courante===id){$("gate").hidden=true;el.hidden=false}}
  catch(e){console.error(e);fail(e)}}
 async function recharger(){const id=courante,el=$("p-"+id);if(!el||!DEF[id])return;try{await DEF[id].charger(el,BEGA);VU[id]=Date.now()}catch(e){console.error(e)}}
-const VERSION="2026-12-31d";
+const VERSION="2026-12-31e";
 
 /* ======================================================================================
    API publique (pour p/<id>.js) :
