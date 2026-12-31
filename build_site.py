@@ -33,7 +33,9 @@ PKEY = {n: k for k, n in PORTES}
 # anciennes valeurs de « Site · Porte », au cas où une ligne n'a pas été rebasculée
 PKEY.update({'Communes': 'territoires', 'Hôtellerie & commerces': 'activites', 'Promotion': 'habitat', 'Maisons': 'habitat'})
 
-def slug(s):
+def slug(s, lig=True):
+    # œ et æ n'ont pas de décomposition Unicode : sans ce remplacement ils disparaissent (« cur-de-nives »)
+    if lig: s = s.replace('œ', 'oe').replace('Œ', 'Oe').replace('æ', 'ae').replace('Æ', 'Ae')
     s = unicodedata.normalize('NFKD', s).encode('ascii', 'ignore').decode()
     s = re.sub(r'[^a-zA-Z0-9]+', '-', s).strip('-').lower()
     return s or 'lieu'
@@ -565,6 +567,11 @@ old = json.load(open(DATA / 'old_slugs.json')) if (DATA / 'old_slugs.json').exis
 bycode = {p['code']: (f"/projets/{p['id']}/" if V2 and PICS.get(p['id']) else f"/{p['pk']}/#{p['id']}") for p in P}
 for s_, code in old.items():
     if code in bycode: R(re.escape(s_.lstrip('/')), bycode[code])
+# adresses d'avant le 31/12/2026, où le « œ » disparaissait (/projets/cur-de-nives/) → la bonne adresse
+ids = {p['id'] for p in P}
+for p in P:
+    o_ = slug(p['nom'], lig=False) if ph(p['nom']) else p['id']
+    if V2 and o_ not in ids and PICS.get(p['id']): R('projets/' + re.escape(o_), f"/projets/{p['id']}/")
 if V2:   # la refonte : /studio/ est une vraie page ; l'ancienne page Contact et l'aperçu y mènent
     R(r'studio\.html', '/studio/'); R(r'contact(\.html)?', '/studio/#contact'); R('accueil', '/'); R('apercu(/.*)?', '/')
 else:
